@@ -1,0 +1,45 @@
+name: Feature · 功能建议 / 功能建議 / 機能要望 / 기능 제안
+description: 使用场景与改进建议 · 使用情境及建議 · Suggest an improvement · 改善案 · 개선 제안
+title: '[Feature] '
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        可用以下任一语言填写。公开内容请移除账号、Cookie、令牌和登录截图。
+        請勿公開帳號、Cookie、權杖或登入畫面。
+        Use any language below. Remove account details, cookies, tokens and sign-in screenshots.
+        アカウント情報、Cookie、トークン、ログイン画面は公開しないでください。
+        계정 정보, 쿠키, 토큰, 로그인 화면을 공개하지 마세요.
+  - type: dropdown
+    id: language
+    attributes:
+      label: 界面语言 / 介面語言 / UI language / 表示言語 / 표시 언어
+      options:
+        - 简体中文
+        - 繁體中文（台灣）
+        - 繁體中文（香港）
+        - English
+        - 日本語
+        - 한국어
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 遇到的问题 / 遇到的問題 / What is difficult? / 困っていること / 불편한 점
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案 / 建議方案 / Proposed change / 提案する変更 / 개선 방안
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: 替代方案 / Alternatives / 代替案 / 대안
+    validations:
+      required: false

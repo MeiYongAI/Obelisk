@@ -1,0 +1,799 @@
+{
+  "format": "obelisk-battle-program",
+  "program": {
+    "variables": {
+      "": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "v0",
+            "value": "between(sp, 0, 90)"
+          },
+          {
+            "scope": "let",
+            "name": "v1",
+            "value": "between(sp, 0, 50)"
+          },
+          {
+            "scope": "let",
+            "name": "v2",
+            "value": "between(sp, 0, 40)"
+          },
+          {
+            "scope": "let",
+            "name": "v3",
+            "value": "between(hp, 0, 40)"
+          },
+          {
+            "scope": "let",
+            "name": "v4",
+            "value": "between(mp, 0, 80)"
+          },
+          {
+            "scope": "let",
+            "name": "v5",
+            "value": "between(mp, 0, 40)"
+          },
+          {
+            "scope": "let",
+            "name": "v6",
+            "value": "between(mp, 0, 20)"
+          },
+          {
+            "scope": "let",
+            "name": "v7",
+            "value": "(not default(between(buff(\"Channeling\"), 0, 9999), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v8",
+            "value": "default(between(buff(\"Channeling\"), 0, 9999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v9",
+            "value": "default(between(buff(\"Heartseeker\"), (-1), 100), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v10",
+            "value": "default(between(buff(\"Regen\"), (-1), 50), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v11",
+            "value": "default(between(buff(\"Heartseeker\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v12",
+            "value": "default(between(buff(\"Regen\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v13",
+            "value": "default(between(buff(\"Regeneration\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v14",
+            "value": "between(enemies, 4, 10)"
+          },
+          {
+            "scope": "let",
+            "name": "v15",
+            "value": "((((scene(\"Arena\") or scene(\"Colosseum\")) or scene(\"Battle1000\")) or scene(\"Tower\")) or scene(\"Item\"))"
+          },
+          {
+            "scope": "let",
+            "name": "v16",
+            "value": "default(between(buff(\"Replenishment\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v17",
+            "value": "between(mp, 0, 85)"
+          },
+          {
+            "scope": "let",
+            "name": "v18",
+            "value": "default(between(buff(\"Refreshment\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v19",
+            "value": "between(near(0, 0, default((not default(between(effect(\"Weakened\"), 1, 9999), true)), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v20",
+            "value": "between(near(0, 0, default((category(\"Arena400\") or category(\"Arena500\")), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v21",
+            "value": "spread(3, 0, false, (v19 and v20))"
+          },
+          {
+            "scope": "let",
+            "name": "v22",
+            "value": "between(near(0, 0, default((not default(between(effect(\"Silenced\"), 1, 9999), true)), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v23",
+            "value": "spread(3, 0, false, (v22 and v20))"
+          },
+          {
+            "scope": "let",
+            "name": "v24",
+            "value": "between(near(0, 0, default((not default(between(effect(\"Imperiled\"), 1, 9999), true)), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v25",
+            "value": "between(near(0, 0, default((((category(\"Ultimate\") or category(\"Arena300\")) or category(\"Arena400\")) or category(\"Arena500\")), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v26",
+            "value": "spread(3, 0, false, (v24 and v25))"
+          },
+          {
+            "scope": "let",
+            "name": "lowLevel",
+            "value": "(level < 300)"
+          },
+          {
+            "scope": "let",
+            "name": "bossHP",
+            "value": "at(best(boss, targetHP), targetHP)"
+          },
+          {
+            "scope": "let",
+            "name": "highestPercent",
+            "value": "best(true, targetHP)"
+          },
+          {
+            "scope": "let",
+            "name": "highestHealth",
+            "value": "best(true, targetHealth)"
+          },
+          {
+            "scope": "let",
+            "name": "healthiest",
+            "value": "at(highestPercent, targetHP)"
+          },
+          {
+            "scope": "let",
+            "name": "priorityBoss",
+            "value": "(boss and (not category(\"Rare\")))"
+          },
+          {
+            "scope": "let",
+            "name": "worthy",
+            "value": "(targetHP >= if(priorityBoss, 10, 20))"
+          },
+          {
+            "scope": "let",
+            "name": "eligible",
+            "value": "near((-2), 2, worthy)"
+          },
+          {
+            "scope": "let",
+            "name": "bossesHit",
+            "value": "near((-2), 2, (priorityBoss and worthy))"
+          },
+          {
+            "scope": "let",
+            "name": "sturdyNormals",
+            "value": "near((-2), 2, (targetHP >= if(priorityBoss, 10, 40)))"
+          },
+          {
+            "scope": "let",
+            "name": "sturdy",
+            "value": "near((-2), 2, (targetHP >= if(priorityBoss, 40, 20)))"
+          },
+          {
+            "scope": "let",
+            "name": "sturdyBosses",
+            "value": "near((-2), 2, (priorityBoss and (targetHP >= 40)))"
+          },
+          {
+            "scope": "let",
+            "name": "unarmoredBosses",
+            "value": "near((-2), 2, ((priorityBoss and (targetHP >= 40)) and (effect(\"Penetrated Armor\") < 0)))"
+          },
+          {
+            "scope": "let",
+            "name": "canCleave",
+            "value": "((not lowLevel) or (cooldown(\"Rending Blow\") <= 1))"
+          },
+          {
+            "scope": "let",
+            "name": "common",
+            "value": "category(\"Normal\")"
+          },
+          {
+            "scope": "let",
+            "name": "pool",
+            "value": "(((not lowLevel) or (count(common) == 0)) or common)"
+          },
+          {
+            "scope": "let",
+            "name": "firstSlot",
+            "value": "best(pool, (-slot))"
+          },
+          {
+            "scope": "let",
+            "name": "secondSlot",
+            "value": "best((pool and (slot > firstSlot)), (-slot))"
+          },
+          {
+            "scope": "let",
+            "name": "preferSecond",
+            "value": "(((secondSlot == (firstSlot + 1)) and ((at(secondSlot, targetHP) - at(firstSlot, targetHP)) > 20)) and (at(secondSlot, targetHealth) > at(firstSlot, targetHealth)))"
+          }
+        ],
+        "guards": []
+      }
+    },
+    "sceneTags": [
+      "General"
+    ],
+    "blocks": [
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Gem",
+        "when": "v0",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Potion",
+        "when": "v1",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Last Elixir",
+        "when": "v2",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Elixir",
+        "when": "v2",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "灵力秘药不可用",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "v2",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Gem",
+        "when": "true",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Cure",
+        "when": "v3",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Potion",
+        "when": "v3",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Full-Cure",
+        "when": "v3",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Elixir",
+        "when": "v3",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "生命秘药不可用",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "v3",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Gem",
+        "when": "v4",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Potion",
+        "when": "v5",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Elixir",
+        "when": "v6",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "魔力秘药不可用",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "v6",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "v7",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "(v8 and v9)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "(v8 and v10)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "v11",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "v12",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Draught",
+        "when": "((v13 and v14) and v15)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Draught",
+        "when": "((v16 and v17) and v15)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Draught",
+        "when": "((v18 and v0) and v15)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Weaken",
+        "when": "(true and if((defeated <= 1), (uses(\"Weaken\") < 10), (alive <= 10)))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == v21)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Silence",
+        "when": "(true and if((defeated <= 1), (uses(\"Silence\") < 10), (alive <= 10)))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == v23)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Imperil",
+        "when": "(true and if((defeated <= 1), (uses(\"Imperil\") < 4), (alive <= 5)))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == v26)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(oc >= 25)",
+        "enabled": true,
+        "group": "",
+        "target": "name(\"Yggdrasil\")"
+      },
+      {
+        "reason": "",
+        "move": "Attack",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "true",
+        "enabled": true,
+        "group": "",
+        "target": "name(\"Yggdrasil\")"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "eligible",
+          "bossesHit"
+        ],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((lowLevel and (uses(\"Rending Blow\") == 0)) and (enemies >= 3)) and (oc >= 25))",
+        "enabled": true,
+        "group": "",
+        "target": "(eligible >= 3)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "bossesHit",
+          "eligible"
+        ],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "((lowLevel and (uses(\"Rending Blow\") > 0)) and ((((alive >= 4) and (oc >= 30)) and (healthiest > 90)) or (((alive >= 6) and (oc >= 25)) and (healthiest > 70))))",
+        "enabled": true,
+        "group": "",
+        "target": "((bossesHit > 0) or (eligible >= 3))"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "unarmoredBosses",
+          "sturdyBosses",
+          "sturdy"
+        ],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((not lowLevel) and (alive >= 3)) and (oc >= 25))",
+        "enabled": true,
+        "group": "",
+        "target": "(unarmoredBosses >= 1)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "sturdyNormals"
+        ],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((((not lowLevel) and (alive >= 3)) and (oc >= 25)) and (not stance)) and (activeBosses == 0))",
+        "enabled": true,
+        "group": "",
+        "target": "(sturdyNormals >= 3)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(((((not lowLevel) and (alive >= 3)) and (oc >= 45)) and (not stance)) and (bossHP > 30))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == highestHealth)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "bossesHit",
+          "sturdyNormals"
+        ],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((((not lowLevel) and (alive >= 3)) and (oc >= 60)) and (not stance)) and (bossHP < 30))",
+        "enabled": true,
+        "group": "",
+        "target": "((bossesHit > 0) or (sturdyNormals >= 3))"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(((((not lowLevel) and (alive >= 3)) and (oc >= 90)) and (not stance)) and (healthiest > 70))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == highestHealth)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(((round == rounds) and (not stance)) and (oc >= 25))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == highestHealth)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "bossesHit",
+          "eligible"
+        ],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((round == rounds) and (not stance)) and (oc >= 40))",
+        "enabled": true,
+        "group": "",
+        "target": "(eligible >= 1)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(((canCleave and (alive <= 2)) and (oc >= if(lowLevel, 80, if(stance, 100, 60)))) and (bossHP > 40))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == highestHealth)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "bossesHit",
+          "eligible"
+        ],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((not lowLevel) and (oc >= 100)) and (healthiest > 70))",
+        "enabled": true,
+        "group": "",
+        "target": "((bossesHit > 0) or (eligible >= 2))"
+      },
+      {
+        "reason": "",
+        "move": "Spirit",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "(((not lowLevel) and (oc >= 100)) and (not stance))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(canCleave and (oc >= 100))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == highestPercent)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "bossesHit",
+          "eligible"
+        ],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "((not lowLevel) and (oc >= 100))",
+        "enabled": true,
+        "group": "",
+        "target": "(eligible >= 1)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "bossesHit",
+          "eligible"
+        ],
+        "conditions": [],
+        "choice": "Shatter Strike",
+        "when": "(canCleave and (oc >= 100))",
+        "enabled": true,
+        "group": "",
+        "target": "(eligible >= 1)"
+      },
+      {
+        "reason": "",
+        "move": "Attack",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "((not lowLevel) and (bossHP > 10))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == highestHealth)"
+      },
+      {
+        "reason": "",
+        "move": "Attack",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "true",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == if(default(preferSecond, false), secondSlot, firstSlot))"
+      }
+    ],
+    "worldTags": [
+      "Persistent",
+      "Isekai"
+    ],
+    "name": "JPX 双手通用",
+    "buildTags": [
+      "TwoHanded"
+    ]
+  },
+  "version": 5
+}

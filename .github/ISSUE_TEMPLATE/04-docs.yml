@@ -1,0 +1,46 @@
+name: Docs · 文档和翻译 / 文件與翻譯 / ガイド・翻訳 / 문서 및 번역
+description: 文档、翻译、截图或链接 · 文件、翻譯、截圖或連結 · Docs, translations or links · 誤訳・リンク · 오역 또는 링크
+title: '[Docs] '
+labels:
+  - documentation
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        可用以下任一语言填写。公开内容请移除账号、Cookie、令牌和登录截图。
+        請勿公開帳號、Cookie、權杖或登入畫面。
+        Use any language below. Remove account details, cookies, tokens and sign-in screenshots.
+        アカウント情報、Cookie、トークン、ログイン画面は公開しないでください。
+        계정 정보, 쿠키, 토큰, 로그인 화면을 공개하지 마세요.
+  - type: dropdown
+    id: language
+    attributes:
+      label: 界面语言 / 介面語言 / UI language / 表示言語 / 표시 언어
+      options:
+        - 简体中文
+        - 繁體中文（台灣）
+        - 繁體中文（香港）
+        - English
+        - 日本語
+        - 한국어
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: 页面或链接 / 頁面或連結 / Screen or URL / 画面・リンク / 화면 또는 링크
+      placeholder: https://meiyongai.github.io/Obelisk/
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 出错的内容 / 錯誤內容 / What is incorrect? / 誤りの内容 / 잘못된 내용
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建议修改 / 建議修正 / Suggested correction / 修正案 / 수정 제안
+    validations:
+      required: false

@@ -8,6 +8,7 @@
   "chapters": [
     "시작하기",
     "전투 설정 만들기",
+    "전투 설정 모음",
     "지팡이 설정 예시",
     "AI 설정 도우미",
     "파일 형식"
@@ -112,10 +113,28 @@
     "永久区杖法通用.obelisk.json": "지팡이 기본",
     "永久区杖法进阶.obelisk.json": "지팡이 고급",
     "starter.obelisk.json": "체력이 낮을 때 물약",
-    "arena.obelisk.json": "투기장 한손"
+    "arena.obelisk.json": "투기장 한손",
+    "jpx-1h.obelisk.json": "JPX 한손 기본",
+    "jpx-1h-tower.obelisk.json": "JPX 한손 탑",
+    "jpx-2h.obelisk.json": "JPX 양손 기본",
+    "jpx-staff.obelisk.json": "JPX 지팡이 기본",
+    "isekai-2h-1.9-manual.obelisk.json": "이세계 양손 1.9 · 수동 판단",
+    "isekai-2h-1.9-auto.obelisk.json": "이세계 양손 1.9 · 자동 회복",
+    "isekai-2h-grindfest.obelisk.json": "이세계 양손 · 그라인드 페스트"
   },
   "wait": [
     "체력을 읽을 수 없습니다. 직접 확인하세요.",
     "체력이 40% 미만이고 물약을 쓸 수 없습니다. 직접 조작하세요."
-  ]
+  ],
+  "profileWait": {
+    "灵力秘药不可用": "Spirit Elixir 사용 불가",
+    "生命秘药不可用": "Health Elixir 사용 불가",
+    "魔力秘药不可用": "Mana Elixir 사용 불가",
+    "火花保护不足": "Spark 보호 부족",
+    "低血量且治疗与控场不可用": "HP가 낮고 회복과 군중 제어를 사용할 수 없음",
+    "低血量且治疗不可用": "HP가 낮고 회복할 수 없음",
+    "灵力不足": "SP 부족",
+    "无法治疗": "회복 불가",
+    "魔力不足": "MP 부족"
+  }
 }

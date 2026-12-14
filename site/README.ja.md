@@ -14,7 +14,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt
 
 ## 各言語を同期する
 
-[Android の言語](../app/src/main/res/xml/locales_config.xml)、[build.py](build.py) の `LANGUAGES`、[翻訳](locales/)を一致させます。簡体字中国語はルート、それ以外は言語タグを使います。各言語に 8 ページあり、ルートと `site/` に README があります。
+[Android の言語](../app/src/main/res/xml/locales_config.xml)、[build.py](build.py) の `LANGUAGES`、[翻訳](locales/)を一致させます。簡体字中国語はルート、それ以外は言語タグを使います。各言語に 9 ページあり、ルートと `site/` に README があります。
 
 `docs/<locale>/` の索引、ガイド 5 本、更新履歴、`SKILL.md`、`openai.yaml`、`messages.json` を更新します。行動名、項目名、プレースホルダーを保ち、更新履歴には同じ署名済み APK のリンクを使います。共通部分は[テンプレート](templates/)と[アセット](assets/)で編集します。
 
@@ -31,7 +31,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 
 ## 検証と公開
 
-ビルド時に各 Skill を展開し、同梱スクリプトで 4 つの例を確認します。Android テストはインポート、再出力、行動を検証します。別のファイルを検証する場合は実行時の `OBELISK_CONFIG_FILE` に絶対パスを指定します。
+ビルド時に各 Skill を展開し、同梱スクリプトで すべてのダウンロード用設定を確認します。Android テストはインポート、再出力、行動を検証します。別のファイルを検証する場合は実行時の `OBELISK_CONFIG_FILE` に絶対パスを指定します。
 
 ```powershell
 .\gradlew.bat testDebugUnitTest --tests "*.DocumentedProgramsTest"

@@ -81,6 +81,9 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.ui.semantics.Role
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mitahv.mobile.data.hvPlayerLevel
 import com.mitahv.mobile.data.HvScriptCaches
@@ -1256,12 +1259,13 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         val origin = world.baseUrl(site)
         BattleIcons { path -> client.fetchImage(world, origin, origin.newBuilder().encodedPath(path).build()) }
     }
-    val updates = remember(preferences) { AppUpdates(context, preferences) }
+    val activity = LocalActivity.current as ComponentActivity
+    val updates = remember(activity) { ViewModelProvider(activity)[AppUpdates::class.java] }
     LaunchedEffect(lifecycleState, updates.automatic, battleSessionActive, networkClient) {
         if (lifecycleState == Lifecycle.State.RESUMED && !battleSessionActive) updates.check(networkClient, manual = false)
     }
     val appContent: @Composable () -> Unit = {
-        if (!battleSessionActive || settingsPage == SettingsPage.About) UpdatePrompt(updates)
+        if (!battleSessionActive || settingsPage == SettingsPage.About) UpdatePrompt(updates, networkClient)
         val activeSettings = settingsPage
         val settingsList = key(activeAccountId, battleSessionActive) { rememberLazyListState() }
         val settingsContent: @Composable (SettingsPage) -> Unit = { page ->

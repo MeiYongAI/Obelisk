@@ -11,6 +11,17 @@
     <string name="update_current">已是最新版本</string>
     <string name="update_available">發現新版本 %1$s</string>
     <string name="update_view">查看版本</string>
+    <string name="update_download">下載</string>
+    <string name="update_cancel">取消下載</string>
+    <string name="update_progress">正在下載 · %1$d%%</string>
+    <string name="update_install">安裝</string>
+    <string name="update_ready">驗證完成。請在 Android 安裝畫面確認更新。</string>
+    <string name="update_permission">點按「安裝」後，請在系統設定允許 Obelisk 安裝應用程式，再返回此處。</string>
+    <string name="update_denied">尚未允許安裝，可稍後再試。</string>
+    <string name="update_download_failed">下載失敗，請檢查網絡和儲存空間後重試。</string>
+    <string name="update_mismatch">安裝檔驗證失敗，請核對版本和簽署。</string>
+    <string name="update_installer_missing">無法開啟系統安裝程式或安裝權限設定。</string>
+    <string name="update_no_apk">此版本缺少可驗證的安裝檔，請查看發佈頁面。</string>
     <string name="encounter_alert">遭遇戰提醒</string>
     <string name="encounter_alert_text">輕觸進入戰鬥</string>
     <string name="encounter_alert_blocked">請先完成當前操作，再從遭遇戰面板入場。</string>

@@ -28,13 +28,19 @@ NAV = ('', 'screenshots/', 'changelog/', 'docs/')
 DOCS = {
     'docs/': (ROOT / 'docs/快速开始.md', 'quick-start.md'),
     'docs/battle/': (ROOT / 'docs/战斗配置入门.md', 'battle.md'),
+    'docs/configs/': (ROOT / 'docs/配置库.md', 'configs.md'),
     'docs/staff/': (ROOT / 'docs/永久区杖法通用.md', 'staff.md'),
     'docs/skill/': (ROOT / 'docs/AI配置助手.md', 'ai-guide.md'),
     'docs/format/': (SKILL / 'references/format.md', 'format.md'),
 }
 SHOTS = ('battle.webp', 'spell.webp', 'rule-canvas-zh.png', 'binding.webp', 'report.webp',
          'character.webp', 'equipment.webp', 'charm.webp', 'market.webp', 'theme.webp')
+PROFILES = {ROOT / 'docs/configs' / f'{slug}.obelisk.json': f'{slug}.obelisk.json' for slug in (
+    'jpx-1h', 'jpx-1h-tower', 'jpx-2h', 'jpx-staff', 'isekai-2h-1.9-manual',
+    'isekai-2h-1.9-auto', 'isekai-2h-grindfest',
+)}
 DOWNLOADS = {
+    **PROFILES,
     SKILL: 'obelisk-battle-config.zip',
     SKILL / 'assets/starter.obelisk.json': 'starter.obelisk.json',
     SKILL / 'assets/arena.obelisk.json': 'arena.obelisk.json',
@@ -109,7 +115,7 @@ def render_article(source: Path, base: str, output: Path, routes: dict[Path, str
 
 
 def publish_downloads(downloads: Path, directory: Path, t: dict, lang: str) -> None:
-    """生成本语言的配置和离线 Skill，并用包内工具检查四份公开示例。
+    """生成本语言的配置和离线 Skill，并用包内工具检查所有下载配置。
 
     Args:
         downloads (Path): 当前语言的下载目录。
@@ -131,6 +137,10 @@ def publish_downloads(downloads: Path, directory: Path, t: dict, lang: str) -> N
         if lang != 'zh-CN' and name.endswith('.obelisk.json'):
             sample = json.loads(data)
             sample['program']['name'] = t['examples'][name]
+            if file in PROFILES:
+                for block in sample['program']['blocks']:
+                    if block['reason']:
+                        block['reason'] = t['profileWait'][block['reason']]
             if name == 'arena.obelisk.json':
                 for block, reason in zip((b for b in sample['program']['blocks'] if b['reason']), t['wait'], strict=True):
                     block['reason'] = reason

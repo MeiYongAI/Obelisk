@@ -10,13 +10,19 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
+import android.provider.Settings
+import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import okhttp3.OkHttpClient
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -28,7 +34,7 @@ import androidx.compose.ui.unit.dp
  */
 private fun Context.openProjectPage(url: String) {
     try {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
     } catch (_: ActivityNotFoundException) {
         Toast.makeText(this, R.string.about_no_browser, Toast.LENGTH_LONG).show()
     }
@@ -93,16 +99,80 @@ internal fun AboutScreen(updates: AppUpdates, check: () -> Unit, onBack: () -> U
     }
 }
 
-/** Offer a verified release link after a successful version comparison.
- * @param updates AppUpdates containing the published version. @return Unit. Callers: ObeliskApp.
+/** Present download, verification and user-confirmed installation for a newer release.
+ * @param updates AppUpdates retained by the activity. @param client OkHttpClient with the selected proxy.
+ * @return Unit. Callers: ObeliskApp, UpdateInstallTest.
  */
 @Composable
-internal fun UpdatePrompt(updates: AppUpdates) {
+internal fun UpdatePrompt(updates: AppUpdates, client: OkHttpClient) {
     val context = LocalContext.current
     val tag = updates.available ?: return
-    if (updates.prompt) AlertDialog(onDismissRequest = { updates.prompt = false },
+    if (!updates.prompt) return
+    val apk = updates.apk
+    val percent = updates.progress
+    val file = updates.verified
+    var installError by rememberSaveable(tag) { mutableStateOf<Int?>(null) }
+    val install = {
+        if (file?.isFile != true) updates.missingDownload()
+        else try {
+            context.startActivity(context.installIntent(file))
+            installError = null
+        } catch (_: ActivityNotFoundException) {
+            installError = R.string.update_installer_missing
+        } catch (_: SecurityException) {
+            installError = R.string.update_installer_missing
+        }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (context.packageManager.canRequestPackageInstalls()) install() else installError = R.string.update_denied
+    }
+    AlertDialog(
+        onDismissRequest = { if (percent == null) updates.prompt = false },
         title = { Text(stringResource(R.string.update_available, tag)) },
-        confirmButton = { TextButton({ updates.prompt = false; context.openProjectPage("$PROJECT/releases/tag/$tag") }) {
-            Text(stringResource(R.string.update_view))
-        } }, dismissButton = { TextButton({ updates.prompt = false }) { Text(stringResource(R.string.app_close)) } })
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    percent != null -> {
+                        LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                        Text(stringResource(R.string.update_progress, percent))
+                    }
+                    apk == null -> Text(stringResource(R.string.update_no_apk))
+                    file != null -> Text(stringResource(if (context.packageManager.canRequestPackageInstalls())
+                        R.string.update_ready else R.string.update_permission))
+                    else -> Text("Obelisk-${apk.version}.apk · ${Formatter.formatFileSize(context, apk.size)}")
+                }
+                val error = installError ?: updates.error
+                if (error != null) {
+                    Text(stringResource(error), color = MaterialTheme.colorScheme.error)
+                }
+                if (percent == null && apk != null) TextButton({ context.openProjectPage("$PROJECT/releases/tag/$tag") }) {
+                    Text(stringResource(R.string.update_view))
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                percent != null -> TextButton(updates::cancelDownload) { Text(stringResource(R.string.update_cancel)) }
+                apk == null -> TextButton({ context.openProjectPage("$PROJECT/releases/tag/$tag") }) {
+                    Text(stringResource(R.string.update_view))
+                }
+                file == null -> TextButton({ installError = null; updates.download(client) }) {
+                    Text(stringResource(R.string.update_download))
+                }
+                else -> TextButton({
+                    if (context.packageManager.canRequestPackageInstalls()) install()
+                    else try {
+                        permission.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri()))
+                    } catch (_: ActivityNotFoundException) {
+                        installError = R.string.update_installer_missing
+                    } catch (_: SecurityException) {
+                        installError = R.string.update_installer_missing
+                    }
+                }) { Text(stringResource(R.string.update_install)) }
+            }
+        },
+        dismissButton = {
+            if (percent == null) TextButton({ updates.prompt = false }) { Text(stringResource(R.string.app_close)) }
+        },
+    )
 }

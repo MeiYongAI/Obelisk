@@ -19,7 +19,7 @@ internal object ScenarioBlocks {
         }
     }
 
-    /** Compiles editable [source] and reports invalid input at its original line. Returns a native program. Callers: TacticTableTest.program. */
+    /** Compiles editable [source] and reports invalid input at its original line. Returns a native program. Callers: TacticTableTest.program and CatalogBattleReplayTest. */
     fun parse(source: String): BattleProgram {
         if (source.length > 64000) throw TacticInputError(1, "64000 characters maximum")
         val guards = mutableListOf<TacticExpr>()

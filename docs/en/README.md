@@ -4,6 +4,8 @@
 
 [Quick start](quick-start.md) · [Create a battle setup](battle.md) · [Staff builds](staff.md) · [AI setup assistant](ai-guide.md) · [File format](format.md)
 
+[Download JPX defaults and Isekai two-handed setups](configs.md)
+
 ## Examples
 
 Download a JSON file and open **Settings → Battle → Battle setups → Import**. Check the rules, inventory and available skills before applying it.

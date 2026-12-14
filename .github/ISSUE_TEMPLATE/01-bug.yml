@@ -1,0 +1,65 @@
+name: Bug · 故障 / 不具合 / 오류
+description: 崩溃或功能异常 · 當機或功能異常 · Crash or unexpected behavior · クラッシュ・動作異常 · 충돌 및 오작동
+title: '[Bug] '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        可用以下任一语言填写。公开内容请移除账号、Cookie、令牌和登录截图。
+        請勿公開帳號、Cookie、權杖或登入畫面。
+        Use any language below. Remove account details, cookies, tokens and sign-in screenshots.
+        アカウント情報、Cookie、トークン、ログイン画面は公開しないでください。
+        계정 정보, 쿠키, 토큰, 로그인 화면을 공개하지 마세요.
+  - type: dropdown
+    id: language
+    attributes:
+      label: 界面语言 / 介面語言 / UI language / 表示言語 / 표시 언어
+      options:
+        - 简体中文
+        - 繁體中文（台灣）
+        - 繁體中文（香港）
+        - English
+        - 日本語
+        - 한국어
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Obelisk 版本 / Version / バージョン / 버전
+      placeholder: 2026.12.15
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备与系统 / 裝置及系統 / Device & Android / 端末と OS / 기기 및 OS
+      placeholder: Pixel 8 · Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / 重現步驟 / Steps to reproduce / 再現手順 / 재현 단계
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / 預期結果 / Expected result / 期待する結果 / 예상 결과
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果 / 實際結果 / Actual result / 実際の結果 / 실제 결과
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 脱敏截图或日志 / 遮蔽個資的截圖或記錄 / Redacted screenshots or logs / 画像・ログ / 스크린샷 또는 로그
+    validations:
+      required: false

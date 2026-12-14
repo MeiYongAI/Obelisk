@@ -4,11 +4,9 @@ Obelisk is an unofficial HentaiVerse client for Android 8.0 (API 26) and later. 
 
 ## Install and update
 
-1. Open the [latest release](https://github.com/MeiYongAI/Obelisk/releases/latest). Under **Assets**, download the `.apk`. Versions use the release date, such as `2026.12.14`.
+1. Open the [latest release](https://github.com/MeiYongAI/Obelisk/releases/latest). Under **Assets**, download the `.apk`. Versions use the release date, such as `2026.12.15`.
 2. To check the download, compare its SHA-256 digest with the `.sha256` file from the same release. Open the APK on your device and follow the installation prompts.
-3. For future updates, go to **Settings → About**. Install the new release over the existing release.
-
-**Switching from a debug build?** Export the setups for each account and world outside the app directory and check that you can read them. The signing keys differ, so uninstall the debug build before installing the release. Uninstalling clears local data. Sign in again and import the appropriate setups in each world.
+3. Open **Settings → About → Check for updates**, then tap **Download**. After verification, tap **Install**. Allow installations from Obelisk if prompted and confirm the update in Android.
 
 ## Sign in and choose a world
 
@@ -34,6 +32,8 @@ Go to **Settings → Battle → Battle setups** or tap the gear in battle. You c
 
 **Auto-start the next round** loads the next round. Tap **Auto** yourself each round and complete any verification manually. If asked to refresh, check the last turn's result before continuing.
 
+[Download JPX defaults and Isekai two-handed setups](configs.md)
+
 ## Background controls
 
 By default, leaving the app pauses automatic actions. In **Settings → Battle**, you can enable either control separately and grant the corresponding permission.
@@ -50,3 +50,5 @@ Open the [repository](https://github.com/MeiYongAI/Obelisk) in Android Studio wi
 ```powershell
 .\gradlew.bat assembleDebug
 ```
+
+Debug and release builds use different signing keys and cannot be installed over each other. Uninstalling clears local data. Export each account’s battle setups for both worlds outside the app directory first.

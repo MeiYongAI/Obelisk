@@ -1,0 +1,921 @@
+{
+  "format": "obelisk-battle-program",
+  "program": {
+    "variables": {
+      "": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "v0",
+            "value": "between(mp, 0, 74.99999999999999)"
+          },
+          {
+            "scope": "let",
+            "name": "v1",
+            "value": "between(sp, 0, 60)"
+          },
+          {
+            "scope": "let",
+            "name": "v2",
+            "value": "between(level, 100, 249)"
+          },
+          {
+            "scope": "let",
+            "name": "v3",
+            "value": "between(sp, 0, 50)"
+          },
+          {
+            "scope": "let",
+            "name": "v4",
+            "value": "between(level, 250, 1000)"
+          },
+          {
+            "scope": "let",
+            "name": "v5",
+            "value": "between(sp, 0, 20)"
+          },
+          {
+            "scope": "let",
+            "name": "v6",
+            "value": "between(hp, 0, 40)"
+          },
+          {
+            "scope": "let",
+            "name": "v7",
+            "value": "between(sp, 0, 40)"
+          },
+          {
+            "scope": "let",
+            "name": "v8",
+            "value": "between(level, 100, 1000)"
+          },
+          {
+            "scope": "let",
+            "name": "v9",
+            "value": "between(mp, 0, 20)"
+          },
+          {
+            "scope": "let",
+            "name": "v10",
+            "value": "default(between(buff(\"Regeneration\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v11",
+            "value": "default(between(buff(\"Replenishment\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v12",
+            "value": "between(mp, 0, 75)"
+          },
+          {
+            "scope": "let",
+            "name": "v13",
+            "value": "default(between(buff(\"Refreshment\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v14",
+            "value": "between(sp, 0, 85)"
+          },
+          {
+            "scope": "let",
+            "name": "v15",
+            "value": "between(level, 50, 1000)"
+          },
+          {
+            "scope": "let",
+            "name": "v16",
+            "value": "(not default(between(buff(\"Channeling\"), 0, 999), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v17",
+            "value": "between(alive, 0, 3)"
+          },
+          {
+            "scope": "let",
+            "name": "v18",
+            "value": "(not default(between(buff(\"Heartseeker\"), 200, 1000), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v19",
+            "value": "between(level, 100, 199)"
+          },
+          {
+            "scope": "let",
+            "name": "v20",
+            "value": "(not default(between(buff(\"Heartseeker\"), 500, 1000), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v21",
+            "value": "between(level, 200, 299)"
+          },
+          {
+            "scope": "let",
+            "name": "v22",
+            "value": "(not default(between(buff(\"Heartseeker\"), 700, 1000), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v23",
+            "value": "between(level, 300, 1000)"
+          },
+          {
+            "scope": "let",
+            "name": "v24",
+            "value": "(not default(between(buff(\"Regen\"), 100, 1000), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v25",
+            "value": "between(level, 0, 99)"
+          },
+          {
+            "scope": "let",
+            "name": "v26",
+            "value": "(not default(between(buff(\"Regen\"), 200, 1000), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v27",
+            "value": "(not default(between(buff(\"Regen\"), 300, 1000), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v28",
+            "value": "between(level, 200, 1000)"
+          },
+          {
+            "scope": "let",
+            "name": "v29",
+            "value": "between(level, 200, 249)"
+          },
+          {
+            "scope": "let",
+            "name": "v30",
+            "value": "difficulty(\"PFUDOR\")"
+          },
+          {
+            "scope": "let",
+            "name": "v31",
+            "value": "between(hp, 0, 30)"
+          },
+          {
+            "scope": "let",
+            "name": "v32",
+            "value": "between(mp, 0, 10)"
+          },
+          {
+            "scope": "let",
+            "name": "v33",
+            "value": "between(hp, 0, 60)"
+          },
+          {
+            "scope": "let",
+            "name": "v34",
+            "value": "between(alive, 0, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v35",
+            "value": "default(between(buff(\"Channeling\"), 0, 999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v36",
+            "value": "default(between(buff(\"Heartseeker\"), (-1), 200), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v37",
+            "value": "default(between(buff(\"Heartseeker\"), (-1), 500), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v38",
+            "value": "default(between(buff(\"Heartseeker\"), (-1), 700), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v39",
+            "value": "default(between(buff(\"Regen\"), (-1), 100), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v40",
+            "value": "default(between(buff(\"Regen\"), (-1), 200), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v41",
+            "value": "between(level, 100, 299)"
+          },
+          {
+            "scope": "let",
+            "name": "v42",
+            "value": "default(between(buff(\"Regen\"), (-1), 300), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v43",
+            "value": "default(between(buff(\"Regen\"), (-1), 15), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v44",
+            "value": "between(level, 50, 144)"
+          },
+          {
+            "scope": "let",
+            "name": "v45",
+            "value": "default(between(buff(\"Regen\"), (-1), 23), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v46",
+            "value": "between(level, 145, 499)"
+          },
+          {
+            "scope": "let",
+            "name": "v47",
+            "value": "default(between(buff(\"Regen\"), (-1), 40), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v48",
+            "value": "between(level, 500, 1000)"
+          },
+          {
+            "scope": "let",
+            "name": "v49",
+            "value": "default(between(buff(\"Regen\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v50",
+            "value": "default(between(buff(\"Heartseeker\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "late",
+            "value": "(round >= 200)"
+          },
+          {
+            "scope": "let",
+            "name": "awake",
+            "value": "((effect(\"Stunned\") < 0) and (effect(\"Asleep\") < 0))"
+          },
+          {
+            "scope": "let",
+            "name": "exactLife",
+            "value": "(count((known(targetMax) and (targetMax > 0))) == alive)"
+          },
+          {
+            "scope": "let",
+            "name": "life",
+            "value": "if(exactLife, targetHealth, targetHP)"
+          },
+          {
+            "scope": "wave",
+            "name": "breaks",
+            "value": "uses(\"Rending Blow\")"
+          },
+          {
+            "scope": "wave",
+            "name": "weakens",
+            "value": "uses(\"Weaken\")"
+          },
+          {
+            "scope": "let",
+            "name": "confirmedBreak",
+            "value": "((breaks > default(prior(\"breaks\"), breaks)) and lastTimed(\"Rending Blow\"))"
+          },
+          {
+            "scope": "let",
+            "name": "confirmedWeaken",
+            "value": "((weakens > default(prior(\"weakens\"), weakens)) and lastTimed(\"Weaken\"))"
+          },
+          {
+            "scope": "wave",
+            "name": "center",
+            "value": "if(confirmedBreak, lastSlot, prior(\"center\"))"
+          },
+          {
+            "scope": "slotvar",
+            "name": "attempted",
+            "value": "(default(prior(\"attempted\"), false) or (confirmedWeaken and between(slot, max(1, (lastSlot - 1)), (max(1, (lastSlot - 1)) + 2))))"
+          },
+          {
+            "scope": "let",
+            "name": "armor",
+            "value": "(effect(\"Penetrated Armor\") >= 0)"
+          },
+          {
+            "scope": "let",
+            "name": "primed",
+            "value": "if(known(center), between(slot, max(1, (center - 2)), (max(1, (center - 2)) + 4)), armor)"
+          },
+          {
+            "scope": "let",
+            "name": "survivors",
+            "value": "count((primed and armor))"
+          },
+          {
+            "scope": "let",
+            "name": "follow",
+            "value": "((breaks > 0) and (uses(\"Shatter Strike\") == 0))"
+          },
+          {
+            "scope": "let",
+            "name": "cleanup",
+            "value": "((uses(\"Shatter Strike\") > 0) or ((breaks > 0) and (survivors == 0)))"
+          },
+          {
+            "scope": "let",
+            "name": "enough",
+            "value": "(alive >= if(late, 6, 8))"
+          },
+          {
+            "scope": "let",
+            "name": "opening",
+            "value": "((((((enough and (breaks == 0)) and (uses(\"Shatter Strike\") == 0)) and (not stance)) and (oc >= 40)) and ready(\"Rending Blow\")) and ready(\"Shatter Strike\"))"
+          },
+          {
+            "scope": "let",
+            "name": "needsWeak",
+            "value": "((effect(\"Weakened\") < 0) and (not attempted))"
+          },
+          {
+            "scope": "let",
+            "name": "hits",
+            "value": "area(5, true)"
+          },
+          {
+            "scope": "let",
+            "name": "cost",
+            "value": "if(late, coverOutside(5, 3, needsWeak), 0)"
+          },
+          {
+            "scope": "let",
+            "name": "peak",
+            "value": "areaMax(5, life)"
+          },
+          {
+            "scope": "let",
+            "name": "totalLife",
+            "value": "areaSum(5, life)"
+          },
+          {
+            "scope": "let",
+            "name": "topHits",
+            "value": "at(best(true, hits), hits)"
+          },
+          {
+            "scope": "let",
+            "name": "topCost",
+            "value": "at(best((hits == topHits), (-cost)), cost)"
+          },
+          {
+            "scope": "let",
+            "name": "bestPeak",
+            "value": "at(best(((hits == topHits) and (cost == topCost)), (-peak)), peak)"
+          },
+          {
+            "scope": "let",
+            "name": "plan",
+            "value": "best((((hits == topHits) and (cost == topCost)) and (peak == bestPeak)), (-totalLife))"
+          },
+          {
+            "scope": "let",
+            "name": "outside",
+            "value": "((not opening) or (not between(slot, max(1, (plan - 2)), (max(1, (plan - 2)) + 4))))"
+          },
+          {
+            "scope": "let",
+            "name": "rage",
+            "value": "area(3, ((awake and (effect(\"Silenced\") < 0)) and (targetSP >= 90)))"
+          },
+          {
+            "scope": "let",
+            "name": "weak",
+            "value": "area(3, (outside and needsWeak))"
+          },
+          {
+            "scope": "let",
+            "name": "followHits",
+            "value": "area(5, (primed and armor))"
+          }
+        ],
+        "guards": [
+          "scene(\"Battle1000\")"
+        ]
+      }
+    },
+    "sceneTags": [
+      "Battle1000"
+    ],
+    "blocks": [
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Gem",
+        "when": "v0",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Gem",
+        "when": "(v1 and v2)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Gem",
+        "when": "(v3 and v4)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Gem",
+        "when": "v5",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Gem",
+        "when": "v6",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Potion",
+        "when": "(v1 and v2)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Potion",
+        "when": "(v3 and v4)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Potion",
+        "when": "v5",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "灵力不足",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "(v7 and v8)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Potion",
+        "when": "v9",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Draught",
+        "when": "v10",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Draught",
+        "when": "(v11 and v12)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Draught",
+        "when": "((v13 and v14) and v15)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "(((v16 and v17) and v18) and v19)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "(((v16 and v17) and v20) and v21)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "(((v16 and v17) and v22) and v23)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "(((v16 and v17) and v24) and v25)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "(((v16 and v17) and v26) and v19)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "(((v16 and v17) and v27) and v28)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Cure",
+        "when": "v6",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Cure",
+        "when": "((v6 and v29) and v30)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Full-Cure",
+        "when": "v6",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Potion",
+        "when": "v6",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Elixir",
+        "when": "(v31 and v23)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "无法治疗",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "v31",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "魔力不足",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "v32",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Cure",
+        "when": "(v33 and v34)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "(((v35 and v36) and v19) and v17)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "(((v35 and v37) and v21) and v17)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "(((v35 and v38) and v23) and v17)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "(((v35 and v39) and v25) and v17)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "(((v35 and v40) and v41) and v17)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "(((v35 and v42) and v23) and v17)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "((v43 and v17) and v44)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "((v45 and v17) and v46)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "((v47 and v17) and v48)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "v49",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "v50",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "rage"
+        ],
+        "conditions": [],
+        "choice": "Silence",
+        "when": "true",
+        "enabled": true,
+        "group": "",
+        "target": "(rage > 0)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "weak"
+        ],
+        "conditions": [],
+        "choice": "Weaken",
+        "when": "((late and (cleanup or enough)) and ((not follow) or cleanup))",
+        "enabled": true,
+        "group": "",
+        "target": "(weak > 0)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "followHits",
+          "default((slot == center), false)"
+        ],
+        "conditions": [],
+        "choice": "Shatter Strike",
+        "when": "(((not stance) and follow) and (oc >= 20))",
+        "enabled": true,
+        "group": "",
+        "target": "(followHits > 0)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "opening",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == plan)"
+      },
+      {
+        "reason": "",
+        "move": "Attack",
+        "aim": "First",
+        "scores": [
+          "near((-3), 3, true)",
+          "(-life)",
+          "(effect(\"Stunned\") >= 0)"
+        ],
+        "conditions": [],
+        "choice": "",
+        "when": "true",
+        "enabled": true,
+        "group": "",
+        "target": "true"
+      }
+    ],
+    "worldTags": [
+      "Isekai"
+    ],
+    "name": "异世界双手 · 压榨界",
+    "buildTags": [
+      "TwoHanded"
+    ]
+  },
+  "version": 5
+}

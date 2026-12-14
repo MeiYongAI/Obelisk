@@ -10,8 +10,10 @@
   <a href="https://meiyongai.github.io/Obelisk/en/screenshots/">Screenshots</a> ·
   <a href="docs/en/quick-start.md">Quick start</a> ·
   <a href="docs/en/battle.md">Create a battle setup</a> ·
+  <a href="docs/en/configs.md">Battle setup library</a> ·
   <a href="docs/en/ai-guide.md">AI Skill</a> ·
-  <a href="docs/en/CHANGELOG.md">Changelog</a>
+  <a href="docs/en/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/MeiYongAI/Obelisk/issues/new/choose">Report an issue</a>
 </p>
 
 Obelisk is an unofficial HentaiVerse client built with Kotlin and Jetpack Compose for Android phones and tablets. Switch between Persistent and Isekai, manage your character, gear and market orders, and play manually or run your own rules for the current round.
@@ -25,7 +27,7 @@ Obelisk is an unofficial HentaiVerse client built with Kotlin and Jetpack Compos
 
 ## Get started
 
-Install the [latest APK](https://github.com/MeiYongAI/Obelisk/releases/latest) on Android 8.0 (API 26) or later. Releases use `YYYY.MM.DD`. If you have a debug build, export your setups for every account and world before uninstalling it. The release uses a different signing key.
+Install the [latest APK](https://github.com/MeiYongAI/Obelisk/releases/latest) on Android 8.0 (API 26) or later. Releases use `YYYY.MM.DD`.
 
 1. Sign in and pick a world. Open **Character**, **Bazaar** or **Battle**.
 2. Go to **Settings → Battle → Battle setups**. Create a setup or import the [starter file](https://meiyongai.github.io/Obelisk/en/downloads/starter.obelisk.json).

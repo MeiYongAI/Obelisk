@@ -2,10 +2,12 @@
 
 Version numbers use the release date `YYYY.MM.DD`. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
-## 2026.12.14 · First stable release
+## 2026.12.15 · First stable release
 
-[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.14/Obelisk-2026.12.14.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.14)
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.15/Obelisk-2026.12.15.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.15)
 
+- Download and verify updates in the app, then confirm installation in Android.
+- [Download JPX defaults and Isekai two-handed setups](configs.md)
 - Switch between Persistent and Isekai, manage attributes, abilities and equipment, and review market orders.
 - Connect conditions, logic and actions on the canvas. Reorder or disable individual rules and match setups by persona, gear set and mode.
 - Control this round from notifications or the floating panel. Review damage, turns, income and expenses after battle.

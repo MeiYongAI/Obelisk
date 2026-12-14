@@ -2,10 +2,12 @@
 
 正式版按發佈日期編號，格式為 `YYYY.MM.DD`。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
-## 2026.12.14 · 首個正式版
+## 2026.12.15 · 首個正式版
 
-[下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.14/Obelisk-2026.12.14.apk) · [發行説明與校驗文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.14)
+[下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.15/Obelisk-2026.12.15.apk) · [發行説明與校驗文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.15)
 
+- 支持在應用內下載並校驗新版本，安裝前由 Android 請求確認。
+- [下載 JPX 默認配置與異世界雙手策略](configs.md)
 - **角色和集市** 支持在永久區和異世界間切換，管理屬性、技能和裝備，查看市場訂單。
 - **戰鬥配置** 可以在節點畫布上連接條件、邏輯與動作，調整優先級，單獨停用規則，按人格、裝備套裝和場景匹配配置。
 - **戰鬥過程** 可通過通知與浮動視窗控制當前輪次。戰鬥結束後可查看傷害、回合和收支統計。

@@ -12,7 +12,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 26
         targetSdk = 35
-        val releaseDate = "2026.12.14"
+        val releaseDate = "2026.12.15"
         versionName = releaseDate
         versionCode = releaseDate.replace(".", "").toInt()
     }

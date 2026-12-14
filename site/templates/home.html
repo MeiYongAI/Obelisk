@@ -6,7 +6,7 @@
     <p class="tagline">{{ t.tagline }}</p>
     <ul>
       {% for icon in ['orbit', 'user', 'graph', 'spark'] %}
-      <li><svg aria-hidden="true"><use href="#{{ icon }}"/></svg>{% if loop.last %}<a href="docs/skill/">{{ t.features[loop.index0] }}</a>{% else %}{{ t.features[loop.index0] }}{% endif %}</li>
+      <li><svg aria-hidden="true"><use href="#{{ icon }}"/></svg>{% if loop.index == 3 %}<a href="docs/configs/">{{ t.features[loop.index0] }}</a>{% elif loop.last %}<a href="docs/skill/">{{ t.features[loop.index0] }}</a>{% else %}{{ t.features[loop.index0] }}{% endif %}</li>
       {% endfor %}
     </ul>
     <div class="actions">
@@ -47,7 +47,7 @@
 <section class="faq wrap">
   <h2>{{ t.faq }}</h2>
   {% for question, answer in t.questions %}
-  <details><summary>{{ question }}</summary><p>{{ answer }}{% if loop.first %} <a href="docs/">{{ t.chapters[0] }}</a>{% elif loop.index == 2 %} <a href="docs/battle/">{{ t.chapters[1] }}</a> · <a href="docs/skill/">AI Skill</a>{% endif %}</p></details>
+  <details><summary>{{ question }}</summary><p>{{ answer }}{% if loop.first %} <a href="docs/">{{ t.chapters[0] }}</a>{% elif loop.index == 2 %} <a href="docs/battle/">{{ t.chapters[1] }}</a> · <a href="docs/configs/">{{ t.chapters[2] }}</a> · <a href="docs/skill/">AI Skill</a>{% endif %}</p></details>
   {% endfor %}
 </section>
 {% endblock %}

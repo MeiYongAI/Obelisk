@@ -2,10 +2,12 @@
 
 버전 번호는 출시일을 `YYYY.MM.DD`로 표시합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
-## 2026.12.14 · 첫 정식 버전
+## 2026.12.15 · 첫 정식 버전
 
-[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.14/Obelisk-2026.12.14.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.14)
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.15/Obelisk-2026.12.15.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.15)
 
+- 앱에서 업데이트를 다운로드하고 검증한 후 Android에서 설치를 확인할 수 있습니다.
+- [JPX 기본 설정과 이세계 양손 설정 다운로드](configs.md)
 - 일반 세계와 이세계를 전환하고 능력치, 능력, 장비, 거래소 주문을 관리합니다.
 - 캔버스에서 조건과 논리, 행동을 연결합니다. 규칙 순서와 활성 상태를 바꾸고 페르소나, 장비 세트, 전투 유형별로 설정을 연결할 수 있습니다.
 - 알림과 플로팅 패널로 현재 라운드를 조작하고 전투 후 피해량, 턴 수, 수입과 지출을 확인합니다.

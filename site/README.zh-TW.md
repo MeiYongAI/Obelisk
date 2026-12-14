@@ -30,11 +30,11 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt
 
 ## 同步各語言
 
-[客戶端語言清單](../app/src/main/res/xml/locales_config.xml)與 `LANGUAGES`、[介面文案](locales/) 的檔名必須一致。簡體中文沿用根路徑，其他語言以 `zh-TW/`、`zh-HK/`、`en/`、`ja/`、`ko/` 開頭。每種語言生成 8 頁，語言選單指向同一頁面。
+[客戶端語言清單](../app/src/main/res/xml/locales_config.xml)與 `LANGUAGES`、[介面文案](locales/) 的檔名必須一致。簡體中文沿用根路徑，其他語言以 `zh-TW/`、`zh-HK/`、`en/`、`ja/`、`ko/` 開頭。每種語言生成 9 頁，語言選單指向同一頁面。
 
 - 各語言入口是倉庫根目錄和 `site/` 下的 `README.<语言>.md`，文件索引為 `docs/<语言>/README.md`。簡體中文保留原檔名。
-- 每個翻譯目錄包含 `quick-start.md`、`battle.md`、`staff.md`、`ai-guide.md`、`format.md` 和 `CHANGELOG.md`。所有更新日誌使用同一個正式版 APK 下載地址。
-- 更新 `SKILL.md`、`openai.yaml` 和 `messages.json` 時保持動作名、JSON 欄位及佔位符一致。建置時用各語言的說明、參考文件與提示打包，再用解壓後的指令碼逐一檢查四份範例。
+- 每個翻譯目錄包含 `quick-start.md`、`battle.md`、`configs.md`、`staff.md`、`ai-guide.md`、`format.md` 和 `CHANGELOG.md`。所有更新日誌使用同一個正式版 APK 下載地址。
+- 更新 `SKILL.md`、`openai.yaml` 和 `messages.json` 時保持動作名、JSON 欄位及佔位符一致。建置時用各語言的說明、參考文件與提示打包，再用解壓後的指令碼逐一檢查所有下載檔案。
 - 截圖放在 `docs/images/<语言>/`。每套 11 張，與簡體中文版同名。`rule-canvas-zh.png` 的檔名固定，圖片內容使用對應語言。檢查畫廊、主頁和教程的圖片是否一致。
 
 ## 更新客戶端截圖

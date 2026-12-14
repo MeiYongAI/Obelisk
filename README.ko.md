@@ -10,8 +10,10 @@
   <a href="https://meiyongai.github.io/Obelisk/ko/screenshots/">스크린샷</a> ·
   <a href="docs/ko/quick-start.md">시작하기</a> ·
   <a href="docs/ko/battle.md">전투 설정 만들기</a> ·
+  <a href="docs/ko/configs.md">전투 설정 모음</a> ·
   <a href="docs/ko/ai-guide.md">AI Skill</a> ·
-  <a href="docs/ko/CHANGELOG.md">변경 기록</a>
+  <a href="docs/ko/CHANGELOG.md">변경 기록</a> ·
+  <a href="https://github.com/MeiYongAI/Obelisk/issues/new/choose">문제 신고</a>
 </p>
 
 Obelisk는 Kotlin과 Jetpack Compose로 만든 휴대전화와 태블릿용 앱입니다. 일반 세계와 이세계를 전환하며 캐릭터, 장비, 아이템, 거래소 주문을 관리하세요. 전투에서는 직접 행동을 고르거나 만든 규칙으로 이번 라운드를 진행할 수 있습니다.
@@ -25,7 +27,7 @@ Obelisk는 Kotlin과 Jetpack Compose로 만든 휴대전화와 태블릿용 앱�
 
 ## 시작하기
 
-Android 8.0(API 26) 이상에서 [최신 APK](https://github.com/MeiYongAI/Obelisk/releases/latest)를 설치하세요. 버전은 `YYYY.MM.DD` 형식입니다. 디버그 버전과 정식 버전은 서명이 다르므로 디버그 버전을 삭제하기 전에 계정과 세계별 전투 설정을 내보내세요.
+Android 8.0(API 26) 이상에서 [최신 APK](https://github.com/MeiYongAI/Obelisk/releases/latest)를 설치하세요. 버전은 `YYYY.MM.DD` 형식입니다.
 
 1. 로그인 후 상단에서 세계를 선택하고 캐릭터, 시장, 전투 화면을 엽니다.
 2. **설정 → 전투 → 전투 설정**에서 새 설정을 만들거나 [입문 설정](https://meiyongai.github.io/Obelisk/ko/downloads/starter.obelisk.json)을 가져옵니다.

@@ -10,8 +10,10 @@
   <a href="https://meiyongai.github.io/Obelisk/screenshots/">功能截图</a> ·
   <a href="docs/快速开始.md">快速开始</a> ·
   <a href="docs/战斗配置入门.md">创建战斗配置</a> ·
+  <a href="docs/配置库.md">战斗配置库</a> ·
   <a href="docs/AI配置助手.md">AI Skill</a> ·
-  <a href="CHANGELOG.md">更新日志</a>
+  <a href="CHANGELOG.md">更新日志</a> ·
+  <a href="https://github.com/MeiYongAI/Obelisk/issues/new/choose">反馈问题</a>
 </p>
 
 Obelisk 用 Kotlin 和 Jetpack Compose 为手机和平板提供原生界面。你可以在永久区和异世界之间切换，管理角色、装备与物品，在战斗中手动选择动作，或按自己编排的规则执行当前轮次。
@@ -25,7 +27,7 @@ Obelisk 用 Kotlin 和 Jetpack Compose 为手机和平板提供原生界面。�
 
 ## 开始使用
 
-从 [GitHub Releases](https://github.com/MeiYongAI/Obelisk/releases/latest) 下载 `Obelisk-年.月.日.apk`，在 Android 8.0（API 26）或更高版本的手机或平板上打开安装包。首次从调试版迁移时，请先导出各账号和世界的战斗配置。调试版与正式版签名不同，需卸载调试版后再安装正式版。
+从 [GitHub Releases](https://github.com/MeiYongAI/Obelisk/releases/latest) 下载 `Obelisk-年.月.日.apk`，在 Android 8.0（API 26）或更高版本的手机或平板上打开安装包。
 
 1. 登录后在顶部选择世界。通过 **角色**、**集市** 和 **战斗** 进入相应页面。
 2. 打开 **设置 → 战斗 → 战斗配置**，新建配置，或导入[低血喝药示例](skills/obelisk-battle-config/assets/starter.obelisk.json)。在 GitHub 打开文件后，使用 **Download raw file** 保存原始 JSON。

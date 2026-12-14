@@ -8,6 +8,7 @@
   "chapters": [
     "はじめに",
     "戦闘設定を作成する",
+    "戦闘設定ライブラリ",
     "杖の設定例",
     "AI で戦闘設定を作る",
     "ファイル形式"
@@ -112,10 +113,28 @@
     "永久区杖法通用.obelisk.json": "杖・基本",
     "永久区杖法进阶.obelisk.json": "杖・応用",
     "starter.obelisk.json": "低体力時に回復",
-    "arena.obelisk.json": "闘技場・片手"
+    "arena.obelisk.json": "闘技場・片手",
+    "jpx-1h.obelisk.json": "JPX 片手・汎用",
+    "jpx-1h-tower.obelisk.json": "JPX 片手・塔",
+    "jpx-2h.obelisk.json": "JPX 両手・汎用",
+    "jpx-staff.obelisk.json": "JPX 杖・汎用",
+    "isekai-2h-1.9-manual.obelisk.json": "異世界両手 1.9・手動判断",
+    "isekai-2h-1.9-auto.obelisk.json": "異世界両手 1.9・自動回復",
+    "isekai-2h-grindfest.obelisk.json": "異世界両手・グラインドフェスト"
   },
   "wait": [
     "体力を読み取れません。手動で確認してください。",
     "体力が 40% 未満でポーションが使えません。手動で操作してください。"
-  ]
+  ],
+  "profileWait": {
+    "灵力秘药不可用": "Spirit Elixir を使用できません",
+    "生命秘药不可用": "Health Elixir を使用できません",
+    "魔力秘药不可用": "Mana Elixir を使用できません",
+    "火花保护不足": "Spark の保護が不足しています",
+    "低血量且治疗与控场不可用": "HP が低く、回復も敵の足止めもできません",
+    "低血量且治疗不可用": "HP が低く、回復できません",
+    "灵力不足": "SP が不足しています",
+    "无法治疗": "回復できません",
+    "魔力不足": "MP が不足しています"
+  }
 }

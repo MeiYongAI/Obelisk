@@ -8,6 +8,7 @@
   "chapters": [
     "快速開始",
     "建立戰鬥配置",
+    "戰鬥配置庫",
     "永久區杖法示例",
     "AI 配置助手",
     "配置檔案格式"
@@ -112,10 +113,28 @@
     "永久区杖法通用.obelisk.json": "永久區杖法通用",
     "永久区杖法进阶.obelisk.json": "永久區杖法進階",
     "starter.obelisk.json": "單手入門 · 低血喝藥",
-    "arena.obelisk.json": "競技場 · 單手"
+    "arena.obelisk.json": "競技場 · 單手",
+    "jpx-1h.obelisk.json": "JPX 單手通用",
+    "jpx-1h-tower.obelisk.json": "JPX 單手塔樓",
+    "jpx-2h.obelisk.json": "JPX 雙手通用",
+    "jpx-staff.obelisk.json": "JPX 杖法通用",
+    "isekai-2h-1.9-manual.obelisk.json": "異世界雙手 1.9 · 我來批准",
+    "isekai-2h-1.9-auto.obelisk.json": "異世界雙手 1.9 · 幫我批准",
+    "isekai-2h-grindfest.obelisk.json": "異世界雙手 · 壓榨界"
   },
   "wait": [
     "無法讀取生命，請手動確認。",
     "生命低於 40% 且藥水不可用，請手動處理。"
-  ]
+  ],
+  "profileWait": {
+    "灵力秘药不可用": "靈力秘藥不可用",
+    "生命秘药不可用": "生命秘藥不可用",
+    "魔力秘药不可用": "魔力秘藥不可用",
+    "火花保护不足": "火花保護不足",
+    "低血量且治疗与控场不可用": "低血量且治療與控場不可用",
+    "低血量且治疗不可用": "低血量且治療不可用",
+    "灵力不足": "靈力不足",
+    "无法治疗": "無法治療",
+    "魔力不足": "魔力不足"
+  }
 }

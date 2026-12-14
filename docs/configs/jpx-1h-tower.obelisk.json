@@ -1,0 +1,594 @@
+{
+  "format": "obelisk-battle-program",
+  "program": {
+    "variables": {
+      "": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "v0",
+            "value": "between(sp, 0, 90)"
+          },
+          {
+            "scope": "let",
+            "name": "v1",
+            "value": "between(sp, 0, 60)"
+          },
+          {
+            "scope": "let",
+            "name": "v2",
+            "value": "between(hp, 0, 40)"
+          },
+          {
+            "scope": "let",
+            "name": "v3",
+            "value": "between(mp, 0, 80)"
+          },
+          {
+            "scope": "let",
+            "name": "v4",
+            "value": "between(mp, 0, 40)"
+          },
+          {
+            "scope": "let",
+            "name": "v5",
+            "value": "between(mp, 0, 20)"
+          },
+          {
+            "scope": "let",
+            "name": "v6",
+            "value": "(not default(between(buff(\"Channeling\"), 0, 9999), true))"
+          },
+          {
+            "scope": "let",
+            "name": "v7",
+            "value": "default(between(buff(\"Channeling\"), 0, 9999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v8",
+            "value": "default(between(buff(\"Heartseeker\"), (-1), 100), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v9",
+            "value": "default(between(buff(\"Regen\"), (-1), 50), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v10",
+            "value": "between(oc, 60, 100)"
+          },
+          {
+            "scope": "let",
+            "name": "v11",
+            "value": "between(defeated, 1, 10)"
+          },
+          {
+            "scope": "let",
+            "name": "v12",
+            "value": "default(between(buff(\"Heartseeker\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v13",
+            "value": "default(between(buff(\"Regen\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v14",
+            "value": "default(between(buff(\"Regeneration\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v15",
+            "value": "between(enemies, 4, 10)"
+          },
+          {
+            "scope": "let",
+            "name": "v16",
+            "value": "default(between(buff(\"Replenishment\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v17",
+            "value": "between(mp, 0, 85)"
+          },
+          {
+            "scope": "let",
+            "name": "v18",
+            "value": "default(between(buff(\"Refreshment\"), (-1), 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "v19",
+            "value": "between(near(0, 0, default((not default(between(effect(\"Asleep\"), 1, 9999), true)), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v20",
+            "value": "between(round, 0, 9999)"
+          },
+          {
+            "scope": "let",
+            "name": "v21",
+            "value": "((not scene(\"Tower\")) or between(floor, 36, 9999))"
+          },
+          {
+            "scope": "let",
+            "name": "v22",
+            "value": "spread(3, 1, true, v19)"
+          },
+          {
+            "scope": "let",
+            "name": "v23",
+            "value": "between(near(0, 0, default(((not default(between(effect(\"Weakened\"), 1, 9999), true)) and (not default(between(effect(\"Asleep\"), 1, 9999), true))), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v24",
+            "value": "between(round, 10, 9999)"
+          },
+          {
+            "scope": "let",
+            "name": "v25",
+            "value": "((not scene(\"Tower\")) or between(floor, 40, 9999))"
+          },
+          {
+            "scope": "let",
+            "name": "v26",
+            "value": "spread(3, 0, false, v23)"
+          },
+          {
+            "scope": "let",
+            "name": "v27",
+            "value": "between(near(0, 0, default(((not default(between(effect(\"Asleep\"), 1, 9999), true)) and (not default(between(effect(\"Silenced\"), 1, 9999), true))), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v28",
+            "value": "between(round, 15, 9999)"
+          },
+          {
+            "scope": "let",
+            "name": "v29",
+            "value": "spread(3, 0, true, v27)"
+          },
+          {
+            "scope": "let",
+            "name": "v30",
+            "value": "between(near(0, 0, default((not default(between(effect(\"Imperiled\"), 1, 9999), true)), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v31",
+            "value": "spread(3, (-1), false, v30)"
+          },
+          {
+            "scope": "let",
+            "name": "v32",
+            "value": "if(true, best(true, (-slot)), best(false, 0))"
+          },
+          {
+            "scope": "let",
+            "name": "v33",
+            "value": "between(near(0, 0, default(default(between(effect(\"Bleeding Wound\"), 0, 9999), true), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v34",
+            "value": "between(near(0, 0, default(between(targetHP, 4, 22), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v35",
+            "value": "between(oc, 45, 100)"
+          },
+          {
+            "scope": "let",
+            "name": "v36",
+            "value": "((not scene(\"Tower\")) or between(floor, 95, 9999))"
+          },
+          {
+            "scope": "let",
+            "name": "v37",
+            "value": "between(near(0, 0, default(default(between(effect(\"Stunned\"), 0, 9999), true), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v38",
+            "value": "between(near(0, 0, default(between(targetHP, 5, 100), false)), 1, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "v39",
+            "value": "between(oc, 25, 100)"
+          },
+          {
+            "scope": "let",
+            "name": "v40",
+            "value": "stance"
+          },
+          {
+            "scope": "let",
+            "name": "v41",
+            "value": "((not scene(\"Tower\")) or between(floor, 60, 9999))"
+          }
+        ],
+        "guards": []
+      }
+    },
+    "sceneTags": [
+      "Tower"
+    ],
+    "blocks": [
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Gem",
+        "when": "v0",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Potion",
+        "when": "v1",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Last Elixir",
+        "when": "v1",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Elixir",
+        "when": "v1",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "灵力秘药不可用",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "v1",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Gem",
+        "when": "true",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Cure",
+        "when": "v2",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Potion",
+        "when": "v2",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Full-Cure",
+        "when": "v2",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Elixir",
+        "when": "v2",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "生命秘药不可用",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "v2",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Gem",
+        "when": "v3",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Potion",
+        "when": "v4",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Elixir",
+        "when": "v5",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "魔力秘药不可用",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "v5",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "v6",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "(v7 and v8)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "(v7 and v9)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spirit",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "((v10 and v11) and (not stance))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "v12",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Regen",
+        "when": "v13",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Health Draught",
+        "when": "(v14 and v15)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Mana Draught",
+        "when": "(v16 and v17)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Spirit Draught",
+        "when": "(v18 and v0)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Sleep",
+        "when": "((v20 and v21) and if((defeated <= 1), (uses(\"Sleep\") < 10), (alive <= 10)))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == v22)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Weaken",
+        "when": "((v24 and v25) and if((defeated <= 1), (uses(\"Weaken\") < 10), (alive <= 10)))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == v26)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Silence",
+        "when": "((v28 and v25) and if((defeated <= 1), (uses(\"Silence\") < 10), (alive <= 10)))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == v29)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Imperil",
+        "when": "((v20 and v25) and if((defeated <= 1), (uses(\"Imperil\") < 10), (alive <= 10)))",
+        "enabled": true,
+        "group": "",
+        "target": "(slot == v31)"
+      },
+      {
+        "reason": "",
+        "move": "Spirit",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "(v10 and (not stance))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Merciful Blow",
+        "when": "((v35 and v20) and v36)",
+        "enabled": true,
+        "group": "",
+        "target": "((slot == v32) and (v33 and v34))"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "Vital Strike",
+        "when": "(((v39 and v40) and v20) and v41)",
+        "enabled": true,
+        "group": "",
+        "target": "((slot == v32) and (v37 and v38))"
+      },
+      {
+        "reason": "",
+        "move": "Attack",
+        "aim": "First",
+        "scores": [],
+        "conditions": [],
+        "choice": "",
+        "when": "true",
+        "enabled": true,
+        "group": "",
+        "target": "((slot == v32) and true)"
+      }
+    ],
+    "worldTags": [
+      "Isekai"
+    ],
+    "name": "JPX 单手塔楼",
+    "buildTags": [
+      "OneHanded"
+    ]
+  },
+  "version": 5
+}

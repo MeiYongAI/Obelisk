@@ -1,0 +1,72 @@
+name: Config · 战斗配置 / 戰鬥設定 / 戦闘設定 / 전투 설정
+description: 导入、匹配或规则判断 · 匯入或規則問題 · Import, matching or decisions · 読み込み・判定 · 가져오기 및 규칙 판단
+title: '[Config] '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        可用以下任一语言填写。公开内容请移除账号、Cookie、令牌和登录截图。
+        請勿公開帳號、Cookie、權杖或登入畫面。
+        Use any language below. Remove account details, cookies, tokens and sign-in screenshots.
+        アカウント情報、Cookie、トークン、ログイン画面は公開しないでください。
+        계정 정보, 쿠키, 토큰, 로그인 화면을 공개하지 마세요.
+  - type: dropdown
+    id: language
+    attributes:
+      label: 界面语言 / 介面語言 / UI language / 表示言語 / 표시 언어
+      options:
+        - 简体中文
+        - 繁體中文（台灣）
+        - 繁體中文（香港）
+        - English
+        - 日本語
+        - 한국어
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Obelisk 版本 / Version / バージョン / 버전
+      placeholder: 2026.12.15
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: 配置名称或链接 / 設定檔名稱或連結 / Name or URL / 設定名・リンク / 설정 이름 또는 링크
+      placeholder: JPX / 1.9 / …
+    validations:
+      required: true
+  - type: input
+    id: scene
+    attributes:
+      label: 世界、流派与场景 / 世界、流派與場景 / World, build & scene / 世界・戦型・場面 / 세계, 유형 및 전투
+      placeholder: Isekai · TwoHanded · Tower
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤与回合状态 / 重現步驟與回合狀態 / Steps and turn state / 手順と状況 / 재현 단계 및 턴 상태
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / 預期結果 / Expected result / 期待する結果 / 예상 결과
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果 / 實際結果 / Actual result / 実際の結果 / 실제 결과
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 最小规则示例 / 最小規則範例 / Minimal rule example / 最小の設定例 / 최소 규칙 예시
+    validations:
+      required: false

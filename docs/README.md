@@ -4,6 +4,8 @@
 
 第一次使用时，先读[快速开始](快速开始.md)，再按[节点画布教程](战斗配置入门.md)完成一次配置。需要生成文件时，可以查看 [AI 配置助手](AI配置助手.md)和[配置文件格式](../skills/obelisk-battle-config/references/format.md)。
 
+[下载 JPX 默认配置与异世界双手策略](配置库.md)
+
 ## 示例配置
 
 在 GitHub 打开 JSON 文件后，选择 **Download raw file**，再从 **设置 → 战斗 → 战斗配置 → 导入** 打开下载的文件。

@@ -14,7 +14,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt
 
 ## 번역 동기화
 
-[Android 언어](../app/src/main/res/xml/locales_config.xml)와 [build.py](build.py)의 `LANGUAGES`, [번역 목록](locales/)을 일치시킵니다. 중국어 간체는 루트를 사용하고 나머지는 언어 태그를 씁니다. 언어별로 8개 페이지가 있으며 루트와 `site/`에 README가 있습니다.
+[Android 언어](../app/src/main/res/xml/locales_config.xml)와 [build.py](build.py)의 `LANGUAGES`, [번역 목록](locales/)을 일치시킵니다. 중국어 간체는 루트를 사용하고 나머지는 언어 태그를 씁니다. 언어별로 9개 페이지가 있으며 루트와 `site/`에 README가 있습니다.
 
 `docs/<locale>/`의 색인, 가이드 5개, 변경 기록, `SKILL.md`, `openai.yaml`, `messages.json`을 갱신합니다. 행동 이름과 필드, 자리표시자를 유지하고 변경 기록에는 같은 서명된 APK 링크를 넣습니다. 공통 화면은 [템플릿](templates/)과 [리소스](assets/)에서 수정합니다.
 
@@ -31,7 +31,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 
 ## 검사 및 배포
 
-빌드할 때 각 Skill의 압축을 풀고 포함된 스크립트로 예시 4개를 확인합니다. Android 테스트로 가져오기, 다시 내보내기 및 행동 결정을 검사합니다. 다른 파일을 검사하려면 실행 시 `OBELISK_CONFIG_FILE`에 절대 경로를 지정하세요.
+빌드할 때 각 Skill의 압축을 풀고 포함된 스크립트로 모든 다운로드 설정을 확인합니다. Android 테스트로 가져오기, 다시 내보내기 및 행동 결정을 검사합니다. 다른 파일을 검사하려면 실행 시 `OBELISK_CONFIG_FILE`에 절대 경로를 지정하세요.
 
 ```powershell
 .\gradlew.bat testDebugUnitTest --tests "*.DocumentedProgramsTest"

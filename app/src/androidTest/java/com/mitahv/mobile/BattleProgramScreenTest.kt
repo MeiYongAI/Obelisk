@@ -88,7 +88,7 @@ class BattleProgramScreenTest {
                                 MaterialTheme {
                                     val page = androidx.compose.runtime.remember { mutableStateOf(SettingsPage.Home) }
                                     AppSettingsScreen(
-                                        updates = androidx.compose.runtime.remember { AppUpdates(activity, preferences) }, checkUpdates = {},
+                                        updates = androidx.compose.runtime.remember { AppUpdates(activity.application) }, checkUpdates = {},
                                         page = page.value, onPageChanged = { page.value = it },
                                         settingsList = androidx.compose.foundation.lazy.rememberLazyListState(),
                                         showBack = true, configLibrary = library,

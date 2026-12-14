@@ -14,7 +14,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt
 
 ## Keep translations in sync
 
-Match [Android locales](../app/src/main/res/xml/locales_config.xml), `LANGUAGES` in [build.py](build.py) and the [catalogs](locales/). Simplified Chinese uses the root. Other languages use their locale tags. Each language has eight pages and a README at the repository root and in `site/`.
+Match [Android locales](../app/src/main/res/xml/locales_config.xml), `LANGUAGES` in [build.py](build.py) and the [catalogs](locales/). Simplified Chinese uses the root. Other languages use their locale tags. Each language has nine pages and a README at the repository root and in `site/`.
 
 Update `docs/<locale>/` with the index, five guides, changelog, `SKILL.md`, `openai.yaml` and `messages.json`. Keep action names, fields and placeholders unchanged. Each changelog must link to the same signed APK. Edit [templates](templates/) and [assets](assets/) for shared navigation and layouts.
 
@@ -31,7 +31,7 @@ Review the 11 images in `build/docs…/images/` before copying them to `docs/ima
 
 ## Verify and publish
 
-The build extracts each Skill ZIP and checks all four examples with its own script. Use the Android tests to verify parsing, round trips and decisions. To test an additional file, set `OBELISK_CONFIG_FILE` to its absolute path for this run.
+The build extracts each Skill ZIP and checks all downloadable setups with its own script. Use the Android tests to verify parsing, round trips and decisions. To test an additional file, set `OBELISK_CONFIG_FILE` to its absolute path for this run.
 
 ```powershell
 .\gradlew.bat testDebugUnitTest --tests "*.DocumentedProgramsTest"

@@ -1,6 +1,7 @@
 package com.mitahv.mobile.data
 
 import com.mitahv.mobile.model.*
+import java.io.File
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.zip.GZIPInputStream
@@ -65,7 +66,7 @@ class CatalogBattleReplayTest {
     }
 
     /** Appends [additional] attack blocks to [prefix], preserving both sets of named observations.
-     * Returns the complete editable program. Callers: replay and grindfestComboAndDebuffCoverageMatchAcrossTurns.
+     * Returns the complete editable program. Callers: replay, publishedProfilesMatchReplays and grindfestComboAndDebuffCoverageMatchAcrossTurns.
      */
     private fun appendActions(prefix: BattleProgram, additional: BattleProgram): BattleProgram {
         val before = prefix.variables.getValue("")
@@ -148,4 +149,52 @@ class CatalogBattleReplayTest {
 
     /** Checks complete ordered support and attack lists from the indexed catalog and local modes. No inputs. Returns Unit. Callers: JUnit. */
     @Test fun wholeDeclarativeConfigurationsMatchReference() = replay("samples")
+
+    /** Compare downloadable files to the programs used by the JPX reference replays.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun publishedProfilesMatchReplays() {
+        val factory = fixture.getJSONArray("factorySamples")
+        val modes = mapOf("OneHanded_General" to "jpx-1h", "OneHanded_Tower" to "jpx-1h-tower",
+            "TwoHanded_General" to "jpx-2h", "Staff_General" to "jpx-staff")
+        assertEquals(modes.size, factory.length())
+        for (i in 0 until factory.length()) {
+            val sample = factory.getJSONObject(i)
+            val mode = sample.getJSONArray("labels").getString(0)
+            val prefix = readProgram(sample.getJSONObject("program"))
+            val complete = if (sample.has("extraBlocks")) {
+                val source = requireNotNull(javaClass.getResource("/battle-tactics/" + sample.getString("extraBlocks")))
+                appendActions(prefix, ScenarioBlocks.parse(source.readText()))
+            } else prefix
+            val scene = BattleScene.valueOf(mode.substringAfter('_'))
+            verifyProfile(modes.getValue(mode), complete.copy(buildTags = setOf(mode.substringBefore('_')),
+                worldTags = if (scene == BattleScene.Tower) setOf(HvWorld.Isekai) else HvWorld.entries.toSet(),
+                sceneTags = setOf(scene)))
+        }
+        val grind = ScenarioBlocks.parse(requireNotNull(javaClass.getResource("/battle-tactics/grindfest.rules")).readText())
+        verifyProfile("isekai-2h-grindfest", appendActions(readProgram(fixture.getJSONObject("grindSupport")), grind)
+            .copy(buildTags = setOf("TwoHanded"), worldTags = setOf(HvWorld.Isekai), sceneTags = setOf(BattleScene.Battle1000)))
+        val source = requireNotNull(javaClass.getResource("/battle-tactics/two_handed.rules")).readText()
+        for (mode in listOf("auto", "manual")) {
+            val rules = source.replace("autoRecovery = false", "autoRecovery = " + (mode == "auto"))
+            verifyProfile("isekai-2h-1.9-$mode", ScenarioBlocks.parse(rules).copy(buildTags = setOf("TwoHanded"),
+                worldTags = setOf(HvWorld.Isekai), sceneTags = setOf(BattleScene.Tower, BattleScene.Item)))
+        }
+    }
+
+    /** Check tags, rule order and expressions independently of translated names and messages.
+     * @param slug String download basename. @param expected BattleProgram from a replay fixture.
+     * @return Unit. Callers: publishedProfilesMatchReplays.
+     */
+    private fun verifyProfile(slug: String, expected: BattleProgram) {
+        val file = File("../docs/configs/$slug.obelisk.json")
+        val actual = file.inputStream().use(BattleProgramFile::decode)
+        assertTrue(slug, actual.canApply)
+        assertEquals(expected.blocks.size, actual.blocks.size)
+        val blocks = expected.blocks.zip(actual.blocks) { block, downloaded ->
+            assertEquals(block.fields.reason.isBlank(), downloaded.fields.reason.isBlank())
+            block.copy(fields = block.fields.copy(reason = downloaded.fields.reason))
+        }
+        assertTrue(slug, actual.sameContent(expected.copy(name = actual.name, blocks = blocks)))
+    }
 }

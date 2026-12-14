@@ -1,0 +1,1752 @@
+{
+  "format": "obelisk-battle-program",
+  "program": {
+    "variables": {
+      "": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "autoRecovery",
+            "value": "true"
+          },
+          {
+            "scope": "let",
+            "name": "tier",
+            "value": "0"
+          },
+          {
+            "scope": "let",
+            "name": "defendMode",
+            "value": "0"
+          },
+          {
+            "scope": "let",
+            "name": "drainMode",
+            "value": "0"
+          },
+          {
+            "scope": "let",
+            "name": "heartseeker",
+            "value": "true"
+          },
+          {
+            "scope": "let",
+            "name": "imperil",
+            "value": "false"
+          },
+          {
+            "scope": "let",
+            "name": "scrollFirst",
+            "value": "true"
+          },
+          {
+            "scope": "let",
+            "name": "spiritTankPercent",
+            "value": "(-1)"
+          },
+          {
+            "scope": "let",
+            "name": "healLine",
+            "value": "40"
+          },
+          {
+            "scope": "let",
+            "name": "stopLine",
+            "value": "30"
+          },
+          {
+            "scope": "let",
+            "name": "actualGap",
+            "value": "(monsterLevel - level)"
+          },
+          {
+            "scope": "let",
+            "name": "gap",
+            "value": "if((tier == 0), default(actualGap, 101), if((tier == 3), 101, ((tier - 1) * 50)))"
+          },
+          {
+            "scope": "let",
+            "name": "actualTier",
+            "value": "((((1 + (actualGap >= 50)) + (actualGap >= 100)) + (actualGap >= 150)) + (actualGap >= 200))"
+          },
+          {
+            "scope": "let",
+            "name": "fixedGap",
+            "value": "max(50, min(350, (actualGap + if((tier == 0), 0, (50 * (tier - actualTier))))))"
+          },
+          {
+            "scope": "let",
+            "name": "weight",
+            "value": "if((fixedGap <= 175), ((fixedGap - 50) / 125), ((fixedGap - 175) / 175))"
+          },
+          {
+            "scope": "let",
+            "name": "singleLine",
+            "value": "if((fixedGap <= 175), (95 - (20 * weight)), (75 - (55 * weight)))"
+          },
+          {
+            "scope": "let",
+            "name": "doubleLine",
+            "value": "if((fixedGap <= 175), (70 - (15 * weight)), (55 - (35 * weight)))"
+          },
+          {
+            "scope": "let",
+            "name": "tripleLine",
+            "value": "if((fixedGap <= 175), (50 - (15 * weight)), (35 - (15 * weight)))"
+          },
+          {
+            "scope": "let",
+            "name": "defense",
+            "value": "((defendMode == 1) or ((defendMode == 0) and (gap >= 100)))"
+          },
+          {
+            "scope": "let",
+            "name": "siphon",
+            "value": "((drainMode == 1) or ((drainMode == 0) and (gap >= 100)))"
+          },
+          {
+            "scope": "let",
+            "name": "stunned",
+            "value": "(effect(\"Stunned\") >= 0)"
+          },
+          {
+            "scope": "let",
+            "name": "asleep",
+            "value": "(effect(\"Asleep\") >= 0)"
+          },
+          {
+            "scope": "let",
+            "name": "free",
+            "value": "((not stunned) and (not asleep))"
+          },
+          {
+            "scope": "let",
+            "name": "armor",
+            "value": "(effect(\"Penetrated Armor\") >= 0)"
+          },
+          {
+            "scope": "let",
+            "name": "waking",
+            "value": "(asleep and (not stunned))"
+          },
+          {
+            "scope": "let",
+            "name": "exposed",
+            "value": "((free or (asleep and (effect(\"Asleep\") <= 1))) or (stunned and (effect(\"Stunned\") <= 1)))"
+          },
+          {
+            "scope": "let",
+            "name": "awake",
+            "value": "count(free)"
+          },
+          {
+            "scope": "let",
+            "name": "wakeHits",
+            "value": "near((-3), 3, waking)"
+          },
+          {
+            "scope": "let",
+            "name": "valueHP",
+            "value": "default(targetHealth, targetHP)"
+          },
+          {
+            "scope": "let",
+            "name": "low",
+            "value": "(gap < 50)"
+          },
+          {
+            "scope": "let",
+            "name": "hard",
+            "value": "(gap >= 101)"
+          },
+          {
+            "scope": "let",
+            "name": "pressure",
+            "value": "(gap >= 200)"
+          },
+          {
+            "scope": "let",
+            "name": "pair",
+            "value": "(((ready(\"Rending Blow\") and ready(\"Shatter Strike\")) and (oc >= 40)) and (not stance))"
+          },
+          {
+            "scope": "let",
+            "name": "protectedHits",
+            "value": "area(5, (armor and (not stunned)))"
+          },
+          {
+            "scope": "let",
+            "name": "hasHaste",
+            "value": "(buff(\"Hastened\") >= 0)"
+          },
+          {
+            "scope": "let",
+            "name": "spark",
+            "value": "(buff(\"Spark of Life\") >= 0)"
+          },
+          {
+            "scope": "let",
+            "name": "scrollSpark",
+            "value": "(spark and icon(\"sparklife_scroll\"))"
+          },
+          {
+            "scope": "let",
+            "name": "cloak",
+            "value": "(buff(\"Cloak of the Fallen\") >= 0)"
+          },
+          {
+            "scope": "let",
+            "name": "tank",
+            "value": "if((spiritTankPercent >= 0), spiritTankPercent, if((level >= 300), 70, if((level >= 250), 60, 50)))"
+          },
+          {
+            "scope": "let",
+            "name": "baseSP",
+            "value": "ceil((max(maxSpirit, ((spirit + 1) / ((sp / 100) - 0.006))) / (1 + (tank / 100))))"
+          },
+          {
+            "scope": "let",
+            "name": "useBudget",
+            "value": "((known(baseSP) and (sp >= 10)) and (spirit > 0))"
+          },
+          {
+            "scope": "let",
+            "name": "normalCost",
+            "value": "ceil((baseSP * 0.5))"
+          },
+          {
+            "scope": "let",
+            "name": "normalSP",
+            "value": "if(useBudget, (spirit >= normalCost), (sp >= 50))"
+          },
+          {
+            "scope": "let",
+            "name": "scrollSP",
+            "value": "if(useBudget, (spirit > ceil((baseSP * 0.25))), (sp > 25))"
+          },
+          {
+            "scope": "let",
+            "name": "ample",
+            "value": "if(useBudget, (spirit >= (2 * normalCost)), (sp >= 100))"
+          },
+          {
+            "scope": "fight",
+            "name": "sawSpark",
+            "value": "(spark or default(prior(\"sawSpark\"), false))"
+          },
+          {
+            "scope": "fight",
+            "name": "hadCloak",
+            "value": "cloak"
+          },
+          {
+            "scope": "let",
+            "name": "nextSpark",
+            "value": "((((not spark) and (sawSpark or cloak)) and (mp > 25)) and normalSP)"
+          },
+          {
+            "scope": "let",
+            "name": "ordinary",
+            "value": "(normalSP and ((spark and (not scrollSpark)) or ((sawSpark or cloak) and (mp > 25))))"
+          },
+          {
+            "scope": "let",
+            "name": "spiritReady",
+            "value": "if(scrollSpark, scrollSP, normalSP)"
+          },
+          {
+            "scope": "let",
+            "name": "protected",
+            "value": "((spark and spiritReady) or nextSpark)"
+          },
+          {
+            "scope": "let",
+            "name": "lost",
+            "value": "(((not spark) and ((sawSpark or cloak) or ((level >= 100) and (hp <= healLine)))) or ((cloak and (not default(prior(\"hadCloak\"), false))) and (hp <= healLine)))"
+          },
+          {
+            "scope": "fight",
+            "name": "recovering",
+            "value": "((lost or default(prior(\"recovering\"), false)) and ((hp <= healLine) or (not protected)))"
+          },
+          {
+            "scope": "let",
+            "name": "blocked",
+            "value": "((((level >= 100) or sawSpark) or cloak) and ((not spiritReady) or (recovering and (not protected))))"
+          },
+          {
+            "scope": "let",
+            "name": "renew",
+            "value": "((scrollSpark and (left > 0)) and (buff(\"Spark of Life\") <= 3))"
+          },
+          {
+            "scope": "let",
+            "name": "elixir",
+            "value": "((((hp <= healLine) and cloak) or ((hp <= stopLine) and (level >= 300))) or (((autoRecovery and blocked) and (hp <= healLine)) and (recovering or (hp <= stopLine))))"
+          },
+          {
+            "scope": "let",
+            "name": "needScroll",
+            "value": "(scrollSP and ((renew and ((not ample) or (not ordinary))) or ((not scrollSpark) and ((blocked and (autoRecovery or elixir)) or (elixir and ((not protected) or ((uses(\"Cloak of the Fallen\") > 0) and (not ample))))))))"
+          },
+          {
+            "scope": "let",
+            "name": "emergency",
+            "value": "(blocked and (autoRecovery or elixir))"
+          },
+          {
+            "scope": "let",
+            "name": "canSleep",
+            "value": "(((level >= 200) and (mp >= 20)) and ((gap >= 100) or (alive > 5)))"
+          },
+          {
+            "scope": "let",
+            "name": "minHits",
+            "value": "if((gap < 100), 2, 1)"
+          },
+          {
+            "scope": "let",
+            "name": "maintainHeart",
+            "value": "((((level >= 100) and heartseeker) and (alive <= 3)) and ((buff(\"Heartseeker\") < 0) or ((buff(\"Channeling\") >= 0) and (buff(\"Heartseeker\") <= if((level < 200), 200, if((level < 300), 500, 700))))))"
+          },
+          {
+            "scope": "let",
+            "name": "maintainRegen",
+            "value": "(((alive <= 3) and (((buff(\"Channeling\") >= 0) and (buff(\"Regen\") <= if((level < 100), 100, if((level < 300), 200, 300)))) or ((level >= 50) and (buff(\"Regen\") <= if((level < 145), 15, if((level < 500), 23, 40)))))) or ((buff(\"Regen\") <= 0) and (((alive <= 3) or (hp <= 65)) or (uses(\"Attack\") >= 1))))"
+          },
+          {
+            "scope": "let",
+            "name": "stamp",
+            "value": "(((stance + (2 * (buff(\"Heartseeker\") >= 0))) + (4 * (effect(\"Imperiled\") >= 0))) + (8 * layers(\"Penetrated Armor\")))"
+          },
+          {
+            "scope": "slotvar",
+            "name": "armorStamp",
+            "value": "stamp"
+          },
+          {
+            "scope": "slotvar",
+            "name": "previousHP",
+            "value": "targetHP"
+          },
+          {
+            "scope": "slotvar",
+            "name": "loss",
+            "value": "if((((recent(\"Attack\") == 1) and (prior(\"armorStamp\") == stamp)) and (prior(\"previousHP\") > targetHP)), (prior(\"previousHP\") - targetHP), (0 / 0))"
+          },
+          {
+            "scope": "slotvar",
+            "name": "hits",
+            "value": "(default(prior(\"hits\"), 0) + known(loss))"
+          },
+          {
+            "scope": "let",
+            "name": "adaptive",
+            "value": "if(((pressure and (oc < 40)) and (hits >= 4)), min(100, (14 * default(percentile(\"loss\", 6, 75), 0))), 0)"
+          },
+          {
+            "scope": "let",
+            "name": "enough",
+            "value": "(((count((targetHP > max(singleLine, adaptive))) >= 1) or (count((targetHP > max(doubleLine, adaptive))) >= 2)) or (count((targetHP > max(tripleLine, adaptive))) >= 3))"
+          },
+          {
+            "scope": "wave",
+            "name": "tail",
+            "value": "(default(prior(\"tail\"), false) or (((((not low) and (left > 0)) and (alive <= if(pressure, 2, 3))) and (not enough)) and (not lastTimed(\"Rending Blow\"))))"
+          },
+          {
+            "scope": "wave",
+            "name": "tailStart",
+            "value": "if(tail, default(prior(\"tailStart\"), timed), (0 / 0))"
+          },
+          {
+            "scope": "let",
+            "name": "prepare",
+            "value": "(((((defense and (left > 0)) and (alive == 1)) and hasHaste) and (not stance)) and ready(\"Great Cleave\"))"
+          },
+          {
+            "scope": "let",
+            "name": "refMax",
+            "value": "max(max(max(timer(\"Hastened\"), timer(\"Protection\")), max(timer(\"Spirit Shield\"), timer(\"Shadow Veil\"))), max(max(timer(\"Spark of Life\"), timer(\"Absorbing Ward\")), max(timer(\"Heartseeker\"), max(timer(\"Regen\"), timer(\"Arcane Focus\")))))"
+          },
+          {
+            "scope": "wave",
+            "name": "reference",
+            "value": "if((timer(\"Hastened\") == refMax), 1, if((timer(\"Protection\") == refMax), 2, if((timer(\"Spirit Shield\") == refMax), 3, if((timer(\"Shadow Veil\") == refMax), 4, if((timer(\"Spark of Life\") == refMax), 5, if((timer(\"Absorbing Ward\") == refMax), 6, if((timer(\"Heartseeker\") == refMax), 7, if((timer(\"Regen\") == refMax), 8, 9))))))))"
+          },
+          {
+            "scope": "wave",
+            "name": "referenceTurns",
+            "value": "refMax"
+          },
+          {
+            "scope": "let",
+            "name": "oldRef",
+            "value": "prior(\"reference\")"
+          },
+          {
+            "scope": "let",
+            "name": "nowRef",
+            "value": "if((oldRef == 1), timer(\"Hastened\"), if((oldRef == 2), timer(\"Protection\"), if((oldRef == 3), timer(\"Spirit Shield\"), if((oldRef == 4), timer(\"Shadow Veil\"), if((oldRef == 5), timer(\"Spark of Life\"), if((oldRef == 6), timer(\"Absorbing Ward\"), if((oldRef == 7), timer(\"Heartseeker\"), if((oldRef == 8), timer(\"Regen\"), timer(\"Arcane Focus\")))))))))"
+          },
+          {
+            "scope": "wave",
+            "name": "probeTick",
+            "value": "(lastTimed(\"Scan\") and if((recent(\"Scan\") == 1), ((nowRef >= 0) and ((prior(\"referenceTurns\") - nowRef) == 1)), prior(\"probeTick\")))"
+          },
+          {
+            "scope": "let",
+            "name": "finishing",
+            "value": "(targetHP <= if((hits > 0), (10 * default(percentile(\"loss\", 7, 25), (singleLine / 30))), (singleLine / 3)))"
+          },
+          {
+            "scope": "let",
+            "name": "needsGuard",
+            "value": "((exposed or tail) or (waking and pressure))"
+          },
+          {
+            "scope": "let",
+            "name": "weakenHits",
+            "value": "area(3, (needsGuard and (effect(\"Weakened\") <= 1)))"
+          },
+          {
+            "scope": "let",
+            "name": "silenceHits",
+            "value": "area(3, (needsGuard and (effect(\"Silenced\") <= 1)))"
+          },
+          {
+            "scope": "let",
+            "name": "slowHits",
+            "value": "area(3, (needsGuard and (effect(\"Slowed\") <= 1)))"
+          },
+          {
+            "scope": "let",
+            "name": "blindHits",
+            "value": "area(3, (needsGuard and (effect(\"Blinded\") <= 1)))"
+          },
+          {
+            "scope": "let",
+            "name": "idle",
+            "value": "(((uses(\"Attack\") == 0) and (uses(\"Rending Blow\") == 0)) and (uses(\"Shatter Strike\") == 0))"
+          },
+          {
+            "scope": "wave",
+            "name": "pendingCenter",
+            "value": "if((recent(\"Rending Blow\") == 1), lastSlot, if(((recent(\"Shatter Strike\") == 1) or (recent(\"Attack\") == 1)), 0, default(prior(\"pendingCenter\"), 0)))"
+          },
+          {
+            "scope": "let",
+            "name": "follow",
+            "value": "(((pendingCenter > 0) and (oc >= 20)) and (not stance))"
+          },
+          {
+            "scope": "wave",
+            "name": "groupCenter",
+            "value": "if((recent(\"Shatter Strike\") == 1), lastSlot, default(prior(\"groupCenter\"), 0))"
+          },
+          {
+            "scope": "let",
+            "name": "inGroup",
+            "value": "((((groupCenter > 0) and armor) and (slot >= max(1, (groupCenter - 2)))) and (slot < (max(1, (groupCenter - 2)) + 5)))"
+          },
+          {
+            "scope": "let",
+            "name": "desired",
+            "value": "((((pendingCenter > 0) and armor) and (slot >= max(1, (pendingCenter - 2)))) and (slot < (max(1, (pendingCenter - 2)) + 5)))"
+          },
+          {
+            "scope": "let",
+            "name": "due",
+            "value": "area(5, (armor and (effect(\"Stunned\") < 0)))"
+          },
+          {
+            "scope": "let",
+            "name": "lasting",
+            "value": "((((asleep and (effect(\"Asleep\") > 2)) and (effect(\"Bleeding Wound\") < 0)) and (effect(\"Burning Soul\") < 0)) and (effect(\"Spreading Poison\") < 0))"
+          },
+          {
+            "scope": "let",
+            "name": "unprotected",
+            "value": "((not lasting) and ((((effect(\"Weakened\") <= 2) or (effect(\"Silenced\") <= 2)) or (effect(\"Slowed\") <= 2)) or ((level >= 275) and (effect(\"Blinded\") <= 2))))"
+          },
+          {
+            "scope": "let",
+            "name": "abandoned",
+            "value": "(count((inGroup and unprotected)) - area(5, (inGroup and unprotected)))"
+          },
+          {
+            "scope": "let",
+            "name": "projected",
+            "value": "((alive - count(lasting)) - area(5, (not lasting)))"
+          },
+          {
+            "scope": "let",
+            "name": "handoff",
+            "value": "((((((not tail) and pressure) and (uses(\"Shatter Strike\") > 0)) and (oc >= 40)) and (not stance)) and (cooldown(\"Shatter Strike\") <= 1))"
+          },
+          {
+            "scope": "let",
+            "name": "sleepHits",
+            "value": "area(3, (((free and (effect(\"Bleeding Wound\") < 0)) and (effect(\"Burning Soul\") < 0)) and (effect(\"Spreading Poison\") < 0)))"
+          },
+          {
+            "scope": "let",
+            "name": "protectedWake",
+            "value": "near((-3), 3, (waking and (((((gap >= 50) and (effect(\"Weakened\") <= 1)) or ((gap >= 100) and (effect(\"Silenced\") <= 1))) or ((gap >= 150) and (effect(\"Slowed\") <= 1))) or (pressure and (effect(\"Blinded\") <= 1)))))"
+          },
+          {
+            "scope": "let",
+            "name": "safe",
+            "value": "((((not pressure) or ((awake + wakeHits) <= 2)) or (wakeHits == 0)) and ((low or (protectedWake == 0)) or (level < 250)))"
+          },
+          {
+            "scope": "let",
+            "name": "manaCycle",
+            "value": "((siphon and (mp < 90)) and (oc >= if(tail, 40, 20)))"
+          },
+          {
+            "scope": "let",
+            "name": "holyTargets",
+            "value": "((targetHP > 40) and (effect(\"Ether Theft\") < 0))"
+          },
+          {
+            "scope": "slotvar",
+            "name": "drained",
+            "value": "if(((recent(\"Drain\") == 1) and (lastSlot == slot)), uses(\"Shatter Strike\"), prior(\"drained\"))"
+          },
+          {
+            "scope": "slotvar",
+            "name": "resistedImp",
+            "value": "((((recent(\"Imperil\") == 1) and (lastSlot == slot)) and (effect(\"Imperiled\") < 0)) or default(prior(\"resistedImp\"), false))"
+          },
+          {
+            "scope": "let",
+            "name": "theft",
+            "value": "((alive <= 5) and (effect(\"Ether Theft\") >= 0))"
+          },
+          {
+            "scope": "let",
+            "name": "meleeHP",
+            "value": "if(((pressure and tail) or ((not pressure) and (alive < 5))), (-valueHP), 0)"
+          },
+          {
+            "scope": "let",
+            "name": "needHeal",
+            "value": "(hp <= healLine)"
+          },
+          {
+            "scope": "let",
+            "name": "controlFirst",
+            "value": "((needHeal and protected) and ((awake > 2) or (follow and (not low))))"
+          },
+          {
+            "scope": "let",
+            "name": "reserveSleep",
+            "value": "(((not tail) and canSleep) and (((gap >= 150) or (alive >= 7)) or (uses(\"Shatter Strike\") > 0)))"
+          },
+          {
+            "scope": "let",
+            "name": "renewStun",
+            "value": "(((((not tail) and (not low)) and (oc >= 20)) and (not stance)) and (uses(\"Shatter Strike\") > 0))"
+          },
+          {
+            "scope": "let",
+            "name": "canGuard",
+            "value": "(((mp >= 20) and (level >= 250)) and (not low))"
+          },
+          {
+            "scope": "let",
+            "name": "holdShots",
+            "value": "(((((((alive == 1) and pressure) and tail) and (not defense)) and ((timed - tailStart) > 5)) and (oc >= 100)) and (not stance))"
+          }
+        ],
+        "guards": [
+          "(world(\"Isekai\") and (scene(\"Tower\") or scene(\"Item\")))"
+        ]
+      }
+    },
+    "sceneTags": [
+      "Item",
+      "Tower"
+    ],
+    "blocks": [
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mana Gem",
+        "when": "(mp <= 70)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Spirit Gem",
+        "when": "(sp <= 60)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mana Potion",
+        "when": "(mp <= 20)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Health Draught",
+        "when": "(between(buff(\"Regeneration\"), (-1), 0) and between(alive, 8, 10))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Health Draught",
+        "when": "(between(buff(\"Regeneration\"), (-1), 0) and between(monsterLevel, 1, 600))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mana Draught",
+        "when": "((between(buff(\"Replenishment\"), (-1), 0) and (mp < 70)) and between(alive, 8, 10))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mana Draught",
+        "when": "(between(buff(\"Replenishment\"), (-1), 0) and (mp < 50))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Spirit Draught",
+        "when": "((between(buff(\"Refreshment\"), (-1), 0) and (sp <= 85)) and between(level, 50, 1000))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "((((not between(buff(\"Channeling\"), 0, 999)) and between(alive, 0, 3)) and (not between(buff(\"Heartseeker\"), 200, 1000))) and between(level, 100, 199))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "((((not between(buff(\"Channeling\"), 0, 999)) and between(alive, 0, 3)) and (not between(buff(\"Heartseeker\"), 500, 1000))) and between(level, 200, 299))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "((((not between(buff(\"Channeling\"), 0, 999)) and between(alive, 0, 3)) and (not between(buff(\"Heartseeker\"), 700, 1000))) and between(level, 300, 1000))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "((((not between(buff(\"Channeling\"), 0, 999)) and between(alive, 0, 3)) and (not between(buff(\"Regen\"), 100, 1000))) and between(level, 0, 99))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "((((not between(buff(\"Channeling\"), 0, 999)) and between(alive, 0, 3)) and (not between(buff(\"Regen\"), 200, 1000))) and between(level, 100, 199))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mystic Gem",
+        "when": "((((not between(buff(\"Channeling\"), 0, 999)) and between(alive, 0, 3)) and (not between(buff(\"Regen\"), 300, 1000))) and between(level, 200, 1000))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of the Avatar",
+        "when": "(((((((((between(left, 1, 999) and between(buff(\"Protection\"), 0, 3)) and between(buff(\"Hastened\"), 0, 3)) and (not between(buff(\"Protection\"), 4, 9999))) and (not between(buff(\"Hastened\"), 4, 9999))) and between(totalUses(\"Scroll of the Avatar\"), 1, 99999)) and between(totalUses(\"Haste\"), 0, 0)) and between(totalUses(\"Scroll of Swiftness\"), 0, 0)) and between(totalUses(\"Protection\"), 0, 0)) and between(totalUses(\"Scroll of Protection\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of the Avatar",
+        "when": "((((((((((between(left, 1, 999) and between(buff(\"Protection\"), 0, 3)) and between(buff(\"Hastened\"), 0, 3)) and (not between(buff(\"Protection\"), 4, 9999))) and (not between(buff(\"Hastened\"), 4, 9999))) and between(totalUses(\"Scroll of the Avatar\"), 1, 99999)) and between(uses(\"Scroll of the Avatar\"), 1, 99999)) and between(uses(\"Haste\"), 0, 0)) and between(uses(\"Scroll of Swiftness\"), 0, 0)) and between(uses(\"Protection\"), 0, 0)) and between(uses(\"Scroll of Protection\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of the Gods",
+        "when": "(((((((((((between(left, 1, 999) and between(buff(\"Spark of Life\"), 0, 3)) and between(buff(\"Shadow Veil\"), 0, 3)) and (not between(buff(\"Spark of Life\"), 4, 9999))) and (not between(buff(\"Shadow Veil\"), 4, 9999))) and between(totalUses(\"Scroll of the Gods\"), 1, 99999)) and between(totalUses(\"Absorb\"), 0, 0)) and between(totalUses(\"Scroll of Absorption\"), 0, 0)) and between(totalUses(\"Shadow Veil\"), 0, 0)) and between(totalUses(\"Scroll of Shadows\"), 0, 0)) and between(totalUses(\"Spark of Life\"), 0, 0)) and between(totalUses(\"Scroll of Life\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of the Gods",
+        "when": "((((((((((((between(left, 1, 999) and between(buff(\"Spark of Life\"), 0, 3)) and between(buff(\"Shadow Veil\"), 0, 3)) and (not between(buff(\"Spark of Life\"), 4, 9999))) and (not between(buff(\"Shadow Veil\"), 4, 9999))) and between(totalUses(\"Scroll of the Gods\"), 1, 99999)) and between(uses(\"Scroll of the Gods\"), 1, 99999)) and between(uses(\"Absorb\"), 0, 0)) and between(uses(\"Scroll of Absorption\"), 0, 0)) and between(uses(\"Shadow Veil\"), 0, 0)) and between(uses(\"Scroll of Shadows\"), 0, 0)) and between(uses(\"Spark of Life\"), 0, 0)) and between(uses(\"Scroll of Life\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Swiftness",
+        "when": "(((((between(left, 1, 999) and between(buff(\"Hastened\"), 0, 3)) and (not between(buff(\"Hastened\"), 4, 9999))) and between(totalUses(\"Scroll of Swiftness\"), 1, 99999)) and between(totalUses(\"Haste\"), 0, 0)) and between(totalUses(\"Scroll of the Avatar\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Swiftness",
+        "when": "((((((between(left, 1, 999) and between(buff(\"Hastened\"), 0, 3)) and (not between(buff(\"Hastened\"), 4, 9999))) and between(totalUses(\"Scroll of Swiftness\"), 1, 99999)) and between(uses(\"Scroll of Swiftness\"), 1, 99999)) and between(uses(\"Haste\"), 0, 0)) and between(uses(\"Scroll of the Avatar\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Protection",
+        "when": "(((((between(left, 1, 999) and between(buff(\"Protection\"), 0, 3)) and (not between(buff(\"Protection\"), 4, 9999))) and between(totalUses(\"Scroll of Protection\"), 1, 99999)) and between(totalUses(\"Protection\"), 0, 0)) and between(totalUses(\"Scroll of the Avatar\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Protection",
+        "when": "((((((between(left, 1, 999) and between(buff(\"Protection\"), 0, 3)) and (not between(buff(\"Protection\"), 4, 9999))) and between(totalUses(\"Scroll of Protection\"), 1, 99999)) and between(uses(\"Scroll of Protection\"), 1, 99999)) and between(uses(\"Protection\"), 0, 0)) and between(uses(\"Scroll of the Avatar\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Shadows",
+        "when": "(((((between(left, 1, 999) and between(buff(\"Shadow Veil\"), 0, 3)) and (not between(buff(\"Shadow Veil\"), 4, 9999))) and between(totalUses(\"Scroll of Shadows\"), 1, 99999)) and between(totalUses(\"Shadow Veil\"), 0, 0)) and between(totalUses(\"Scroll of the Gods\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Shadows",
+        "when": "((((((between(left, 1, 999) and between(buff(\"Shadow Veil\"), 0, 3)) and (not between(buff(\"Shadow Veil\"), 4, 9999))) and between(totalUses(\"Scroll of Shadows\"), 1, 99999)) and between(uses(\"Scroll of Shadows\"), 1, 99999)) and between(uses(\"Shadow Veil\"), 0, 0)) and between(uses(\"Scroll of the Gods\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Absorption",
+        "when": "(((((between(left, 1, 999) and between(buff(\"Absorbing Ward\"), 0, 3)) and (not between(buff(\"Absorbing Ward\"), 4, 9999))) and between(totalUses(\"Scroll of Absorption\"), 1, 99999)) and between(totalUses(\"Absorb\"), 0, 0)) and between(totalUses(\"Scroll of the Gods\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Absorption",
+        "when": "((((((between(left, 1, 999) and between(buff(\"Absorbing Ward\"), 0, 3)) and (not between(buff(\"Absorbing Ward\"), 4, 9999))) and between(totalUses(\"Scroll of Absorption\"), 1, 99999)) and between(uses(\"Scroll of Absorption\"), 1, 99999)) and between(uses(\"Absorb\"), 0, 0)) and between(uses(\"Scroll of the Gods\"), 0, 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Spirit Potion",
+        "when": "(((not ample) and (not (((scrollSpark and scrollSP) and (not renew)) and (buff(\"Spark of Life\") > 0)))) and (not (lastCombat(\"Spirit Potion\") and (spiritReady or (scrollSP and ready(\"Scroll of Life\"))))))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Full-Cure",
+        "when": "((((needHeal and (not controlFirst)) and (not blocked)) and (alive >= 8)) and difficulty(\"PFUDOR\"))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Cure",
+        "when": "((needHeal and (not controlFirst)) and (not blocked))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Full-Cure",
+        "when": "((needHeal and (not controlFirst)) and (not blocked))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Health Gem",
+        "when": "needHeal",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Health Potion",
+        "when": "needHeal",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Health Elixir",
+        "when": "((not scrollFirst) and elixir)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mana Gem",
+        "when": "(((emergency and autoRecovery) and (not spark)) and (mp <= 25))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mana Potion",
+        "when": "(((emergency and autoRecovery) and (not spark)) and (mp <= 25))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Mana Elixir",
+        "when": "(((emergency and autoRecovery) and (not spark)) and (mp <= 25))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Life",
+        "when": "needScroll",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Health Elixir",
+        "when": "(((emergency and (not protected)) and (not spiritReady)) and elixir)",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Spirit Elixir",
+        "when": "((emergency and (not protected)) and (not spiritReady))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "火花保护不足",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "",
+        "when": "blocked",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "protectedHits",
+          "(-abs((slot - pendingCenter)))"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Shatter Strike",
+        "when": "(controlFirst and follow)",
+        "enabled": true,
+        "group": "",
+        "target": "(protectedHits > 0)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "area(5, free)",
+          "(-area(5, asleep))",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((((controlFirst and (not low)) and idle) and pair) and (alive == enemies)) and (not tail))",
+        "enabled": true,
+        "group": "",
+        "target": "(area(5, (free and (not armor))) > 0)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "sleepHits",
+          "(slot >= 2)",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Sleep",
+        "when": "(controlFirst and canSleep)",
+        "enabled": true,
+        "group": "",
+        "target": "(sleepHits > 0)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Full-Cure",
+        "when": "((needHeal and (alive >= 8)) and difficulty(\"PFUDOR\"))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Cure",
+        "when": "needHeal",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Full-Cure",
+        "when": "needHeal",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "低血量且治疗与控场不可用",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "",
+        "when": "(((not autoRecovery) and needHeal) and (recovering or (hp <= stopLine)))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Health Elixir",
+        "when": "(((autoRecovery and needHeal) and (recovering or (hp <= stopLine))) and (not scrollFirst))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scroll of Life",
+        "when": "((((autoRecovery and needHeal) and (recovering or (hp <= stopLine))) and scrollSP) and (not protected))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Item",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Spirit Elixir",
+        "when": "(((autoRecovery and needHeal) and (recovering or (hp <= stopLine))) and (not spiritReady))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "area(5, desired)",
+          "area(5, (desired and (not stunned)))",
+          "protectedHits",
+          "(slot == pendingCenter)",
+          "(-area(5, (waking and (not armor))))",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Shatter Strike",
+        "when": "(follow and (not low))",
+        "enabled": true,
+        "group": "",
+        "target": "(area(5, (desired and (not stunned))) > 0)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "protectedHits",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Shatter Strike",
+        "when": "(((follow and low) and (cooldown(\"Rending Blow\") == 5)) and (oc >= if((left == 0), 20, 60)))",
+        "enabled": true,
+        "group": "",
+        "target": "((area(5, ((armor and (not stunned)) and (targetHP > 50))) >= 3) and (area(5, (asleep and (not armor))) == 0))"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "area(5, true)",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "((((low and idle) and (alive == enemies)) and (not stance)) and (((alive >= 4) and (oc >= 40)) or ((alive >= 3) and (oc >= 70))))",
+        "enabled": true,
+        "group": "",
+        "target": "(((area(5, asleep) == 0) and (area(5, (targetHP > 25)) >= 2)) and (area(5, true) >= 3))"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "area(5, free)",
+          "(-area(5, asleep))",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((((not low) and (not tail)) and pair) and idle) and (alive == enemies))",
+        "enabled": true,
+        "group": "",
+        "target": "true"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "(-projected)",
+          "area(5, (not armor))",
+          "(-area(5, waking))",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "handoff",
+        "enabled": true,
+        "group": "",
+        "target": "(((((area(5, (not armor)) > 0) and (abandoned == 0)) and (area(5, (effect(\"Stunned\") > 0)) == 0)) and (projected <= 2)) and (((oc >= 60) or (left == 0)) or (awake > 2)))"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "due",
+          "area(5, inGroup)",
+          "(-area(5, (waking and (not armor))))",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Shatter Strike",
+        "when": "renewStun",
+        "enabled": true,
+        "group": "",
+        "target": "(((due > 0) and ((due * 2) > area(5, armor))) and (((((not pressure) or (alive > 3)) or (oc >= 40)) or (left == 0)) or ((awake > 2) and ((awake - due) <= 2))))"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "area(5, (free and (not armor)))",
+          "(-wakeHits)",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "(((((not low) and (not tail)) and pair) and ((uses(\"Shatter Strike\") == 0) or (not pressure))) and (((oc >= 60) or (hp <= 60)) or (awake >= 4)))",
+        "enabled": true,
+        "group": "",
+        "target": "(area(5, (free and (not armor))) >= minHits)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "area(5, true)",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Rending Blow",
+        "when": "((((((not low) and (not tail)) and pair) and (alive <= 3)) and (oc >= 100)) and (count(armor) == 0))",
+        "enabled": true,
+        "group": "",
+        "target": "true"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Cure",
+        "when": "((hp <= 60) and (alive == 1))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "低血量且治疗不可用",
+        "move": "Wait",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "",
+        "when": "((not autoRecovery) and (hp <= stopLine))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(((prepare and lastTimed(\"Defend\")) and (buff(\"Defending\") == 1)) and (oc >= 80))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Defend",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "",
+        "when": "((((prepare and lastTimed(\"Defend\")) and (buff(\"Defending\") == 0)) and (uses(\"Defend\") < 2)) and (oc >= 90))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Defend",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "",
+        "when": "((((prepare and lastTimed(\"Scan\")) and probeTick) and (uses(\"Defend\") < 2)) and (oc >= 90))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Scan",
+        "when": "((((prepare and (refMax >= 1)) and (uses(\"Scan\") < 3)) and (uses(\"Defend\") < 2)) and (oc >= 100))",
+        "enabled": true,
+        "group": "",
+        "target": "finishing"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "sleepHits",
+          "(slot >= 2)",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Sleep",
+        "when": "(((low and (enemies >= 8)) and (alive >= 6)) and canSleep)",
+        "enabled": true,
+        "group": "",
+        "target": "((((slot <= 3) and (not armor)) and (sleepHits >= 2)) and (near(4, 10, (not asleep)) > 0))"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "sleepHits",
+          "(slot >= 2)",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Sleep",
+        "when": "((not low) and reserveSleep)",
+        "enabled": true,
+        "group": "",
+        "target": "((area(3, between(effect(\"Asleep\"), 0, 1)) >= 1) and ((sleepHits + area(3, between(effect(\"Asleep\"), 0, 1))) >= 2))"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "sleepHits",
+          "(slot >= 2)",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Sleep",
+        "when": "((((not low) and reserveSleep) and (uses(\"Sleep\") == 0)) and ((((round == 1) and (oc < 40)) or (alive >= 8)) or ((hard and ready(\"Rending Blow\")) and (cooldown(\"Shatter Strike\") == 1))))",
+        "enabled": true,
+        "group": "",
+        "target": "(sleepHits >= 2)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "sleepHits",
+          "(slot >= 2)",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Sleep",
+        "when": "((((not low) and reserveSleep) and (awake > 2)) and (uses(\"Shatter Strike\") > 0))",
+        "enabled": true,
+        "group": "",
+        "target": "((sleepHits >= 2) and (not armor))"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "sleepHits",
+          "(slot >= 2)",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Sleep",
+        "when": "((((tail and canSleep) and canGuard) and pressure) and (count((free and (not lasting))) > 0))",
+        "enabled": true,
+        "group": "",
+        "target": "((area(3, (free and (((((effect(\"Weakened\") <= 1) + (effect(\"Silenced\") <= 1)) + (effect(\"Slowed\") <= 1)) + ((level >= 275) and (effect(\"Blinded\") <= 1))) >= 2))) >= 1) and (sleepHits > 0))"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "weakenHits",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Weaken",
+        "when": "(canGuard and (uses(\"Weaken\") < 12))",
+        "enabled": true,
+        "group": "",
+        "target": "(weakenHits >= minHits)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "silenceHits",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Silence",
+        "when": "((canGuard and (gap >= 100)) and (uses(\"Silence\") < 12))",
+        "enabled": true,
+        "group": "",
+        "target": "(silenceHits >= minHits)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "slowHits",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Slow",
+        "when": "((canGuard and (gap >= 150)) and (uses(\"Slow\") < 12))",
+        "enabled": true,
+        "group": "",
+        "target": "(slowHits >= minHits)"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "blindHits",
+          "(-slot)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Blind",
+        "when": "(((canGuard and pressure) and (level >= 275)) and (uses(\"Blind\") < 12))",
+        "enabled": true,
+        "group": "",
+        "target": "(blindHits >= minHits)"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(((holdShots and ready(\"Rending Blow\")) and ready(\"Shatter Strike\")) and ready(\"Sleep\"))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "(-valueHP)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "((((tail and (alive >= 2)) and (oc >= 100)) and (not stance)) and (pressure or (uses(\"Great Cleave\") == 0)))",
+        "enabled": true,
+        "group": "",
+        "target": "((not asleep) and ((targetHP <= 10) or (targetHealth <= 25000)))"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "valueHP",
+          "default(targetMP, 0)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Drain",
+        "when": "manaCycle",
+        "enabled": true,
+        "group": "",
+        "target": "(((holyTargets and (effect(\"Burning Soul\") >= 0)) and (default(drained, (-1)) != uses(\"Shatter Strike\"))) and (not waking))"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "(-area(7, waking))",
+          "area(7, holyTargets)",
+          "valueHP"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Paradise Lost",
+        "when": "((manaCycle and ready(\"Drain\")) and (((uses(\"Paradise Lost\") + uses(\"Banishment\")) == 0) or (recent(\"Shatter Strike\") == 1)))",
+        "enabled": true,
+        "group": "",
+        "target": "((area(7, holyTargets) > 0) and (area(7, waking) < if(pressure, 1, 3)))"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "(-area(5, waking))",
+          "area(5, holyTargets)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Banishment",
+        "when": "(((manaCycle and pressure) and ready(\"Drain\")) and (((uses(\"Paradise Lost\") + uses(\"Banishment\")) == 0) or (recent(\"Shatter Strike\") == 1)))",
+        "enabled": true,
+        "group": "",
+        "target": "((area(5, holyTargets) > 0) and (area(5, waking) <= 1))"
+      },
+      {
+        "reason": "",
+        "move": "Skill",
+        "aim": "First",
+        "scores": [
+          "(-valueHP)"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Great Cleave",
+        "when": "(((((not defense) and (not low)) and (not pressure)) and (oc >= 100)) and (not stance))",
+        "enabled": true,
+        "group": "",
+        "target": "((not asleep) and ((targetHP <= 10) or (targetHealth <= 25000)))"
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "(maintainHeart and (buff(\"Channeling\") >= 0))",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Regen",
+        "when": "maintainRegen",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Heartseeker",
+        "when": "maintainHeart",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spirit",
+        "aim": "First",
+        "scores": [],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "",
+        "when": "stance",
+        "enabled": true,
+        "group": ""
+      },
+      {
+        "reason": "",
+        "move": "Spell",
+        "aim": "First",
+        "scores": [
+          "(-wakeHits)",
+          "stunned",
+          "meleeHP",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "Imperil",
+        "when": "(imperil and (mp >= 20))",
+        "enabled": true,
+        "group": "",
+        "target": "((safe and (effect(\"Imperiled\") < 0)) and (not resistedImp))"
+      },
+      {
+        "reason": "",
+        "move": "Attack",
+        "aim": "First",
+        "scores": [
+          "(-wakeHits)",
+          "stunned",
+          "(-if(pressure, 0, theft))",
+          "meleeHP",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "",
+        "when": "true",
+        "enabled": true,
+        "group": "",
+        "target": "safe"
+      },
+      {
+        "reason": "",
+        "move": "Attack",
+        "aim": "First",
+        "scores": [
+          "(-wakeHits)",
+          "stunned",
+          "(-if(pressure, 0, theft))",
+          "meleeHP",
+          "slot"
+        ],
+        "scope": "TwoHanded",
+        "conditions": [],
+        "choice": "",
+        "when": "true",
+        "enabled": true,
+        "group": "",
+        "target": "true"
+      }
+    ],
+    "worldTags": [
+      "Isekai"
+    ],
+    "name": "异世界双手 1.9 · 帮我批准",
+    "buildTags": [
+      "TwoHanded"
+    ]
+  },
+  "version": 5
+}

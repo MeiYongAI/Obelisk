@@ -2,10 +2,12 @@
 
 バージョン番号はリリース日を `YYYY.MM.DD` で表します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
-## 2026.12.14 · 初の正式版
+## 2026.12.15 · 初の正式版
 
-[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.14/Obelisk-2026.12.14.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.14)
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.15/Obelisk-2026.12.15.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.15)
 
+- アプリ内で更新をダウンロードして検証し、Android でインストールを確定できます。
+- [JPX の初期設定と異世界の両手設定をダウンロード](configs.md)
 - 通常世界と異世界を切り替え、能力値、アビリティ、装備、市場の注文を管理できます。
 - キャンバスで条件、論理、行動を接続できます。順序の変更、個別の無効化、ペルソナや装備セット、戦闘の種類による自動切り替えに対応しました。
 - 通知とフローティングパネルで現在のラウンドを操作できます。戦闘後にダメージ、ターン数、収支を確認できます。
