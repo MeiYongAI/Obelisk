@@ -17,15 +17,7 @@ JPX 2026.11.11의 기본 설정 중 네 가지에 규칙이 있으며 나머지 
 
 | 다운로드 | 규칙 수 | 사용 범위 |
 | --- | ---: | --- |
-| [이세계 양손 1.9 · 수동 판단](https://meiyongai.github.io/Obelisk/ko/downloads/isekai-2h-1.9-manual.obelisk.json) | 86 | 탑과 아이템 세계, 위급할 때 직접 조작 |
-| [이세계 양손 1.9 · 자동 회복](https://meiyongai.github.io/Obelisk/ko/downloads/isekai-2h-1.9-auto.obelisk.json) | 86 | 탑과 아이템 세계, 긴급 보급 시도 |
 | [이세계 양손 · 그라인드 페스트](https://meiyongai.github.io/Obelisk/ko/downloads/isekai-2h-grindfest.obelisk.json) | 43 | 그라인드 페스트에서 레벨에 따라 보급하고 적의 상태에 맞춰 스킬 선택 |
-
-### 1.9 버전 선택하기
-
-처음에는 **수동 판단**을 권장합니다. HP가 매우 낮고 회복할 수 없으면 멈추고 직접 조작할 수 있습니다. **자동 회복**은 조건에 따라 추가로 두루마리와 영약을 사용합니다. 보호가 부족하면 멈출 수 있습니다. 두 설정 모두 일반 보급에 아이템을 사용합니다.
-
-레벨 차이에 따라 다섯 단계 중 하나를 선택합니다. 공통 설정에서 `autoRecovery`는 긴급 보급을 제어하며 `tier = 0`은 자동 선택입니다. 탑과 아이템 세계는 파일을 공유합니다. 그라인드 페스트 설정은 따로 가져와 연결하세요.
 
 ## 변환 안내
 

@@ -118,8 +118,6 @@
     "jpx-1h-tower.obelisk.json": "JPX One-handed · Tower",
     "jpx-2h.obelisk.json": "JPX Two-handed",
     "jpx-staff.obelisk.json": "JPX Staff",
-    "isekai-2h-1.9-manual.obelisk.json": "Isekai 2H 1.9 · Manual recovery",
-    "isekai-2h-1.9-auto.obelisk.json": "Isekai 2H 1.9 · Automatic recovery",
     "isekai-2h-grindfest.obelisk.json": "Isekai 2H · Grindfest"
   },
   "wait": [
@@ -130,9 +128,6 @@
     "灵力秘药不可用": "Spirit Elixir unavailable",
     "生命秘药不可用": "Health Elixir unavailable",
     "魔力秘药不可用": "Mana Elixir unavailable",
-    "火花保护不足": "Insufficient Spark protection",
-    "低血量且治疗与控场不可用": "Low HP with no healing or crowd control available",
-    "低血量且治疗不可用": "Low HP with no healing available",
     "灵力不足": "Low SP",
     "无法治疗": "Cannot heal",
     "魔力不足": "Not enough mana"

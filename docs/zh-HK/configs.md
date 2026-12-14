@@ -17,15 +17,7 @@ JPX 2026.11.11 有四個默認方案包含規則。其餘七個流派槽位為�
 
 | 下載 | 規則數 | 適用範圍 |
 | --- | ---: | --- |
-| [異世界雙手 1.9 · 我來批准](https://meiyongai.github.io/Obelisk/zh-HK/downloads/isekai-2h-1.9-manual.obelisk.json) | 86 | 塔樓和道具界，緊急時可暫停接管 |
-| [異世界雙手 1.9 · 幫我批准](https://meiyongai.github.io/Obelisk/zh-HK/downloads/isekai-2h-1.9-auto.obelisk.json) | 86 | 塔樓和道具界，自動嘗試緊急補給 |
 | [異世界雙手 · 壓榨界](https://meiyongai.github.io/Obelisk/zh-HK/downloads/isekai-2h-grindfest.obelisk.json) | 43 | 壓榨界，按角色等級補給，按敵人狀態選擇技能 |
-
-### 1.9 選哪一份？
-
-第一次使用建議選 **我來批准**。當生命過低且無法治療時，它會暫停並交還操作。**幫我批准** 會按條件嘗試額外的卷軸和秘藥，無法保障安全時仍會暫停。兩個版本都包含常規補給，都會消耗物品。
-
-兩份配置都按等級差選擇五檔策略。共用設定裏的 `autoRecovery` 控制緊急補給，`tier = 0` 自動選檔。塔樓和道具界共用一份文件。壓榨界請單獨導入並綁定。
 
 ## 轉換説明
 

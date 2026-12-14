@@ -174,12 +174,9 @@ class CatalogBattleReplayTest {
         val grind = ScenarioBlocks.parse(requireNotNull(javaClass.getResource("/battle-tactics/grindfest.rules")).readText())
         verifyProfile("isekai-2h-grindfest", appendActions(readProgram(fixture.getJSONObject("grindSupport")), grind)
             .copy(buildTags = setOf("TwoHanded"), worldTags = setOf(HvWorld.Isekai), sceneTags = setOf(BattleScene.Battle1000)))
-        val source = requireNotNull(javaClass.getResource("/battle-tactics/two_handed.rules")).readText()
-        for (mode in listOf("auto", "manual")) {
-            val rules = source.replace("autoRecovery = false", "autoRecovery = " + (mode == "auto"))
-            verifyProfile("isekai-2h-1.9-$mode", ScenarioBlocks.parse(rules).copy(buildTags = setOf("TwoHanded"),
-                worldTags = setOf(HvWorld.Isekai), sceneTags = setOf(BattleScene.Tower, BattleScene.Item)))
-        }
+        val published = requireNotNull(File("../docs/configs").list())
+            .filter { it.endsWith(".obelisk.json") }.toSet()
+        assertEquals((modes.values + "isekai-2h-grindfest").map { "$it.obelisk.json" }.toSet(), published)
     }
 
     /** Check tags, rule order and expressions independently of translated names and messages.

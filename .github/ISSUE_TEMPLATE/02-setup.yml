@@ -36,14 +36,14 @@ body:
     id: setup
     attributes:
       label: 配置名称或链接 / 設定檔名稱或連結 / Name or URL / 設定名・リンク / 설정 이름 또는 링크
-      placeholder: JPX / 1.9 / …
+      placeholder: JPX / Grindfest / …
     validations:
       required: true
   - type: input
     id: scene
     attributes:
       label: 世界、流派与场景 / 世界、流派與場景 / World, build & scene / 世界・戦型・場面 / 세계, 유형 및 전투
-      placeholder: Isekai · TwoHanded · Tower
+      placeholder: Isekai · TwoHanded · Grindfest
     validations:
       required: true
   - type: textarea

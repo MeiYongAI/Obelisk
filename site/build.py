@@ -36,8 +36,7 @@ DOCS = {
 SHOTS = ('battle.webp', 'spell.webp', 'rule-canvas-zh.png', 'binding.webp', 'report.webp',
          'character.webp', 'equipment.webp', 'charm.webp', 'market.webp', 'theme.webp')
 PROFILES = {ROOT / 'docs/configs' / f'{slug}.obelisk.json': f'{slug}.obelisk.json' for slug in (
-    'jpx-1h', 'jpx-1h-tower', 'jpx-2h', 'jpx-staff', 'isekai-2h-1.9-manual',
-    'isekai-2h-1.9-auto', 'isekai-2h-grindfest',
+    'jpx-1h', 'jpx-1h-tower', 'jpx-2h', 'jpx-staff', 'isekai-2h-grindfest',
 )}
 DOWNLOADS = {
     **PROFILES,
