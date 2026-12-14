@@ -1,0 +1,24 @@
+<resources>
+    <string name="about_title">앱 정보</string>
+    <string name="about_project">GitHub 프로젝트</string>
+    <string name="update_check">업데이트 확인</string>
+    <string name="update_checking">확인 중…</string>
+    <string name="update_auto">자동으로 업데이트 확인</string>
+    <string name="update_limited">GitHub 요청 한도에 도달했어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="update_failed">GitHub에 연결할 수 없어요. 네트워크를 확인해 주세요.</string>
+    <string name="update_invalid">버전 정보를 읽을 수 없어요.</string>
+    <string name="update_unpublished">아직 정식 버전이 없어요.</string>
+    <string name="update_current">최신 버전이에요.</string>
+    <string name="update_available">Obelisk %1$s 버전이 나왔어요</string>
+    <string name="update_view">출시 정보 보기</string>
+    <string name="encounter_alert">조우전 알림</string>
+    <string name="encounter_alert_text">탭하여 전투 시작</string>
+    <string name="encounter_alert_blocked">현재 작업을 마친 다음 조우전 메뉴에서 입장해 주세요.</string>
+    <string name="encounter_schedule_failed">조우전 확인을 예약할 수 없어요.</string>
+    <string name="notification_arena">투기장</string>
+    <string name="notification_ring">피의 경기장</string>
+    <string name="notification_grind">그라인드 페스트</string>
+    <string name="notification_item">아이템 세계</string>
+    <string name="notification_tower">탑</string>
+    <string name="about_no_browser">링크를 열 수 있는 브라우저가 없어요.</string>
+</resources>

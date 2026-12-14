@@ -1,0 +1,22 @@
+<resources>
+    <string name="lottery_period">Drawing %1$d</string>
+    <string name="lottery_jump">Go to drawing</string>
+    <string name="lottery_number">Drawing number</string>
+    <string name="lottery_search">Search drawings</string>
+    <string name="lottery_find">Equipment or winner</string>
+    <string name="lottery_unknown_period">Drawing not found</string>
+    <string name="lottery_period_failed">Couldn’t load this drawing. Try again.</string>
+    <string name="lottery_scanned">Drawings ready to search: %1$d</string>
+    <string name="lottery_scan_failed">Couldn’t load some drawings</string>
+    <string name="lottery_search_all">Search all past drawings</string>
+    <string name="lottery_no_matches">No matches in these drawings</string>
+    <string name="lottery_grand">Grand prize</string>
+    <string name="lottery_held">My tickets: %1$s</string>
+    <string name="lottery_sold">%1$s sold</string>
+    <string name="lottery_current">Current drawing</string>
+    <string name="lottery_buy">Buy tickets</string>
+    <string name="lottery_buy_price">Buy · %1$s GP each</string>
+    <string name="lottery_golden_stock">In stock: %1$s</string>
+    <string name="lottery_closed">Sales closed</string>
+    <string name="lottery_drawn">Drawing complete</string>
+</resources>

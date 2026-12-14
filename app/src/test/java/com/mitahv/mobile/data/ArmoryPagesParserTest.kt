@@ -18,6 +18,38 @@ class ArmoryPagesParserTest {
         (0 until sources.length()).map { sources.getJSONObject(it) }.single { it.getString("fixture") == "$name.html" }
             .getString("url").toHttpUrl())
 
+    /** Ensures armory column values stay out of equipment names and charm labels.
+     * Parameters: none. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun armoryLabelsKeepTheirOwnColumns() {
+        val first = page("organize-armor_cloth").forms.single().fields.first { it.name == "eqids[]" }
+        assertTrue(first.label.endsWith("Cotton Shoes of the Elementalist"))
+        assertEquals("25 / 25 / 25", first.equipmentPreview)
+        val slots = page("charm-slot-empty").sections.single { it.title == "Charms" }
+        assertEquals("Featherweight (Greater)" to "100%", slots.entries.first().details.first())
+        assertEquals("Charm Points: 17 / 56", slots.facts.single().second)
+        val config = requireNotNull(page("charm-slot-empty").forms.single().armoryCharm)
+        assertEquals("+0.07x", config.details(mapOf("charmtype" to "20011")).toMap()["Attack Crit Damage"])
+    }
+
+    /** Ensures the link for one charm slot cannot select a different item or the adjacent slot.
+     * Parameters: none. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun slotLinksMustMatchTheDisplayedEquipmentAndSlot() {
+        val url = "https://hentaiverse.org/?s=Bazaar&ss=am&screen=modify&filter=equipped&eqids[]=309083529".toHttpUrl()
+        val html = resource("upgrade-available.html")
+            .replace("eqids[]=309083529&amp;charmslot=1", "eqids[]=100&amp;charmslot=1")
+            .replace("charmslot=2", "charmslot=3")
+        val detail = BazaarSectionsParser.parse(html, HvRoute.Armory, HvWorld.Persistent, url)
+        val slots = detail.sections.single { it.title == "Charms" }.entries
+        assertEquals(6, slots.size)
+        assertTrue(slots.take(2).all { !it.enabled && it.action == null })
+        assertTrue(slots.drop(2).all { it.enabled && it.action != null })
+        val open = page("charm-slot-empty").sections.single { it.title == "Charms" }.entries[1]
+        assertTrue(open.enabled)
+        assertEquals("Charm Slot 2", open.action?.label)
+    }
+
     @Test fun actualCharmSlotRetainsChoicesCostsAndEquipmentContext() {
         val form = page("charm-slot-empty").forms.single()
         val config = checkNotNull(form.armoryCharm)
@@ -57,6 +89,25 @@ class ArmoryPagesParserTest {
         assertTrue(config.validationError(mapOf("charmtype" to "20011", "pouchtype" to "2"))!!.contains("Missing 1x Mithril Charm Pouch"))
         assertEquals("Charm Points 不足", config.validationError(mapOf("charmtype" to "21002", "pouchtype" to "0")))
         assertNotNull(config.validationError(mapOf("charmtype" to "999", "pouchtype" to "0")))
+    }
+
+    /** Checks that a valid charm can be paired with a cheaper pouch without silently switching it.
+     * Parameters: none. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun charmPickerUsesTheSlotBudgetAndSeparatesReplacementFromDestruction() {
+        val config = requireNotNull(page("charm-slot-empty").forms.single().armoryCharm)
+            .copy(maximumPoints = 27, currentCharm = "20012", currentPouch = "1")
+        val charm = config.charms.single { it.id == "20011" }
+        assertNull(config.unavailableReason(charm))
+        assertNull(config.unavailableReason(config.pouches.single { it.id == "0" }, charm))
+        assertEquals("Charm Points 不足", config.unavailableReason(config.pouches.single { it.id == "1" }, charm))
+        assertTrue(config.unchanged(mapOf("charmtype" to "20012", "pouchtype" to "1")))
+        val replacement = mapOf("charmtype" to "20011", "pouchtype" to "0")
+        assertFalse(config.unchanged(replacement))
+        assertEquals("Replace Charm", config.label(replacement))
+        assertTrue(config.confirmation(replacement).contains("现有护符将被销毁"))
+        assertTrue(config.confirmation(replacement).contains("现有护符袋将被销毁"))
+        assertNull(config.validationError(replacement))
     }
 
     @Test fun scriptDerivedDestroyRuleIgnoresPouchAvailabilityButKeepsOriginalCpReadout() {

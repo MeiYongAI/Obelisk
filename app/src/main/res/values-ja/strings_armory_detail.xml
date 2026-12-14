@@ -1,0 +1,5 @@
+<resources>
+    <string name="armory_detail_upgrade">強化</string>
+    <string name="armory_detail_charms">お守り</string>
+    <string name="armory_detail_rolls">初期性能</string>
+</resources>

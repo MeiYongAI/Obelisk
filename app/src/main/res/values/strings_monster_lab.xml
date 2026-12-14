@@ -1,0 +1,73 @@
+<resources>
+    <string name="lab_actions">Lab management</string>
+    <string name="lab_panel_expanded">Expanded</string>
+    <string name="lab_panel_collapsed">Collapsed</string>
+    <string name="lab_no_monsters">No monsters yet</string>
+    <string name="lab_received_gifts">Gifts received</string>
+    <string name="lab_gift_materials">Materials</string>
+    <string name="lab_gifts">Gift totals</string>
+    <string name="lab_bulk">Batch upgrade</string>
+    <string name="lab_power_calc">Power calculator</string>
+    <plurals name="lab_failed">
+        <item quantity="one">Couldn’t load details for %1$d monster</item>
+        <item quantity="other">Couldn’t load details for %1$d monsters</item>
+    </plurals>
+    <string name="lab_record">Wins: %1$s · Kills: %2$s</string>
+    <string name="lab_no_gifts">No gifts recorded yet</string>
+    <string name="lab_gift_total">Monsters: %1$d · Items: %2$,d</string>
+    <string name="lab_gift_count">%1$s × %2$,d</string>
+    <string name="lab_custom">Custom</string>
+    <string name="lab_power">Power level: %1$d</string>
+    <string name="lab_crystals">Total crystals: %1$,d</string>
+    <string name="lab_limits">Primary attributes: 0–25 · Elemental mitigation: 0–50</string>
+    <string name="lab_primary">Primary attributes</string>
+    <string name="lab_elemental">Elemental mitigation</string>
+    <string name="lab_unread">Unavailable</string>
+    <string name="lab_budget">%1$s\nCost: %2$,d · In stock: %3$,d</string>
+    <string name="lab_working">Upgrading %1$s (%2$d of %3$d)</string>
+    <string name="lab_done">Completed %1$d of %2$d</string>
+    <string name="lab_stopped">Stopped after confirming %1$d of %2$d upgrades. Refresh to check your ranks.</string>
+    <string name="lab_submit">Upgrade</string>
+    <string name="lab_review">Review</string>
+    <string name="lab_current_rank">Current rank: %1$d / %2$d</string>
+    <string name="lab_increase">Raise the target rank for %1$s</string>
+    <string name="lab_decrease">Lower the target rank for %1$s</string>
+    <string name="lab_target_rank">%1$s target rank</string>
+    <string name="lab_remove_goal">Remove the target rank for %1$s</string>
+    <string name="lab_goal_count">Upgrades: %1$d</string>
+    <string name="lab_interrupted">Upgrade interrupted. Check your current ranks.</string>
+    <string name="lab_plan_unavailable">Some upgrades aren’t available. Check your materials and ranks.</string>
+    <string name="lab_chaos">Chaos</string>
+    <string name="lab_monster">Monster</string>
+    <string name="lab_prev_columns">Previous stats</string>
+    <string name="lab_next_columns">Next stats</string>
+    <string name="lab_cell">%1$s, %2$s %3$s</string>
+    <string name="lab_capped">%1$s · %2$d (max)</string>
+    <string name="calc_quantity_total">Monsters: %1$d</string>
+    <string name="calc_add">Add build</string>
+    <string name="calc_mean">Average per crystal type</string>
+    <string name="calc_diff">Difference: +%1$s</string>
+    <string name="calc_build">Build %1$d</string>
+    <string name="calc_milestones">Power milestones</string>
+    <string name="calc_revert">Revert</string>
+    <string name="calc_save">Save</string>
+    <string name="calc_quantity">Monster count</string>
+    <string name="calc_count_edit">Count: %1$d</string>
+    <string name="calc_remove">Remove build</string>
+    <string-array name="calc_effects">
+        <item>You can name your monster. Once named, it can enter battle.</item>
+        <item>Your monster gains a second skill attack.</item>
+        <item>You can no longer delete this monster. It loses morale at half the normal rate.</item>
+        <item>Your monster now eats Monster Edibles.</item>
+        <item>Your monster gains a spirit attack.</item>
+        <item>Gifts can include high-grade materials.</item>
+        <item>Morale drops at 1/3 the normal rate. Your monster stops bringing low-grade gifts.</item>
+        <item>Your monster now eats Monster Cuisine.</item>
+        <item>Your monster stays active permanently.</item>
+        <item>All Chaos upgrades are now available.</item>
+        <item>Morale drops at 1/4 the normal rate.</item>
+        <item>Your monster brings only high-grade materials as gifts.</item>
+        <item>Morale drops at 1/5 the normal rate.</item>
+        <item>Your monster has reached maximum power. Morale drops at 1/6 the normal rate.</item>
+    </string-array>
+</resources>

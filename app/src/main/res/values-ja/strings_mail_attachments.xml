@@ -1,0 +1,14 @@
+<resources>
+    <string name="mail_attach_add">添付を追加</string>
+    <string name="mail_attach_remove">添付を削除</string>
+    <string name="mail_attach_take">添付を受け取る</string>
+    <string name="mail_attach_items">アイテム</string>
+    <string name="mail_attach_equipment">装備</string>
+    <string name="mail_attach_currency">通貨</string>
+    <string name="mail_attach_cod">代金引換</string>
+    <string name="mail_attach_cod_zero">0を入力すると代金の請求を取り消します。</string>
+    <string name="mail_attach_credits">金額（C）</string>
+    <string name="mail_attach_apply">適用</string>
+    <string name="mail_attach_maximum">上限：%1$s</string>
+    <string name="mail_attach_all">すべて</string>
+</resources>

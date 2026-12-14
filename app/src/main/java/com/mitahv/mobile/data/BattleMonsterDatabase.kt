@@ -7,18 +7,14 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
+import com.mitahv.mobile.model.BattlePage
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import com.mitahv.mobile.model.BattlePage
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.jsoup.Jsoup
@@ -30,40 +26,31 @@ import java.time.ZoneOffset
 import java.util.concurrent.TimeUnit
 
 internal data class MonsterRecord(val monsterId: Long, val monsterName: String, val monsterClass: String,
-    val attack: String, val plvl: Long, val lastUpdate: String) {
-    fun daysSince(today: LocalDate = LocalDate.now(ZoneOffset.UTC)): Long =
-        // JPX daysSince appends midnight UTC to the supplied date. Its null result for an
-        // ISO timestamp (e.g. a local Scan) coerces to zero in the range comparison.
-        runCatching { today.toEpochDay() - LocalDate.parse(lastUpdate).toEpochDay() }.getOrDefault(0L)
-}
+    val attack: String, val plvl: Long, val lastUpdate: String)
 
 internal data class MonsterTarget(val slot: Int, val name: String, val id: Long?)
 
-internal class BattleMonsterLookup(private val db: BattleMonsterDatabase, private val world: String, private val scope: CoroutineScope) {
-    private var targets = emptyList<MonsterTarget>()
-    private var revision = -1L
-    private var nextLookupAt = 0L
-    private var result: StateFlow<Map<Int, MonsterRecord>?> = MutableStateFlow(null)
-    @Synchronized fun start(page: BattlePage): StateFlow<Map<Int, MonsterRecord>?> {
-        val current = page.enemies.map { MonsterTarget(it.target, it.name, page.round.monsterIds[it.name]) }
-        val change = db.scanRevision.get()
-        val now = System.currentTimeMillis()
-        if (current != targets || revision != change || now >= nextLookupAt) {
-            targets = current
-            revision = change
-            // Expiring only this small in-memory result permits retry after an offline first look.
-            nextLookupAt = now + 5 * 60_000
-            result = db.records(world, current).catch { emit(emptyMap()) }.stateIn(scope, SharingStarted.Eagerly, null)
-        }
-        return result
-    }
+/** Builds lookup keys from the monster names and IDs reported for the current battle.
+ * @receiver Current battle page. No parameters. Returns one key per displayed enemy.
+ * Callers: BattleSessionScreen, ObeliskApp.submitBattleAction.
+ */
+internal fun BattlePage.monsterTargets() = enemies.map { enemy ->
+    MonsterTarget(enemy.target, round.monsterNamesByTarget[enemy.target] ?: enemy.name, round.monsterIdsByTarget[enemy.target])
 }
 
-/** World snapshots from the public Sukka Monster Database used by JPX-PLUS. */
+private val com.google.gson.JsonElement?.string: String? get() = this?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString
+
+/**
+ * Caches world snapshots from the public Sukka Monster Database.
+ * @param context Context owning the SQLite database file.
+ * @param name String naming the database file.
+ * @param fetch Retrieves records for the validated world when its local snapshot requires an update.
+ * Callers: BattleMonsterDatabase.shared and BattleMonsterDatabaseTest.
+ */
 internal class BattleMonsterDatabase(context: Context, name: String = "battle-monsters.db",
-    private val fetch: (String) -> List<MonsterRecord> = ::download) : SQLiteOpenHelper(context, name, null, 1) {
+    private val fetch: (String) -> List<MonsterRecord>) : SQLiteOpenHelper(context, name, null, 1) {
     init { setWriteAheadLoggingEnabled(true) }
-    val scanRevision = java.util.concurrent.atomic.AtomicLong(0)
+    val scanRevision = MutableStateFlow(0L)
     private val refreshLocks = mapOf("Persistent" to Mutex(), "Isekai" to Mutex())
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -149,23 +136,37 @@ internal class BattleMonsterDatabase(context: Context, name: String = "battle-mo
     fun saveScan(world: String, row: MonsterRecord) {
         writableDatabase.execSQL("INSERT OR REPLACE INTO monsters VALUES(?,?,1,?,?,?,?,?)",
             arrayOf<Any>(world, row.monsterId, row.monsterName, row.monsterClass, row.attack, row.plvl, row.lastUpdate))
-        scanRevision.incrementAndGet()
+        scanRevision.update { it + 1 }
     }
 
     companion object {
-        private val classes = "Arthropod Avion Beast Celestial Daimon Dragonkin Elemental Giant Humanoid Mechanoid Reptilian Sprite Undead Common Rare Legendary Ultimate".split(" ").toSet()
-        private val attacks = "Piercing Crushing Slashing Fire Cold Wind Elec Holy Dark Void".split(" ").toSet()
+        val classes = "Arthropod Avion Beast Celestial Daimon Dragonkin Elemental Giant Humanoid Mechanoid Reptilian Sprite Undead Common Rare Legendary Ultimate".split(" ").toSet()
+        val attacks = "Piercing Crushing Slashing Fire Cold Wind Elec Holy Dark Void".split(" ").toSet()
         private val client = OkHttpClient.Builder().callTimeout(30, TimeUnit.SECONDS).build()
         @Volatile private var instance: BattleMonsterDatabase? = null
+        /**
+         * Opens the shared world cache with a downloader that reads the current proxy before each refresh.
+         * @param context Context identifying the installation whose settings and database are used.
+         * @return [BattleMonsterDatabase] shared by battle lookups and scan updates.
+         * Callers: MainActivity.kt:ObeliskApp.submitBattleAction and BattleScreens.kt:BattleSessionScreen.
+         */
         fun shared(context: Context): BattleMonsterDatabase = instance ?: synchronized(this) {
-            instance ?: BattleMonsterDatabase(context.applicationContext).also { instance = it }
+            val app = context.applicationContext
+            instance ?: BattleMonsterDatabase(app) { world -> download(app, world) }.also { instance = it }
         }
         private fun timestamp(value: String): Instant = if (value.length == 10)
             LocalDate.parse(value).atStartOfDay(ZoneOffset.UTC).toInstant() else Instant.parse(value)
 
-        private fun download(world: String): List<MonsterRecord> {
+        /**
+         * Downloads and validates one public snapshot using the installation's current proxy.
+         * @param context Application context used to read saved settings.
+         * @param world String containing the validated lowercase world identifier.
+         * @return List of [MonsterRecord] entries from the public database.
+         * Callers: BattleMonsterDatabase.shared.
+         */
+        private fun download(context: Context, world: String): List<MonsterRecord> {
             val req = Request.Builder().url("https://hv-monsterdb-data.skk.moe/$world.json").build()
-            client.newCall(req).execute().use { response ->
+            client.withAppProxy(AppProxyStore(context).read()).newCall(req).execute().use { response ->
                 if (response.code != 200) throw IOException("Monster database HTTP ${response.code}")
                 return parse(requireNotNull(response.body).charStream())
             }
@@ -199,11 +200,15 @@ internal class BattleMonsterDatabase(context: Context, name: String = "battle-mo
 
         private val scanName = Regex("""Scanning\s+(.+?)\.\.\.""")
         private val scanClass = Regex("""([A-Za-z]+)(?:,\s*Power Level (\d+))?""")
-        internal fun scan(html: String, ids: Map<String,Long>): MonsterRecord? {
-            if ("Scanning" !in html || ids.isEmpty()) return null
+        /** Parses a scan in [html] for the submitted [target]. Returns null without a matching spawn and name.
+         * Callers: ObeliskApp.submitBattleAction and BattleMonsterDatabaseTest.
+         */
+        internal fun scan(html: String, target: MonsterTarget): MonsterRecord? {
+            val id = target.id ?: return null
+            if ("Scanning" !in html) return null
             val doc = Jsoup.parseBodyFragment(html)
             val name = scanName.find(doc.text())?.groupValues?.get(1)?.trim() ?: return null
-            val id = ids[name] ?: return null
+            if (!name.equals(target.name, ignoreCase = true)) return null
             val fields = doc.select("td").associate { it.text().trimEnd(':') to it.nextElementSibling()?.text() }
             val cls = scanClass.matchEntire(fields["Monster Class"].orEmpty()) ?: return null
             val atk = (fields["Melee Attack"] ?: fields["Attack Type"] ?: fields["Attack"])?.takeWhile(Char::isLetter) ?: return null

@@ -5,11 +5,32 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HvHtmlTextTest {
+    /** 核对空白、实体、字形和普通文字与完整文档的解析结果一致。
+     * 参数：无。返回：Unit。Callers: JUnit 4。
+     */
+    @Test fun fragmentMatchesDocumentTextWithAndWithoutGlyphs() {
+        for (text in listOf("", "普通说明 12,000", "   A\t \r\n B ", "\u00a0A\u200bB\u00ad\u00a0", "a\u0000b",
+            "Tom &amp; Jerry", "<b>+10%</b> HP<br>MP", "<span class=c31></span><span class=c32></span>")) {
+            val document = Jsoup.parseBodyFragment(text)
+            assertEquals(text, document.text(), fragmentText(text))
+            assertEquals(text, document.hvText(), fragmentText(text, decodeGlyphs = true))
+        }
+    }
+
+    /** 检查提示字符串的函数名和引号转义。
+     * 参数：无。返回：Unit。Callers: JUnit 4。
+     */
+    @Test fun tooltipLiteralsAreScopedToTheRequestedFunction() {
+        val call = """ common.show_itemr_box('A\'s', "B", 7, 'C', 'D\\E')"""
+        assertEquals(listOf("A's", "B", "C", "D\\E"), tooltipStrings(call, "common.show_itemr_box"))
+        assertEquals(emptyList<String>(), tooltipStrings(call, "overability"))
+    }
+
     @Test
     fun readsPlainCustomFontAndBitmapFontText() {
         assertEquals("Strength", read("""<div class="fc4 fal fcb"><div>Strength</div></div>"""))
         assertEquals(
-            "STAMINA: 67",
+            "Stamina: 67",
             read("""<div class="fl f4b"><div class="c5s"></div><div class="c5t"></div><div class="c5a"></div><div class="c5m"></div><div class="c5i"></div><div class="c5n"></div><div class="c5a"></div><div class="c4m"></div><div class="c59"></div><div class="c46"></div><div class="c47"></div></div>"""),
         )
         assertEquals(

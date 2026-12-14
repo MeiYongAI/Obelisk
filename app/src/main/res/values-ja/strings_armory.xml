@@ -1,0 +1,23 @@
+<resources>
+    <string name="armory_operation">装備の管理</string>
+    <string name="armory_inventory">持ち物</string>
+    <string name="armory_storage">倉庫</string>
+    <string name="armory_fusion_target">融合先</string>
+    <string name="armory_pinning">ピン留め設定</string>
+    <string name="armory_location">保管場所</string>
+    <string name="armory_protection">防御</string>
+    <string name="armory_pin">ピン留め</string>
+    <string name="armory_unpin">ピン留めを解除</string>
+    <string name="armory_protect">保護</string>
+    <string name="armory_lock">ロック</string>
+    <string name="armory_unprotect">保護を解除</string>
+    <string name="armory_unchanged">変更なし</string>
+    <string name="armory_cp_available">使用可能：%1$d CP</string>
+    <string name="armory_fusion_donor">消費する装備</string>
+    <string name="armory_fusion_boost">基礎能力値 +%1$d</string>
+    <string name="armory_fusion_cost">必要 %1$s · 所持 %2$s</string>
+    <string name="armory_fusion_missing">あと %1$s 必要</string>
+    <string name="armory_fusion_preview">融合プレビュー</string>
+    <string name="armory_fusion_destroy">この装備は消滅し、元に戻せません。</string>
+    <string name="armory_fusion_protected">保護中</string>
+</resources>

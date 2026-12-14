@@ -1,5 +1,6 @@
 package com.mitahv.mobile.data
 
+import com.mitahv.mobile.model.AbilityModifier
 import com.mitahv.mobile.model.CharacterAbilityInfo
 import com.mitahv.mobile.model.CharacterAbilitySlotInfo
 import com.mitahv.mobile.model.CharacterAbilityTier
@@ -21,6 +22,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CharacterSectionsParserTest {
+    /** 验证装入和选择槽位分别覆盖字段，保留服务器给出的原始选项。
+     * 参数：无。返回：Unit。Callers: JUnit 4。
+     */
+    @Test fun inventoryActionsKeepIndependentFormDefaults() {
+        val html = """<div id=item_outer><form id=selectionform method=post>
+            <input name=slot value=5><input name=item value=9><input name=mode value=one>
+            <input name=skip disabled><input name=mode value=two></form>
+            <table id=inv_item><tr><td><div id=item_11 onclick="itemselector.set_item( 11, 2 )">A</div></td><td>2</td></tr>
+            <tr><td><div id=item_12 onclick="itemselector.set_item(12)">B</div></td><td>1</td></tr></table>
+            <div id=item_slots><div><span>1</span><div onclick="itemselector.commit_slot(1)"></div></div></div></div>"""
+        val page = CharacterSectionsParser.parse(html, HvRoute.ItemInventory, HvWorld.Persistent)
+        val (a, b) = page.groups.single().rows.map { it.actions.single() }
+        val common = listOf("mode" to "one", "mode" to "two")
+        assertEquals(common + listOf("slot" to "0", "item" to "11"), a.fields)
+        assertEquals(common + listOf("slot" to "0", "item" to "12"), b.fields)
+        assertEquals(listOf("item" to "9") + common + ("slot" to "1"), page.forms.single().action.fields)
+    }
+
     @Test fun renamedEquipmentKeepsDisplayNameAndOriginalNameSeparate() {
         val original = "Legendary Ethereal Rapier of Slaughter"
         val alias = "My Legendary Blade"
@@ -396,6 +415,24 @@ class CharacterSectionsParserTest {
         assertTrue(salvage.description.contains("lowest required quality"))
     }
 
+    /** Preserve website font settings while offering the server’s permitted CSS choices.
+     * No parameters. @return Unit. Callers: JUnit.
+     */
+    @Test fun websiteFontChoicesRetainOriginalValues() {
+        val doc = Jsoup.parse(fixture("settings"))
+        doc.selectFirst("input[name=fontwght]")!!.attr("value", "600")
+        val page = CharacterSectionsParser.parse(doc.outerHtml(), HvRoute.Settings, HvWorld.Persistent)
+        val form = requireNotNull(page.combinedSettingsForm())
+        val weight = form.fields.single { it.name == "fontwght" }
+        assertEquals(CharacterFieldKind.Choice, weight.kind)
+        assertEquals(listOf("", "normal", "bold", "bolder", "lighter", "600"), weight.options.map { it.value })
+        val edits = form.actionWith(mapOf("fontstyle" to "italic"), emptyMap()).fields.toMap()
+        assertEquals("600", edits["fontwght"])
+        assertEquals("italic", edits["fontstyle"])
+        assertTrue(form.canSubmit(mapOf("fontstyle" to "")))
+        assertFalse(form.canSubmit(mapOf("fontstyle" to "bold")))
+    }
+
     @Test
     fun settingsRejectsUnavailableChoiceAndOverlongText() {
         val page = parse("settings", HvRoute.Settings)
@@ -410,7 +447,7 @@ class CharacterSectionsParserTest {
     @Test
     fun abilitiesReadPointsTreeNavigationUpgradeAndSlotUnlockWithoutGuessingAcquiredAbilities() {
         val page = parse("abilities", HvRoute.Abilities)
-        assertEquals(listOf("ABILITY POINTS: 3", "MASTERY POINTS: 1"), page.summary)
+        assertEquals(listOf("Ability points: 3", "Mastery points: 1"), page.summary)
         assertEquals(16, page.navigation.size)
         assertTrue(page.navigation.first().selected)
         val oneHanded = page.navigation.single { it.label == "One-handed" }.action!!
@@ -544,7 +581,8 @@ class CharacterSectionsParserTest {
         val firstSlot = page.groups.single { it.title == "Ability Slots" }.rows.first()
         assertEquals("Major 1", firstSlot.title)
         assertEquals("HP Tank", firstSlot.detail)
-        assertEquals(CharacterAbilitySlotInfo("101", "r", unlocked = true, equippedName = "HP Tank"), firstSlot.abilitySlot)
+        assertEquals(CharacterAbilitySlotInfo("101", "r", unlocked = true, equippedName = "HP Tank",
+            modifiers = listOf(AbilityModifier("Maximum Health", "+100%"))), firstSlot.abilitySlot)
         assertEquals("", firstSlot.form!!.fields.single().value)
         assertFalse(firstSlot.form!!.canSubmit(emptyMap()))
         expectInvalid { firstSlot.form!!.actionWith(emptyMap(), emptyMap()) }
@@ -638,7 +676,7 @@ class CharacterSectionsParserTest {
         assertEquals(0, knownPoints.missingAbilityPoints)
 
         val doc = Jsoup.parse(fixture("abilities"))
-        doc.select("#ability_top > div").filter { it.hvText().startsWith("ABILITY POINTS:") }.forEach { it.remove() }
+        doc.select("#ability_top > div").filter { it.hvText().startsWith("Ability points:", ignoreCase = true) }.forEach { it.remove() }
         val unknown = CharacterSectionsParser.parse(doc.outerHtml(), HvRoute.Abilities, HvWorld.Persistent)
             .groups.first().rows.first().ability!!.upgradeRequirements!!
         assertNull(unknown.currentLevel)

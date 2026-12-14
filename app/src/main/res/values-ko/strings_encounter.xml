@@ -1,0 +1,14 @@
+<resources>
+    <string name="encounter_check">확인</string>
+    <string name="encounter_checking">확인 중…</string>
+    <string name="encounter_enter">전투 시작</string>
+    <string name="encounter_enter_persistent">일반 세계에서 시작</string>
+    <string name="encounter_entering">입장 중…</string>
+    <string name="encounter_ready">조우전에 입장할 수 있어요</string>
+    <string name="encounter_world_busy">일반 세계에서 진행 중인 전투를 먼저 끝내 주세요.</string>
+    <string name="encounter_count">오늘 이 기기에서 %1$d / %2$d회</string>
+    <string name="encounter_cooldown">다음 확인까지 %1$s</string>
+    <string name="encounter_reset">일일 초기화까지 %1$s</string>
+    <string name="encounter_none">참여할 조우전이 없어요</string>
+    <string name="encounter_unavailable">이미 종료된 조우전이에요.</string>
+</resources>

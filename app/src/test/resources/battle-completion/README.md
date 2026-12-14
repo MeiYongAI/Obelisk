@@ -29,7 +29,7 @@ panes into a minimal battle document. Its original control calls
 `common.goto_grindfest()`: the matching saved `hvc.js.下载` assigns
 `MAIN_URL + "?s=Battle&ss=gr"`, and this sample's `MAIN_URL` is
 `https://alt.hentaiverse.org/isekai/`. The expected return therefore remains
-Isekai GrindFest. The injected `#jpx-final-revenue` report and its plugin layout
+Isekai GrindFest. The injected revenue report and its plugin layout
 attributes are removed when extracting the fixture; they are not server
 content or an application parsing requirement. The saved completion text was
 already translated by a userscript and is retained as captured, not described

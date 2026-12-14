@@ -1,42 +1,42 @@
 package com.mitahv.mobile
 
 import androidx.compose.foundation.layout.*
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DashboardCustomize
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.mitahv.mobile.i18n.messageText
 import com.mitahv.mobile.model.CharacterSectionRow
+import com.mitahv.mobile.model.CharacterAbilityInfo
+import com.mitahv.mobile.model.canAffordNextTier
 import com.mitahv.mobile.model.CharacterSectionsPage
 import com.mitahv.mobile.model.CharacterAbilityTier
 import com.mitahv.mobile.model.CharacterAbilityUpgradeRequirements
@@ -45,151 +45,152 @@ import com.mitahv.mobile.model.NativeAction
 private val slotFamilies = listOf("r", "g", "b", "p")
 private val slotFamilyLabels = listOf(R.string.ability_ui_major, R.string.ability_ui_supportive,
     R.string.ability_ui_protection, R.string.ability_ui_drain)
+private val slotColumns = GridCells.Adaptive(52.dp)
+private val slotSpacing = Arrangement.spacedBy(4.dp)
 
 private fun CharacterSectionRow.actionFor(field: String) = actions.firstOrNull { action ->
     action.fields.any { it.first == field }
 }
 
+private val CharacterAbilityInfo.canEquipFromResearch: Boolean
+    get() = acquired && equippedSlotIds.isEmpty()
+
+internal val CharacterSectionsPage.masteryPointsText: String?
+    get() = summary.firstOrNull { it.substringBefore(':').trim().equals("mastery points", ignoreCase = true) }
+        ?.substringAfter(':')?.trim()
+
+/**
+ * Displays skill learning, slot assignments and upgrades available to equipped skills.
+ * @param page CharacterSectionsPage with server-provided skills, slots, points and forms.
+ * @param busy Boolean blocking submissions while the active page is being updated.
+ * @param onAction Callback for the NativeAction explicitly selected by the player.
+ * @param loadTree Suspends to fetch a CharacterSectionsPage from a linked category URL.
+ * @param pageFailed Boolean indicating that the shell is displaying a failed page request and its retry action.
+ * @return Unit. Renders the skill screen and any player-selected dialogs.
+ * Callers: MainActivity.kt:GameShell and AbilitiesScreenTest.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AbilitiesScreen(page: CharacterSectionsPage, busy: Boolean, onAction: (NativeAction) -> Unit,
-    loading: Boolean = false, treeEnabled: Boolean = !busy, pendingTree: String? = null,
-    onTree: (String) -> Unit = { id -> page.navigation.find { it.abilityTreeId == id }?.takeUnless { it.selected }?.action?.let(onAction) },
-    loadTree: suspend (okhttp3.HttpUrl) -> CharacterSectionsPage, loadError: String? = null, onRetry: () -> Unit = {}) {
+    loadTree: suspend (okhttp3.HttpUrl) -> CharacterSectionsPage, pageFailed: Boolean = false, responseRevision: Int? = null,
+    advancingId: String? = null, submitting: Boolean = false) {
     val rows = page.groups.flatMap { it.rows }
-    val abilities = rows.filter { it.ability != null }
     val slots = rows.filter { it.abilitySlot != null }
-    val tree = page.navigation.firstOrNull { it.selected }
     var showingSlots by rememberSaveable { mutableStateOf(false) }
-    var familyIndex by rememberSaveable { mutableIntStateOf(0) }
-    var treePicker by remember { mutableStateOf(false) }
-    var menuOpen by remember { mutableStateOf(false) }
-    var detailId by rememberSaveable(tree?.abilityTreeId) { mutableStateOf<String?>(null) }
-    var slotId by rememberSaveable { mutableStateOf<String?>(null) }
-    var assignAbilityId by rememberSaveable(tree?.abilityTreeId) { mutableStateOf<String?>(null) }
-    val selectedTree = pendingTree ?: tree?.abilityTreeId
-    var directorySelection by remember { mutableIntStateOf(0) }
-    var upgradesOpen by rememberSaveable { mutableStateOf(false) }
+    var dialogTree by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    var unlockSlotId by rememberSaveable { mutableStateOf<String?>(null) }
+    var assignAbilityId by rememberSaveable { mutableStateOf<String?>(null) }
+    val cache = remember(responseRevision) { mutableStateMapOf<String, CachedAbilityTree>() }
+    val catalog = remember(page, responseRevision) { AbilityCatalog(page, cache) }
+    SideEffect { catalog.retainCurrent() }
+    val balance = remember(page.summary) { page.abilityPoints }
     val listStates = rememberSaveableStateHolder()
+    var simulating by rememberSaveable { mutableStateOf(false) }
+    val arrival = Modifier.fillMaxSize().pageArrival(simulating, if (simulating) 1 else 0)
+    if (simulating) {
+        Box(arrival) {
+            listStates.SaveableStateProvider("simulator") {
+                AbilitySimulator(slots.mapNotNull { it.abilitySlot?.equippedName?.takeIf(String::isNotBlank) }) { simulating = false }
+            }
+        }
+        return
+    }
     val resetAll = rows.firstNotNullOfOrNull { it.actionFor("reset_all") }
-    val selectedSlot = slots.firstOrNull { it.abilitySlot?.id == slotId }
-    val slotTrees = selectedSlot?.abilitySlot?.let(page::abilityTreesFor).orEmpty()
-
-    fun openSlot(row: CharacterSectionRow) {
-        val slot = requireNotNull(row.abilitySlot)
-        slotId = slot.id
-        if (slot.unlocked) {
-            page.preferredAbilityTreeFor(slot)?.takeUnless { it.selected }?.action?.let(onAction)
-        }
-    }
-
-    BackHandler(enabled = showingSlots && selectedSlot == null && !treePicker) { showingSlots = false }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (showingSlots) {
-                IconButton(onClick = { showingSlots = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back)) }
-                Text(stringResource(R.string.ability_ui_slots), Modifier.padding(end = 10.dp), style = MaterialTheme.typography.titleMedium)
-            }
-            AbilityPoints(page, Modifier.weight(1f))
-            if (!showingSlots) TextButton(onClick = { showingSlots = true }) {
-                Icon(Icons.Default.DashboardCustomize, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.ability_ui_slots))
-            }
-            if (resetAll != null) Box {
-                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.game_ui_more_actions)) }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(text = { Text(messageText(resetAll.label)) }, enabled = !busy,
-                        onClick = { menuOpen = false; onAction(resetAll) })
+    PageWithActions(modifier = arrival, actions = {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
+            val stacked = maxWidth < 324.dp || LocalDensity.current.fontScale >= 1.35f
+            val balances: @Composable () -> Unit = {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    AbilityPoints(page, mastery = false)
+                    AbilityPoints(page, mastery = true)
+                    if (submitting && advancingId == null) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 }
+            }
+            val actions: @Composable () -> Unit = {
+                val padding = PaddingValues(horizontal = 7.dp)
+                TextButton(onClick = { simulating = true }, contentPadding = padding) { Text(stringResource(R.string.ability_sim_title)) }
+                TextButton(onClick = { showingSlots = true }, enabled = slots.isNotEmpty() && !busy,
+                    contentPadding = padding) { Text(stringResource(R.string.ability_ui_slots)) }
+                TextButton(onClick = { resetAll?.let(onAction) }, enabled = resetAll != null && !busy,
+                    contentPadding = padding) { Text(stringResource(R.string.ability_ui_reset_all)) }
+            }
+            if (stacked) Column {
+                balances()
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { actions() }
+            } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { balances() }
+                actions()
             }
         }
-        if (showingSlots) {
-            PrimaryTabRow(selectedTabIndex = familyIndex) {
-                slotFamilyLabels.forEachIndexed { index, label ->
-                    Tab(selected = familyIndex == index, onClick = { familyIndex = index },
-                        text = { Text(stringResource(label), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) })
-                }
-            }
-        } else {
-            key(directorySelection) { AbilityTreeBar(page.navigation, selectedTree, treeEnabled, { treePicker = true }, onTree) }
-        }
-        listStates.SaveableStateProvider(if (showingSlots) "slots:$familyIndex" else "tree:${tree?.abilityTreeId}") {
-            if (showingSlots) {
-                val familySlots = slots.filter { it.abilitySlot?.family == slotFamilies[familyIndex] }
-                LazyVerticalGrid(columns = GridCells.Adaptive(104.dp), modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (page.notices.isNotEmpty()) item(key = "notices", span = { GridItemSpan(maxLineSpan) }) { AbilityNotices(page) }
-                    items(familySlots, key = { it.abilitySlot!!.id }) { slot ->
-                        AbilitySlotTile(slot, enabled = treeEnabled, onClick = { openSlot(slot) })
-                    }
-                }
-            } else {
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (page.notices.isNotEmpty()) item(key = "notices") { AbilityNotices(page) }
-                    item(key = "equipped-upgrades") {
-                        OutlinedButton(onClick = { upgradesOpen = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.ability_ui_equipped_upgrades))
-                        }
-                    }
-                    if (abilities.isEmpty()) item(key = "empty") {
-                        Text(stringResource(R.string.ability_ui_empty), Modifier.padding(vertical = 24.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    items(abilities, key = { it.ability!!.id }) { row ->
-                        AbilityRow(row, busy, onAction, onDetail = { detailId = row.ability!!.id })
-                    }
-                }
+    }) {
+        listStates.SaveableStateProvider("research") {
+            AbilityResearchList(page, catalog, !busy && !pageFailed, loadTree) { id, row ->
+                AbilityRow(row, busy, balance, advancingId, onAction, onDetail = { dialogTree = id; detailId = row.ability!!.id },
+                    onChooseSlot = { dialogTree = id; assignAbilityId = row.ability!!.id })
             }
         }
     }
 
-    if (treePicker) AbilityTreeSheet(if (selectedSlot == null) page.navigation else slotTrees, selectedTree,
-        treeEnabled, onDismiss = { treePicker = false }, onSelect = {
-            directorySelection++; onTree(it)
-        })
-    if (upgradesOpen) EquippedUpgradeDialog(page, busy, loadTree, loadError, onRetry, onAction) { upgradesOpen = false }
-
+    val dialogRows = catalog.tree(dialogTree)?.groups.orEmpty().flatMap { it.rows }
+    val abilities = dialogRows.filter { it.ability != null }
     abilities.firstOrNull { it.ability?.id == detailId }?.let { row ->
-        AbilityDetailDialog(row, busy, onDismiss = { detailId = null }, onAction = onAction,
+        val equipped = (slots + dialogRows).filter { it.abilitySlot?.id in row.ability!!.equippedSlotIds &&
+            it.abilitySlot?.equippedName == row.title && it.unequipAction != null }.distinctBy { it.abilitySlot!!.id }
+        AbilityDetailDialog(row, equipped, busy, balance, onDismiss = { detailId = null }, onAction = { detailId = null; onAction(it) },
             onChooseSlot = { detailId = null; assignAbilityId = row.ability!!.id })
     }
-    abilities.firstOrNull { it.ability?.id == assignAbilityId }?.let { ability ->
-        val id = ability.ability!!.id
-        val compatible = slots.filter { slot -> slot.form?.canSubmit(mapOf("equip_ability" to id)) == true }
+    val selectedLock = dialogRows.firstOrNull { it.abilitySlot?.id == unlockSlotId && it.unlockSlotAction != null }
+    if (showingSlots) {
+        AbilitySlotsDialog(slots, page, busy, onDismiss = { showingSlots = false }, onAction = onAction)
+    } else if (selectedLock != null) {
+        AbilitySlotUnlockDialog(selectedLock, page, busy, onDismiss = { unlockSlotId = null }, onAction = {
+            unlockSlotId = null
+            onAction(it)
+        })
+    } else abilities.firstOrNull { row -> row.ability?.let { it.id == assignAbilityId && it.canEquipFromResearch } == true }?.let { ability ->
+        val info = requireNotNull(ability.ability)
+        val id = info.id
+        val treeId = dialogTree
+        if (treeId != null && catalog.needsSlotRead(treeId)) {
+            var attempt by rememberSaveable(treeId, id) { mutableIntStateOf(0) }
+            var failed by remember(catalog, treeId, id, attempt) { mutableStateOf(false) }
+            LaunchedEffect(catalog, treeId, attempt) {
+                try { catalog.refreshSlots(treeId, loadTree) }
+                catch (_: java.io.IOException) { failed = true }
+                catch (_: IllegalArgumentException) { failed = true }
+            }
+            TitledDialog(stringResource(R.string.ability_ui_choose_slot), onDismiss = { assignAbilityId = null }) {
+                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    if (failed) TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.app_retry)) }
+                    else CircularProgressIndicator(Modifier.size(24.dp))
+                }
+            }
+            return@let
+        }
+        val compatible = dialogRows.filter { slot ->
+            val target = slot.abilitySlot ?: return@filter false
+            target.family == info.family && (slot.unlockSlotAction != null ||
+                (target.unlocked && slot.form?.fields?.any { it.name == "equip_ability" && it.enabled } == true &&
+                slot.form.canSubmit(mapOf("equip_ability" to id))))
+        }
         if (compatible.isEmpty()) AlertDialog(onDismissRequest = { assignAbilityId = null },
-            title = { Text(messageText(ability.title)) }, text = { Text(stringResource(R.string.ability_ui_no_slots)) },
-            confirmButton = { TextButton(onClick = {
-                assignAbilityId = null
-                showingSlots = true
-                familyIndex = slotFamilies.indexOf(ability.ability.family).coerceAtLeast(0)
-            }) { Text(stringResource(R.string.game_ui_ability_slots)) } },
-            dismissButton = { TextButton(onClick = { assignAbilityId = null }) { Text(stringResource(R.string.game_ui_close)) } })
-        else AbilityPickerDialog(messageText(ability.title), onDismiss = { assignAbilityId = null }) {
-            LazyVerticalGrid(columns = GridCells.Adaptive(96.dp), modifier = Modifier.weight(1f, fill = false),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(compatible, key = { it.abilitySlot!!.id }) { slot ->
-                    val current = slot.abilitySlot!!.id in ability.ability.equippedSlotIds
-                    AbilitySlotTile(slot, enabled = !busy && !current, current = current, onClick = {
-                        assignAbilityId = null
-                        slot.form?.let { onAction(it.actionWith(mapOf("equip_ability" to id), emptyMap())) }
-                    })
+            title = { Text(stringResource(R.string.ability_ui_choose_slot)) }, text = { Text(stringResource(R.string.ability_ui_no_slots)) },
+            confirmButton = { TextButton(onClick = { assignAbilityId = null }) { Text(stringResource(R.string.game_ui_close)) } })
+        else TitledDialog(stringResource(R.string.ability_ui_choose_slot), onDismiss = { assignAbilityId = null }) {
+            AbilitySlotGrid(compatible, showFamilies = false, enabled = { !busy }) { slot ->
+                if (slot.unlockSlotAction != null) unlockSlotId = slot.abilitySlot!!.id
+                else {
+                    assignAbilityId = null
+                    slot.form?.let { onAction(it.actionWith(mapOf("equip_ability" to id), emptyMap())) }
                 }
             }
         }
     }
-    if (!treePicker && selectedSlot != null) AbilitySlotDialog(selectedSlot,
-        tree = selectedSlot.abilitySlot?.let(page::preferredAbilityTreeFor)?.label.orEmpty(),
-        canChooseTree = slotTrees.size > 1, treeEnabled = treeEnabled, busy = busy, loading = loading,
-        onDismiss = { slotId = null }, onChooseTree = { treePicker = true },
-        onAction = { slotId = null; onAction(it) })
 }
 
 @Composable
-private fun AbilityNotices(page: CharacterSectionsPage) {
+internal fun AbilityNotices(page: CharacterSectionsPage) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         page.notices.forEach { message ->
             Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
@@ -199,173 +200,243 @@ private fun AbilityNotices(page: CharacterSectionsPage) {
     }
 }
 
+/**
+ * Shows the reported balance for actions available in the current view.
+ * @param page CharacterSectionsPage containing the server's point readouts.
+ * @param mastery Boolean selecting mastery points for slots or ability points for skills.
+ * @return Unit. Emits a balance only when the page supplies one.
+ * Callers: AbilitiesScreen.kt:AbilitiesScreen.
+ */
 @Composable
-private fun AbilityPoints(page: CharacterSectionsPage, modifier: Modifier = Modifier) {
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        page.summary.forEach { entry ->
-            val value = entry.substringAfter(':').trim()
-            val label = when (entry.substringBefore(':').trim().lowercase()) {
-                "ability points" -> stringResource(R.string.ability_ui_balance_ap, value)
-                "mastery points" -> stringResource(R.string.ability_ui_balance_mp, value)
-                else -> messageText(entry)
-            }
-            Text(label, style = MaterialTheme.typography.labelLarge)
-        }
-    }
+internal fun AbilityPoints(page: CharacterSectionsPage, mastery: Boolean) {
+    val amount = if (mastery) page.masteryPointsText else page.summary
+        .firstOrNull { it.substringBefore(':').trim().equals("ability points", ignoreCase = true) }?.substringAfter(':')?.trim()
+    if (amount == null) return
+    val label = if (mastery) R.string.ability_ui_balance_mp else R.string.ability_ui_balance_ap
+    Text(stringResource(label, amount), Modifier.padding(vertical = 6.dp),
+        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/**
+ * Displays one skill, with separate targets for inspection, slot selection and spending points.
+ * @param row CharacterSectionRow describing the skill and its server-provided actions.
+ * @param busy Boolean disabling mutations while a request is pending.
+ * @param onAction Callback receiving the chosen unlock or upgrade NativeAction.
+ * @param onDetail Callback opening the skill description.
+ * @param onChooseSlot Callback opening the compatible slot picker for a learned skill.
+ * @return Unit. Renders the skill row and its available controls.
+ * Callers: AbilitiesScreen.kt:AbilitiesScreen.
+ */
 @Composable
-private fun AbilityRow(row: CharacterSectionRow, busy: Boolean, onAction: (NativeAction) -> Unit, onDetail: () -> Unit) {
+private fun AbilityRow(row: CharacterSectionRow, busy: Boolean, balance: Int?, advancingId: String?, onAction: (NativeAction) -> Unit,
+    onDetail: () -> Unit, onChooseSlot: () -> Unit) {
     val ability = requireNotNull(row.ability)
     val advance = row.actionFor("unlock_ability")
-    val state = when {
-        advance != null -> null
-        (ability.maxTier > 0 && ability.currentTier == ability.maxTier) || row.value == "At Maximum" -> R.string.ability_ui_maxed
-        !ability.acquired -> R.string.ability_ui_locked
-        else -> R.string.ability_ui_upgrade_unavailable
-    }
-    val rank = if (ability.maxTier > 0) stringResource(R.string.ability_ui_rank, ability.currentTier, ability.maxTier) else null
-    val summary = listOfNotNull(rank, state?.let { stringResource(it) },
-        if (ability.equippedSlotIds.isNotEmpty()) stringResource(R.string.inventory_ui_equipped) else null).joinToString(" · ")
-    val requirements = ability.upgradeRequirements
-    val blockers = if (advance == null && requirements != null) listOfNotNull(
-        if (requirements.levelMet == false) stringResource(R.string.ability_ui_need_level, requirements.requiredLevel) else null,
-        requirements.missingAbilityPoints?.takeIf { it > 0 }?.let { stringResource(R.string.ability_ui_need_points, it) }
-    ).joinToString(" · ") else ""
-    val detailLabel = stringResource(R.string.game_ui_details)
-    val stacked = LocalDensity.current.fontScale >= 1.3f
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f).clickable(onClickLabel = detailLabel, onClick = onDetail)
-                    .heightIn(min = 68.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AbilityArtwork(row.title, ability.family, size = 32.dp, acquired = ability.acquired)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(messageText(row.title), style = MaterialTheme.typography.titleSmall)
-                        if (summary.isNotEmpty()) Text(summary, style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (blockers.isNotEmpty()) Text(blockers, style = MaterialTheme.typography.labelMedium)
-                    }
-                    if (advance == null || stacked) Icon(Icons.Default.ChevronRight, null, Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (!stacked && advance != null) AbilityAdvanceButton(row, advance, busy, onAction, Modifier.padding(end = 8.dp))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.weight(1f).clip(MaterialTheme.shapes.small)
+            .clickable(onClickLabel = stringResource(R.string.game_ui_details), onClick = onDetail)
+            .heightIn(min = 52.dp).padding(horizontal = 2.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.width(32.dp), contentAlignment = Alignment.Center) {
+                AbilityArtwork(row.title, size = 32.dp, acquired = ability.acquired)
             }
-            if (stacked && advance != null) AbilityAdvanceButton(row, advance, busy, onAction,
-                Modifier.align(Alignment.End).padding(end = 8.dp, bottom = 4.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                AbilityRank(row)
+            }
+        }
+        when {
+            ability.canEquipFromResearch -> AbilityEquipButton(row, busy, onChooseSlot)
+            advance != null -> AbilityAdvanceButton(row, advance, busy, balance, onAction, inList = true, advancingId = advancingId)
+        }
+        if (ability.equippedSlotIds.isNotEmpty()) TextButton(onClick = onDetail, contentPadding = PaddingValues(horizontal = 6.dp)) {
+            Text(stringResource(R.string.inventory_ui_equipped), style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
-internal fun AbilityAdvanceButton(row: CharacterSectionRow, action: NativeAction, busy: Boolean,
-    onAction: (NativeAction) -> Unit, modifier: Modifier = Modifier) {
+private fun AbilityEquipButton(row: CharacterSectionRow, busy: Boolean, onClick: () -> Unit) {
+    val description = stringResource(R.string.ability_ui_assign_named, messageText(row.title))
+    OutlinedButton(onClick = onClick, enabled = !busy, shape = MaterialTheme.shapes.small,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+        Text(stringResource(R.string.inventory_ui_equip),
+            Modifier.clearAndSetSemantics { contentDescription = description }, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+internal fun AbilityRank(row: CharacterSectionRow) {
     val ability = requireNotNull(row.ability)
-    val cost = ability.upgradeCost.takeIf { it.isNotBlank() }?.let { abilityCost(it) }
-        ?: ability.upgradeRequirements?.let { stringResource(R.string.ability_ui_point_cost, it.requiredAbilityPoints.toString()) }
-    val label = listOfNotNull(messageText(action.label), cost).joinToString(" · ")
-    val description = "${messageText(row.title)}, $label"
-    FilledTonalButton(onClick = { onAction(action) }, enabled = !busy, modifier = modifier,
+    Text(messageText(row.title), style = MaterialTheme.typography.titleSmall)
+    if (ability.maxTier <= 0) return
+    val rank = stringResource(R.string.ability_ui_rank, ability.currentTier, ability.maxTier)
+    Row(Modifier.width(152.dp).height(7.dp).semantics { contentDescription = rank },
+        horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(ability.maxTier) { index ->
+            val color = if (index < ability.currentTier) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+            Spacer(Modifier.weight(1f).fillMaxHeight().background(color, RoundedCornerShape(2.dp)))
+        }
+    }
+}
+
+/**
+ * Shows the next server-permitted skill action.
+ * @param row CharacterSectionRow supplying the skill name and price.
+ * @param action NativeAction to submit on a tap.
+ * @param busy Boolean disabling the control during a pending request.
+ * @param onAction Callback receiving the selected NativeAction.
+ * @param inList Includes the skill name and cost in the list button's accessibility label.
+ * @return Unit. Displays the action button.
+ * Callers: AbilityRow and AbilityDetailDialog.
+ */
+@Composable
+private fun AbilityAdvanceButton(row: CharacterSectionRow, action: NativeAction, busy: Boolean, balance: Int?,
+    onAction: (NativeAction) -> Unit, inList: Boolean = false, advancingId: String? = null) {
+    val ability = requireNotNull(row.ability)
+    val actionLabel = messageText(action.label)
+    val labelModifier = if (inList) {
+        val cost = ability.upgradeCost.takeIf { it.isNotBlank() }?.let { abilityCost(it) }
+            ?: ability.upgradeRequirements?.let { stringResource(R.string.ability_ui_point_cost, it.requiredAbilityPoints.toString()) }
+        val description = listOfNotNull("${messageText(row.title)}, $actionLabel", cost).joinToString(" · ")
+        Modifier.clearAndSetSemantics { contentDescription = description }
+    } else Modifier
+    FilledTonalButton(onClick = { onAction(action) }, enabled = !busy && ability.canAffordNextTier(balance),
+        shape = if (inList) MaterialTheme.shapes.small else ButtonDefaults.shape,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-        Text(label, Modifier.clearAndSetSemantics { contentDescription = description }, textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelLarge)
+        Box(labelModifier, contentAlignment = Alignment.Center) {
+            val advancing = advancingId == ability.id
+            Text(actionLabel, Modifier.alpha(if (advancing) 0f else 1f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelLarge)
+            if (advancing) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+        }
     }
 }
 
 private val slotCost = Regex("Unlock Cost: ([0-9,]+) Mastery Points?", RegexOption.IGNORE_CASE)
 
+internal val CharacterSectionRow.slotCostText: String?
+    get() = slotCost.matchEntire(detail)?.groupValues?.get(1)
+
 @Composable
-private fun slotUnlockLabel(row: CharacterSectionRow): String {
-    val cost = slotCost.matchEntire(row.detail)?.groupValues?.get(1)
-    val state = if (row.actionFor("unlock_slot") != null) R.string.ability_ui_unlockable else R.string.ability_ui_locked
-    return listOfNotNull(stringResource(state), cost?.let { stringResource(R.string.ability_ui_mastery_cost, it) },
-        row.detail.takeIf { cost == null && it.isNotBlank() }?.let { messageText(it) }).joinToString(" · ")
+internal fun slotUnlockLabel(row: CharacterSectionRow): String {
+    return row.slotCostText?.let { stringResource(R.string.ability_ui_slot_price, it) }
+        ?: row.detail.takeIf { it.isNotBlank() }?.let { messageText(it) } ?: stringResource(R.string.ability_ui_locked)
 }
 
 @Composable
-private fun AbilitySlotTile(row: CharacterSectionRow, enabled: Boolean = true, current: Boolean = false, onClick: () -> Unit) {
+internal fun ColumnScope.AbilitySlotGrid(slots: List<CharacterSectionRow>, showFamilies: Boolean,
+    selectedId: String? = null, enabled: (CharacterSectionRow) -> Boolean, onSelect: (CharacterSectionRow) -> Unit) {
+    LazyVerticalGrid(columns = slotColumns, modifier = Modifier.weight(1f, fill = false),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        horizontalArrangement = slotSpacing, verticalArrangement = slotSpacing) {
+        slots.groupBy { it.abilitySlot!!.family }.forEach { (family, rows) ->
+            if (showFamilies) item(key = "family:$family", span = { GridItemSpan(maxLineSpan) }) {
+                val label = slotFamilyLabels.getOrNull(slotFamilies.indexOf(family))
+                Text(label?.let { stringResource(it) } ?: family, Modifier.padding(top = 4.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall)
+            }
+            items(rows, key = { it.abilitySlot!!.id }) { slot ->
+                AbilitySlotIcon(slot, enabled(slot), slot.abilitySlot!!.id == selectedId) { onSelect(slot) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AbilitySlotIcon(row: CharacterSectionRow, enabled: Boolean, isSelected: Boolean, onClick: () -> Unit) {
     val slot = requireNotNull(row.abilitySlot)
-    val occupied = slot.equippedName.isNotEmpty()
-    Card(onClick = onClick, enabled = enabled, border = if (current) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-        colors = CardDefaults.cardColors(containerColor = if (occupied)
-        MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 100.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(row.title.substringAfterLast(' '), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                if (!slot.unlocked) Icon(Icons.Default.Lock, null, Modifier.size(16.dp))
-                else if (occupied) AbilityArtwork(slot.equippedName, slot.family, size = 24.dp)
+    val title = characterLabel(row.title)
+    val state = when {
+        !slot.unlocked -> slotUnlockLabel(row)
+        slot.equippedName.isBlank() -> stringResource(R.string.character_ui_empty)
+        else -> messageText(slot.equippedName)
+    }
+    val empty = slot.unlocked && slot.equippedName.isBlank()
+    Surface(onClick = onClick, enabled = enabled, shape = MaterialTheme.shapes.small,
+        color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = if (isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+        modifier = Modifier.semantics {
+            contentDescription = "$title, $state"
+            if (isSelected) selected = true
+        }) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(3.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center) {
+            when {
+                !slot.unlocked -> Icon(Icons.Default.Lock, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.outline)
+                empty -> Text(state, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else -> AbilityArtwork(slot.equippedName, size = 30.dp)
             }
-            Text(if (!slot.unlocked) slotUnlockLabel(row)
-                else if (occupied) messageText(slot.equippedName) else stringResource(R.string.character_ui_empty),
-                style = MaterialTheme.typography.bodyMedium)
+            Text(row.title.substringAfterLast(' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
-internal fun AbilityPickerDialog(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth().padding(16.dp), shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Column(Modifier.heightIn(max = 640.dp)) {
-                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                    IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(R.string.game_ui_close)) }
-                }
-                content()
-            }
-        }
-    }
-}
-
-@Composable
-private fun AbilityDetailDialog(row: CharacterSectionRow, busy: Boolean, onDismiss: () -> Unit,
+private fun AbilityDetailDialog(row: CharacterSectionRow, equippedSlots: List<CharacterSectionRow>, busy: Boolean, balance: Int?, onDismiss: () -> Unit,
     onAction: (NativeAction) -> Unit, onChooseSlot: () -> Unit) {
     val ability = requireNotNull(row.ability)
     val upgrade = row.actionFor("unlock_ability")
     val reset = row.actionFor("reset_ability")
-    AlertDialog(onDismissRequest = onDismiss, title = {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AbilityArtwork(row.title, ability.family, size = 36.dp, acquired = ability.acquired)
-            Text(messageText(row.title))
-        }
-    },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (ability.tiers.isEmpty()) {
-                    if (row.value.isNotBlank()) Text(messageText(row.value), color = MaterialTheme.colorScheme.primary)
-                    Text(messageText(row.expandedDetail))
-                } else {
-                    Text(stringResource(R.string.ability_ui_rank, ability.currentTier, ability.maxTier), style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary)
-                    if (ability.description.isNotBlank()) Text(messageText(ability.description))
-                    ability.tiers.firstOrNull { it.number == ability.currentTier }?.let { tier ->
-                        AbilityTierDetails(stringResource(R.string.ability_ui_current_rank, tier.number), tier, showRequirements = false)
+    val current = ability.tiers.firstOrNull { it.number == ability.currentTier }
+    val next = ability.tiers.firstOrNull { it.number == ability.currentTier + 1 }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.padding(16.dp).widthIn(max = 520.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.heightIn(max = 640.dp)) {
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AbilityArtwork(row.title, size = 38.dp, acquired = ability.acquired)
+                    Column(Modifier.weight(1f)) {
+                        Text(messageText(row.title), style = MaterialTheme.typography.titleLarge)
+                        if (ability.maxTier > 0) Text(stringResource(R.string.ability_ui_rank, ability.currentTier, ability.maxTier),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    ability.tiers.firstOrNull { it.number == ability.currentTier + 1 }?.let { tier ->
-                        AbilityTierDetails(stringResource(R.string.ability_ui_next_rank, tier.number), tier,
-                            requirements = ability.upgradeRequirements,
-                            showRequirementStatus = upgrade != null || ability.upgradeRequirements?.hasUnmetOrUnknownCondition == true)
-                        if (upgrade == null && ability.upgradeRequirements?.hasUnmetOrUnknownCondition == false) {
-                            Text(stringResource(R.string.ability_ui_upgrade_unavailable), style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(R.string.game_ui_close)) }
+                }
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (ability.tiers.isEmpty()) {
+                        if (row.value.isNotBlank()) Text(messageText(row.value), style = MaterialTheme.typography.labelLarge)
+                        if (row.expandedDetail.isNotBlank()) Text(messageText(row.expandedDetail))
+                    } else {
+                        if (ability.description.isNotBlank()) Text(messageText(ability.description).trim(),
+                            style = MaterialTheme.typography.bodyMedium)
+                        AbilityEffects(current, next)
+                        if (next != null) {
+                            val requirements = ability.upgradeRequirements?.let { it.copy(availableAbilityPoints = balance ?: it.availableAbilityPoints) }
+                            if (requirements != null) AbilityRequirements(requirements,
+                                showStatus = upgrade != null || requirements.hasUnmetOrUnknownCondition)
+                            else if (next.requirements.isNotBlank()) Text(messageText(next.requirements),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            else if (ability.upgradeCost.isNotBlank()) AbilityRequirement(abilityCost(ability.upgradeCost), met = null)
+                            if (upgrade == null && requirements?.hasUnmetOrUnknownCondition == false)
+                                Text(stringResource(R.string.ability_ui_upgrade_unavailable), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
-                if (ability.acquired) OutlinedButton(onClick = onChooseSlot, enabled = !busy) {
-                    Text(stringResource(if (ability.equippedSlotIds.isEmpty()) R.string.ability_ui_choose_slot else R.string.ability_ui_equipped_change))
-                }
-                if (reset != null) TextButton(onClick = { onDismiss(); onAction(reset) }, enabled = !busy,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-                    Text(messageText(reset.label))
-                }
+                if (reset != null || equippedSlots.isNotEmpty() || ability.canEquipFromResearch || upgrade != null) {
+                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        itemVerticalAlignment = Alignment.CenterVertically) {
+                        if (reset != null) TextButton(onClick = { onAction(reset) }, enabled = !busy,
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                            Text(messageText(reset.label))
+                        }
+                        if (ability.canEquipFromResearch) AbilityEquipButton(row, busy, onChooseSlot)
+                        equippedSlots.forEach { slot ->
+                            val label = stringResource(R.string.equipment_ui_unequip)
+                            OutlinedButton(onClick = { slot.unequipAction?.let(onAction) }, enabled = !busy) {
+                                Text(if (equippedSlots.size == 1) label else "$label ${characterLabel(slot.title)}")
+                            }
+                        }
+                        if (upgrade != null) AbilityAdvanceButton(row, upgrade, busy, balance, onAction)
+                    }
+                } else Spacer(Modifier.height(16.dp))
             }
-        },
-        confirmButton = {
-            if (upgrade != null) AbilityAdvanceButton(row, upgrade, busy, onAction) else TextButton(onClick = onDismiss) { Text(stringResource(R.string.game_ui_close)) }
-        },
-        dismissButton = { if (upgrade != null) TextButton(onClick = onDismiss) { Text(stringResource(R.string.game_ui_close)) } })
+        }
+    }
 }
 
 private val CharacterAbilityUpgradeRequirements.hasUnmetOrUnknownCondition: Boolean
@@ -398,76 +469,50 @@ private fun AbilityRequirement(label: String, met: Boolean?) {
 }
 
 @Composable
-private fun AbilityTierDetails(title: String, tier: CharacterAbilityTier, showRequirements: Boolean = true,
-    requirements: CharacterAbilityUpgradeRequirements? = null, showRequirementStatus: Boolean = true) {
-    if ((!showRequirements || tier.requirements.isBlank()) && tier.effects.isBlank()) return
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        if (showRequirements) {
-            if (requirements != null) AbilityRequirements(requirements, showStatus = showRequirementStatus)
-            else if (tier.requirements.isNotBlank()) Text(messageText(tier.requirements), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun AbilityEffects(current: CharacterAbilityTier?, next: CharacterAbilityTier?) {
+    val before = messageText(current?.effects.orEmpty()).trim()
+    val after = messageText(next?.effects.orEmpty()).trim()
+    if (before.isEmpty() && after.isEmpty()) return
+    val beforeLines = before.lines()
+    val afterLines = after.lines()
+    val shared = if (before.isEmpty() || after.isEmpty()) 0 else beforeLines.zip(afterLines)
+        .takeWhile { (left, right) -> left == right }.size
+    val currentEffect = beforeLines.drop(shared).joinToString("\n")
+    val nextEffect = afterLines.drop(shared).joinToString("\n")
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (shared > 0) Text(beforeLines.take(shared).joinToString("\n"), style = MaterialTheme.typography.bodyMedium)
+            val currentLabel = current?.let { stringResource(R.string.ability_ui_current_rank, it.number) }.orEmpty()
+            val nextLabel = next?.let { stringResource(R.string.ability_ui_next_rank, it.number) }.orEmpty()
+            if (currentEffect.isNotBlank() && nextEffect.isNotBlank()) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    if (maxWidth >= 280.dp * LocalDensity.current.fontScale &&
+                        listOf(currentEffect, nextEffect).all { effect -> effect.lines().size <= 3 && effect.lines().all { it.length <= 28 } }) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            AbilityEffectText(currentLabel, currentEffect, Modifier.weight(1f))
+                            AbilityEffectText(nextLabel, nextEffect, Modifier.weight(1f))
+                        }
+                    } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AbilityEffectText(currentLabel, currentEffect)
+                        AbilityEffectText(nextLabel, nextEffect)
+                    }
+                }
+            } else {
+                if (currentEffect.isNotBlank()) AbilityEffectText(currentLabel, currentEffect)
+                if (nextEffect.isNotBlank()) AbilityEffectText(nextLabel, nextEffect)
+            }
         }
-        if (tier.effects.isNotBlank()) Text(messageText(tier.effects))
     }
 }
 
 @Composable
-private fun AbilitySlotDialog(row: CharacterSectionRow, tree: String, canChooseTree: Boolean, treeEnabled: Boolean, busy: Boolean, loading: Boolean,
-    onDismiss: () -> Unit, onChooseTree: () -> Unit, onAction: (NativeAction) -> Unit) {
-    val slot = requireNotNull(row.abilitySlot)
-    val form = row.form
-    val field = form?.fields?.firstOrNull { it.name == "equip_ability" }
-    val options = field?.options.orEmpty().filter { it.enabled }
-    var details by rememberSaveable(slot.id) { mutableStateOf(false) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(characterLabel(row.title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!slot.unlocked) Text(slotUnlockLabel(row))
-                else {
-                    if (slot.equippedName.isNotBlank()) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AbilityArtwork(slot.equippedName, slot.family, size = 28.dp)
-                            Text(messageText(slot.equippedName), style = MaterialTheme.typography.titleSmall)
-                        }
-                        if (row.expandedDetail.isNotBlank()) TextButton(onClick = { details = !details }) {
-                            Text(stringResource(if (details) R.string.ability_ui_hide_details else R.string.game_ui_details))
-                        }
-                    }
-                    if (details) Text(messageText(row.expandedDetail), Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()))
-                    if (canChooseTree) OutlinedButton(onClick = onChooseTree, enabled = treeEnabled, modifier = Modifier.fillMaxWidth()) {
-                        Text(messageText(tree), Modifier.weight(1f))
-                        Icon(Icons.Default.ExpandMore, null)
-                    }
-                    if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    else if (options.isEmpty()) Text(stringResource(R.string.ability_ui_no_tree_choices),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (!loading) LazyColumn(Modifier.heightIn(max = 280.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(options, key = { it.value }) { option ->
-                            val selected = option.value == field?.value
-                            Surface(selected = selected, onClick = {
-                                onAction(requireNotNull(form).actionWith(mapOf("equip_ability" to option.value), emptyMap()))
-                            }, enabled = !busy && !selected, shape = MaterialTheme.shapes.medium,
-                                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh) {
-                                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    AbilityArtwork(option.label, slot.family, size = 24.dp)
-                                    Text(messageText(option.label), Modifier.weight(1f))
-                                    if (selected) Icon(Icons.Default.CheckCircle, null, Modifier.size(20.dp))
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.game_ui_close)) } },
-        dismissButton = {
-            row.actions.forEach { action -> TextButton(onClick = { onAction(action) }, enabled = !busy) {
-                Text(messageText(action.label))
-            } }
-        })
+private fun AbilityEffectText(label: String, effect: String, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(effect, style = MaterialTheme.typography.bodyLarge)
+    }
 }
+
 
 @Composable
 private fun abilityCost(raw: String): String {

@@ -1,0 +1,26 @@
+<resources>
+    <string name="battle_notification_setting">戰鬥通知</string>
+    <string name="battle_notification_riddle">小馬驗證</string>
+    <string name="battle_notification_start">開始本輪</string>
+    <string name="battle_notification_solve">去答題</string>
+    <string name="battle_notification_waiting">等待開始</string>
+    <string name="battle_notification_active">戰鬥進行中</string>
+    <string name="battle_notification_round_total">第 %1$d / %2$d 輪</string>
+    <string name="battle_notification_round">第 %1$d 輪</string>
+    <string name="battle_turn_interval">間隔 %1$s ms</string>
+    <string name="battle_overlay_setting">戰鬥浮動視窗</string>
+    <string name="battle_overlay_enable">開啓戰鬥浮動視窗</string>
+    <string name="battle_overlay_disable">關閉戰鬥浮動視窗</string>
+    <string name="floating_battle_start">自動戰鬥</string>
+    <string name="floating_battle_pause">暫停</string>
+    <string name="floating_battle_pause_auto">暫停自動戰鬥</string>
+    <string name="floating_battle_verify">答題</string>
+    <string name="floating_battle_open">返回戰鬥，拖動可移動浮動視窗</string>
+    <string name="floating_battle_permission_needed">請允許在其他應用上層顯示戰鬥浮動視窗。</string>
+    <string name="floating_battle_close">關閉浮動視窗</string>
+    <string name="floating_battle_notification_channel">戰鬥控制</string>
+    <string name="floating_battle_notification_title">Obelisk 戰鬥</string>
+    <string name="floating_battle_notification_text">懸浮戰鬥控制已啓用</string>
+    <string name="floating_battle_notification_running">自動戰鬥進行中</string>
+    <string name="floating_battle_notification_verify">戰鬥驗證需要答題</string>
+</resources>

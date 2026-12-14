@@ -1,0 +1,467 @@
+{
+  "format": "obelisk-battle-program",
+  "version": 5,
+  "program": {
+    "name": "永久区杖法通用",
+    "worldTags": [
+      "Persistent"
+    ],
+    "buildTags": [
+      "Staff"
+    ],
+    "sceneTags": [
+      "General"
+    ],
+    "variables": {
+      "": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "灵力告急",
+            "value": "sp <= 40"
+          },
+          {
+            "scope": "let",
+            "name": "需要治疗",
+            "value": "hp <= 40"
+          },
+          {
+            "scope": "let",
+            "name": "魔力告急",
+            "value": "mp <= 20"
+          },
+          {
+            "scope": "let",
+            "name": "有引导",
+            "value": "default(between(buff(\"Channeling\"), 0, 9999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "集中回合",
+            "value": "default(buff(\"Arcane Focus\"), 0)"
+          },
+          {
+            "scope": "let",
+            "name": "活化回合",
+            "value": "default(buff(\"Regen\"), 0)"
+          },
+          {
+            "scope": "let",
+            "name": "饮剂场景",
+            "value": "scene(\"Arena\") or scene(\"Colosseum\") or scene(\"Battle1000\") or scene(\"Tower\") or scene(\"Item\")"
+          },
+          {
+            "scope": "let",
+            "name": "高级竞技场首领",
+            "value": "category(\"Arena400\") or category(\"Arena500\")"
+          },
+          {
+            "scope": "let",
+            "name": "虚弱中心",
+            "value": "spread(3, 0, false, 高级竞技场首领 and (not default(between(effect(\"Weakened\"), 1, 9999), true)))"
+          },
+          {
+            "scope": "let",
+            "name": "沉默中心",
+            "value": "spread(3, 0, false, 高级竞技场首领 and (not default(between(effect(\"Silenced\"), 1, 9999), true)))"
+          },
+          {
+            "scope": "let",
+            "name": "陷危中心",
+            "value": "spread(3, 0, false, not default(between(effect(\"Imperiled\"), 1, 9999), true))"
+          },
+          {
+            "scope": "wave",
+            "name": "有怪物资料",
+            "value": "count(known(age)) > 0 or default(prior(\"有怪物资料\"), false)"
+          },
+          {
+            "scope": "let",
+            "name": "资料待更新",
+            "value": "between(default(age, 9999), 46, 9999)"
+          },
+          {
+            "scope": "let",
+            "name": "已有陷危",
+            "value": "default(between(effect(\"Imperiled\"), 0, 9999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "已有魔力合流",
+            "value": "default(between(effect(\"Coalesced Mana\"), 0, 9999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "有元素异常",
+            "value": "default(between(effect(\"Searing Skin\"), 0, 9999), true) or default(between(effect(\"Freezing Limbs\"), 0, 9999), true) or default(between(effect(\"Turbulent Air\"), 0, 9999), true) or default(between(effect(\"Deep Burns\"), 0, 9999), true) or default(between(effect(\"Breached Defense\"), 0, 9999), true) or default(between(effect(\"Blunted Attack\"), 0, 9999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "状态得分",
+            "value": "if(已有陷危, if(已有魔力合流, 2, 1), 0)"
+          },
+          {
+            "scope": "let",
+            "name": "首领得分",
+            "value": "if(boss and 已有魔力合流, if(已有陷危, 4, 3), 状态得分)"
+          },
+          {
+            "scope": "let",
+            "name": "输出优先级",
+            "value": "if(contains(\"Yggdrasil\"), 5, 首领得分)"
+          },
+          {
+            "scope": "let",
+            "name": "多怪",
+            "value": "between(alive, 2, 10)"
+          },
+          {
+            "scope": "let",
+            "name": "魔力达标",
+            "value": "between(mp, 20, 100)"
+          },
+          {
+            "scope": "let",
+            "name": "可以输出",
+            "value": "多怪 or 魔力达标"
+          }
+        ],
+        "guards": []
+      }
+    },
+    "blocks": [
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Gem",
+        "aim": "First",
+        "group": "",
+        "when": "sp <= 90",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Potion",
+        "aim": "First",
+        "group": "",
+        "when": "sp <= 50",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Last Elixir",
+        "aim": "First",
+        "group": "",
+        "when": "灵力告急",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Elixir",
+        "aim": "First",
+        "group": "",
+        "when": "灵力告急",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "灵力告急",
+        "scores": [],
+        "reason": "灵力告急，灵力秘药不可用，请手动补充灵力。"
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Cure",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Potion",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Full-Cure",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Elixir",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": "生命告急，治疗和生命秘药都不可用，请手动恢复。"
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Gem",
+        "aim": "First",
+        "group": "",
+        "when": "mp <= 80",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Potion",
+        "aim": "First",
+        "group": "",
+        "when": "mp <= 40",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Elixir",
+        "aim": "First",
+        "group": "",
+        "when": "魔力告急",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "魔力告急",
+        "scores": [],
+        "reason": "魔力告急，魔力秘药不可用，请手动补充魔力。"
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "",
+        "when": "not 有引导",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Arcane Focus",
+        "aim": "First",
+        "group": "",
+        "when": "有引导 and 集中回合 <= 100",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "",
+        "when": "有引导 and 活化回合 <= 50",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Arcane Focus",
+        "aim": "First",
+        "group": "",
+        "when": "集中回合 <= 0",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "",
+        "when": "活化回合 <= 0",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Draught",
+        "aim": "First",
+        "group": "",
+        "when": "饮剂场景 and between(enemies, 4, 10) and default(buff(\"Regeneration\"), 0) <= 0",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Draught",
+        "aim": "First",
+        "group": "",
+        "when": "饮剂场景 and mp <= 85 and default(buff(\"Replenishment\"), 0) <= 0",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Draught",
+        "aim": "First",
+        "group": "",
+        "when": "饮剂场景 and sp <= 90 and default(buff(\"Refreshment\"), 0) <= 0",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Weaken",
+        "aim": "First",
+        "group": "",
+        "when": "if(defeated <= 1, default(uses(\"Weaken\"), 0) < 10, alive <= 10)",
+        "target": "slot == 虚弱中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Silence",
+        "aim": "First",
+        "group": "",
+        "when": "if(defeated <= 1, default(uses(\"Silence\"), 0) < 10, alive <= 10)",
+        "target": "slot == 沉默中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "",
+        "when": "if(defeated <= 1, default(uses(\"Imperil\"), 0) < 3, alive <= 5)",
+        "target": "slot == 陷危中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Scan",
+        "aim": "First",
+        "group": "",
+        "when": "有怪物资料 and default(uses(\"Scan\"), 0) == 0",
+        "target": "资料待更新 and (not 已有陷危) and (not 有元素异常)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "not known(bonus)",
+        "scores": [],
+        "reason": "无法确定最高法伤元素，请检查入战时的法伤加成。"
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Elemental tier 3",
+        "aim": "First",
+        "group": "",
+        "when": "可以输出",
+        "scores": [
+          "输出优先级"
+        ],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Elemental tier 2",
+        "aim": "First",
+        "group": "",
+        "when": "可以输出",
+        "scores": [
+          "输出优先级"
+        ],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Elemental tier 1",
+        "aim": "First",
+        "group": "",
+        "when": "可以输出",
+        "scores": [
+          "输出优先级"
+        ],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [
+          "输出优先级"
+        ],
+        "reason": ""
+      }
+    ]
+  }
+}

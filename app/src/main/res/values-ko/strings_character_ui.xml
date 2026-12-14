@@ -1,0 +1,11 @@
+<resources>
+    <string name="character_ui_slot">슬롯 %1$s</string>
+    <string name="character_ui_set">세트 %1$s</string>
+    <string name="character_ui_major_slot">주력 슬롯 %1$s</string>
+    <string name="character_ui_supportive_slot">보조 슬롯 %1$s</string>
+    <string name="character_ui_protection_slot">방어 강화 슬롯 %1$s</string>
+    <string name="character_ui_drain_slot">흡수 강화 슬롯 %1$s</string>
+    <string name="character_ui_empty">비어 있음</string>
+    <string name="character_ui_battle_item">전투 아이템</string>
+    <string name="character_ui_next_tier">다음 단계: %1$s</string>
+</resources>

@@ -4,7 +4,7 @@
 
 `after-purchase.html` contains the form and purchase, opt-out, and golden-ticket controls from `The HentaiVerse（购买彩票后）.html`. Authentication tokens are replaced with `fixture-lottery-token`; local asset directory prefixes and presentation styles are omitted.
 
-The supplied after-purchase page was saved after JPX had replaced the lottery text with Chinese. For this fixture only, these three fields are normalized back to their corresponding English templates in `JPX-PLUS/HentaiVerse-Chinese.user.js`, keeping the captured numbers:
+The supplied after-purchase page was saved with Chinese lottery text. For this fixture only, these three fields are normalized back to their corresponding English templates in `HentaiVerse-Chinese.user.js`, keeping the captured numbers:
 
 - `你目前拥有 3,985,289 GP.` → `You currently have 3,985,289 GP.`
 - `购买一张彩票将花费 1,000 GP.` → `Each ticket costs 1,000 GP.`

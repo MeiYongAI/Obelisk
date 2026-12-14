@@ -1,0 +1,108 @@
+<resources>
+    <string name="block_title">戰鬥設定檔</string>
+    <string name="block_sign_in">登入後可編輯戰鬥設定檔</string>
+    <string name="block_new">新建設定檔</string>
+    <string name="block_name">設定檔名稱</string>
+    <string name="block_tags">名稱和標籤</string>
+    <string name="block_scene_tags">適用場景</string>
+    <string name="block_scene_general">通用</string>
+    <string name="block_tag_required">請選擇%1$s</string>
+    <string name="block_apply">應用</string>
+    <string name="block_applied">已應用</string>
+    <string name="block_save">儲存</string>
+    <string name="block_remove">刪除</string>
+    <string name="block_delete_program">刪除「%1$s」？</string>
+    <string name="block_discard">放棄未儲存的修改？</string>
+    <string name="block_discard_yes">放棄修改</string>
+    <string name="block_add">新增規則</string>
+    <string name="block_rule">規則 %1$d</string>
+    <string name="block_when">當</string>
+    <string name="block_and">且</string>
+    <string name="block_always">任意情況</string>
+    <string name="block_then">執行</string>
+    <string name="block_target">目標</string>
+    <string name="block_condition">條件</string>
+    <string name="block_add_condition">新增條件</string>
+    <string name="block_remove_condition">移除條件</string>
+    <string name="block_action">動作</string>
+    <string name="block_up">上移</string>
+    <string name="block_down">下移</string>
+    <string name="block_order">規則 %1$d 的操作</string>
+    <string name="block_health">@string/game_ui_hp</string>
+    <string name="block_mana">@string/game_ui_mp</string>
+    <string name="block_spirit">@string/game_ui_sp</string>
+    <string name="block_charge">@string/game_ui_overcharge</string>
+    <string name="block_enemies">剩餘敵人數</string>
+    <string name="block_round">當前輪次</string>
+    <string name="block_below">低於</string>
+    <string name="block_at_least">至少</string>
+    <string name="block_first">首個敵人</string>
+    <string name="block_last">末位敵人</string>
+    <string name="block_lowest">生命比例最低的敵人</string>
+    <string name="block_attack">@string/game_ui_attack</string>
+    <string name="block_item">使用道具</string>
+    <string name="block_skill">使用技能</string>
+    <string name="block_spell">施放法術</string>
+    <string name="block_defend">@string/game_ui_defend</string>
+    <string name="block_focus">@string/game_ui_focus</string>
+    <string name="block_wait">等待手動操作</string>
+    <string name="block_threshold">數值</string>
+    <string name="block_ok">確定</string>
+    <string name="block_no_action">沒有可執行的規則</string>
+    <string name="block_halt">規則 %1$d 正等待手動操作</string>
+    <plurals name="block_count">
+        <item quantity="one">%1$d 條規則</item>
+        <item quantity="other">%1$d 條規則</item>
+    </plurals>
+    <string name="block_auto_run">自動</string>
+    <string name="block_pause">暫停</string>
+    <string name="block_refresh_run">請重新整理後再執行規則</string>
+    <string name="block_scene_encounter">遭遇戰</string>
+    <string name="block_empty">暫無設定檔</string>
+    <string name="block_rename">重新命名</string>
+    <string name="battle_auto_next_round">自動進入下一輪</string>
+    <string name="battle_still_between_rounds">下一輪尚未載入。</string>
+    <string name="block_import">匯入</string>
+    <string name="block_export">匯出</string>
+    <string name="block_imported">已匯入「%1$s」</string>
+    <string name="block_exported">設定檔已匯出</string>
+    <string name="block_file_invalid">請選擇有效的 Obelisk 戰鬥設定檔檔案。</string>
+    <string name="block_file_version">暫不支援此設定檔檔案版本。</string>
+    <string name="block_file_large">設定檔檔案大小上限為 1 MiB。</string>
+    <string name="block_file_io">檔案讀寫失敗，請重新選擇檔案或儲存位置。</string>
+    <string name="block_default_name">我的設定檔</string>
+    <string name="block_enter_name">請輸入設定檔名稱</string>
+    <string name="block_remove_rule">刪除規則 %1$d</string>
+    <string name="block_named_action">%1$s「%2$s」</string>
+    <string name="tactic_stance">切換靈動架勢</string>
+    <string name="tactic_build">戰鬥流派</string>
+    <string name="tactic_equipment">武器與法傷</string>
+    <string name="tactic_empty_hand">空手</string>
+    <string name="tactic_wait_reason">手動接管原因</string>
+    <string name="tactic_scene">戰鬥場景</string>
+    <string name="tactic_equipment_unavailable">未能讀取戰鬥裝備 · %1$s</string>
+    <string-array name="tactic_builds">
+        <item>全部流派</item>
+        <item>單手</item>
+        <item>單手戰法</item>
+        <item>雙手</item>
+        <item>雙手戰法</item>
+        <item>雙持</item>
+        <item>雙持戰法</item>
+        <item>二天一流</item>
+        <item>二天戰法</item>
+        <item>杖法</item>
+        <item>徒手</item>
+    </string-array>
+    <string name="battle_monster_display">顯示怪物詳情</string>
+    <string name="battle_monster_summary">%1$s · %2$s · 戰力 %3$d</string>
+    <string name="battle_monster_details">怪物類別　%1$s\n攻擊型別　%2$s\n戰鬥力　%3$d</string>
+    <string name="battle_monster_unknown">怪物資料庫暫無記錄</string>
+    <string name="block_options">「%1$s」的更多操作</string>
+    <string name="block_expand">展開規則</string>
+    <string name="block_collapse">收起規則</string>
+    <string name="rule_any_scene">全部場景</string>
+    <string name="rule_elemental_tier">最高法傷元素 · %1$d 階法術</string>
+    <string name="rule_common">普通</string>
+    <string name="rule_arena_boss">%1$s 級競技場首領</string>
+</resources>

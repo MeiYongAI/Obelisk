@@ -18,12 +18,24 @@ class AppMessageTranslatorTest {
             "Unlock Slot" to "解锁栏位",
             "Create Monster" to "创建怪物",
             "Feed All" to "全部喂食",
-            "Give Happy Pills" to "喂快乐药丸",
+            "Give Happy Pills" to "安抚",
             "Chaos" to "混沌",
             "Slot" to "栏位",
             "Species" to "种族",
-            "Judgement Strike · Damage" to "Judgement Strike · 伤害类型",
-            "Fire · Skill type" to "Fire · 技能攻击类型",
+            "Judgement Strike · Damage" to "审判打击 · 伤害类型",
+            "Divine Strike · Name" to "神圣打击 · 名称",
+            "Fire · Skill type" to "Fire · 攻击类型",
+            "Hunger" to "饱食度",
+            "At full hunger" to "已吃饱",
+            "At full morale" to "士气已满",
+            "Needs: 2 Cuisines" to "需要怪物料理 × 2",
+            "Requires: 4x Monster Cuisine" to "需要怪物料理 × 4",
+            "Requires: 15x Monster Cuisine, 45x Monster Edibles, 1,230x Monster Chow" to
+                "需要怪物料理 × 15、怪物食品 × 45、怪物饲料 × 1,230",
+            "Needs: 1x Happy Pill" to "需要快乐药丸 × 1",
+            "Requires: 5x Happy Pills" to "需要快乐药丸 × 5",
+            "Stock: 5176" to "库存 5176",
+            "Special None · Power 80 · Cost 50% MP" to "无特殊效果 · 威力 80 · 消耗 50% MP",
             "Fire · Damage" to "Fire · 伤害类型",
             "Fire · Name: Power" to "Fire · 名称: Power",
             "Accuracy" to "准确",
@@ -33,6 +45,9 @@ class AppMessageTranslatorTest {
             assertEquals(source, source, english.translate(source))
         }
         assertEquals("命中率", chinese.translate("命中率"))
+        assertEquals("净化射线", chinese.monsterSkillName("Cleansing Ray"))
+        assertEquals("Fire and Power", chinese.monsterSkillName("Fire and Power"))
+        assertEquals("Cleansing Ray", english.monsterSkillName("Cleansing Ray"))
         assertEquals("Accuracy", english.translate("命中率"))
     }
 
@@ -63,7 +78,7 @@ class AppMessageTranslatorTest {
             assertEquals(source, source, english.translate(source))
         }
         assertEquals("重置全部技能点和精通点分配？\n0 灵魂碎片", chinese.translate("重置全部技能点和精通点分配？\n0 Soul Fragments"))
-        assertEquals("Reset all Ability Point and Mastery Point allocations?\n0 Soul Fragments",
+        assertEquals("Reset all Ability Points and Mastery Points?\n0 Soul Fragments",
             english.translate("重置全部技能点和精通点分配？\n0 Soul Fragments"))
     }
 
@@ -83,15 +98,19 @@ class AppMessageTranslatorTest {
     fun generatedTemplatesPreserveInsertedNamesIdsAndAmounts() {
         val cases = mapOf(
             "账号 000123" to "Account 000123",
+            "领取全部附件将支付 10000 C" to "Collect all attachments for 10000 C?",
+            "服务器未返回新人格，请刷新确认。" to "Refresh to check if your new persona was created.",
+            "批数不能小于 1" to "Batches: enter 1 or more.",
+            "Physical Damage · 升级 1 次" to "Physical Damage · Upgrade ×1",
             "重命名 皮甲「A」 · ID 324260" to "Rename 皮甲「A」 · ID 324260",
-            "支付 10000 C 并领取" to "Pay 10000 C and claim",
-            "Scrap Leather 不足（需要 24，持有 0）" to "Insufficient Scrap Leather (required 24, owned 0)",
-            "Credits 不足（需要 123456789 C，持有 8765 C）" to "Insufficient Credits (required 123456789 C, owned 8765 C)",
+            "支付 10000 C 并领取" to "Pay 10000 C and collect",
+            "Scrap Leather 不足（需要 24，持有 0）" to "Not enough Scrap Leather. You need 24 and have 0.",
+            "Credits 不足（需要 123456789 C，持有 8765 C）" to "Not enough Credits. You need 123456789 C and have 8765 C.",
             "装备名称：数量（损毁）\n收件人：数量\n主题：数量" to "Equipment name: 数量（损毁）\nRecipient: 数量\nSubject: 数量",
             "牺牲装备：皮甲 · ID 324260\n融合至：重命名的剑" to "Sacrificed equipment: 皮甲 · ID 324260\nFuse into: 重命名的剑",
-            "将此受保护装备加入本次选择？\n数量" to "Include this protected equipment in the current selection?\n数量",
-            "Judgement Strike · 名称最多 50 字" to "Judgement Strike · Name must not exceed 50 characters",
-            "未取得 Physical Damage 的融合材料，请重新加载" to "Fusion materials for Physical Damage could not be loaded. Reload the page",
+            "将此受保护装备加入本次选择？\n数量" to "Include this protected item?\n数量",
+            "Judgement Strike · 名称最多 50 字" to "Judgement Strike · Name can be up to 50 characters long.",
+            "未取得 Physical Damage 的融合材料，请重新加载" to "Couldn’t load fusion materials for Physical Damage. Refresh to try again.",
             "论坛返回 HTTP 429，请稍后重试。" to "The forum returned HTTP 429. Try again later.",
             "HV 返回 HTTP 503，请稍后重试。" to "HV returned HTTP 503. Try again later.",
         )
@@ -143,13 +162,13 @@ class AppMessageTranslatorTest {
         messages.forEach { source ->
             assertFalse("Untranslated generated message: $source", english.translate(source).any { it in '\u3400'..'\u9fff' })
         }
-        val chinese = AppMessageTranslator(chinese = true) {
-            it.replace("Credits", "信用点").replace("Silk Pouch", "丝绸护符袋")
+        val chinese = AppMessageTranslator(chinese = true, gameTranslate = {
+            it.replace("Silk Pouch", "丝绸护符袋")
                 .replace("Character", "角色").replace("Subject", "主题").replace("Fire", "火焰")
-        }
-        assertEquals("信用点 不足\n护符袋：丝绸护符袋（损毁）", chinese.translate("Credits 不足\n护符袋：Silk Pouch（损毁）"))
+        })
+        assertEquals("Credits 不足\n护符袋：丝绸护符袋（损毁）", chinese.translate("Credits 不足\n护符袋：Silk Pouch（损毁）"))
         assertEquals(
-            "将此受保护装备加入本次选择？\nSilk Pouch\n装备名称：Credits\n收件人：Credits\n主题：Silk Pouch\n重命名 Credits\n删除 Silk Pouch\nSilk Pouch · 名称：Credits\n信用点 不足",
+            "将此受保护装备加入本次选择？\nSilk Pouch\n装备名称：Credits\n收件人：Credits\n主题：Silk Pouch\n重命名 Credits\n删除 Silk Pouch\nSilk Pouch · 名称：Credits\nCredits 不足",
             chinese.translate("将此受保护装备加入本次选择？\nSilk Pouch\n装备名称：Credits\n收件人：Credits\n主题：Silk Pouch\n重命名 Credits\n删除 Silk Pouch\nSilk Pouch · 名称：Credits\nCredits 不足"),
         )
         assertEquals("角色\n主题: Fire\nName: Silk Pouch", chinese.translate("Character\nSubject: Fire\nName: Silk Pouch"))

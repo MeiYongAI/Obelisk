@@ -1,0 +1,35 @@
+{
+  "format": "obelisk-battle-program",
+  "version": 5,
+  "program": {
+    "name": "单手入门 · 低血喝药",
+    "worldTags": ["Persistent"],
+    "buildTags": ["OneHanded"],
+    "sceneTags": ["General"],
+    "variables": {},
+    "blocks": [
+      {
+        "enabled": true,
+        "conditions": [["Health", "Below", 40]],
+        "move": "Item",
+        "choice": "Health Potion",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [],
+        "reason": ""
+      }
+    ]
+  }
+}

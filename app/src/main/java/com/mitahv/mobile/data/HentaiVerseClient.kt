@@ -13,19 +13,21 @@ import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.HttpUrl
 import okhttp3.CookieJar
-import okio.BufferedSink
 import org.json.JSONObject
-import com.mitahv.mobile.model.BattleLoadout
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
 import com.mitahv.mobile.model.BattleAction
+import com.mitahv.mobile.model.BazaarSectionsForm
+import com.mitahv.mobile.model.CharacterSectionsPage
+import com.mitahv.mobile.model.HvNavigation
 import com.mitahv.mobile.model.HvRoute
 import com.mitahv.mobile.model.HvWorld
 import com.mitahv.mobile.model.HvSite
 import com.mitahv.mobile.model.HvStaminaRecovery
+import com.mitahv.mobile.model.HvWallet
 import com.mitahv.mobile.model.NativeAction
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -37,6 +39,7 @@ internal class HentaiVerseClient(
     httpClient: OkHttpClient = OkHttpClient(),
     scriptCache: Cache? = null,
     pageCache: Cache? = null,
+    private val monsterGifts: MonsterGiftStore? = null,
 ) {
     private val pageCacheStore = pageCache
     private val client = httpClient.newBuilder().apply {
@@ -89,17 +92,206 @@ internal class HentaiVerseClient(
         executePage(if (forceNetwork) request.newBuilder().cacheControl(CacheControl.FORCE_NETWORK).build() else request, world)
     }
 
-    suspend fun fetchAbilityTree(world: HvWorld, url: HttpUrl) = withContext(Dispatchers.Default) {
-        val response = fetchPage(world, url)
-        CharacterSectionsParser.parse(response.html, HvRoute.Abilities, world, response.url)
+    /**
+     * 并行读取当前世界菜单中可访问的余额页，并保留单个来源失败时其余来源的结果。
+     * @param world [HvWorld]，当前账号选择的世界。
+     * @param routes [List]，该世界服务器菜单中已启用的 [HvRoute]。
+     * @return [HvWalletRead]，包含本次读取的各项余额和需要重试的错误。
+     * Callers: MainActivity.kt:ObeliskApp。
+     */
+    suspend fun fetchWallet(world: HvWorld, routes: List<HvRoute>): HvWalletRead = withContext(Dispatchers.Default) {
+        val available = routes.filter { it.isAvailableIn(world) }
+        val fundsPages = when (world) {
+            HvWorld.Persistent -> listOf(HvRoute.MoogleMail, HvRoute.Bazaar, HvRoute.Market)
+            HvWorld.Isekai -> listOf(HvRoute.Bazaar, HvRoute.Market, HvRoute.MoogleMail)
+        }
+        val funds = fundsPages.firstOrNull { it in available }
+        val lottery = listOf(HvRoute.WeaponLottery, HvRoute.ArmorLottery).firstOrNull { it in available }
+        val results = listOfNotNull(funds, lottery).map { route ->
+            async {
+                val base = route.url(world, site)
+                val url = if (route == HvRoute.MoogleMail) base.newBuilder().addQueryParameter("filter", "new").build() else base
+                try {
+                    val page = fetchPage(world, url, forceNetwork = true)
+                    val doc = Jsoup.parse(page.html, page.url.toString())
+                    val wallet = HvNavigationParser.parse(doc, world, route, page.url)?.wallet ?: HvWallet(world)
+                    val complete = when (route) {
+                        HvRoute.MoogleMail -> wallet.credits != null &&
+                            (world == HvWorld.Isekai || wallet.hath != null)
+                        HvRoute.WeaponLottery, HvRoute.ArmorLottery -> wallet.gp != null
+                        else -> wallet.credits != null
+                    }
+                    val failures = if (complete) emptyList() else listOf(PageParseException())
+                    HvWalletRead(wallet, failures)
+                } catch (failure: IOException) {
+                    HvWalletRead(HvWallet(world), listOf(failure))
+                }
+            }
+        }.awaitAll()
+        HvWalletRead(results.fold(HvWallet(world)) { wallet, result -> wallet.merge(result.wallet) }, results.flatMap { it.failures })
     }
 
-    suspend fun fetchBattleLoadout(world: HvWorld): BattleLoadout? = withContext(Dispatchers.Default) {
-        val response = fetchPage(world, HvRoute.Equipment.url(world, site))
+    /** Reads the current item's installed charms for the full-forge view.
+     * @param world Active world. @param id Numeric equipment ID. @param name Original equipment name.
+     * @return Readout from the matching Armory page, or null if that equipment is inaccessible.
+     * Callers: ObeliskApp via LocalEquipmentReader in EquipmentReadoutSheet and StatBreakdown.
+     */
+    suspend fun fetchEquipmentReadout(world: HvWorld, id: String, name: String) = withContext(Dispatchers.Default) {
+        require(id.toLongOrNull()?.let { it > 0 } == true)
+        val target = HvRoute.Armory.url(world, site).newBuilder().addQueryParameter("screen", "modify")
+            .addQueryParameter("eqids[]", id).build()
+        val page = fetchPage(world, target, forceNetwork = true)
+        val doc = Jsoup.parse(page.html)
+        val owner = doc.selectFirst("#equipform input[type=hidden][name='eqids[]']")?.attr("value")
+        if (owner != id || page.url.host != target.host || !world.containsUrl(page.url)) return@withContext null
+        EquipmentReadoutParser.parse(doc.selectFirst("#eqstats"), name, doc.selectFirst("#charmslots"))
+    }
+
+    /** Loads a link's own keyed page using the active account and proxy.
+     * @param link Validated URL and world of the shared item.
+     * @return Named equipment details parsed from the response. Callers: LinkedEquipmentViewer.
+     */
+    suspend fun fetchLinkedEquipment(link: EquipmentLink) = withContext(Dispatchers.Default) {
+        EquipmentReadoutParser.parsePublicPage(fetchEquipmentHtml(link))
+    }
+
+    /** 读取一件已穿戴装备的归属信息，只接受当前账号对应的论坛资料链接。
+     * @param memberId String，已登录会员 ID。
+     * @param world HvWorld，当前游戏世界。
+     * @return String?，未装备、正在战斗或无匹配链接时为空。Callers: ObeliskApp、ForumProfileTest。
+     */
+    suspend fun fetchEquippedMemberName(memberId: String, world: HvWorld): String? = withContext(Dispatchers.Default) {
+        val link = readEquipmentOverview(world, true) { doc, _, details ->
+            details.failures.firstOrNull()?.let { throw it }
+            equippedProfileLink(doc, details.scripts, world.baseUrl(site))
+        } ?: return@withContext null
+        parseEquipmentMemberName(fetchEquipmentHtml(link), memberId)
+    }
+
+    /** 读取限定在给定装备地址的详情页。
+     * @param link EquipmentLink，已验证的官方装备链接。
+     * @return String，详情页 HTML。Callers: fetchLinkedEquipment、fetchEquippedMemberName。
+     */
+    private suspend fun fetchEquipmentHtml(link: EquipmentLink): String {
+        val scope = HvRequestScope(link.world, link.site, allowJson = false, resourceUrl = link.url)
+        val request = Request.Builder().url(link.url).tag(HvRequestScope::class.java, scope)
+            .cacheControl(CacheControl.Builder().noStore().build())
+            .header("Accept", "text/html,application/xhtml+xml").build()
+        return pageClient.newCall(request).awaitBody { response ->
+            HvEndpointPolicy.check(response.request)
+            if (!response.isSuccessful) throw HvHttpException(response.code)
+            response.body?.string() ?: throw PageParseException()
+        }
+    }
+
+    /** Reads a skill page with the active bar for this persona, rejecting redirects to other pages.
+     * @param world HvWorld currently selected. @param url HttpUrl of the skill tree.
+     * @return CharacterSectionsPage for that tree. Callers: ObeliskApp via AbilitiesScreen and StatBreakdown.
+     */
+    suspend fun fetchAbilityTree(world: HvWorld, url: HttpUrl) = withContext(Dispatchers.Default) {
+        val response = fetchPage(world, url, forceNetwork = true)
         val doc = Jsoup.parse(response.html, response.url.toString())
-        if (doc.selectFirst("#eqch_outer #eqsb") == null) return@withContext null
-        val scripts = fetchSupplementalScripts(HvDataScriptRequests.fromPage(doc, world, site, response.url))
-        CharacterSectionsParser.parse(doc, HvRoute.Equipment, world, response.url, scripts.scripts).battleLoadout
+        if (doc.selectFirst("#ability_outer") == null || !world.containsUrl(response.url)) throw PageParseException()
+        CharacterSectionsParser.parse(doc, HvRoute.Abilities, world, response.url)
+    }
+
+    /** Reads a charm editor without replacing the equipment page or pushing a navigation entry.
+     * @param world HvWorld currently selected. @param url HttpUrl from the clicked slot.
+     * @return BazaarSectionsForm bound to this world, equipment ID and slot, or throws PageParseException.
+     * Callers: ObeliskApp via ArmoryDetailContent and HentaiVerseClientEndpointTest.
+     */
+    suspend fun fetchArmoryCharm(world: HvWorld, url: HttpUrl): BazaarSectionsForm = withContext(Dispatchers.Default) {
+        val slot = url.queryParameterValues("charmslot").singleOrNull()?.toIntOrNull() ?: throw PageParseException()
+        val id = url.queryParameterValues("eqids[]").singleOrNull() ?: throw PageParseException()
+        if (!world.containsUrl(url) || url.queryParameterValues("s") != listOf(HvRoute.Armory.section) ||
+            url.queryParameterValues("ss") != listOf(HvRoute.Armory.subsection) ||
+            url.queryParameterValues("screen") != listOf("modify") || slot < 1 ||
+            id.toLongOrNull()?.let { it > 0 } != true) throw PageParseException()
+        val response = fetchPage(world, url, forceNetwork = true)
+        val doc = Jsoup.parse(response.html, response.url.toString())
+        if (response.url != world.urlAtSite(url, site) || doc.selectFirst("#armory_outer #equipform #equipmodify_outer") == null)
+            throw PageParseException()
+        val form = BazaarSectionsParser.parse(doc, HvRoute.Armory, world, response.url).forms
+            .singleOrNull { it.armoryCharm?.slot == slot } ?: throw PageParseException()
+        val action = form.actions.singleOrNull() ?: throw PageParseException()
+        if (action.method != "POST" || action.url != response.url ||
+            action.fields.singleOrNull { it.first == "eqids[]" }?.second != id) throw PageParseException()
+        form
+    }
+
+    suspend fun fetchLotteryDraw(world: HvWorld, url: HttpUrl) = withContext(Dispatchers.Default) {
+        val route = when (url.queryParameter("ss")) {
+            "lt" -> HvRoute.WeaponLottery
+            "la" -> HvRoute.ArmorLottery
+            else -> throw PageParseException()
+        }
+        require(url.queryParameter("s") == route.section && url.queryParameterNames.all { it in setOf("s", "ss", "lottery") })
+        val response = fetchPage(world, url)
+        BazaarSectionsParser.parse(response.html, route, world, response.url).lottery ?: throw PageParseException()
+    }
+
+    suspend fun fetchMailList(world: HvWorld, url: HttpUrl) = withContext(Dispatchers.Default) {
+        require(url.queryParameter("s") == "Bazaar" && url.queryParameter("ss") == "mm" &&
+            url.queryParameter("filter") in setOf("inbox", "read", "sent") && url.queryParameter("mid") == null)
+        val response = fetchPage(world, url)
+        val doc = Jsoup.parse(response.html, response.url.toString())
+        require(doc.selectFirst("#mmail_list") != null)
+        val mail = requireNotNull(BazaarSectionsParser.parse(doc, HvRoute.MoogleMail, world, response.url).mail)
+        require(mail.mode == com.mitahv.mobile.model.MailViewMode.List && mail.folder == url.queryParameter("filter"))
+        mail
+    }
+
+    /** Reads the persona selector for [world]. Returns null if a fight or riddle prevents lookup.
+     * Callers: ObeliskApp.prepareBattleEquipment and the configuration editor.
+     */
+    suspend fun fetchBattlePersonas(world: HvWorld): com.mitahv.mobile.model.CharacterPage? = withContext(Dispatchers.Default) {
+        val response = fetchPage(world, HvRoute.Character.url(world, site), forceNetwork = true)
+        val doc = Jsoup.parse(response.html, response.url.toString())
+        if (BattlePageParser.isBattlePage(doc) || RiddlePageParser.isRiddlePage(doc)) return@withContext null
+        if (doc.selectFirst("#mainpane #attr_table") == null) throw PageParseException()
+        CharacterPageParser.parse(doc)
+    }
+
+    /** Reads the active equipment set and optional details in one request.
+     * @param world HvWorld selected by the player.
+     * @param withBonuses Boolean requesting the equipment dictionaries.
+     * @param withNavigation Boolean requesting the menu for an equipment page preview.
+     * @return BattleEquipmentRead? or null during a battle or riddle.
+     * Callers: ObeliskApp overview, prepareBattleEquipment, OverviewReader and the slot picker.
+     */
+    suspend fun fetchBattleEquipmentPage(world: HvWorld, withBonuses: Boolean,
+        withNavigation: Boolean = false): BattleEquipmentRead? = withContext(Dispatchers.Default) {
+        readEquipmentOverview(world, withBonuses) { doc, url, details ->
+            val page = try {
+                CharacterSectionsParser.parse(doc, HvRoute.Equipment, world, url, details.scripts)
+            } catch (_: IllegalArgumentException) {
+                throw PageParseException()
+            }
+            val menu = if (withNavigation) HvNavigationParser.parse(doc, world, HvRoute.Equipment, url) else null
+            BattleEquipmentRead(page, details.failures.firstOrNull(), menu)
+        }
+    }
+
+    /** 读取装备概览和所需的官方装备字典，不操作装备。
+     * @param world HvWorld，目标世界。
+     * @param withBonuses Boolean，是否读取装备字典。
+     * @param read 处理 Document、页面 HttpUrl 和字典读取结果 HvSupplementalScripts 的函数。
+     * @return T?，战斗或谜题期间为空。Callers: fetchBattleEquipmentPage、fetchEquippedMemberName。
+     */
+    private suspend fun <T> readEquipmentOverview(world: HvWorld, withBonuses: Boolean,
+        read: (Document, HttpUrl, HvSupplementalScripts) -> T): T? {
+        val url = HvRoute.Equipment.url(world, site)
+        val response = fetchPage(world, url, forceNetwork = true)
+        val doc = Jsoup.parse(response.html, response.url.toString())
+        if (BattlePageParser.isBattlePage(doc) || RiddlePageParser.isRiddlePage(doc)) return null
+        if (response.url != url || doc.selectFirst("#eqsb") == null || doc.selectFirst("#equipselect_outer") != null)
+            throw PageParseException()
+        val details = if (withBonuses) {
+            val dictionaries = HvDataScriptRequests.fromPage(doc, world, site, response.url)
+                .filter { it.url.pathSegments.last().startsWith("equip-") }
+            fetchSupplementalScripts(dictionaries)
+        } else HvSupplementalScripts(emptyList(), emptyList())
+        return read(doc, response.url, details)
     }
 
     suspend fun fetchSupplementalScripts(world: HvWorld, html: String, currentUrl: HttpUrl): HvSupplementalScripts =
@@ -225,9 +417,22 @@ internal class HentaiVerseClient(
 
     private suspend fun execute(request: Request, world: HvWorld): String = executePage(request, world).html
 
-    private suspend fun executePage(request: Request, world: HvWorld): HvPageResponse {
+    /**
+     * 使用新闻事件提供的密钥向所选永久区站点请求入场。
+     * @param key 已检测到的官方遭遇密钥。
+     * @return 权威服务器返回的战斗、验证或游戏页面。
+     * Callers: MainActivity.kt:ObeliskApp.enterEncounter。
+     */
+    suspend fun enterEncounter(key: String): HvPageResponse = withContext(Dispatchers.IO) {
+        val world = HvWorld.Persistent
+        val url = world.baseUrl(site).newBuilder().addQueryParameter("s", "Battle")
+            .addQueryParameter("ss", "ba").addQueryParameter("encounter", key).build()
+        executePage(Request.Builder().url(url).header("Accept", "text/html").build(), world, isMutation = true)
+    }
+
+    private suspend fun executePage(request: Request, world: HvWorld,
+        isMutation: Boolean = request.body?.isOneShot() == true): HvPageResponse {
         val prepared = HvEndpointPolicy.prepare(request, world, site)
-        val isMutation = prepared.body?.isOneShot() == true
         val routed = if (isMutation) {
             prepared.newBuilder()
                 .cacheControl(CacheControl.Builder().noCache().noStore().build())
@@ -244,15 +449,11 @@ internal class HentaiVerseClient(
         return transport.newCall(routed).awaitBody { response ->
             if (!response.isSuccessful) throw HvHttpException(response.code)
             HvEndpointPolicy.check(response.request)
-            HvPageResponse(response.body?.string() ?: throw IOException("Empty HentaiVerse response"), response.request.url)
+            val html = response.body?.string() ?: throw IOException("Empty HentaiVerse response")
+            if (response.networkResponse?.code == 200 && response.request.url.queryParameter("ss") == "ml")
+                monsterGifts?.record(world, html)
+            HvPageResponse(html, response.request.url)
         }
-    }
-
-    private fun oneShot(body: RequestBody) = object : RequestBody() {
-        override fun contentType() = body.contentType()
-        override fun contentLength() = body.contentLength()
-        override fun isOneShot() = true
-        override fun writeTo(sink: BufferedSink) = body.writeTo(sink)
     }
 
     private companion object {
@@ -262,6 +463,14 @@ internal class HentaiVerseClient(
 
 internal class HvHttpException(val statusCode: Int) : IOException()
 
+internal class PageParseException : IOException()
+
 internal data class HvPageResponse(val html: String, val url: HttpUrl)
 
 internal data class HvSupplementalScripts(val scripts: List<String>, val failures: List<IOException>)
+
+/** The active set comes from the page itself. Only rule equipment data requires complete dictionaries. */
+internal data class BattleEquipmentRead(val page: CharacterSectionsPage, val detailFailure: IOException?,
+    val navigation: HvNavigation? = null)
+
+internal data class HvWalletRead(val wallet: HvWallet, val failures: List<IOException>)

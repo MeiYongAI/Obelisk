@@ -9,8 +9,10 @@ import com.mitahv.mobile.model.BazaarSectionsPage
 import com.mitahv.mobile.model.HvRoute
 import com.mitahv.mobile.model.HvWorld
 import com.mitahv.mobile.model.NativeAction
+import com.mitahv.mobile.model.MonsterSkillRow
 import java.util.Locale
 import okhttp3.HttpUrl
+import com.mitahv.mobile.model.MonsterUpgrade
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -31,8 +33,9 @@ object MonsterLabParser {
             currentUrl.queryParameterValues("ss") == listOf("ml"))
         require(document.selectFirst("#monster_outer") != null) { "未取得 Monster Lab 页面，请重新加载" }
         val page = Page(document, world, currentUrl, supplementalScripts).parse()
-        return page.copy(messages = document.select("#messagebox_inner > p, #monsterstats_rename")
-            .map { it.hvText() }.filter(String::isNotBlank).distinct())
+        val lines = document.select("#messagebox_inner > p, #monsterstats_rename").map { it.hvText() }
+        val messages = monsterNotices(lines).messages
+        return page.copy(messages = messages.filter(String::isNotBlank).distinct())
     }
 
     private class Page(val doc: Document, val world: HvWorld, val current: HttpUrl, supplementalScripts: List<String>) {
@@ -83,17 +86,22 @@ object MonsterLabParser {
                 val click = handler(node)
                 val info = node.parent()?.parent().hvText()
                 when (click) {
-                    "do_feed_all('food')" -> post(doc.selectFirst("#feed_form"), "Feed All", listOf("feed_all" to "food"), "Feed All\n$info")
-                    "do_feed_all('drugs')" -> post(doc.selectFirst("#feed_form"), "Give Happy Pills", listOf("feed_all" to "drugs"), "Give Happy Pills\n$info")
+                    "do_feed_all('food')" -> post(doc.selectFirst("#feed_form"), "Feed All", listOf("feed_all" to "food"), info)
+                    "do_feed_all('drugs')" -> post(doc.selectFirst("#feed_form"), "Give Happy Pills", listOf("feed_all" to "drugs"), info)
                     "do_unlock_slot()" -> post(doc.selectFirst("#unlock_form"), "Unlock Slot", listOf("unlock_slot" to "1"), "Unlock Slot\n$info")
-                    else -> get(node, "Create Monster")
+                    else -> get(node, "Create Monster")?.takeIf { it.url.queryParameter("create") == "new" }
                 }
             }
+            val emptySlot = entries.firstNotNullOfOrNull { entry ->
+                entry.action?.takeIf { it.url.queryParameter("create") == "new" }
+            }
+            val available = if (emptySlot != null && actions.none { it.label == "Create Monster" })
+                actions + emptySlot.copy(label = "Create Monster") else actions
             val costs = doc.select("#monster_actions > div").map { "" to it.hvText() }.filter { it.second.isNotBlank() }
             return BazaarSectionsPage(HvRoute.MonsterLab,
                 sections = listOf(BazaarSectionsGroup("Monster Lab", entries, costs,
                     if (entries.isEmpty() && doc.selectFirst("#slot_pane") == null) "未取得怪物页面内容，请重新加载"
-                    else if (entries.isEmpty()) "没有已解锁的怪物栏位" else "")), actions = actions)
+                    else if (entries.isEmpty()) "没有已解锁的怪物栏位" else "")), actions = available)
         }
 
         private fun creation(): BazaarSectionsPage {
@@ -177,7 +185,7 @@ object MonsterLabParser {
             val feed = doc.select("#monsterstats_top > div:first-child > div").mapNotNull { block ->
                 val image = block.selectFirst("img") ?: return@mapNotNull null
                 val key = imageKey(image).removeSuffix("_d")
-                val label = when (key) { "feedmonster" -> "喂食"; "drugmonster" -> "快乐药丸"; else -> return@mapNotNull null }
+                val label = when (key) { "feedmonster" -> "喂食"; "drugmonster" -> "Give Happy Pills"; else -> return@mapNotNull null }
                 val mode = FEED.matchEntire(image.attr("onclick"))?.groupValues?.get(1)
                 val details = block.children().drop(1).map { "" to it.hvText() }.filter { it.second.isNotBlank() }
                 val action = if (mode != null && enabled(image)) post(doc.selectFirst("#food_form"), label,
@@ -194,12 +202,18 @@ object MonsterLabParser {
                     val material = CRYSTAL_COST.matchEntire(help)
                     val details = listOfNotNull(
                         cells.getOrNull(2)?.hvText()?.let { "属性" to "$it (${cells.getOrNull(1).hvText()})" },
-                        material?.let { "晶石" to it.groupValues[1] },
+                        material?.let { "水晶" to it.groupValues[1] },
                         material?.let { "下次消耗 / 库存" to "${it.groupValues[2]} / ${it.groupValues[3]}" },
                     )
                     val upgrade = CRYSTAL_UPGRADE.matchEntire(image.attr("onclick"))?.groupValues?.get(1)
                     val choices = if (enabled(image) && upgrade != null) upgrades("crystal", upgrade, name, help) else emptyList()
-                    BazaarSectionsEntry("crystal-$index-$rowIndex", name, details, choices = choices, enabled = choices.isNotEmpty(),
+                    val key = "crystal-$index-$rowIndex"
+                    val rank = cells.getOrNull(1)?.hvText()?.toIntOrNull()
+                    val limit = if (index == 0) 25 else 50
+                    BazaarSectionsEntry(key, name, details, choices = choices, enabled = choices.isNotEmpty(),
+                        monsterUpgrade = rank?.takeIf { it in 0..limit }?.let {
+                            upgradeInfo(key, name, it, limit, material?.groupValues?.get(1), material, 2, choices, "crystal_count")
+                        },
                         moreDetails = if (material == null && help.isNotBlank()) listOf("" to help) else emptyList())
                 }
                 groups += BazaarSectionsGroup(group.children().firstOrNull().hvText(), entries = rows)
@@ -218,6 +232,7 @@ object MonsterLabParser {
                     details = listOfNotNull(("等级" to "$level / $total").takeIf { total > 0 },
                         cost?.let { "下次消耗 / 库存" to "${it.groupValues[1]} / ${it.groupValues[2]} Chaos Tokens" }),
                     choices = choices, enabled = choices.isNotEmpty(),
+                    monsterUpgrade = if (total > 0) upgradeInfo("chaos-$index", name, level, total, "Chaos Tokens", cost, 1, choices, "chaos_count") else null,
                     moreDetails = listOfNotNull(cells.getOrNull(3)?.hvText()?.takeIf(String::isNotBlank)?.let { "" to it },
                         help.takeIf { cost == null && it.isNotBlank() }?.let { "" to it }))
             }
@@ -247,6 +262,15 @@ object MonsterLabParser {
             return BazaarSectionsPage(HvRoute.MonsterLab, navigation(), groups, forms, actions)
         }
 
+        private fun upgradeInfo(key: String, name: String, rank: Int, limit: Int, material: String?,
+            cost: MatchResult?, offset: Int, choices: List<NativeAction>, countField: String): MonsterUpgrade {
+            fun amount(index: Int) = cost?.groupValues?.get(index)?.replace(",", "")?.toLongOrNull()
+            val actions = choices.mapNotNull { action ->
+                action.fields.toMap()[countField]?.toIntOrNull()?.let { it to action }
+            }.toMap()
+            return MonsterUpgrade(key, name, rank, limit, material, amount(offset), amount(offset + 1), actions)
+        }
+
         private fun upgrades(kind: String, upgrade: String, name: String, help: String): List<NativeAction> {
             val form = doc.selectFirst("#${kind}_form") ?: return emptyList()
             val field = "${kind}_count"
@@ -262,41 +286,37 @@ object MonsterLabParser {
         private fun skills(): BazaarSectionsPage {
             val form = requireNotNull(doc.selectFirst("#skillform"))
             val fields = mutableListOf<BazaarSectionsField>()
-            val facts = mutableListOf<Pair<String, String>>()
-            val headings = form.select("#monsterskills th").map { it.hvText() }
+            val skills = mutableListOf<MonsterSkillRow>()
             form.select("#monsterskills tr").forEach { row ->
                 val name = row.selectFirst("input[name^=skill_name_]")?.takeIf(::enabled) ?: return@forEach
                 val id = name.attr("name").removePrefix("skill_name_")
-                val label = name.attr("placeholder").ifBlank { name.attr("value") }.ifBlank { "Skill $id" }
-                fields += BazaarSectionsField(name.attr("name"), "$label · 名称", name.attr("value"), maxLength = name.attr("maxlength").toIntOrNull())
-                listOf("type", "elem").forEach propertyLoop@ { property ->
+                val label = name.attr("placeholder").ifBlank { "Skill $id" }
+                val nameField = BazaarSectionsField(name.attr("name"), "$label · 名称", name.attr("value"), maxLength = name.attr("maxlength").toIntOrNull())
+                fun choice(property: String, heading: String): BazaarSectionsField? {
                     val key = "${property}_$id"
-                    val input = row.selectFirst("#skill_$key") ?: return@propertyLoop
-                    val display = row.selectFirst("#skill_display_$key") ?: return@propertyLoop
+                    val input = row.selectFirst("#skill_$key") ?: return null
+                    val display = row.selectFirst("#skill_display_$key") ?: return null
                     val shown = SHOW_PROPERTIES.matchEntire(display.attr("onclick"))?.groupValues?.get(1) == key
+                    if (!shown || !enabled(input)) return null
                     val options = row.select("#skill_select_$key > [onclick]").mapNotNull { option ->
                         val selected = SET_PROPERTY.matchEntire(option.attr("onclick")) ?: return@mapNotNull null
                         if (selected.groupValues[1] != key || !enabled(option)) return@mapNotNull null
                         selected.groupValues[2] to option.hvText()
                     }.distinctBy { it.first }
-                    if (shown && enabled(input) && options.isNotEmpty()) fields += BazaarSectionsField(input.attr("name"),
-                        "$label · ${if (property == "type") headings.getOrNull(1) ?: "攻击类型" else headings.getOrNull(2) ?: "伤害类型"}",
-                        input.attr("value"), kind = "select", options = options)
+                    return if (options.isEmpty()) null else BazaarSectionsField(input.attr("name"),
+                        "$label · $heading", input.attr("value"), kind = "select", options = options)
                 }
                 val cells = row.children().filter { it.tagName() == "td" }
-                val metadata = cells.mapIndexedNotNull { index, cell ->
-                    when (index) {
-                        1 -> row.selectFirst("#skill_display_type_$id").hvText().takeIf { fields.none { field -> field.name == "skill_type_$id" } }
-                        2 -> row.selectFirst("#skill_display_elem_$id").hvText().takeIf { fields.none { field -> field.name == "skill_elem_$id" } }
-                        in 3..5 -> "${headings.getOrNull(index).orEmpty()} ${cell.hvText()}".trim()
-                        else -> null
-                    }?.takeIf(String::isNotBlank)
-                }
-                if (metadata.isNotEmpty()) facts += label to metadata.joinToString(" · ")
+                val attack = choice("type", "攻击类型")
+                val damage = choice("elem", "伤害类型")
+                fields += listOfNotNull(nameField, attack, damage)
+                skills += MonsterSkillRow(nameField, label, row.selectFirst("#skill_display_type_$id").hvText(),
+                    row.selectFirst("#skill_display_elem_$id").hvText(), attack, damage, cells.getOrNull(3).hvText(),
+                    cells.getOrNull(4).hvText(), cells.getOrNull(5).hvText())
             }
             val control = form.select("img[onclick]").firstOrNull { enabled(it) && SAVE_SKILLS.matches(it.attr("onclick")) }
             val action = control?.let { post(form, "保存技能") }
-            val forms = if (action == null) emptyList() else listOf(BazaarSectionsForm("monster-skills", "技能", fields, listOf(action), facts))
+            val forms = if (action == null) emptyList() else listOf(BazaarSectionsForm("monster-skills", "技能", fields, listOf(action), monsterSkills = skills))
             return BazaarSectionsPage(HvRoute.MonsterLab, navigation(), listOfNotNull(summary()), forms)
         }
     }

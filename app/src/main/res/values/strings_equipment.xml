@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="equipment_slot_head">Helmet</string>
+    <string name="equipment_compare_current">Current</string>
+    <string name="equipment_compare_candidate">New</string>
+    <string name="equipment_compare_difference">Change</string>
+    <string name="equipment_compare_absent">None</string>
+    <string name="equipment_ui_compare">Compare</string>
+    <string name="equipment_comparison_title">Equipment comparison</string>
+    <string name="equipment_ui_change_slot">Change gear in %1$s</string>
+    <string name="equipment_ui_no_changes">No stat changes</string>
+    <string name="equipment_ui_comparison_unavailable">Not enough data to compare stats</string>
+    <string name="equipment_ui_percentage_points">%1$s pp</string>
     <string name="equipment_ui_loadout">Gear</string>
     <string name="equipment_ui_stats">Stats</string>
     <string name="equipment_ui_set">Equipment set</string>
@@ -14,5 +25,21 @@
     <string name="equipment_ui_stored">Stored</string>
     <string name="equipment_ui_pinned">Pinned</string>
     <string name="equipment_ui_locked">Locked</string>
-    <string name="equipment_ui_high_level">Above player level</string>
+    <string name="equipment_ui_high_level">Your level is too low</string>
+    <string name="equipment_mode_value">Current</string>
+    <string name="equipment_mode_percent">Roll %</string>
+    <string name="equipment_mode_base">Base roll</string>
+    <string name="equipment_mode_forge">Max forge</string>
+    <string name="equipment_average">Average roll</string>
+    <string name="equipment_compare">Compare with %1$s</string>
+    <string name="equipment_precision">Decimal places</string>
+    <string name="equipment_link_open">Open equipment link</string>
+    <string name="equipment_clipboard_detected">Equipment link found</string>
+    <string name="equipment_link_url">Equipment link</string>
+    <string name="equipment_link_go">Open</string>
+    <string name="equipment_link_from_clipboard">Open from clipboard</string>
+    <string name="equipment_link_clipboard_missing">No equipment link in your clipboard.</string>
+    <string name="equipment_link_invalid">Enter a HentaiVerse equipment link.</string>
+    <string name="equipment_link_unavailable">Couldn’t load equipment details from this link.</string>
+    <string name="equipment_link_sign_in">Sign in to HentaiVerse again to view this equipment.</string>
 </resources>

@@ -1,13 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="shop_category">Category</string>
-    <string name="shop_balance">Balance %1$s C</string>
-    <string name="shop_owned">Owned %1$s</string>
+    <string name="shop_balance">Balance: %1$s C</string>
+    <string name="shop_owned">Owned: %1$s</string>
     <string name="shop_owned_label">Owned</string>
     <string name="shop_stock">In stock</string>
     <string name="shop_unit_price">Unit price</string>
-    <string name="shop_maximum">Maximum %1$s</string>
+    <string name="shop_maximum">Max: %1$s</string>
     <string name="shop_max">Max</string>
     <string name="shop_out_of_stock">Out of stock</string>
-    <string name="shop_insufficient_credits">Insufficient credits</string>
+    <string name="shop_insufficient_credits">Not enough Credits</string>
+    <string name="shrine_offering">Offering</string>
+    <string name="shrine_count">Owned / needed</string>
+    <string name="shrine_weapons">Weapons</string>
+    <string name="shrine_cloth">Cloth</string>
+    <string name="shrine_light">Light</string>
+    <string name="shrine_heavy">Heavy</string>
+    <string name="shrine_times">Offerings</string>
+    <string name="shrine_offer">Offer</string>
+    <string name="shrine_offer_cost">Offer ×%1$d · Cost: %2$d</string>
+    <string name="shrine_stop">Stop</string>
+    <string name="shrine_progress">Offerings: %1$d of %2$d</string>
+    <string name="shrine_stopped">Stopped · %1$d of %2$d confirmed</string>
 </resources>

@@ -1,0 +1,24 @@
+<resources>
+    <string name="about_title">關於</string>
+    <string name="about_project">專案網址</string>
+    <string name="update_check">檢查更新</string>
+    <string name="update_checking">正在檢查…</string>
+    <string name="update_auto">自動檢查更新</string>
+    <string name="update_limited">GitHub 請求受限，請稍後再試。</string>
+    <string name="update_failed">無法連線 GitHub，請檢查網路。</string>
+    <string name="update_invalid">無法識別釋出版本。</string>
+    <string name="update_unpublished">暫無正式釋出版</string>
+    <string name="update_current">已是最新版本</string>
+    <string name="update_available">發現新版本 %1$s</string>
+    <string name="update_view">查看版本</string>
+    <string name="encounter_alert">遭遇戰提醒</string>
+    <string name="encounter_alert_text">輕觸進入戰鬥</string>
+    <string name="encounter_alert_blocked">請先完成當前操作，再從遭遇戰面板入場。</string>
+    <string name="encounter_schedule_failed">系統無法安排遭遇戰檢查。</string>
+    <string name="notification_arena">競技場</string>
+    <string name="notification_ring">浴血擂臺</string>
+    <string name="notification_grind">壓榨界</string>
+    <string name="notification_item">道具界</string>
+    <string name="notification_tower">塔樓</string>
+    <string name="about_no_browser">找不到可開啟這個連結的瀏覽器。</string>
+</resources>

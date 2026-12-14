@@ -1,0 +1,72 @@
+<resources>
+    <string name="lab_actions">实验室管理</string>
+    <string name="lab_panel_expanded">已展开</string>
+    <string name="lab_panel_collapsed">已收起</string>
+    <string name="lab_no_monsters">暂无怪物</string>
+    <string name="lab_received_gifts">收到礼物</string>
+    <string name="lab_gift_materials">材料</string>
+    <string name="lab_gifts">礼物统计</string>
+    <string name="lab_bulk">批量升级</string>
+    <string name="lab_power_calc">战力计算器</string>
+    <plurals name="lab_failed">
+        <item quantity="other">%1$d 只怪物读取失败</item>
+    </plurals>
+    <string name="lab_record">胜场 %1$s　　击杀 %2$s</string>
+    <string name="lab_no_gifts">暂无礼物记录</string>
+    <string name="lab_gift_total">%1$d 只怪物，共 %2$,d 件礼物</string>
+    <string name="lab_gift_count">%1$s　%2$,d 件</string>
+    <string name="lab_custom">自定义</string>
+    <string name="lab_power">战力 %1$d</string>
+    <string name="lab_crystals">累计水晶 %1$,d</string>
+    <string name="lab_limits">主属性等级 0–25，元素减伤等级 0–50</string>
+    <string name="lab_primary">主属性</string>
+    <string name="lab_elemental">元素减伤</string>
+    <string name="lab_unread">未读取</string>
+    <string name="lab_budget">%1$s\n消耗 %2$,d　库存 %3$,d</string>
+    <string name="lab_working">正在升级 %1$s（%2$d / %3$d）</string>
+    <string name="lab_done">已完成 %1$d / %2$d</string>
+    <string name="lab_stopped">已停止，已确认 %1$d / %2$d。请刷新核对当前等级。</string>
+    <string name="lab_submit">确认升级</string>
+    <string name="lab_review">核对升级</string>
+    <string name="lab_current_rank">当前 %1$d / %2$d</string>
+    <string name="lab_increase">提高%1$s目标等级</string>
+    <string name="lab_decrease">降低%1$s目标等级</string>
+    <string name="lab_target_rank">%1$s目标等级</string>
+    <string name="lab_remove_goal">移除%1$s目标</string>
+    <string name="lab_goal_count">%1$d 项升级</string>
+    <string name="lab_interrupted">升级已中断，请核对当前等级。</string>
+    <string name="lab_plan_unavailable">部分目标当前无法升级，请核对库存和等级。</string>
+    <string name="lab_chaos">混沌</string>
+    <string name="lab_monster">怪物</string>
+    <string name="lab_prev_columns">上一组属性</string>
+    <string name="lab_next_columns">下一组属性</string>
+    <string name="lab_cell">%1$s，%2$s %3$s</string>
+    <string name="lab_capped">%1$s　%2$d 级（已满级）</string>
+    <string name="calc_quantity_total">共 %1$d 只怪物</string>
+    <string name="calc_add">添加方案</string>
+    <string name="calc_mean">每种水晶平均用量</string>
+    <string name="calc_diff">差额 +%1$s</string>
+    <string name="calc_build">方案 %1$d</string>
+    <string name="calc_milestones">战力门槛</string>
+    <string name="calc_revert">还原</string>
+    <string name="calc_save">保存</string>
+    <string name="calc_quantity">怪物数量</string>
+    <string name="calc_count_edit">数量　%1$d</string>
+    <string name="calc_remove">移除方案</string>
+    <string-array name="calc_effects">
+        <item>解锁命名，命名后可参战</item>
+        <item>解锁第二个技能攻击</item>
+        <item>无法删除，士气消耗降至 1/2</item>
+        <item>食物改为中级饲料</item>
+        <item>解锁灵力攻击</item>
+        <item>礼物可能包含高级材料</item>
+        <item>士气消耗降至 1/3，礼物不再包含低级材料</item>
+        <item>食物改为高级饲料</item>
+        <item>永久保持参战资格</item>
+        <item>解锁全部混沌升级</item>
+        <item>士气消耗降至 1/4</item>
+        <item>材料礼物全部为高级材料</item>
+        <item>士气消耗降至 1/5</item>
+        <item>战力达到上限，士气消耗降至 1/6</item>
+    </string-array>
+</resources>

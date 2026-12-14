@@ -1,0 +1,28 @@
+<resources>
+    <string name="flow_order">규칙 순서</string>
+    <string name="flow_toggle">규칙 %1$d 활성화</string>
+    <string name="flow_disabled">사용 안 함</string>
+    <string name="flow_enabled_count">%2$d개 중 %1$d개 활성화</string>
+    <string name="flow_order_help">매 턴 활성화된 규칙을 위에서부터 확인하고, 조건에 맞고 실행 가능한 첫 행동을 수행해요.</string>
+    <string name="flow_first">먼저 행동을 선택해 주세요</string>
+    <string name="flow_add_logic">논리</string>
+    <string name="flow_shared">공통 설정</string>
+    <string name="flow_add_input">%1$s에 입력 추가</string>
+    <string name="flow_output">%1$s에서 연결</string>
+    <string name="flow_input">%1$s에 연결</string>
+    <string name="flow_connect">연결할 블록 위의 점을 탭해 주세요.</string>
+    <string name="flow_hint">블록을 드래그해 옮기고 점과 점 사이를 드래그해 연결하세요.</string>
+    <string name="flow_disconnect">연결 해제</string>
+    <string name="flow_rejected">논리 또는 행동 블록의 빈 입력을 선택하세요. 순환 연결은 불가능해요.</string>
+    <string name="flow_detached">연결이 빠진 블록을 연결하거나 삭제해 주세요.</string>
+    <string name="flow_missing">위쪽 점을 탭해 빠진 조건을 추가하세요.</string>
+    <string name="flow_arrange">블록 정렬</string>
+    <string name="flow_not">부정</string>
+    <string name="flow_node_options">%1$s 옵션</string>
+    <string name="flow_edit">블록 편집</string>
+    <string name="flow_more">전투 조건 더보기</string>
+    <string name="flow_all_inputs">모든 조건을 충족할 때</string>
+    <string name="flow_back_canvas">캔버스로 돌아가기</string>
+    <string name="flow_wired">연결한 입력: %1$d</string>
+    <string name="flow_action_hint">행동을 탭해 변경하고 위쪽 점을 탭해 조건을 추가하세요.</string>
+</resources>

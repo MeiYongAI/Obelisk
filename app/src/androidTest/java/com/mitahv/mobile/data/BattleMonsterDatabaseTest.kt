@@ -12,18 +12,20 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class BattleMonsterDatabaseTest {
-    @Test fun dailySnapshotsAndScansAreWorldScopedAndKnownIdsNeverFallBackToNames() = runBlocking {
+    @Test fun dailySnapshotsAndScansAreWorldScopedAndUsableOffline() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = "monsters-${UUID.randomUUID()}.db"
         val fetched = mutableListOf<String>()
         var offline = false
-        val old = MonsterRecord(17, "Twin", "Beast", "Cold", 1300, "2026-11-01")
+        val old = MonsterRecord(17, "Frost Wolf", "Beast", "Cold", 1300, "2026-11-01")
         val db = BattleMonsterDatabase(context, file) { world ->
             fetched += world
             if (offline) throw IOException("Offline fixture")
-            listOf(old.copy(plvl = if (world == "isekai") 800 else 1300), old.copy(monsterId = 30, monsterClass = "Dragonkin"))
+            listOf(old.copy(plvl = if (world == "isekai") 800 else 1300),
+                MonsterRecord(30, "Ember Wyrm", "Dragonkin", "Fire", 1700, "2026-11-01"))
         }
-        val targets = listOf(MonsterTarget(1,"Twin",30), MonsterTarget(2,"Twin",null), MonsterTarget(3,"Twin",31))
+        val targets = listOf(MonsterTarget(1, "Ember Wyrm", 30), MonsterTarget(2, "Frost Wolf", null),
+            MonsterTarget(3, "Unknown Wisp", 31))
         try {
             suspend fun snapshot(world: String) = db.records(world, targets).toList().last()
             val first = snapshot("Persistent")
@@ -33,7 +35,7 @@ class BattleMonsterDatabaseTest {
             assertEquals(first,snapshot("Persistent"))
             assertEquals(800L,snapshot("Isekai")[2]?.plvl)
             assertEquals(listOf("persistent","isekai"),fetched)
-            val scan = requireNotNull(BattleMonsterDatabase.scan("Scanning Twin...<table><tr><td>Monster Class:</td><td>Beast, Power Level 1500</td></tr><tr><td>Melee Attack:</td><td>Cold</td></tr></table>",mapOf("Twin" to 17L)))
+            val scan = requireNotNull(BattleMonsterDatabase.scan("Scanning Frost Wolf...<table><tr><td>Monster Class:</td><td>Beast, Power Level 1500</td></tr><tr><td>Melee Attack:</td><td>Cold</td></tr></table>", MonsterTarget(2, "Frost Wolf", 17L)))
             db.saveScan("Persistent", scan)
             assertEquals(scan, snapshot("Persistent")[2])
             assertEquals(800L,snapshot("Isekai")[2]?.plvl)

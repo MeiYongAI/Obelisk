@@ -69,8 +69,7 @@ internal fun equipmentNameText(
 
 internal data class EquipmentNamePart(val text: String, val tone: EquipmentNameTone? = null)
 
-// JPX-PLUS/HentaiVerse-Chinese.user.js equipment-name palette, adjusted for native
-// foreground text on light/dark Material surfaces. The original words remain visible.
+// Equipment-name colors are adjusted for light and dark Material surfaces.
 internal enum class EquipmentNameTone(private val light: Long, private val dark: Long) {
     Common(0xFF55565F, 0xFFC8C8D0),
     Fine(0xFF28672C, 0xFFB9FFB9),
@@ -107,9 +106,7 @@ private val equipmentPrefixes = setOf(
     "Amber", "Zircon", "Jade", "Cobalt", "Ruby", "Onyx",
 )
 private val equipmentBases = buildSet {
-    addAll(listOf("Axe", "Club", "Rapier", "Shortsword", "Wakizashi", "Dagger", "Estoc", "Longsword",
-        "Katana", "Scythe", "Mace", "Great Mace", "Swordchucks", "Staff", "Buckler", "Kite Shield", "Tower Shield", "Force Shield"))
-    listOf("Oak", "Redwood", "Willow", "Katalox", "Ebony").forEach { add("$it Staff") }
+    addAll(com.mitahv.mobile.model.WeaponBases.all)
     val materials = listOf("Silk", "Gossamer", "Cotton", "Ironsilk", "Drakehide", "Kevlar", "Leather",
         "Chain", "Plate", "Phase", "Shade", "Power", "Reactive")
     val pieces = listOf("Cap", "Helmet", "Robe", "Breastplate", "Cuirass", "Armor", "Gloves", "Gauntlets",

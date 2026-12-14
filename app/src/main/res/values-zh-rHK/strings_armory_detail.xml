@@ -1,0 +1,5 @@
+<resources>
+    <string name="armory_detail_upgrade">升級</string>
+    <string name="armory_detail_charms">護符</string>
+    <string name="armory_detail_rolls">基礎屬性</string>
+</resources>

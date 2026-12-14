@@ -1,0 +1,14 @@
+<resources>
+    <string name="encounter_check">Check</string>
+    <string name="encounter_checking">Checking…</string>
+    <string name="encounter_enter">Enter battle</string>
+    <string name="encounter_enter_persistent">Enter battle in Persistent</string>
+    <string name="encounter_entering">Entering…</string>
+    <string name="encounter_ready">Encounter available</string>
+    <string name="encounter_world_busy">Finish your battle in Persistent to start this encounter.</string>
+    <string name="encounter_count">Today on this device: %1$d / %2$d</string>
+    <string name="encounter_cooldown">Next check in %1$s</string>
+    <string name="encounter_reset">Daily reset in %1$s</string>
+    <string name="encounter_none">No encounter available</string>
+    <string name="encounter_unavailable">This encounter is no longer available.</string>
+</resources>

@@ -1,0 +1,73 @@
+<resources>
+    <string name="lab_actions">研究所の管理</string>
+    <string name="lab_panel_expanded">展開中</string>
+    <string name="lab_panel_collapsed">折りたたみ中</string>
+    <string name="lab_no_monsters">モンスター未登録</string>
+    <string name="lab_received_gifts">受け取った贈り物</string>
+    <string name="lab_gift_materials">素材</string>
+    <string name="lab_gifts">贈り物の合計</string>
+    <string name="lab_bulk">一括強化</string>
+    <string name="lab_power_calc">パワー計算</string>
+    <plurals name="lab_failed">
+        <item quantity="one">%1$d体の情報を取得できませんでした</item>
+        <item quantity="other">%1$d体の情報を取得できませんでした</item>
+    </plurals>
+    <string name="lab_record">勝利 %1$s · 撃破 %2$s</string>
+    <string name="lab_no_gifts">贈り物の記録なし</string>
+    <string name="lab_gift_total">モンスター %1$d体 · アイテム %2$,d個</string>
+    <string name="lab_gift_count">%1$s × %2$,d</string>
+    <string name="lab_custom">カスタム</string>
+    <string name="lab_power">パワーレベル：%1$d</string>
+    <string name="lab_crystals">クリスタル合計：%1$,d</string>
+    <string name="lab_limits">基本能力値 0～25 · 属性耐性 0～50</string>
+    <string name="lab_primary">基本能力値</string>
+    <string name="lab_elemental">属性耐性</string>
+    <string name="lab_unread">利用不可</string>
+    <string name="lab_budget">%1$s\n必要数 %2$,d · 所持数 %3$,d</string>
+    <string name="lab_working">%1$sを強化中（%2$d/%3$d）</string>
+    <string name="lab_done">%2$d件中%1$d件完了</string>
+    <string name="lab_stopped">%2$d件中%1$d件の強化を確認して停止しました。更新してランクをご確認ください。</string>
+    <string name="lab_submit">強化</string>
+    <string name="lab_review">確認</string>
+    <string name="lab_current_rank">現在のランク：%1$d / %2$d</string>
+    <string name="lab_increase">%1$sの目標ランクを上げる</string>
+    <string name="lab_decrease">%1$sの目標ランクを下げる</string>
+    <string name="lab_target_rank">%1$sの目標ランク</string>
+    <string name="lab_remove_goal">%1$sの目標ランクを解除</string>
+    <string name="lab_goal_count">強化回数：%1$d</string>
+    <string name="lab_interrupted">強化が中断されました。ランクをご確認ください。</string>
+    <string name="lab_plan_unavailable">一部の強化ができません。素材とランクをご確認ください。</string>
+    <string name="lab_chaos">カオス</string>
+    <string name="lab_monster">モンスター</string>
+    <string name="lab_prev_columns">前の能力値</string>
+    <string name="lab_next_columns">次の能力値</string>
+    <string name="lab_cell">%1$s、%2$s %3$s</string>
+    <string name="lab_capped">%1$s · %2$d（最大）</string>
+    <string name="calc_quantity_total">モンスター %1$d体</string>
+    <string name="calc_add">ビルドを追加</string>
+    <string name="calc_mean">クリスタルの種類別平均</string>
+    <string name="calc_diff">差：+%1$s</string>
+    <string name="calc_build">ビルド%1$d</string>
+    <string name="calc_milestones">パワー別の特典</string>
+    <string name="calc_revert">元に戻す</string>
+    <string name="calc_save">保存</string>
+    <string name="calc_quantity">モンスター数</string>
+    <string name="calc_count_edit">数：%1$d</string>
+    <string name="calc_remove">ビルドを削除</string>
+    <string-array name="calc_effects">
+        <item>モンスターに名前を付けると戦闘に参加できます。</item>
+        <item>2つ目の攻撃スキルを習得します。</item>
+        <item>モンスターを削除できなくなり、士気の低下が通常の半分になります。</item>
+        <item>モンスター用の食料を食べるようになります。</item>
+        <item>スピリット攻撃を習得します。</item>
+        <item>贈り物に上級素材が含まれるようになります。</item>
+        <item>士気の低下が通常の1/3になり、下級の贈り物がなくなります。</item>
+        <item>モンスター用の料理を食べるようになります。</item>
+        <item>常に活動状態になります。</item>
+        <item>カオス強化がすべて解放されます。</item>
+        <item>士気の低下が通常の1/4になります。</item>
+        <item>上級素材だけを贈るようになります。</item>
+        <item>士気の低下が通常の1/5になります。</item>
+        <item>パワーが最大になり、士気の低下が通常の1/6になります。</item>
+    </string-array>
+</resources>

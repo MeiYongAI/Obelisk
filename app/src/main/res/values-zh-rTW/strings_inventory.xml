@@ -1,0 +1,12 @@
+<resources>
+    <string name="inventory_ui_general">常規</string>
+    <string name="inventory_ui_scrolls">卷軸</string>
+    <string name="inventory_ui_infusions">魔藥</string>
+    <string name="inventory_ui_equip">裝入</string>
+    <string name="inventory_ui_remove">移除</string>
+    <string name="inventory_ui_quantity">數量：%1$s</string>
+    <string name="inventory_ui_equipped">已裝入</string>
+    <string name="inventory_ui_back_to_slots">返回戰鬥攜帶品</string>
+    <string name="inventory_ui_categories">返回分類</string>
+    <string name="inventory_ui_kind_count">%1$d 種</string>
+</resources>

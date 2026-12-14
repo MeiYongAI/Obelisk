@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="equipment_ui_loadout">装备</string>
+    <string name="equipment_slot_head">头部</string>
+    <string name="equipment_compare_current">当前</string>
+    <string name="equipment_compare_candidate">候选</string>
+    <string name="equipment_compare_difference">差值</string>
+    <string name="equipment_compare_absent">无此属性</string>
+    <string name="equipment_ui_compare">对比</string>
+    <string name="equipment_comparison_title">装备对比</string>
+    <string name="equipment_ui_change_slot">更换%1$s装备</string>
+    <string name="equipment_ui_no_changes">数值属性相同</string>
+    <string name="equipment_ui_comparison_unavailable">缺少装备数据，无法对比</string>
+    <string name="equipment_ui_percentage_points">%1$s 个百分点</string>
+    <string name="equipment_ui_loadout">配装</string>
     <string name="equipment_ui_stats">属性</string>
     <string name="equipment_ui_set">装备套装</string>
     <string name="equipment_ui_current">当前装备</string>
@@ -15,4 +26,20 @@
     <string name="equipment_ui_pinned">已收藏</string>
     <string name="equipment_ui_locked">已锁定</string>
     <string name="equipment_ui_high_level">超出角色等级</string>
+    <string name="equipment_mode_value">当前值</string>
+    <string name="equipment_mode_percent">百分比</string>
+    <string name="equipment_mode_base">基础值</string>
+    <string name="equipment_mode_forge">满锻</string>
+    <string name="equipment_average">平均掷值</string>
+    <string name="equipment_compare">参照%1$s</string>
+    <string name="equipment_precision">小数位数</string>
+    <string name="equipment_link_open">打开装备链接</string>
+    <string name="equipment_clipboard_detected">检测到装备链接</string>
+    <string name="equipment_link_url">装备网址</string>
+    <string name="equipment_link_go">打开</string>
+    <string name="equipment_link_from_clipboard">从剪贴板打开</string>
+    <string name="equipment_link_clipboard_missing">剪贴板里没有装备链接。</string>
+    <string name="equipment_link_invalid">请输入 HentaiVerse 装备链接。</string>
+    <string name="equipment_link_unavailable">站点未返回这件装备的详情。</string>
+    <string name="equipment_link_sign_in">请重新登录 HentaiVerse 后查看装备。</string>
 </resources>

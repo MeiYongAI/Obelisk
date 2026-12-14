@@ -1,0 +1,4444 @@
+{
+ "groups": [
+  {
+   "rules": [
+    {
+     "text": "Reset all",
+     "value": "すべてリセット"
+    },
+    {
+     "text": "Unlock slots",
+     "value": "スロット解放"
+    },
+    {
+     "text": "Learn",
+     "value": "習得"
+    },
+    {
+     "text": "Slots",
+     "value": "スロット"
+    },
+    {
+     "text": "Upgrades",
+     "value": "強化"
+    },
+    {
+     "text": "No slots",
+     "value": "スロットなし"
+    },
+    {
+     "text": "Major",
+     "value": "メイン"
+    },
+    {
+     "text": "Support",
+     "value": "サポート"
+    },
+    {
+     "text": "Protection",
+     "value": "防御"
+    },
+    {
+     "text": "Drain",
+     "value": "吸収"
+    },
+    {
+     "text": "All categories",
+     "value": "すべてのカテゴリ"
+    },
+    {
+     "text": "No abilities",
+     "value": "アビリティなし"
+    },
+    {
+     "text": "Choose a slot",
+     "value": "スロットを選択"
+    },
+    {
+     "text": "Locked",
+     "value": "ロック中"
+    },
+    {
+     "text": "Hide details",
+     "value": "詳細を閉じる"
+    },
+    {
+     "text": "You haven’t learned any abilities in this category that fit this slot.",
+     "value": "このスロットに装着できるアビリティをまだ習得していません。"
+    },
+    {
+     "text": "Unlock a matching slot first.",
+     "value": "先に対応するスロットを解放してください。"
+    },
+    {
+     "text": "Max tier",
+     "value": "最高ランク"
+    },
+    {
+     "text": "Met",
+     "value": "達成"
+    },
+    {
+     "text": "Unmet",
+     "value": "未達成"
+    },
+    {
+     "text": "Upgrade unavailable",
+     "value": "強化できません"
+    },
+    {
+     "text": "Magic",
+     "value": "魔法"
+    },
+    {
+     "text": "Other",
+     "value": "その他"
+    },
+    {
+     "text": "Can unlock",
+     "value": "解放可能"
+    },
+    {
+     "text": "Upgrades for equipped abilities",
+     "value": "装着中のアビリティを強化"
+    },
+    {
+     "text": "No upgrades available for your equipped abilities.",
+     "value": "強化できるアビリティを装着していません。"
+    },
+    {
+     "text": "Couldn’t check every category.",
+     "value": "一部のカテゴリを確認できませんでした。"
+    },
+    {
+     "text": "Ability simulator",
+     "value": "アビリティシミュレーター"
+    },
+    {
+     "text": "Back to abilities",
+     "value": "アビリティに戻る"
+    },
+    {
+     "text": "Custom",
+     "value": "カスタム"
+    },
+    {
+     "text": "Abilities",
+     "value": "アビリティ"
+    },
+    {
+     "text": "Level plan",
+     "value": "育成プラン"
+    },
+    {
+     "text": "No abilities selected",
+     "value": "アビリティ未選択"
+    },
+    {
+     "text": "Level",
+     "value": "レベル"
+    },
+    {
+     "text": "Total AP",
+     "value": "合計AP"
+    },
+    {
+     "text": "AP gap",
+     "value": "不足AP"
+    },
+    {
+     "text": "Back",
+     "value": "戻る"
+    },
+    {
+     "text": "Settings",
+     "value": "設定"
+    },
+    {
+     "text": "Dismiss error",
+     "value": "エラーを閉じる"
+    },
+    {
+     "text": "Site",
+     "value": "接続先"
+    },
+    {
+     "text": "Appearance",
+     "value": "外観"
+    },
+    {
+     "text": "Theme",
+     "value": "テーマ"
+    },
+    {
+     "text": "Dynamic color",
+     "value": "ダイナミックカラー"
+    },
+    {
+     "text": "Android 12 or later",
+     "value": "Android 12 以降"
+    },
+    {
+     "text": "Main",
+     "value": "メイン"
+    },
+    {
+     "text": "Alternate",
+     "value": "サブ"
+    },
+    {
+     "text": "Cancel",
+     "value": "キャンセル"
+    },
+    {
+     "text": "Sign out?",
+     "value": "ログアウトしますか？"
+    },
+    {
+     "text": "Sign out",
+     "value": "ログアウト"
+    },
+    {
+     "text": "Account",
+     "value": "アカウント"
+    },
+    {
+     "text": "System default",
+     "value": "システム設定に従う"
+    },
+    {
+     "text": "Light",
+     "value": "ライト"
+    },
+    {
+     "text": "Dark",
+     "value": "闇"
+    },
+    {
+     "text": "Language",
+     "value": "言語"
+    },
+    {
+     "text": "Sign in",
+     "value": "ログイン"
+    },
+    {
+     "text": "Username",
+     "value": "ユーザー名"
+    },
+    {
+     "text": "Password",
+     "value": "パスワード"
+    },
+    {
+     "text": "Hide password",
+     "value": "パスワードを隠す"
+    },
+    {
+     "text": "Show password",
+     "value": "パスワードを表示"
+    },
+    {
+     "text": "Sign in with cookies",
+     "value": "Cookieでログイン"
+    },
+    {
+     "text": "Sign in on the web",
+     "value": "ウェブでログイン"
+    },
+    {
+     "text": "Refresh sign-in page",
+     "value": "ログイン画面を再読み込み"
+    },
+    {
+     "text": "Finish sign-in",
+     "value": "ログインを完了"
+    },
+    {
+     "text": "Sign in to the forum to continue.",
+     "value": "先にフォーラムにログインしてください。"
+    },
+    {
+     "text": "Couldn’t load the sign-in page. Refresh to try again.",
+     "value": "ログイン画面を読み込めませんでした。再読み込みしてください。"
+    },
+    {
+     "text": "Confirm",
+     "value": "確認"
+    },
+    {
+     "text": "Discard your attribute changes?",
+     "value": "ステータスの変更を破棄しますか？"
+    },
+    {
+     "text": "Discard unsaved changes?",
+     "value": "未保存の変更を破棄しますか？"
+    },
+    {
+     "text": "Discard",
+     "value": "破棄"
+    },
+    {
+     "text": "Keep editing",
+     "value": "編集を続ける"
+    },
+    {
+     "text": "You can’t restore stamina here.",
+     "value": "ここではスタミナを回復できません。"
+    },
+    {
+     "text": "Refresh",
+     "value": "更新"
+    },
+    {
+     "text": "Use recovery item",
+     "value": "回復アイテムを使う"
+    },
+    {
+     "text": "Close",
+     "value": "閉じる"
+    },
+    {
+     "text": "Refresh page",
+     "value": "ページを更新"
+    },
+    {
+     "text": "Retry",
+     "value": "再試行"
+    },
+    {
+     "text": "Refresh to see if your stamina changed.",
+     "value": "更新してスタミナをご確認ください。"
+    },
+    {
+     "text": "Couldn’t sign out. Try again.",
+     "value": "ログアウトできませんでした。もう一度お試しください。"
+    },
+    {
+     "text": "Couldn’t find the server. Check your connection or DNS settings.",
+     "value": "サーバーが見つかりません。接続やDNS設定をご確認ください。"
+    },
+    {
+     "text": "The server took too long to respond",
+     "value": "サーバーの応答がタイムアウトしました"
+    },
+    {
+     "text": "Couldn’t connect securely",
+     "value": "安全な接続を確立できませんでした"
+    },
+    {
+     "text": "Couldn’t read this page. Refresh or check that you’re signed in.",
+     "value": "ページを読み取れません。更新するかログイン状態をご確認ください。"
+    },
+    {
+     "text": "Armory actions",
+     "value": "装備の管理"
+    },
+    {
+     "text": "Inventory",
+     "value": "持ち物"
+    },
+    {
+     "text": "Storage",
+     "value": "倉庫"
+    },
+    {
+     "text": "Fuse into",
+     "value": "融合先"
+    },
+    {
+     "text": "Pinning",
+     "value": "ピン留め設定"
+    },
+    {
+     "text": "Location",
+     "value": "保管場所"
+    },
+    {
+     "text": "Pin",
+     "value": "ピン留め"
+    },
+    {
+     "text": "Unpin",
+     "value": "ピン留めを解除"
+    },
+    {
+     "text": "Protect",
+     "value": "保護"
+    },
+    {
+     "text": "Lock",
+     "value": "ロック"
+    },
+    {
+     "text": "Unprotect",
+     "value": "保護を解除"
+    },
+    {
+     "text": "Unchanged",
+     "value": "変更なし"
+    },
+    {
+     "text": "Upgrade",
+     "value": "強化"
+    },
+    {
+     "text": "Charms",
+     "value": "お守り"
+    },
+    {
+     "text": "Base rolls",
+     "value": "初期性能"
+    },
+    {
+     "text": "Battle setups",
+     "value": "戦闘設定"
+    },
+    {
+     "text": "Sign in to edit battle setups",
+     "value": "ログインすると戦闘設定を編集できます"
+    },
+    {
+     "text": "New setup",
+     "value": "設定を作成"
+    },
+    {
+     "text": "Setup name",
+     "value": "設定名"
+    },
+    {
+     "text": "Name and tags",
+     "value": "名前とタグ"
+    },
+    {
+     "text": "Battle modes",
+     "value": "戦闘モード"
+    },
+    {
+     "text": "General",
+     "value": "共通"
+    },
+    {
+     "text": "Apply",
+     "value": "適用"
+    },
+    {
+     "text": "Applied",
+     "value": "適用中"
+    },
+    {
+     "text": "Save",
+     "value": "保存"
+    },
+    {
+     "text": "Delete",
+     "value": "削除"
+    },
+    {
+     "text": "Add rule",
+     "value": "ルールを追加"
+    },
+    {
+     "text": "When",
+     "value": "条件"
+    },
+    {
+     "text": "And",
+     "value": "かつ"
+    },
+    {
+     "text": "Always",
+     "value": "常に"
+    },
+    {
+     "text": "Do",
+     "value": "実行"
+    },
+    {
+     "text": "Target",
+     "value": "対象"
+    },
+    {
+     "text": "Condition",
+     "value": "条件"
+    },
+    {
+     "text": "Add condition",
+     "value": "条件を追加"
+    },
+    {
+     "text": "Remove condition",
+     "value": "条件を削除"
+    },
+    {
+     "text": "Action",
+     "value": "行動"
+    },
+    {
+     "text": "Move up",
+     "value": "上へ"
+    },
+    {
+     "text": "Move down",
+     "value": "下へ"
+    },
+    {
+     "text": "Enemies remaining",
+     "value": "残りの敵"
+    },
+    {
+     "text": "Round",
+     "value": "ラウンド"
+    },
+    {
+     "text": "below",
+     "value": "未満"
+    },
+    {
+     "text": "at least",
+     "value": "以上"
+    },
+    {
+     "text": "First enemy",
+     "value": "先頭の敵"
+    },
+    {
+     "text": "Last enemy",
+     "value": "最後の敵"
+    },
+    {
+     "text": "Use item",
+     "value": "アイテムを使う"
+    },
+    {
+     "text": "Use skill",
+     "value": "スキルを使う"
+    },
+    {
+     "text": "Cast spell",
+     "value": "魔法を唱える"
+    },
+    {
+     "text": "Wait for your input",
+     "value": "手動操作を待つ"
+    },
+    {
+     "text": "Threshold",
+     "value": "しきい値"
+    },
+    {
+     "text": "Done",
+     "value": "完了"
+    },
+    {
+     "text": "No rules can run right now",
+     "value": "今は実行できるルールがありません"
+    },
+    {
+     "text": "Auto",
+     "value": "オート"
+    },
+    {
+     "text": "Pause",
+     "value": "一時停止"
+    },
+    {
+     "text": "Refresh before running the rules again",
+     "value": "更新してからルールを再実行してください"
+    },
+    {
+     "text": "Encounter",
+     "value": "遭遇戦"
+    },
+    {
+     "text": "No setups yet",
+     "value": "設定はまだありません"
+    },
+    {
+     "text": "Rename",
+     "value": "名前を変更"
+    },
+    {
+     "text": "Auto-start the next round",
+     "value": "次のラウンドを自動で開始"
+    },
+    {
+     "text": "The next round hasn’t loaded yet.",
+     "value": "次のラウンドを読み込んでいます。"
+    },
+    {
+     "text": "Import",
+     "value": "インポート"
+    },
+    {
+     "text": "Export",
+     "value": "エクスポート"
+    },
+    {
+     "text": "Setup exported",
+     "value": "設定を書き出しました"
+    },
+    {
+     "text": "Choose an Obelisk battle setup file.",
+     "value": "Obeliskの戦闘設定ファイルを選択してください。"
+    },
+    {
+     "text": "This version of the setup file isn’t supported.",
+     "value": "このバージョンの設定ファイルには対応していません。"
+    },
+    {
+     "text": "Choose a file no larger than 1 MiB.",
+     "value": "1 MiB以下のファイルを選択してください。"
+    },
+    {
+     "text": "Can’t access this file. Try a different location.",
+     "value": "ファイルを開けません。別の場所をお試しください。"
+    },
+    {
+     "text": "My setup",
+     "value": "マイ設定"
+    },
+    {
+     "text": "Enter a name for this setup",
+     "value": "設定名を入力してください"
+    },
+    {
+     "text": "Toggle Spirit Stance",
+     "value": "スピリットスタンス切り替え"
+    },
+    {
+     "text": "Build",
+     "value": "ビルド"
+    },
+    {
+     "text": "Weapons and spell damage",
+     "value": "武器と魔法ダメージ"
+    },
+    {
+     "text": "Empty",
+     "value": "空き"
+    },
+    {
+     "text": "Reason for pausing",
+     "value": "停止理由"
+    },
+    {
+     "text": "Battle mode",
+     "value": "戦闘モード"
+    },
+    {
+     "text": "Any build",
+     "value": "すべてのビルド"
+    },
+    {
+     "text": "One-handed",
+     "value": "片手"
+    },
+    {
+     "text": "1H Mage",
+     "value": "片手魔法"
+    },
+    {
+     "text": "Two-handed",
+     "value": "両手"
+    },
+    {
+     "text": "2H Mage",
+     "value": "両手魔法"
+    },
+    {
+     "text": "Dual wield",
+     "value": "二刀流"
+    },
+    {
+     "text": "DW Mage",
+     "value": "二刀魔法"
+    },
+    {
+     "text": "Niten Ichiryu",
+     "value": "二天一流"
+    },
+    {
+     "text": "NI Mage",
+     "value": "二天魔法"
+    },
+    {
+     "text": "Staff",
+     "value": "杖"
+    },
+    {
+     "text": "Unarmed",
+     "value": "素手"
+    },
+    {
+     "text": "Show monster details",
+     "value": "モンスターの詳細を表示"
+    },
+    {
+     "text": "No details for this monster yet",
+     "value": "このモンスターの情報はまだありません"
+    },
+    {
+     "text": "Expand rule",
+     "value": "ルールを展開"
+    },
+    {
+     "text": "Collapse rule",
+     "value": "ルールを折りたたむ"
+    },
+    {
+     "text": "Any battle mode",
+     "value": "すべての戦闘モード"
+    },
+    {
+     "text": "Common",
+     "value": "共通"
+    },
+    {
+     "text": "Battle item",
+     "value": "戦闘アイテム"
+    },
+    {
+     "text": "Check",
+     "value": "確認"
+    },
+    {
+     "text": "Checking…",
+     "value": "確認中…"
+    },
+    {
+     "text": "Enter battle",
+     "value": "戦闘開始"
+    },
+    {
+     "text": "Enter battle in Persistent",
+     "value": "通常世界で戦闘開始"
+    },
+    {
+     "text": "Entering…",
+     "value": "入場中…"
+    },
+    {
+     "text": "Encounter available",
+     "value": "遭遇戦に参加できます"
+    },
+    {
+     "text": "Finish your battle in Persistent to start this encounter.",
+     "value": "通常世界の戦闘を終えると遭遇戦に参加できます。"
+    },
+    {
+     "text": "No encounter available",
+     "value": "遭遇戦はありません"
+    },
+    {
+     "text": "This encounter is no longer available.",
+     "value": "この遭遇戦は終了しました。"
+    },
+    {
+     "text": "Helmet",
+     "value": "兜"
+    },
+    {
+     "text": "Current",
+     "value": "現在"
+    },
+    {
+     "text": "New",
+     "value": "変更後"
+    },
+    {
+     "text": "Change",
+     "value": "変更"
+    },
+    {
+     "text": "None",
+     "value": "なし"
+    },
+    {
+     "text": "Compare",
+     "value": "比較"
+    },
+    {
+     "text": "Equipment comparison",
+     "value": "装備比較"
+    },
+    {
+     "text": "No stat changes",
+     "value": "能力値の変化なし"
+    },
+    {
+     "text": "Not enough data to compare stats",
+     "value": "比較に必要なデータが足りません"
+    },
+    {
+     "text": "Gear",
+     "value": "装備"
+    },
+    {
+     "text": "Stats",
+     "value": "能力値"
+    },
+    {
+     "text": "Equipment set",
+     "value": "装備セット"
+    },
+    {
+     "text": "Back to equipment",
+     "value": "装備に戻る"
+    },
+    {
+     "text": "Equip",
+     "value": "装着"
+    },
+    {
+     "text": "Unequip",
+     "value": "外す"
+    },
+    {
+     "text": "Equipped",
+     "value": "装着中"
+    },
+    {
+     "text": "Protected",
+     "value": "保護中"
+    },
+    {
+     "text": "Damaged",
+     "value": "破損"
+    },
+    {
+     "text": "Unusable",
+     "value": "使用不可"
+    },
+    {
+     "text": "Stored",
+     "value": "保管中"
+    },
+    {
+     "text": "Pinned",
+     "value": "ピン留め済み"
+    },
+    {
+     "text": "Your level is too low",
+     "value": "レベルが足りません"
+    },
+    {
+     "text": "Base roll",
+     "value": "初期値"
+    },
+    {
+     "text": "Max forge",
+     "value": "鍛造上限"
+    },
+    {
+     "text": "Average roll",
+     "value": "平均性能"
+    },
+    {
+     "text": "Decimal places",
+     "value": "小数点以下の桁数"
+    },
+    {
+     "text": "Open equipment link",
+     "value": "装備リンクを開く"
+    },
+    {
+     "text": "Equipment link found",
+     "value": "装備リンクが見つかりました"
+    },
+    {
+     "text": "Equipment link",
+     "value": "装備リンク"
+    },
+    {
+     "text": "Open",
+     "value": "開く"
+    },
+    {
+     "text": "Open from clipboard",
+     "value": "クリップボードから開く"
+    },
+    {
+     "text": "No equipment link in your clipboard.",
+     "value": "クリップボードに装備リンクがありません。"
+    },
+    {
+     "text": "Enter a HentaiVerse equipment link.",
+     "value": "HentaiVerseの装備リンクを入力してください。"
+    },
+    {
+     "text": "Couldn’t load equipment details from this link.",
+     "value": "リンクから装備の詳細を読み込めませんでした。"
+    },
+    {
+     "text": "Sign in to HentaiVerse again to view this equipment.",
+     "value": "装備を見るにはHentaiVerseに再ログインしてください。"
+    },
+    {
+     "text": "Battle notifications",
+     "value": "戦闘通知"
+    },
+    {
+     "text": "Pony verification",
+     "value": "ポニー認証"
+    },
+    {
+     "text": "Start round",
+     "value": "ラウンド開始"
+    },
+    {
+     "text": "Solve riddle",
+     "value": "回答する"
+    },
+    {
+     "text": "Ready to start",
+     "value": "開始できます"
+    },
+    {
+     "text": "Battle in progress",
+     "value": "戦闘中"
+    },
+    {
+     "text": "Floating battle controls",
+     "value": "フローティング戦闘パネル"
+    },
+    {
+     "text": "Show floating battle controls",
+     "value": "戦闘パネルを表示"
+    },
+    {
+     "text": "Hide floating battle controls",
+     "value": "戦闘パネルを隠す"
+    },
+    {
+     "text": "Auto-battle",
+     "value": "オート戦闘"
+    },
+    {
+     "text": "Pause auto-battle",
+     "value": "オート戦闘を一時停止"
+    },
+    {
+     "text": "Solve",
+     "value": "回答"
+    },
+    {
+     "text": "Tap to return to battle. Drag to move the controls.",
+     "value": "タップで戦闘に戻ります。ドラッグで移動できます。"
+    },
+    {
+     "text": "Allow Obelisk to display over other apps to use floating battle controls.",
+     "value": "戦闘パネルを使うには、他のアプリの上に表示する権限を許可してください。"
+    },
+    {
+     "text": "Close floating controls",
+     "value": "戦闘パネルを閉じる"
+    },
+    {
+     "text": "Battle controls",
+     "value": "戦闘操作"
+    },
+    {
+     "text": "Obelisk battle controls",
+     "value": "Obelisk 戦闘"
+    },
+    {
+     "text": "Floating battle controls are on",
+     "value": "戦闘パネルを表示中"
+    },
+    {
+     "text": "Auto-battle is running",
+     "value": "オート戦闘中"
+    },
+    {
+     "text": "Solve the riddle to continue the battle",
+     "value": "回答して戦闘を続けてください"
+    },
+    {
+     "text": "Your proxy needs a username and password. Sign in with your account or cookies.",
+     "value": "プロキシ認証が必要です。アカウントかCookieでログインしてください。"
+    },
+    {
+     "text": "Web sign-in isn’t available with these settings. Sign in with your account or cookies.",
+     "value": "現在の設定ではウェブログインが使えません。アカウントかCookieでログインしてください。"
+    },
+    {
+     "text": "Credits history",
+     "value": "クレジット履歴"
+    },
+    {
+     "text": "Karma history",
+     "value": "カルマ履歴"
+    },
+    {
+     "text": "GP Exchange",
+     "value": "GP取引所"
+    },
+    {
+     "text": "Hath Exchange",
+     "value": "Hath取引所"
+    },
+    {
+     "text": "Hath Perks",
+     "value": "Hath特典"
+    },
+    {
+     "text": "Previous",
+     "value": "前へ"
+    },
+    {
+     "text": "Next",
+     "value": "次へ"
+    },
+    {
+     "text": "No entries",
+     "value": "履歴なし"
+    },
+    {
+     "text": "Buy orders",
+     "value": "買い注文"
+    },
+    {
+     "text": "Sell orders",
+     "value": "売り注文"
+    },
+    {
+     "text": "Order book",
+     "value": "注文板"
+    },
+    {
+     "text": "Recent trades",
+     "value": "最近の取引"
+    },
+    {
+     "text": "Buy",
+     "value": "購入"
+    },
+    {
+     "text": "Sell",
+     "value": "売却"
+    },
+    {
+     "text": "Unit price (Credits)",
+     "value": "単価（クレジット）"
+    },
+    {
+     "text": "Review order",
+     "value": "注文を確認"
+    },
+    {
+     "text": "Cancel buy order",
+     "value": "買い注文を取り消す"
+    },
+    {
+     "text": "Cancel sell order",
+     "value": "売り注文を取り消す"
+    },
+    {
+     "text": "Owned",
+     "value": "購入済み"
+    },
+    {
+     "text": "Available",
+     "value": "購入可能"
+    },
+    {
+     "text": "All",
+     "value": "すべて"
+    },
+    {
+     "text": "Hath balance",
+     "value": "Hath残高"
+    },
+    {
+     "text": "Total Karma",
+     "value": "合計カルマ"
+    },
+    {
+     "text": "Create",
+     "value": "作成"
+    },
+    {
+     "text": "Search",
+     "value": "検索"
+    },
+    {
+     "text": "Expanded",
+     "value": "展開中"
+    },
+    {
+     "text": "Collapsed",
+     "value": "折りたたみ中"
+    },
+    {
+     "text": "Filter",
+     "value": "絞り込み"
+    },
+    {
+     "text": "Clear search",
+     "value": "検索をクリア"
+    },
+    {
+     "text": "Collapse",
+     "value": "折りたたむ"
+    },
+    {
+     "text": "Expand",
+     "value": "展開"
+    },
+    {
+     "text": "Details",
+     "value": "詳細"
+    },
+    {
+     "text": "Show details",
+     "value": "詳細を表示"
+    },
+    {
+     "text": "Show stats",
+     "value": "能力値を表示"
+    },
+    {
+     "text": "Hide stats",
+     "value": "能力値を隠す"
+    },
+    {
+     "text": "Select",
+     "value": "選択"
+    },
+    {
+     "text": "Selected",
+     "value": "選択中"
+    },
+    {
+     "text": "Switch persona",
+     "value": "ペルソナ切り替え"
+    },
+    {
+     "text": "Current persona",
+     "value": "現在のペルソナ"
+    },
+    {
+     "text": "Rename persona",
+     "value": "ペルソナ名を変更"
+    },
+    {
+     "text": "Rename monster",
+     "value": "モンスター名を変更"
+    },
+    {
+     "text": "Create persona",
+     "value": "ペルソナを作成"
+    },
+    {
+     "text": "Copy current persona",
+     "value": "現在のペルソナをコピー"
+    },
+    {
+     "text": "Create blank persona",
+     "value": "空のペルソナを作成"
+    },
+    {
+     "text": "Persona name",
+     "value": "ペルソナ名"
+    },
+    {
+     "text": "Refresh status",
+     "value": "状態を更新"
+    },
+    {
+     "text": "Attributes",
+     "value": "基本能力値"
+    },
+    {
+     "text": "Available EXP",
+     "value": "使用可能な経験値"
+    },
+    {
+     "text": "Undo",
+     "value": "元に戻す"
+    },
+    {
+     "text": "Couldn’t load all your attributes. Refresh to try again.",
+     "value": "一部の能力値を読み込めませんでした。更新してください。"
+    },
+    {
+     "text": "Copy this persona?",
+     "value": "このペルソナをコピーしますか？"
+    },
+    {
+     "text": "Create a blank persona?",
+     "value": "空のペルソナを作成しますか？"
+    },
+    {
+     "text": "The new persona will have the same attributes, slots, equipment and abilities. You can’t delete it later.",
+     "value": "能力値、スロット、装備、アビリティを引き継ぎます。作成後は削除できません。"
+    },
+    {
+     "text": "Once you create a persona, you can’t delete it.",
+     "value": "作成したペルソナは削除できません。"
+    },
+    {
+     "text": "No slots available",
+     "value": "空きスロットなし"
+    },
+    {
+     "text": "No settings available",
+     "value": "設定項目なし"
+    },
+    {
+     "text": "Search items",
+     "value": "アイテムを検索"
+    },
+    {
+     "text": "No items",
+     "value": "アイテムなし"
+    },
+    {
+     "text": "No matching items",
+     "value": "該当するアイテムなし"
+    },
+    {
+     "text": "No matches",
+     "value": "一致する結果なし"
+    },
+    {
+     "text": "Item inventory",
+     "value": "アイテム一覧"
+    },
+    {
+     "text": "Battle slots",
+     "value": "戦闘スロット"
+    },
+    {
+     "text": "Ability slots",
+     "value": "アビリティ枠"
+    },
+    {
+     "text": "Close menu",
+     "value": "メニューを閉じる"
+    },
+    {
+     "text": "Switch world",
+     "value": "世界を切り替え"
+    },
+    {
+     "text": "Current world",
+     "value": "現在の世界"
+    },
+    {
+     "text": "Trading rules",
+     "value": "取引ルール"
+    },
+    {
+     "text": "Items",
+     "value": "アイテム"
+    },
+    {
+     "text": "Market sections",
+     "value": "市場カテゴリ"
+    },
+    {
+     "text": "More actions",
+     "value": "その他の操作"
+    },
+    {
+     "text": "Wallet",
+     "value": "ウォレット"
+    },
+    {
+     "text": "Balance unavailable",
+     "value": "残高を取得できません"
+    },
+    {
+     "text": "Transfer credits",
+     "value": "クレジットを送る"
+    },
+    {
+     "text": "My buy orders",
+     "value": "自分の買い注文"
+    },
+    {
+     "text": "My sell orders",
+     "value": "自分の売り注文"
+    },
+    {
+     "text": "Bid",
+     "value": "買値"
+    },
+    {
+     "text": "Ask",
+     "value": "売値"
+    },
+    {
+     "text": "Price",
+     "value": "価格"
+    },
+    {
+     "text": "Quantity",
+     "value": "数量"
+    },
+    {
+     "text": "Total",
+     "value": "合計"
+    },
+    {
+     "text": "Average",
+     "value": "普通"
+    },
+    {
+     "text": "Volume",
+     "value": "取引量"
+    },
+    {
+     "text": "Batches",
+     "value": "セット数"
+    },
+    {
+     "text": "Price per batch",
+     "value": "セット単価"
+    },
+    {
+     "text": "Orders",
+     "value": "注文"
+    },
+    {
+     "text": "View details",
+     "value": "詳細を見る"
+    },
+    {
+     "text": "Buy order",
+     "value": "買い注文"
+    },
+    {
+     "text": "Sell order",
+     "value": "売り注文"
+    },
+    {
+     "text": "Previous item",
+     "value": "前のアイテム"
+    },
+    {
+     "text": "Next item",
+     "value": "次のアイテム"
+    },
+    {
+     "text": "Use these order details",
+     "value": "この注文内容を使用"
+    },
+    {
+     "text": "Price history",
+     "value": "価格履歴"
+    },
+    {
+     "text": "Account history",
+     "value": "口座履歴"
+    },
+    {
+     "text": "Trade history",
+     "value": "取引履歴"
+    },
+    {
+     "text": "Market history",
+     "value": "市場履歴"
+    },
+    {
+     "text": "Trades",
+     "value": "取引"
+    },
+    {
+     "text": "Clear selection",
+     "value": "選択を解除"
+    },
+    {
+     "text": "Select all",
+     "value": "すべて選択"
+    },
+    {
+     "text": "Attachments",
+     "value": "添付"
+    },
+    {
+     "text": "Select protected equipment",
+     "value": "保護中の装備を選択"
+    },
+    {
+     "text": "Decrease quantity",
+     "value": "数量を減らす"
+    },
+    {
+     "text": "Increase quantity",
+     "value": "数量を増やす"
+    },
+    {
+     "text": "CoD (C)",
+     "value": "代引き（C）"
+    },
+    {
+     "text": "No challenges available",
+     "value": "挑戦できる項目なし"
+    },
+    {
+     "text": "Start",
+     "value": "開始"
+    },
+    {
+     "text": "Cooldown",
+     "value": "クールタイム"
+    },
+    {
+     "text": "Unavailable",
+     "value": "利用不可"
+    },
+    {
+     "text": "Start this challenge?",
+     "value": "挑戦を開始しますか？"
+    },
+    {
+     "text": "Cancel selection",
+     "value": "選択を取り消す"
+    },
+    {
+     "text": "Spirit",
+     "value": "スピリット"
+    },
+    {
+     "text": "Defend",
+     "value": "防御"
+    },
+    {
+     "text": "Focus",
+     "value": "集中"
+    },
+    {
+     "text": "Attack",
+     "value": "攻撃"
+    },
+    {
+     "text": "Skills",
+     "value": "スキル"
+    },
+    {
+     "text": "No actions available",
+     "value": "行動できません"
+    },
+    {
+     "text": "Innate",
+     "value": "固有"
+    },
+    {
+     "text": "Weapon",
+     "value": "武器"
+    },
+    {
+     "text": "Damage",
+     "value": "ダメージ"
+    },
+    {
+     "text": "Deprecating",
+     "value": "弱体"
+    },
+    {
+     "text": "Curative",
+     "value": "回復"
+    },
+    {
+     "text": "Supportive",
+     "value": "補助"
+    },
+    {
+     "text": "Battle log",
+     "value": "戦闘ログ"
+    },
+    {
+     "text": "EXP",
+     "value": "経験値"
+    },
+    {
+     "text": "Overcharge",
+     "value": "オーバーチャージ"
+    },
+    {
+     "text": "Battle ended",
+     "value": "戦闘終了"
+    },
+    {
+     "text": "Return to challenge",
+     "value": "挑戦に戻る"
+    },
+    {
+     "text": "No battle events yet",
+     "value": "戦闘ログはまだありません"
+    },
+    {
+     "text": "Expires when triggered",
+     "value": "発動時に解除"
+    },
+    {
+     "text": "GrindFest",
+     "value": "グラインドフェスト"
+    },
+    {
+     "text": "The Tower",
+     "value": "塔"
+    },
+    {
+     "text": "Rounds",
+     "value": "ラウンド数"
+    },
+    {
+     "text": "Max rounds",
+     "value": "最大ラウンド数"
+    },
+    {
+     "text": "Enter",
+     "value": "入場"
+    },
+    {
+     "text": "Stamina",
+     "value": "スタミナ"
+    },
+    {
+     "text": "Ranking",
+     "value": "ランキング"
+    },
+    {
+     "text": "Floor",
+     "value": "階層"
+    },
+    {
+     "text": "Daily attempts",
+     "value": "今日の挑戦回数"
+    },
+    {
+     "text": "Daily clears",
+     "value": "今日のクリア回数"
+    },
+    {
+     "text": "You’ve reached today’s clear limit",
+     "value": "本日のクリア上限に達しました"
+    },
+    {
+     "text": "You’ve used all your attempts today",
+     "value": "本日の挑戦回数を使い切りました"
+    },
+    {
+     "text": "Highest floor cleared",
+     "value": "最高到達階"
+    },
+    {
+     "text": "Minimum level",
+     "value": "必要レベル"
+    },
+    {
+     "text": "EXP multiplier",
+     "value": "経験値倍率"
+    },
+    {
+     "text": "Entry cost",
+     "value": "入場コスト"
+    },
+    {
+     "text": "Clear bonus",
+     "value": "クリア報酬"
+    },
+    {
+     "text": "World level",
+     "value": "世界レベル"
+    },
+    {
+     "text": "Monster level",
+     "value": "モンスターレベル"
+    },
+    {
+     "text": "Difficulty",
+     "value": "難易度"
+    },
+    {
+     "text": "Start GrindFest",
+     "value": "グラインドフェスト開始"
+    },
+    {
+     "text": "Enter Item World",
+     "value": "アイテム界に入る"
+    },
+    {
+     "text": "No equipment available",
+     "value": "使える装備がありません"
+    },
+    {
+     "text": "Equipment stats",
+     "value": "装備性能"
+    },
+    {
+     "text": "Rules",
+     "value": "ルール"
+    },
+    {
+     "text": "RiddleMaster",
+     "value": "リドルマスター"
+    },
+    {
+     "text": "Riddle image",
+     "value": "問題画像"
+    },
+    {
+     "text": "Verification image",
+     "value": "認証画像"
+    },
+    {
+     "text": "Pony reference",
+     "value": "ポニー一覧"
+    },
+    {
+     "text": "Submitting…",
+     "value": "送信中…"
+    },
+    {
+     "text": "Refresh to continue",
+     "value": "更新して続ける"
+    },
+    {
+     "text": "Submit answer",
+     "value": "回答を送信"
+    },
+    {
+     "text": "No image link available",
+     "value": "画像リンクなし"
+    },
+    {
+     "text": "Couldn’t load the image",
+     "value": "画像を読み込めませんでした"
+    },
+    {
+     "text": "Enlarge image",
+     "value": "画像を拡大"
+    },
+    {
+     "text": "Reload",
+     "value": "再読み込み"
+    },
+    {
+     "text": "Zoom out",
+     "value": "縮小"
+    },
+    {
+     "text": "Reset zoom",
+     "value": "倍率をリセット"
+    },
+    {
+     "text": "Zoom in",
+     "value": "拡大"
+    },
+    {
+     "text": "Base attribute",
+     "value": "基本値"
+    },
+    {
+     "text": "Next point",
+     "value": "次の1ポイント"
+    },
+    {
+     "text": "Overview",
+     "value": "概要"
+    },
+    {
+     "text": "Not enough GP to buy tickets",
+     "value": "チケット購入に必要なGPが足りません"
+    },
+    {
+     "text": "EXP spent",
+     "value": "累計消費経験値"
+    },
+    {
+     "text": "EXP refunded",
+     "value": "返還経験値"
+    },
+    {
+     "text": "EXP left",
+     "value": "残り経験値"
+    },
+    {
+     "text": "Equipment bonus",
+     "value": "装備ボーナス"
+    },
+    {
+     "text": "Precursor Artifact",
+     "value": "古代の遺物"
+    },
+    {
+     "text": "Isekai (all stats)",
+     "value": "異世界（全能力値）"
+    },
+    {
+     "text": "Current total",
+     "value": "現在の合計"
+    },
+    {
+     "text": "New total",
+     "value": "変更後の合計"
+    },
+    {
+     "text": "Experience",
+     "value": "経験値"
+    },
+    {
+     "text": "Level progress",
+     "value": "レベル進行度"
+    },
+    {
+     "text": "EXP to next level",
+     "value": "次のレベルまで"
+    },
+    {
+     "text": "Earned this level",
+     "value": "このレベルでの獲得経験値"
+    },
+    {
+     "text": "EXP needed this level",
+     "value": "このレベルの必要経験値"
+    },
+    {
+     "text": "Total EXP",
+     "value": "累計経験値"
+    },
+    {
+     "text": "Total EXP at next level",
+     "value": "次のレベルの累計経験値"
+    },
+    {
+     "text": "Can’t confirm set",
+     "value": "セットを確認できません"
+    },
+    {
+     "text": "Combat stats",
+     "value": "戦闘能力値"
+    },
+    {
+     "text": "Proficiency",
+     "value": "熟練度"
+    },
+    {
+     "text": "Vitals",
+     "value": "基本ステータス"
+    },
+    {
+     "text": "Gear and charms",
+     "value": "装備とお守り"
+    },
+    {
+     "text": "Gear only",
+     "value": "装備のみ"
+    },
+    {
+     "text": "No direct bonuses found",
+     "value": "直接ボーナスなし"
+    },
+    {
+     "text": "Couldn’t check every charm. Gear totals include charms.",
+     "value": "一部のお守りを確認できないため、装備の合計に含めています。"
+    },
+    {
+     "text": "Some gear details are missing or your set has changed.",
+     "value": "一部の装備情報がないか、セットが変更されています。"
+    },
+    {
+     "text": "Couldn’t load your ability slots.",
+     "value": "アビリティ枠を読み込めませんでした。"
+    },
+    {
+     "text": "Item stats",
+     "value": "アイテム性能"
+    },
+    {
+     "text": "Game preferences",
+     "value": "ゲーム設定"
+    },
+    {
+     "text": "Battle",
+     "value": "戦闘"
+    },
+    {
+     "text": "Equipment & Shrine",
+     "value": "装備と祭壇"
+    },
+    {
+     "text": "Website appearance",
+     "value": "ウェブ表示"
+    },
+    {
+     "text": "Website font",
+     "value": "ウェブフォント"
+    },
+    {
+     "text": "Separate settings for each equipment set",
+     "value": "セットごとに個別設定"
+    },
+    {
+     "text": "Armor",
+     "value": "防具"
+    },
+    {
+     "text": "Weapons",
+     "value": "武器"
+    },
+    {
+     "text": "Shields",
+     "value": "盾"
+    },
+    {
+     "text": "Equipment",
+     "value": "装備"
+    },
+    {
+     "text": "Salvage",
+     "value": "分解"
+    },
+    {
+     "text": "Off",
+     "value": "オフ"
+    },
+    {
+     "text": "Default",
+     "value": "デフォルト"
+    },
+    {
+     "text": "Don’t upgrade",
+     "value": "強化しない"
+    },
+    {
+     "text": "Match character level",
+     "value": "キャラクターレベルに合わせる"
+    },
+    {
+     "text": "Save settings",
+     "value": "設定を保存"
+    },
+    {
+     "text": "Undo changes",
+     "value": "変更を元に戻す"
+    },
+    {
+     "text": "Custom font",
+     "value": "カスタムフォント"
+    },
+    {
+     "text": "Font family",
+     "value": "フォント名"
+    },
+    {
+     "text": "Size (pt)",
+     "value": "サイズ（pt）"
+    },
+    {
+     "text": "Weight",
+     "value": "太さ"
+    },
+    {
+     "text": "Style",
+     "value": "スタイル"
+    },
+    {
+     "text": "Vertical offset (px)",
+     "value": "縦位置（px）"
+    },
+    {
+     "text": "Quickbar & Auto-Cast",
+     "value": "クイックバーと自動詠唱"
+    },
+    {
+     "text": "Scrolls",
+     "value": "巻物"
+    },
+    {
+     "text": "Infusions",
+     "value": "属性付与"
+    },
+    {
+     "text": "Remove",
+     "value": "外す"
+    },
+    {
+     "text": "Back to battle items",
+     "value": "戦闘アイテムに戻る"
+    },
+    {
+     "text": "Back to categories",
+     "value": "カテゴリに戻る"
+    },
+    {
+     "text": "Go to drawing",
+     "value": "抽選回へ移動"
+    },
+    {
+     "text": "Drawing number",
+     "value": "抽選番号"
+    },
+    {
+     "text": "Search drawings",
+     "value": "抽選を検索"
+    },
+    {
+     "text": "Equipment or winner",
+     "value": "装備または当選者"
+    },
+    {
+     "text": "Drawing not found",
+     "value": "抽選が見つかりません"
+    },
+    {
+     "text": "Couldn’t load this drawing. Try again.",
+     "value": "抽選結果を読み込めませんでした。もう一度お試しください。"
+    },
+    {
+     "text": "Couldn’t load some drawings",
+     "value": "一部の抽選を読み込めませんでした"
+    },
+    {
+     "text": "Search all past drawings",
+     "value": "過去の抽選をすべて検索"
+    },
+    {
+     "text": "No matches in these drawings",
+     "value": "該当する抽選なし"
+    },
+    {
+     "text": "Grand prize",
+     "value": "特賞"
+    },
+    {
+     "text": "Current drawing",
+     "value": "今回の抽選"
+    },
+    {
+     "text": "Buy tickets",
+     "value": "チケット購入"
+    },
+    {
+     "text": "Sales closed",
+     "value": "販売終了"
+    },
+    {
+     "text": "Drawing complete",
+     "value": "抽選済み"
+    },
+    {
+     "text": "Go to page",
+     "value": "ページを指定"
+    },
+    {
+     "text": "Page number",
+     "value": "ページ番号"
+    },
+    {
+     "text": "Go",
+     "value": "移動"
+    },
+    {
+     "text": "Enter a valid page number",
+     "value": "正しいページ番号を入力してください"
+    },
+    {
+     "text": "No messages on this page",
+     "value": "このページにメッセージはありません"
+    },
+    {
+     "text": "Couldn’t load this page. Try again.",
+     "value": "ページを読み込めませんでした。もう一度お試しください。"
+    },
+    {
+     "text": "Subject or recipient",
+     "value": "件名または宛先"
+    },
+    {
+     "text": "Subject or sender",
+     "value": "件名または差出人"
+    },
+    {
+     "text": "Couldn’t search every page",
+     "value": "一部のページを検索できませんでした"
+    },
+    {
+     "text": "No matching messages",
+     "value": "該当するメッセージなし"
+    },
+    {
+     "text": "Inbox",
+     "value": "受信箱"
+    },
+    {
+     "text": "Read",
+     "value": "既読"
+    },
+    {
+     "text": "Sent",
+     "value": "送信済み"
+    },
+    {
+     "text": "Compose",
+     "value": "新規作成"
+    },
+    {
+     "text": "No mail",
+     "value": "メールなし"
+    },
+    {
+     "text": "No subject",
+     "value": "件名なし"
+    },
+    {
+     "text": "From",
+     "value": "差出人"
+    },
+    {
+     "text": "To",
+     "value": "宛先"
+    },
+    {
+     "text": "Subject",
+     "value": "件名"
+    },
+    {
+     "text": "Message",
+     "value": "本文"
+    },
+    {
+     "text": "Unread",
+     "value": "未読"
+    },
+    {
+     "text": "Edit",
+     "value": "編集"
+    },
+    {
+     "text": "Add attachment",
+     "value": "添付を追加"
+    },
+    {
+     "text": "Send",
+     "value": "送信"
+    },
+    {
+     "text": "Reply",
+     "value": "返信"
+    },
+    {
+     "text": "Collect all",
+     "value": "すべて受け取る"
+    },
+    {
+     "text": "Remove attachment",
+     "value": "添付を削除"
+    },
+    {
+     "text": "Collect attachment",
+     "value": "添付を受け取る"
+    },
+    {
+     "text": "Currency",
+     "value": "通貨"
+    },
+    {
+     "text": "Cash on delivery",
+     "value": "代金引換"
+    },
+    {
+     "text": "Enter 0 to remove the payment request.",
+     "value": "0を入力すると代金の請求を取り消します。"
+    },
+    {
+     "text": "Amount (C)",
+     "value": "金額（C）"
+    },
+    {
+     "text": "Lab management",
+     "value": "研究所の管理"
+    },
+    {
+     "text": "No monsters yet",
+     "value": "モンスター未登録"
+    },
+    {
+     "text": "Gifts received",
+     "value": "受け取った贈り物"
+    },
+    {
+     "text": "Materials",
+     "value": "素材"
+    },
+    {
+     "text": "Gift totals",
+     "value": "贈り物の合計"
+    },
+    {
+     "text": "Batch upgrade",
+     "value": "一括強化"
+    },
+    {
+     "text": "Power calculator",
+     "value": "パワー計算"
+    },
+    {
+     "text": "No gifts recorded yet",
+     "value": "贈り物の記録なし"
+    },
+    {
+     "text": "Primary attributes: 0–25 · Elemental mitigation: 0–50",
+     "value": "基本能力値 0～25 · 属性耐性 0～50"
+    },
+    {
+     "text": "Primary attributes",
+     "value": "基本能力値"
+    },
+    {
+     "text": "Elemental mitigation",
+     "value": "属性耐性"
+    },
+    {
+     "text": "Review",
+     "value": "確認"
+    },
+    {
+     "text": "Upgrade interrupted. Check your current ranks.",
+     "value": "強化が中断されました。ランクをご確認ください。"
+    },
+    {
+     "text": "Some upgrades aren’t available. Check your materials and ranks.",
+     "value": "一部の強化ができません。素材とランクをご確認ください。"
+    },
+    {
+     "text": "Chaos",
+     "value": "カオス"
+    },
+    {
+     "text": "Monster",
+     "value": "モンスター"
+    },
+    {
+     "text": "Previous stats",
+     "value": "前の能力値"
+    },
+    {
+     "text": "Next stats",
+     "value": "次の能力値"
+    },
+    {
+     "text": "Add build",
+     "value": "ビルドを追加"
+    },
+    {
+     "text": "Average per crystal type",
+     "value": "クリスタルの種類別平均"
+    },
+    {
+     "text": "Power milestones",
+     "value": "パワー別の特典"
+    },
+    {
+     "text": "Revert",
+     "value": "元に戻す"
+    },
+    {
+     "text": "Monster count",
+     "value": "モンスター数"
+    },
+    {
+     "text": "Remove build",
+     "value": "ビルドを削除"
+    },
+    {
+     "text": "You can name your monster. Once named, it can enter battle.",
+     "value": "モンスターに名前を付けると戦闘に参加できます。"
+    },
+    {
+     "text": "Your monster gains a second skill attack.",
+     "value": "2つ目の攻撃スキルを習得します。"
+    },
+    {
+     "text": "You can no longer delete this monster. It loses morale at half the normal rate.",
+     "value": "モンスターを削除できなくなり、士気の低下が通常の半分になります。"
+    },
+    {
+     "text": "Your monster now eats Monster Edibles.",
+     "value": "モンスター用の食料を食べるようになります。"
+    },
+    {
+     "text": "Your monster gains a spirit attack.",
+     "value": "スピリット攻撃を習得します。"
+    },
+    {
+     "text": "Gifts can include high-grade materials.",
+     "value": "贈り物に上級素材が含まれるようになります。"
+    },
+    {
+     "text": "Morale drops at 1/3 the normal rate. Your monster stops bringing low-grade gifts.",
+     "value": "士気の低下が通常の1/3になり、下級の贈り物がなくなります。"
+    },
+    {
+     "text": "Your monster now eats Monster Cuisine.",
+     "value": "モンスター用の料理を食べるようになります。"
+    },
+    {
+     "text": "Your monster stays active permanently.",
+     "value": "常に活動状態になります。"
+    },
+    {
+     "text": "All Chaos upgrades are now available.",
+     "value": "カオス強化がすべて解放されます。"
+    },
+    {
+     "text": "Morale drops at 1/4 the normal rate.",
+     "value": "士気の低下が通常の1/4になります。"
+    },
+    {
+     "text": "Your monster brings only high-grade materials as gifts.",
+     "value": "上級素材だけを贈るようになります。"
+    },
+    {
+     "text": "Morale drops at 1/5 the normal rate.",
+     "value": "士気の低下が通常の1/5になります。"
+    },
+    {
+     "text": "Your monster has reached maximum power. Morale drops at 1/6 the normal rate.",
+     "value": "パワーが最大になり、士気の低下が通常の1/6になります。"
+    },
+    {
+     "text": "Proxy",
+     "value": "プロキシ"
+    },
+    {
+     "text": "Network",
+     "value": "ネットワーク"
+    },
+    {
+     "text": "Use proxy",
+     "value": "プロキシを使う"
+    },
+    {
+     "text": "Host",
+     "value": "ホスト"
+    },
+    {
+     "text": "Port",
+     "value": "ポート"
+    },
+    {
+     "text": "Username (optional)",
+     "value": "ユーザー名（任意）"
+    },
+    {
+     "text": "Password (optional)",
+     "value": "パスワード（任意）"
+    },
+    {
+     "text": "Enter a hostname or IP address.",
+     "value": "ホスト名かIPアドレスを入力してください。"
+    },
+    {
+     "text": "Enter a port between 1 and 65535.",
+     "value": "1～65535のポート番号を入力してください。"
+    },
+    {
+     "text": "Enter your proxy username.",
+     "value": "プロキシのユーザー名を入力してください。"
+    },
+    {
+     "text": "Remove colons and control characters.",
+     "value": "コロンと制御文字を削除してください。"
+    },
+    {
+     "text": "Remove control characters.",
+     "value": "制御文字を削除してください。"
+    },
+    {
+     "text": "Variable in use",
+     "value": "使用中の変数"
+    },
+    {
+     "text": "Choose what to sort by",
+     "value": "並べ替えの基準"
+    },
+    {
+     "text": "Reading",
+     "value": "読み取り値"
+    },
+    {
+     "text": "When true",
+     "value": "真の場合"
+    },
+    {
+     "text": "When false",
+     "value": "偽の場合"
+    },
+    {
+     "text": "This block is too long or has too many layers. Save part of the calculation as a variable.",
+     "value": "ブロックが長すぎるか、階層が深すぎます。計算の一部を変数に保存してください。"
+    },
+    {
+     "text": "Add variable",
+     "value": "変数を追加"
+    },
+    {
+     "text": "Variable name",
+     "value": "変数名"
+    },
+    {
+     "text": "Calculated value",
+     "value": "計算結果"
+    },
+    {
+     "text": "Saved for this round",
+     "value": "このラウンド中保持"
+    },
+    {
+     "text": "Saved for this battle",
+     "value": "この戦闘中保持"
+    },
+    {
+     "text": "Saved per target this round",
+     "value": "このラウンド中、対象別に保持"
+    },
+    {
+     "text": "Filter targets",
+     "value": "対象を絞り込む"
+    },
+    {
+     "text": "Target priority",
+     "value": "対象の優先順位"
+    },
+    {
+     "text": "Custom order",
+     "value": "カスタム順"
+    },
+    {
+     "text": "Highest first",
+     "value": "降順"
+    },
+    {
+     "text": "Lowest first",
+     "value": "昇順"
+    },
+    {
+     "text": "Add tie-breaker",
+     "value": "同順位の条件を追加"
+    },
+    {
+     "text": "Choose a block",
+     "value": "ブロックを選択"
+    },
+    {
+     "text": "Change block",
+     "value": "ブロックを変更"
+    },
+    {
+     "text": "Compare values",
+     "value": "値を比較"
+    },
+    {
+     "text": "Combine conditions",
+     "value": "条件を組み合わせる"
+    },
+    {
+     "text": "Value",
+     "value": "値"
+    },
+    {
+     "text": "Choose or enter a name",
+     "value": "名前を選択または入力"
+    },
+    {
+     "text": "Custom name",
+     "value": "任意の名前"
+    },
+    {
+     "text": "Group condition",
+     "value": "グループ条件"
+    },
+    {
+     "text": "Use up to 64 letters, numbers or underscores. Don’t start with a number or reuse a variable or block name.",
+     "value": "英数字と下線で64文字以内。数字で始まる名前や使用中の変数名、ブロック名は使えません。"
+    },
+    {
+     "text": "Set value",
+     "value": "値を設定"
+    },
+    {
+     "text": "Shared by all rules",
+     "value": "全ルール共通"
+    },
+    {
+     "text": "Add group condition",
+     "value": "グループ条件を追加"
+    },
+    {
+     "text": "Battle conditions",
+     "value": "戦闘条件"
+    },
+    {
+     "text": "All eligible targets",
+     "value": "条件を満たすすべての対象"
+    },
+    {
+     "text": "Player and effects",
+     "value": "プレイヤーと効果"
+    },
+    {
+     "text": "Monsters and targets",
+     "value": "モンスターと対象"
+    },
+    {
+     "text": "Battle and rounds",
+     "value": "戦闘とラウンド"
+    },
+    {
+     "text": "Actions and cooldowns",
+     "value": "行動とクールタイム"
+    },
+    {
+     "text": "Gear at battle start",
+     "value": "戦闘開始時の装備"
+    },
+    {
+     "text": "Conditions and logic",
+     "value": "条件とロジック"
+    },
+    {
+     "text": "Math and area",
+     "value": "計算と範囲"
+    },
+    {
+     "text": "Memory and variables",
+     "value": "記憶と変数"
+    },
+    {
+     "text": "Health points",
+     "value": "現在HP"
+    },
+    {
+     "text": "Mana points",
+     "value": "現在MP"
+    },
+    {
+     "text": "Spirit points",
+     "value": "現在SP"
+    },
+    {
+     "text": "Max health",
+     "value": "最大HP"
+    },
+    {
+     "text": "Max mana",
+     "value": "最大MP"
+    },
+    {
+     "text": "Max spirit",
+     "value": "最大SP"
+    },
+    {
+     "text": "Player level",
+     "value": "プレイヤーレベル"
+    },
+    {
+     "text": "Spirit Stance is active",
+     "value": "スピリットスタンス中"
+    },
+    {
+     "text": "Turns left on effect",
+     "value": "効果の残りターン"
+    },
+    {
+     "text": "Status timer",
+     "value": "状態タイマー"
+    },
+    {
+     "text": "Effect stacks",
+     "value": "効果の重複数"
+    },
+    {
+     "text": "Status icon",
+     "value": "状態アイコン"
+    },
+    {
+     "text": "Monster class",
+     "value": "モンスターの種族"
+    },
+    {
+     "text": "Attack type",
+     "value": "攻撃タイプ"
+    },
+    {
+     "text": "Power level",
+     "value": "パワーレベル"
+    },
+    {
+     "text": "Turns left on target’s effect",
+     "value": "対象の効果の残りターン"
+    },
+    {
+     "text": "Target effect stacks",
+     "value": "対象の効果の重複数"
+    },
+    {
+     "text": "Target level",
+     "value": "対象のレベル"
+    },
+    {
+     "text": "Target health points",
+     "value": "対象のHP"
+    },
+    {
+     "text": "Target max health",
+     "value": "対象の最大HP"
+    },
+    {
+     "text": "Target position",
+     "value": "対象の位置"
+    },
+    {
+     "text": "Days since last update",
+     "value": "更新からの日数"
+    },
+    {
+     "text": "Target is a boss",
+     "value": "対象がボス"
+    },
+    {
+     "text": "Boss category",
+     "value": "ボスの種類"
+    },
+    {
+     "text": "Exact name",
+     "value": "名前が一致"
+    },
+    {
+     "text": "Name contains",
+     "value": "名前に含む"
+    },
+    {
+     "text": "Name pattern",
+     "value": "名前のパターン"
+    },
+    {
+     "text": "Enemies alive",
+     "value": "生存中の敵"
+    },
+    {
+     "text": "Spawned enemies",
+     "value": "出現した敵"
+    },
+    {
+     "text": "Defeated enemies",
+     "value": "倒した敵"
+    },
+    {
+     "text": "Current round",
+     "value": "現在のラウンド"
+    },
+    {
+     "text": "Total rounds",
+     "value": "総ラウンド数"
+    },
+    {
+     "text": "Remaining rounds",
+     "value": "残りラウンド数"
+    },
+    {
+     "text": "First monster level",
+     "value": "先頭の敵のレベル"
+    },
+    {
+     "text": "Boss count",
+     "value": "ボスの数"
+    },
+    {
+     "text": "Bosses alive",
+     "value": "生存中のボス"
+    },
+    {
+     "text": "Defeated bosses",
+     "value": "倒したボス"
+    },
+    {
+     "text": "World",
+     "value": "世界"
+    },
+    {
+     "text": "Last target position",
+     "value": "前回の対象位置"
+    },
+    {
+     "text": "Action is listed",
+     "value": "行動が一覧にある"
+    },
+    {
+     "text": "Action is available",
+     "value": "行動可能"
+    },
+    {
+     "text": "Cooldown in turns",
+     "value": "再使用までのターン数"
+    },
+    {
+     "text": "Uses this round",
+     "value": "このラウンドでの使用回数"
+    },
+    {
+     "text": "Uses this battle",
+     "value": "この戦闘での使用回数"
+    },
+    {
+     "text": "Actions since last use",
+     "value": "前回使用後の行動数"
+    },
+    {
+     "text": "Last timed action",
+     "value": "直近の時間消費行動"
+    },
+    {
+     "text": "Last combat action",
+     "value": "直近の戦闘行動"
+    },
+    {
+     "text": "Timed actions",
+     "value": "時間を消費する行動"
+    },
+    {
+     "text": "Main hand",
+     "value": "メインハンド"
+    },
+    {
+     "text": "Off hand",
+     "value": "オフハンド"
+    },
+    {
+     "text": "Strongest element",
+     "value": "最強属性"
+    },
+    {
+     "text": "Weapon style",
+     "value": "武器スタイル"
+    },
+    {
+     "text": "Build at battle start",
+     "value": "戦闘開始時のビルド"
+    },
+    {
+     "text": "Never",
+     "value": "実行しない"
+    },
+    {
+     "text": "Number",
+     "value": "数値"
+    },
+    {
+     "text": "All of",
+     "value": "すべて満たす"
+    },
+    {
+     "text": "Any of",
+     "value": "いずれか満たす"
+    },
+    {
+     "text": "Not",
+     "value": "否定"
+    },
+    {
+     "text": "At least",
+     "value": "以上"
+    },
+    {
+     "text": "At most",
+     "value": "以下"
+    },
+    {
+     "text": "Less than",
+     "value": "未満"
+    },
+    {
+     "text": "Greater than",
+     "value": "より大きい"
+    },
+    {
+     "text": "Equals",
+     "value": "等しい"
+    },
+    {
+     "text": "Does not equal",
+     "value": "等しくない"
+    },
+    {
+     "text": "Value is known",
+     "value": "値が既知"
+    },
+    {
+     "text": "Choose by condition",
+     "value": "条件で選択"
+    },
+    {
+     "text": "Value when unknown",
+     "value": "不明時の値"
+    },
+    {
+     "text": "Add",
+     "value": "加算"
+    },
+    {
+     "text": "Subtract",
+     "value": "減算"
+    },
+    {
+     "text": "Multiply",
+     "value": "乗算"
+    },
+    {
+     "text": "Divide",
+     "value": "除算"
+    },
+    {
+     "text": "Remainder",
+     "value": "余り"
+    },
+    {
+     "text": "Negate",
+     "value": "符号を反転"
+    },
+    {
+     "text": "Minimum",
+     "value": "最小値"
+    },
+    {
+     "text": "Maximum",
+     "value": "最大値"
+    },
+    {
+     "text": "Absolute value",
+     "value": "絶対値"
+    },
+    {
+     "text": "Round up",
+     "value": "切り上げ"
+    },
+    {
+     "text": "Round down",
+     "value": "切り捨て"
+    },
+    {
+     "text": "Within range",
+     "value": "範囲内"
+    },
+    {
+     "text": "Count matching enemies",
+     "value": "条件を満たす敵の数"
+    },
+    {
+     "text": "Sum over enemies",
+     "value": "敵全体の合計"
+    },
+    {
+     "text": "Value at position",
+     "value": "指定位置の値"
+    },
+    {
+     "text": "Best target position",
+     "value": "最適な対象位置"
+    },
+    {
+     "text": "Count enemies in area",
+     "value": "範囲内の敵の数"
+    },
+    {
+     "text": "Count nearby enemies",
+     "value": "周囲の敵の数"
+    },
+    {
+     "text": "Group cast position",
+     "value": "範囲魔法の中心"
+    },
+    {
+     "text": "Sum within cast area",
+     "value": "効果範囲内の合計"
+    },
+    {
+     "text": "Highest value within cast area",
+     "value": "効果範囲内の最大値"
+    },
+    {
+     "text": "Casts to cover targets outside area",
+     "value": "範囲外の対象に必要な詠唱回数"
+    },
+    {
+     "text": "Previous value",
+     "value": "前回の値"
+    },
+    {
+     "text": "History percentile",
+     "value": "履歴のパーセンタイル"
+    },
+    {
+     "text": "Check action history",
+     "value": "行動履歴を確認"
+    },
+    {
+     "text": "Resume auto-match",
+     "value": "自動切り替えを再開"
+    },
+    {
+     "text": "Targets affected (1–3)",
+     "value": "対象数（1～3）"
+    },
+    {
+     "text": "Skip slots at the end (−3 checks only the first 3)",
+     "value": "末尾から除外する枠数（−3なら先頭3枠のみ）"
+    },
+    {
+     "text": "Start from the bottom",
+     "value": "下から開始"
+    },
+    {
+     "text": "Eligible targets",
+     "value": "対象候補"
+    },
+    {
+     "text": "Center slots to skip (0 includes all)",
+     "value": "中央の除外枠数（0ですべて対象）"
+    },
+    {
+     "text": "Cast width",
+     "value": "詠唱範囲の幅"
+    },
+    {
+     "text": "Auto-match",
+     "value": "自動切り替え"
+    },
+    {
+     "text": "Choose a persona",
+     "value": "ペルソナを選択"
+    },
+    {
+     "text": "Choose a set",
+     "value": "セットを選択"
+    },
+    {
+     "text": "Setups by battle mode",
+     "value": "戦闘モード別の設定"
+    },
+    {
+     "text": "No personas available",
+     "value": "ペルソナがありません"
+    },
+    {
+     "text": "No equipment sets available",
+     "value": "装備セットがありません"
+    },
+    {
+     "text": "Not set",
+     "value": "未設定"
+    },
+    {
+     "text": "No setups available",
+     "value": "使用できる設定がありません"
+    },
+    {
+     "text": "Rule order",
+     "value": "ルールの順序"
+    },
+    {
+     "text": "Disabled",
+     "value": "無効"
+    },
+    {
+     "text": "Each turn, Obelisk checks enabled rules from top to bottom and runs the first match with an available action.",
+     "value": "毎ターン、有効なルールを上から確認し、条件に合う実行可能な行動を1つ選びます。"
+    },
+    {
+     "text": "Choose an action to start",
+     "value": "まず行動を選択してください"
+    },
+    {
+     "text": "Logic",
+     "value": "ロジック"
+    },
+    {
+     "text": "Shared settings",
+     "value": "共通設定"
+    },
+    {
+     "text": "Tap the top dot on the block you want to connect to.",
+     "value": "接続先のブロックの上の点をタップしてください。"
+    },
+    {
+     "text": "Drag blocks to move them. Drag between dots to connect them.",
+     "value": "ブロックをドラッグして移動し、点から点へドラッグして接続します。"
+    },
+    {
+     "text": "Disconnect",
+     "value": "接続を解除"
+    },
+    {
+     "text": "Choose a free input on a logic or action block. Connections can’t form a loop.",
+     "value": "条件か行動ブロックの空き入力を選んでください。ループは作れません。"
+    },
+    {
+     "text": "A block is missing a connection. Connect it or delete it.",
+     "value": "未接続のブロックを接続するか削除してください。"
+    },
+    {
+     "text": "Tap the top dot to add the missing condition.",
+     "value": "上の点をタップして条件を追加してください。"
+    },
+    {
+     "text": "Arrange blocks",
+     "value": "ブロックを整列"
+    },
+    {
+     "text": "Edit block",
+     "value": "ブロックを編集"
+    },
+    {
+     "text": "More battle conditions",
+     "value": "戦闘条件をもっと見る"
+    },
+    {
+     "text": "When all conditions match",
+     "value": "すべての条件を満たすとき"
+    },
+    {
+     "text": "Back to canvas",
+     "value": "キャンバスに戻る"
+    },
+    {
+     "text": "Tap the action to change it. Tap the top dot to add a condition.",
+     "value": "行動をタップして変更し、上の点で条件を追加します。"
+    },
+    {
+     "text": "Category",
+     "value": "カテゴリ"
+    },
+    {
+     "text": "In stock",
+     "value": "在庫あり"
+    },
+    {
+     "text": "Unit price",
+     "value": "単価"
+    },
+    {
+     "text": "Max",
+     "value": "最大"
+    },
+    {
+     "text": "Out of stock",
+     "value": "在庫切れ"
+    },
+    {
+     "text": "Not enough Credits",
+     "value": "クレジット不足"
+    },
+    {
+     "text": "Offering",
+     "value": "供物"
+    },
+    {
+     "text": "Owned / needed",
+     "value": "所持数 / 必要数"
+    },
+    {
+     "text": "Cloth",
+     "value": "布装備"
+    },
+    {
+     "text": "Heavy",
+     "value": "重装備"
+    },
+    {
+     "text": "Offerings",
+     "value": "供物"
+    },
+    {
+     "text": "Offer",
+     "value": "捧げる"
+    },
+    {
+     "text": "Stop",
+     "value": "停止"
+    },
+    {
+     "text": "Color mode",
+     "value": "カラーモード"
+    },
+    {
+     "text": "Use a black background in dark mode",
+     "value": "ダークモードで背景を黒にする"
+    },
+    {
+     "text": "Theme color",
+     "value": "テーマカラー"
+    },
+    {
+     "text": "Color style",
+     "value": "配色"
+    },
+    {
+     "text": "Standard",
+     "value": "標準"
+    },
+    {
+     "text": "Vivid",
+     "value": "鮮やか"
+    },
+    {
+     "text": "Muted",
+     "value": "落ち着いた色"
+    },
+    {
+     "text": "Navigation bar",
+     "value": "ナビゲーションバー"
+    },
+    {
+     "text": "Floating",
+     "value": "フローティング"
+    },
+    {
+     "text": "Docked",
+     "value": "固定"
+    },
+    {
+     "text": "Icons only",
+     "value": "アイコンのみ"
+    },
+    {
+     "text": "Tab animation",
+     "value": "タブの切り替え"
+    },
+    {
+     "text": "Slide",
+     "value": "スライド"
+    },
+    {
+     "text": "Fade",
+     "value": "フェード"
+    },
+    {
+     "text": "Font",
+     "value": "フォント"
+    },
+    {
+     "text": "Serif",
+     "value": "明朝体"
+    },
+    {
+     "text": "Monospace",
+     "value": "等幅"
+    },
+    {
+     "text": "Text size",
+     "value": "文字サイズ"
+    },
+    {
+     "text": "Custom color",
+     "value": "カスタムカラー"
+    },
+    {
+     "text": "Hue",
+     "value": "色相"
+    },
+    {
+     "text": "Saturation",
+     "value": "彩度"
+    },
+    {
+     "text": "Brightness",
+     "value": "明度"
+    },
+    {
+     "text": "Remove selected color",
+     "value": "選択した色を削除"
+    },
+    {
+     "text": "Reset theme",
+     "value": "テーマをリセット"
+    },
+    {
+     "text": "Reset the theme and remove all custom colors?",
+     "value": "テーマをリセットし、すべてのカスタムカラーを削除しますか？"
+    },
+    {
+     "text": "Violet",
+     "value": "紫"
+    },
+    {
+     "text": "Blue",
+     "value": "青"
+    },
+    {
+     "text": "Cyan",
+     "value": "シアン"
+    },
+    {
+     "text": "Teal",
+     "value": "青緑"
+    },
+    {
+     "text": "Green",
+     "value": "緑"
+    },
+    {
+     "text": "Amber",
+     "value": "琥珀色"
+    },
+    {
+     "text": "Orange",
+     "value": "オレンジ"
+    },
+    {
+     "text": "Coral",
+     "value": "コーラル"
+    },
+    {
+     "text": "Rose",
+     "value": "ローズ"
+    },
+    {
+     "text": "Slate",
+     "value": "スレート"
+    },
+    {
+     "text": "Level cap reached",
+     "value": "レベル上限に到達"
+    },
+    {
+     "text": "Training unavailable",
+     "value": "訓練できません"
+    },
+    {
+     "text": "Training",
+     "value": "訓練"
+    },
+    {
+     "text": "Train",
+     "value": "訓練する"
+    },
+    {
+     "text": "Cancel training",
+     "value": "訓練を中止"
+    },
+    {
+     "text": "About",
+     "value": "このアプリについて"
+    },
+    {
+     "text": "Project on GitHub",
+     "value": "GitHubプロジェクト"
+    },
+    {
+     "text": "Check for updates",
+     "value": "更新を確認"
+    },
+    {
+     "text": "Check for updates automatically",
+     "value": "更新を自動で確認"
+    },
+    {
+     "text": "GitHub is limiting requests. Try again later.",
+     "value": "GitHubのリクエスト上限に達しました。しばらくしてからお試しください。"
+    },
+    {
+     "text": "Couldn’t reach GitHub. Check your connection.",
+     "value": "GitHubに接続できません。ネットワークをご確認ください。"
+    },
+    {
+     "text": "Couldn’t read the release version.",
+     "value": "バージョン情報を読み取れませんでした。"
+    },
+    {
+     "text": "No stable releases yet.",
+     "value": "正式版はまだ公開されていません。"
+    },
+    {
+     "text": "You’re up to date.",
+     "value": "最新バージョンです。"
+    },
+    {
+     "text": "View release",
+     "value": "リリースを見る"
+    },
+    {
+     "text": "Encounter alerts",
+     "value": "遭遇戦の通知"
+    },
+    {
+     "text": "Tap to enter the battle",
+     "value": "タップして戦闘開始"
+    },
+    {
+     "text": "Finish your current action first. You can enter from the encounter menu.",
+     "value": "現在の操作を終えてから遭遇戦メニューで開始してください。"
+    },
+    {
+     "text": "Android couldn’t schedule an encounter check.",
+     "value": "遭遇戦の確認を予約できませんでした。"
+    },
+    {
+     "text": "Arena",
+     "value": "アリーナ"
+    },
+    {
+     "text": "Ring of Blood",
+     "value": "血の闘技場"
+    },
+    {
+     "text": "Item World",
+     "value": "アイテム界"
+    },
+    {
+     "text": "Tower",
+     "value": "塔"
+    },
+    {
+     "text": "Character",
+     "value": "キャラクター"
+    },
+    {
+     "text": "Bazaar",
+     "value": "バザー"
+    },
+    {
+     "text": "Persistent",
+     "value": "通常世界"
+    },
+    {
+     "text": "Isekai",
+     "value": "異世界"
+    },
+    {
+     "text": "The Arena",
+     "value": "アリーナ"
+    },
+    {
+     "text": "The Armory",
+     "value": "装備庫"
+    },
+    {
+     "text": "The Shrine",
+     "value": "祭壇"
+    },
+    {
+     "text": "The Market",
+     "value": "マーケット"
+    },
+    {
+     "text": "Monster Lab",
+     "value": "モンスター研究所"
+    },
+    {
+     "text": "MoogleMail",
+     "value": "モーグリメール"
+    },
+    {
+     "text": "Weapon Lottery",
+     "value": "武器くじ"
+    },
+    {
+     "text": "Armor Lottery",
+     "value": "防具くじ"
+    },
+    {
+     "text": "Item Shop",
+     "value": "アイテムショップ"
+    },
+    {
+     "text": "Challenge Level",
+     "value": "難易度"
+    },
+    {
+     "text": "Display Title",
+     "value": "称号"
+    },
+    {
+     "text": "Equipment Sets",
+     "value": "装備セット"
+    },
+    {
+     "text": "Quickbar Slots",
+     "value": "クイックバー"
+    },
+    {
+     "text": "Auto-Cast Slots",
+     "value": "自動詠唱"
+    },
+    {
+     "text": "Auto-Sell / Auto-Salvage",
+     "value": "自動売却と分解"
+    },
+    {
+     "text": "Shrine Trophy Upgrades",
+     "value": "祭壇のトロフィー強化"
+    },
+    {
+     "text": "Vital Bar Style",
+     "value": "ステータスバーの表示"
+    },
+    {
+     "text": "Font Engine",
+     "value": "ウェブフォント"
+    },
+    {
+     "text": "Normal",
+     "value": "標準"
+    },
+    {
+     "text": "Hard",
+     "value": "ハード"
+    },
+    {
+     "text": "Easier",
+     "value": "易しい"
+    },
+    {
+     "text": "Harder",
+     "value": "高難度"
+    },
+    {
+     "text": "Nightmare",
+     "value": "ナイトメア"
+    },
+    {
+     "text": "Hell",
+     "value": "地獄"
+    },
+    {
+     "text": "Utilitarian",
+     "value": "シンプル"
+    },
+    {
+     "text": "Strength",
+     "value": "筋力"
+    },
+    {
+     "text": "Dexterity",
+     "value": "器用さ"
+    },
+    {
+     "text": "Agility",
+     "value": "敏捷性"
+    },
+    {
+     "text": "Endurance",
+     "value": "持久力"
+    },
+    {
+     "text": "Intelligence",
+     "value": "知力"
+    },
+    {
+     "text": "Wisdom",
+     "value": "知恵"
+    },
+    {
+     "text": "Health",
+     "value": "体力"
+    },
+    {
+     "text": "Mana",
+     "value": "マナ"
+    },
+    {
+     "text": "Physical Attack",
+     "value": "物理攻撃"
+    },
+    {
+     "text": "Magical Attack",
+     "value": "魔法攻撃"
+    },
+    {
+     "text": "Physical Damage",
+     "value": "物理ダメージ"
+    },
+    {
+     "text": "Magical Damage",
+     "value": "魔法ダメージ"
+    },
+    {
+     "text": "Physical Mitigation",
+     "value": "物理ダメージ軽減"
+    },
+    {
+     "text": "Magical Mitigation",
+     "value": "魔法ダメージ軽減"
+    },
+    {
+     "text": "Hit Chance",
+     "value": "命中率"
+    },
+    {
+     "text": "Critical Chance",
+     "value": "クリティカル率"
+    },
+    {
+     "text": "Critical Damage",
+     "value": "クリティカルダメージ"
+    },
+    {
+     "text": "Attack Speed",
+     "value": "攻撃速度"
+    },
+    {
+     "text": "Cast Speed",
+     "value": "詠唱速度"
+    },
+    {
+     "text": "Evade Chance",
+     "value": "回避率"
+    },
+    {
+     "text": "Block Chance",
+     "value": "ブロック率"
+    },
+    {
+     "text": "Parry Chance",
+     "value": "受け流し率"
+    },
+    {
+     "text": "Resist Chance",
+     "value": "抵抗率"
+    },
+    {
+     "text": "Damage Mitigation",
+     "value": "ダメージ軽減"
+    },
+    {
+     "text": "Damage Type",
+     "value": "ダメージタイプ"
+    },
+    {
+     "text": "Damage Bonus",
+     "value": "ダメージボーナス"
+    },
+    {
+     "text": "Spell Damage",
+     "value": "魔法ダメージ"
+    },
+    {
+     "text": "Burden",
+     "value": "負担"
+    },
+    {
+     "text": "Interference",
+     "value": "干渉"
+    },
+    {
+     "text": "Health Regen",
+     "value": "体力回復"
+    },
+    {
+     "text": "Mana Regen",
+     "value": "マナ回復"
+    },
+    {
+     "text": "Spirit Regen",
+     "value": "スピリット回復"
+    },
+    {
+     "text": "Health Bonus",
+     "value": "体力ボーナス"
+    },
+    {
+     "text": "Mana Bonus",
+     "value": "マナボーナス"
+    },
+    {
+     "text": "Spirit Bonus",
+     "value": "スピリットボーナス"
+    },
+    {
+     "text": "Elemental",
+     "value": "元素"
+    },
+    {
+     "text": "Elemental Magic",
+     "value": "元素魔法"
+    },
+    {
+     "text": "Divine Magic",
+     "value": "神聖魔法"
+    },
+    {
+     "text": "Forbidden Magic",
+     "value": "禁忌魔法"
+    },
+    {
+     "text": "Deprecating Magic",
+     "value": "弱体魔法"
+    },
+    {
+     "text": "Supportive Magic",
+     "value": "補助魔法"
+    },
+    {
+     "text": "Curative Magic",
+     "value": "回復魔法"
+    },
+    {
+     "text": "Cloth Armor",
+     "value": "布装備"
+    },
+    {
+     "text": "Light Armor",
+     "value": "軽装備"
+    },
+    {
+     "text": "Heavy Armor",
+     "value": "重装備"
+    },
+    {
+     "text": "Dual Wielding",
+     "value": "二刀流"
+    },
+    {
+     "text": "One-Handed Weapons",
+     "value": "片手武器"
+    },
+    {
+     "text": "Two-Handed Weapons",
+     "value": "両手武器"
+    },
+    {
+     "text": "Staffs",
+     "value": "杖"
+    },
+    {
+     "text": "Main Hand",
+     "value": "メインハンド"
+    },
+    {
+     "text": "Off Hand",
+     "value": "オフハンド"
+    },
+    {
+     "text": "Head",
+     "value": "頭"
+    },
+    {
+     "text": "Body",
+     "value": "胴"
+    },
+    {
+     "text": "Hands",
+     "value": "手"
+    },
+    {
+     "text": "Legs",
+     "value": "脚"
+    },
+    {
+     "text": "Feet",
+     "value": "足"
+    },
+    {
+     "text": "Equipment Name",
+     "value": "装備名"
+    },
+    {
+     "text": "Crude",
+     "value": "粗末"
+    },
+    {
+     "text": "Fair",
+     "value": "並"
+    },
+    {
+     "text": "Fine",
+     "value": "良質"
+    },
+    {
+     "text": "Superior",
+     "value": "上質"
+    },
+    {
+     "text": "Exquisite",
+     "value": "極上"
+    },
+    {
+     "text": "Magnificent",
+     "value": "壮麗"
+    },
+    {
+     "text": "Legendary",
+     "value": "伝説"
+    },
+    {
+     "text": "Peerless",
+     "value": "無双"
+    },
+    {
+     "text": "Cotton",
+     "value": "綿"
+    },
+    {
+     "text": "Phase",
+     "value": "フェイズ"
+    },
+    {
+     "text": "Leather",
+     "value": "革"
+    },
+    {
+     "text": "Shade",
+     "value": "シェイド"
+    },
+    {
+     "text": "Plate",
+     "value": "プレート"
+    },
+    {
+     "text": "Power",
+     "value": "パワー"
+    },
+    {
+     "text": "Fire",
+     "value": "火"
+    },
+    {
+     "text": "Cold",
+     "value": "氷"
+    },
+    {
+     "text": "Elec",
+     "value": "雷"
+    },
+    {
+     "text": "Wind",
+     "value": "風"
+    },
+    {
+     "text": "Holy",
+     "value": "聖"
+    },
+    {
+     "text": "Slashing",
+     "value": "斬撃"
+    },
+    {
+     "text": "Piercing",
+     "value": "刺突"
+    },
+    {
+     "text": "Crushing",
+     "value": "打撃"
+    },
+    {
+     "text": "Soul Fragments",
+     "value": "魂の欠片"
+    },
+    {
+     "text": "Credits",
+     "value": "クレジット"
+    },
+    {
+     "text": "Consumables",
+     "value": "消耗品"
+    },
+    {
+     "text": "Restoratives",
+     "value": "回復アイテム"
+    },
+    {
+     "text": "Artifacts",
+     "value": "遺物"
+    },
+    {
+     "text": "Trophies",
+     "value": "トロフィー"
+    },
+    {
+     "text": "Crystals",
+     "value": "クリスタル"
+    },
+    {
+     "text": "Health Potion",
+     "value": "体力ポーション"
+    },
+    {
+     "text": "Mana Potion",
+     "value": "マナポーション"
+    },
+    {
+     "text": "Spirit Potion",
+     "value": "スピリットポーション"
+    },
+    {
+     "text": "Health Draught",
+     "value": "持続体力薬"
+    },
+    {
+     "text": "Mana Draught",
+     "value": "持続マナ薬"
+    },
+    {
+     "text": "Spirit Draught",
+     "value": "持続スピリット薬"
+    },
+    {
+     "text": "Health Elixir",
+     "value": "体力の霊薬"
+    },
+    {
+     "text": "Mana Elixir",
+     "value": "マナの霊薬"
+    },
+    {
+     "text": "Spirit Elixir",
+     "value": "スピリットの霊薬"
+    },
+    {
+     "text": "Cure",
+     "value": "ヒール"
+    },
+    {
+     "text": "Regen",
+     "value": "リジェネ"
+    },
+    {
+     "text": "Haste",
+     "value": "ヘイスト"
+    },
+    {
+     "text": "Shadow Veil",
+     "value": "影のヴェール"
+    },
+    {
+     "text": "Spark of Life",
+     "value": "生命の火花"
+    },
+    {
+     "text": "Spirit Shield",
+     "value": "スピリットシールド"
+    },
+    {
+     "text": "Heartseeker",
+     "value": "ハートシーカー"
+    },
+    {
+     "text": "Arcane Focus",
+     "value": "魔力集中"
+    },
+    {
+     "text": "Channeling",
+     "value": "チャネリング"
+    },
+    {
+     "text": "Weaken",
+     "value": "弱体化"
+    },
+    {
+     "text": "Slow",
+     "value": "スロウ"
+    },
+    {
+     "text": "Silence",
+     "value": "サイレス"
+    },
+    {
+     "text": "Blind",
+     "value": "暗闇"
+    },
+    {
+     "text": "Sleep",
+     "value": "睡眠"
+    },
+    {
+     "text": "Imperil",
+     "value": "耐性低下"
+    },
+    {
+     "text": "Poison",
+     "value": "毒"
+    },
+    {
+     "text": "MagNet",
+     "value": "魔法の網"
+    },
+    {
+     "text": "Spirit Stance",
+     "value": "スピリットスタンス"
+    },
+    {
+     "text": "Defeated",
+     "value": "撃破"
+    },
+    {
+     "text": "Victory",
+     "value": "勝利"
+    },
+    {
+     "text": "You are victorious!",
+     "value": "勝利しました！"
+    },
+    {
+     "text": "You have been defeated.",
+     "value": "敗北しました。"
+    },
+    {
+     "text": "Continue",
+     "value": "続ける"
+    },
+    {
+     "text": "Return",
+     "value": "戻る"
+    },
+    {
+     "text": "Use",
+     "value": "使う"
+    },
+    {
+     "text": "Name",
+     "value": "名前"
+    },
+    {
+     "text": "Description",
+     "value": "説明"
+    },
+    {
+     "text": "Duration",
+     "value": "持続時間"
+    },
+    {
+     "text": "Cost",
+     "value": "コスト"
+    },
+    {
+     "text": "Required Level",
+     "value": "必要レベル"
+    },
+    {
+     "text": "Class",
+     "value": "種族"
+    },
+    {
+     "text": "Species",
+     "value": "種族"
+    },
+    {
+     "text": "Morale",
+     "value": "士気"
+    },
+    {
+     "text": "Hunger",
+     "value": "空腹度"
+    },
+    {
+     "text": "Create Monster",
+     "value": "モンスターを作成"
+    },
+    {
+     "text": "Feed All",
+     "value": "一括給餌"
+    },
+    {
+     "text": "Give Happy Pills",
+     "value": "薬でなだめる"
+    },
+    {
+     "text": "Slot",
+     "value": "スロット"
+    },
+    {
+     "text": "Required",
+     "value": "必要"
+    },
+    {
+     "text": "Save Settings",
+     "value": "設定を保存"
+    },
+    {
+     "text": "Settings saved.",
+     "value": "設定を保存しました。"
+    },
+    {
+     "text": "Invalid username or password.",
+     "value": "ユーザー名かパスワードが正しくありません。"
+    },
+    {
+     "text": "Not enough items in stock",
+     "value": "在庫が足りません"
+    },
+    {
+     "text": "Not enough funds",
+     "value": "残高が足りません"
+    },
+    {
+     "text": "Select equipment",
+     "value": "装備を選択"
+    },
+    {
+     "text": "Refresh to try again.",
+     "value": "更新して再試行してください。"
+    },
+    {
+     "text": "Enter your username",
+     "value": "ユーザー名を入力してください"
+    },
+    {
+     "text": "Enter your password",
+     "value": "パスワードを入力してください"
+    },
+    {
+     "text": "Enter your username and password",
+     "value": "ユーザー名とパスワードを入力してください"
+    },
+    {
+     "text": "The forum needs to verify your sign-in. Sign in on the web to continue.",
+     "value": "フォーラムでの本人確認が必要です。ウェブでログインしてください。"
+    },
+    {
+     "text": "Couldn’t sign in. Check your username and password or sign in on the web.",
+     "value": "ログインできませんでした。ユーザー名とパスワードを確認するか、ウェブでログインしてください。"
+    },
+    {
+     "text": "Check that your cookies include valid ipb_member_id and ipb_pass_hash values.",
+     "value": "Cookie の ipb_member_id と ipb_pass_hash が正しいか確認してください。"
+    },
+    {
+     "text": "You’re not signed in to HentaiVerse. Check your cookies or sign in on the web.",
+     "value": "HentaiVerse にログインしていません。Cookie を確認するか、ウェブでログインしてください。"
+    },
+    {
+     "text": "Sign-in redirected to an unofficial site.",
+     "value": "公式サイト以外に転送されたため、ログインを中止しました。"
+    },
+    {
+     "text": "Couldn’t switch personas.",
+     "value": "ペルソナを切り替えられませんでした。"
+    },
+    {
+     "text": "Refresh to check which persona and set are active.",
+     "value": "更新して、現在のペルソナと装備セットを確認してください。"
+    },
+    {
+     "text": "Couldn’t save the persona name.",
+     "value": "ペルソナ名を保存できませんでした。"
+    },
+    {
+     "text": "Refresh to check if your new persona was created.",
+     "value": "更新して、ペルソナが作成されたか確認してください。"
+    },
+    {
+     "text": "Your attributes don’t match the changes you made. Check them before spending more points.",
+     "value": "変更が反映されていません。追加でポイントを振る前に、現在の能力値を確認してください。"
+    },
+    {
+     "text": "Your settings have been saved.",
+     "value": "設定を保存しました。"
+    },
+    {
+     "text": "Settings have been saved.",
+     "value": "設定を保存しました。"
+    },
+    {
+     "text": "The settings were successfully saved.",
+     "value": "設定を保存しました。"
+    }
+   ]
+  },
+  {
+   "priority": 5,
+   "routes": [
+    "Character/se"
+   ],
+   "rules": [
+    {
+     "text": "Newbie",
+     "value": "新米"
+    },
+    {
+     "text": "Beginner",
+     "value": "初心者"
+    },
+    {
+     "text": "Novice",
+     "value": "駆け出し"
+    },
+    {
+     "text": "Apprentice",
+     "value": "見習い"
+    },
+    {
+     "text": "Journeyman",
+     "value": "一人前"
+    },
+    {
+     "text": "Artisan",
+     "value": "職人"
+    },
+    {
+     "text": "Expert",
+     "value": "名手"
+    },
+    {
+     "text": "Master",
+     "value": "達人"
+    },
+    {
+     "text": "Champion",
+     "value": "チャンピオン"
+    },
+    {
+     "text": "Hero",
+     "value": "英雄"
+    },
+    {
+     "text": "Lord",
+     "value": "領主"
+    },
+    {
+     "text": "Ascended",
+     "value": "超越者"
+    },
+    {
+     "text": "Destined",
+     "value": "選ばれし者"
+    },
+    {
+     "text": "Godslayer",
+     "value": "神殺し"
+    },
+    {
+     "text": "Dovahkiin",
+     "value": "ドヴァキン"
+    },
+    {
+     "text": "No Bonus",
+     "value": "ボーナスなし"
+    },
+    {
+     "text": "+The power of the Dragonborn.",
+     "value": "ドラゴンボーンの力"
+    },
+    {
+     "text": "Hard",
+     "value": "ハード"
+    },
+    {
+     "text": "Nightmare",
+     "value": "ナイトメア"
+    },
+    {
+     "text": "Hell",
+     "value": "ヘル"
+    },
+    {
+     "text": "Shield",
+     "value": "盾"
+    },
+    {
+     "text": "Cotton Armor",
+     "value": "綿の防具"
+    },
+    {
+     "text": "Gossamer Armor",
+     "value": "薄絹の防具"
+    },
+    {
+     "text": "Ironsilk Armor",
+     "value": "鉄絹の防具"
+    },
+    {
+     "text": "Phase Armor",
+     "value": "フェーズ防具"
+    },
+    {
+     "text": "Leather Armor",
+     "value": "革の防具"
+    },
+    {
+     "text": "Shade Armor",
+     "value": "シェイド防具"
+    },
+    {
+     "text": "Plate Armor",
+     "value": "プレート防具"
+    },
+    {
+     "text": "Power Armor",
+     "value": "パワー防具"
+    },
+    {
+     "text": "Tower Shield",
+     "value": "タワーシールド"
+    },
+    {
+     "text": "Force Shield",
+     "value": "フォースシールド"
+    },
+    {
+     "text": "Kite Shield",
+     "value": "カイトシールド"
+    },
+    {
+     "text": "Buckler",
+     "value": "バックラー"
+    },
+    {
+     "text": "Allowed: 5 to 20 (points)",
+     "value": "5～20 pt"
+    },
+    {
+     "text": "Allowed: normal, bold, bolder, lighter",
+     "value": "指定できる値：normal、bold、bolder、lighter"
+    },
+    {
+     "text": "Allowed: normal, italic, oblique",
+     "value": "指定できる値：normal、italic、oblique"
+    },
+    {
+     "text": "Allowed: -8 to 8 pixels (tweak until text appears centered)",
+     "value": "文字が中央に来るように −8～8 px の範囲で調整します。"
+    },
+    {
+     "text": "When you get too powerful to be challenged by the mobs on the normal difficulty, you can increase the Challenge Level here. Playing on a higher Challenge Level will increase the EXP you get from each mob, but the mobs have increased HP and hit harder. Additional difficulty levels unlock as you level up.",
+     "value": "難易度を上げると敵のHPと攻撃力が上がり、獲得経験値も増えます。レベルが上がると、さらに高い難易度を選べます。"
+    },
+    {
+     "text": "Here you can choose which of your available titles that will be displayed below your level and on the forums.",
+     "value": "レベルの下とフォーラムに表示する称号を選べます。"
+    },
+    {
+     "text": "Here you can choose a custom font instead of the standard HentaiVerse font engine. This mostly affects how fast pages will render and how pretty they will look.",
+     "value": "ゲームのウェブページで使うフォントを変更できます。フォントによって表示速度や見た目が変わります。"
+    },
+    {
+     "text": "If you want to have separate slotted abilities, battle items and skillbars/autocast assignments per equipment set for your current persona, you can toggle the options below. If this is changed, the current persona's shared set will be assigned to Set 1 and vice versa. This can be set differently for each persona.",
+     "value": "現在のペルソナで、アビリティ、戦闘アイテム、クイックバーと自動詠唱を装備セットごとに設定できます。切り替えると共通設定とセット1の設定が入れ替わります。"
+    },
+    {
+     "text": "You can either use the standard bar which uses pips for charges, or a more utilitarian (and skinnable) bar that has numerical bars for everything.",
+     "value": "標準表示ではチャージを目盛りで示します。数値表示ではすべてのゲージに数値を表示し、スキンも変更できます。"
+    },
+    {
+     "text": "By default, as you gain levels, Snowflake will start accepting more lower-tier trophies for a higher-trophy roll in the Shrine. You can override this behavior here.",
+     "value": "通常はレベルが上がると、低ランクのトロフィーをまとめて上位の報酬を狙えるようになります。ここで対象のランクを指定できます。"
+    },
+    {
+     "text": "Here you can set up which spells will appear on the battle screen quickbar.",
+     "value": "戦闘中のクイックバーに表示する呪文を選べます。"
+    },
+    {
+     "text": "Here you can set which spells will be automatically cast at the start of each battle.",
+     "value": "戦闘開始時に自動で唱える呪文を選べます。"
+    },
+    {
+     "text": "If your MP decreases below 10%, the innate spells will dissipate. They will be recast when it goes back above 25%.",
+     "value": "MPが10%未満になると効果が切れ、25%を超えると再び発動します。"
+    },
+    {
+     "text": "If you want to automatically dump junk equipment on the closest travelling salesmoogle or break it down into parts, you can do so here. All equipment of the specified qualify and below will be automatically sold or turned in to salvage. If a dropped equipment qualifies for both sell and salvage, the action with the lowest required quality will be taken.",
+     "value": "指定した品質以下の装備を自動で売却または分解します。両方に該当する場合は、設定した品質が低い方を優先します。"
+    },
+    {
+     "pattern": "^Upkeep: ([\\d.]+) MP/round$",
+     "value": "維持コスト：毎ラウンド $1 MP"
+    },
+    {
+     "pattern": "^\\+([\\d.]+)% Damage$",
+     "value": "ダメージ +$1%"
+    },
+    {
+     "pattern": "^\\+([\\d.]+)% Damage, \\+([\\d.]+)% Evade$",
+     "value": "ダメージ +$1%、回避 +$2%"
+    }
+   ]
+  },
+  {
+   "id": "native-armory",
+   "priority": 30,
+   "routes": [
+    "Bazaar/am"
+   ],
+   "rules": [
+    {
+     "text": "Rename Equipment",
+     "value": "装備名を変更"
+    },
+    {
+     "text": "Equipment name",
+     "value": "装備名"
+    },
+    {
+     "text": "Modify",
+     "value": "改造"
+    },
+    {
+     "text": "Organize",
+     "value": "整理"
+    },
+    {
+     "text": "Repair",
+     "value": "修理"
+    },
+    {
+     "text": "Repair Equipment",
+     "value": "装備を修理"
+    },
+    {
+     "text": "Soulbind",
+     "value": "魂の結合"
+    },
+    {
+     "text": "Purchase",
+     "value": "購入"
+    },
+    {
+     "text": "Sell",
+     "value": "売却"
+    },
+    {
+     "text": "Salvage",
+     "value": "分解"
+    },
+    {
+     "text": "Upgrade Equipment",
+     "value": "装備を強化"
+    },
+    {
+     "text": "Upgrade Tier",
+     "value": "強化段階"
+    },
+    {
+     "text": "Challenge Item World",
+     "value": "アイテム界に挑戦"
+    },
+    {
+     "text": "Stat Fusion",
+     "value": "能力合成"
+    },
+    {
+     "text": "Fuse Equipment Stats",
+     "value": "装備の能力を合成"
+    },
+    {
+     "text": "Charm Slot",
+     "value": "お守り枠"
+    },
+    {
+     "text": "Charm Points",
+     "value": "お守りポイント"
+    },
+    {
+     "text": "CP",
+     "value": "pt"
+    },
+    {
+     "text": "Charm",
+     "value": "お守り"
+    },
+    {
+     "text": "Charm Pouch",
+     "value": "お守り袋"
+    },
+    {
+     "text": "No Charm",
+     "value": "お守りなし"
+    },
+    {
+     "text": "(empty)",
+     "value": "空き"
+    },
+    {
+     "text": "Attach Charm",
+     "value": "お守りを装着"
+    },
+    {
+     "text": "Replace Charm",
+     "value": "お守りを交換"
+    },
+    {
+     "text": "Destroy Charm",
+     "value": "お守りを破棄"
+    },
+    {
+     "text": "Replace Pouch",
+     "value": "お守り袋を交換"
+    },
+    {
+     "text": "Repair Pouch",
+     "value": "お守り袋を修理"
+    },
+    {
+     "text": "Replace Charms & Pouches",
+     "value": "お守りとお守り袋を交換"
+    },
+    {
+     "text": "Not enough Charm Points",
+     "value": "お守りポイントが足りません"
+    },
+    {
+     "text": "This will destroy the Charm and Charm Pouch in this slot.",
+     "value": "この枠のお守りとお守り袋は失われます。"
+    },
+    {
+     "text": "This will destroy the current Charm.",
+     "value": "装着中のお守りは失われます。"
+    },
+    {
+     "text": "This will destroy the current Charm Pouch.",
+     "value": "装着中のお守り袋は失われます。"
+    },
+    {
+     "text": "Lesser",
+     "value": "小"
+    },
+    {
+     "text": "Greater",
+     "value": "大"
+    },
+    {
+     "text": "Featherweight",
+     "value": "軽量化"
+    },
+    {
+     "text": "Juggernaut",
+     "value": "体力"
+    },
+    {
+     "text": "Capacitor",
+     "value": "魔力"
+    },
+    {
+     "text": "Butcher",
+     "value": "攻撃力"
+    },
+    {
+     "text": "Fatality",
+     "value": "会心ダメージ"
+    },
+    {
+     "text": "Overpower",
+     "value": "圧倒"
+    },
+    {
+     "text": "Swiftness",
+     "value": "迅速"
+    },
+    {
+     "text": "Annihilator",
+     "value": "魔法会心"
+    },
+    {
+     "text": "Archmage",
+     "value": "大魔導師"
+    },
+    {
+     "text": "Economizer",
+     "value": "節約"
+    },
+    {
+     "text": "Penetrator",
+     "value": "貫通"
+    },
+    {
+     "text": "Spellweaver",
+     "value": "詠唱速度"
+    },
+    {
+     "text": "Voidseeker",
+     "value": "虚空"
+    },
+    {
+     "text": "Aether",
+     "value": "エーテル"
+    },
+    {
+     "text": "Hollowforged",
+     "value": "虚ろな鍛造"
+    },
+    {
+     "text": "Silk Pouch",
+     "value": "絹のお守り袋"
+    },
+    {
+     "text": "Silk Charm Pouch",
+     "value": "絹のお守り袋"
+    },
+    {
+     "text": "Kevlar Pouch",
+     "value": "ケブラーのお守り袋"
+    },
+    {
+     "text": "Kevlar Charm Pouch",
+     "value": "ケブラーのお守り袋"
+    },
+    {
+     "text": "Mithril Pouch",
+     "value": "ミスリルのお守り袋"
+    },
+    {
+     "text": "Mithril Charm Pouch",
+     "value": "ミスリルのお守り袋"
+    },
+    {
+     "text": "Fire-proof",
+     "value": "火耐性"
+    },
+    {
+     "text": "Fire Strike",
+     "value": "火属性攻撃"
+    },
+    {
+     "text": "Cold-proof",
+     "value": "氷耐性"
+    },
+    {
+     "text": "Cold Strike",
+     "value": "氷属性攻撃"
+    },
+    {
+     "text": "Lightning-proof",
+     "value": "雷耐性"
+    },
+    {
+     "text": "Lightning Strike",
+     "value": "雷属性攻撃"
+    },
+    {
+     "text": "Wind-proof",
+     "value": "風耐性"
+    },
+    {
+     "text": "Wind Strike",
+     "value": "風属性攻撃"
+    },
+    {
+     "text": "Holy-proof",
+     "value": "聖耐性"
+    },
+    {
+     "text": "Holy Strike",
+     "value": "聖属性攻撃"
+    },
+    {
+     "text": "Dark-proof",
+     "value": "闇耐性"
+    },
+    {
+     "text": "Dark Strike",
+     "value": "闇属性攻撃"
+    },
+    {
+     "pattern": "^Missing ([\\d,]+)x (.+)$",
+     "value": "$2 が $1 個足りません",
+     "translateGroups": [
+      2
+     ]
+    },
+    {
+     "pattern": "^This charm is already attached in Slot (\\d+)\\.$",
+     "value": "枠 $1 に装着済みです"
+    },
+    {
+     "pattern": "^This charm cannot be attached due to the charm in Slot (\\d+)\\.$",
+     "value": "枠 $1 のお守りと併用できません"
+    }
+   ]
+  }
+ ]
+}

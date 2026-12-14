@@ -11,8 +11,14 @@ import org.junit.Test
 class SessionStoreTest {
     private var disk: String? = null
     private var writable = true
-    private fun open() = SessionStore(disk) { value ->
-        if (writable) disk = value
+    private var diskName: String? = null
+
+    /** 从模拟存储恢复会话。无参数。@return SessionStore。Callers: SessionStoreTest 各测试。 */
+    private fun open() = SessionStore(disk, diskName) { value, name ->
+        if (writable) {
+            disk = value
+            diskName = name
+        }
         writable
     }
     private fun auth(id: String, hash: String = "fixture-$id-hash"): HvAuthCookies =
@@ -24,6 +30,28 @@ class SessionStoreTest {
         }.build()
     private val persistent = "https://hentaiverse.org/".toHttpUrl()
     private val isekai = "https://alt.hentaiverse.org/isekai/".toHttpUrl()
+
+    /** 验证名称随会话恢复、更新和清除，拒绝跨账号写入。无参数。@return Unit。Callers: JUnit。 */
+    @Test fun displayNameBelongsToOneVerifiedSession() {
+        val store = open()
+        store.replaceHvSession(auth("101"), emptyList())
+        assertTrue(store.saveDisplayName("101", "山 & 海"))
+        store.saveFromResponse(persistent, listOf(cookie("hint", "fresh")))
+        assertEquals("山 & 海", open().displayName("101"))
+        assertNull(store.displayName("202"))
+        writable = false
+        assertFalse(store.saveDisplayName("101", "failed"))
+        assertEquals("山 & 海", store.displayName("101"))
+        writable = true
+        store.replaceHvSession(auth("202"), emptyList())
+        assertNull(diskName)
+        assertFalse(store.saveDisplayName("101", "late"))
+        assertTrue(store.saveDisplayName("202", "Second"))
+        assertTrue(store.logout())
+        assertFalse(store.saveDisplayName("202", "late"))
+        assertNull(diskName)
+        assertNull(disk)
+    }
 
     @Test fun verifiedLoginIsTheOnlySessionOnDiskAndOnReopen() {
         val store = open()

@@ -7,7 +7,8 @@ data class BattleRoundFacts(
     val history: List<String> = emptyList(),
     val priorRoundCasts: Map<String, Int> = emptyMap(),
     val priorRoundsKnown: Boolean = false,
-    val monsterIds: Map<String, Long> = emptyMap(),
+    val monsterIdsByTarget: Map<Int, Long> = emptyMap(),
+    val monsterNamesByTarget: Map<Int, String> = emptyMap(),
 ) {
     fun totalCasts(name: String): Int = (priorRoundCasts[name] ?: 0) + (casts[name] ?: 0)
 
@@ -16,7 +17,12 @@ data class BattleRoundFacts(
         priorRoundsKnown = sawStart && previous.sawStart && (previous.priorRoundsKnown || previous.current == 1),
     )
 
-    /** One server action per group, newest line first. Multi-hit attacks and procs share one group. */
+    /**
+     * Collects round, spawn and action facts from a single group of server messages.
+     * @param newestFirst [List] of messages for one action, newest first.
+     * @return Updated [BattleRoundFacts] for the current round.
+     * Callers: BattlePageParser.kt:parseBattle, parseActionResponse.
+     */
     fun observe(newestFirst: List<String>): BattleRoundFacts {
         if (newestFirst.isEmpty()) return this
         var facts = this
@@ -33,21 +39,13 @@ data class BattleRoundFacts(
             val spawn = spawnPattern.matchEntire(line)
             if (spawn != null) spawn.groupValues[4].toIntOrNull()?.let { hp ->
                 val id = spawn.groupValues[2].toLongOrNull()?.takeIf { it > 0 }
-                facts = facts.copy(maxHealth = facts.maxHealth + ((spawn.groupValues[1][0] - 'A') to hp),
-                    monsterIds = if (id == null) facts.monsterIds else facts.monsterIds + (spawn.groupValues[3] to id))
+                val slot = spawn.groupValues[1][0] - 'A'
+                facts = facts.copy(maxHealth = facts.maxHealth + (slot to hp),
+                    monsterNamesByTarget = facts.monsterNamesByTarget + ((slot + 1) to spawn.groupValues[3]),
+                    monsterIdsByTarget = if (id == null) facts.monsterIdsByTarget - (slot + 1) else facts.monsterIdsByTarget + ((slot + 1) to id))
             }
         }
-        if (oldestFirst.any { it.startsWith("Initializing ") || it.startsWith("Spawned Monster ") }) return facts
-        // The first line after the separator identifies the player's action. Spirit exhaustion and
-        // target effect messages can precede it, and Scan uses a separate formatted log entry.
-        val first = oldestFirst.firstOrNull { it != "Spirit Stance Exhausted" && " gains the effect " !in it } ?: return facts
-        val name = when {
-            first.startsWith("Scanning ") -> "Scan"
-            first.contains("Spirit Stance Engaged") -> "Spirit"
-            first.contains("Defending.") -> "Defend"
-            first.contains("Focusing.") -> "Focus"
-            else -> castPattern.matchEntire(first)?.groupValues?.get(1) ?: "Attack"
-        }
+        val name = actionName(oldestFirst) ?: return facts
         val counts = facts.casts.toMutableMap()
         counts[name] = (counts[name] ?: 0) + 1
         if ("You gain the effect Cloak of the Fallen." in oldestFirst)
@@ -55,6 +53,24 @@ data class BattleRoundFacts(
         return facts.copy(casts = counts, history = listOf(name) + facts.history)
     }
     companion object {
+        /** Identifies the player action in a single turn, excluding spawn messages.
+         * @param oldestFirst List<String> containing chronological log lines.
+         * @return String? canonical action name, or null for initialization. Callers: observe, BattleTotals.record.
+         */
+        internal fun actionName(oldestFirst: List<String>): String? {
+            if (oldestFirst.any { it.startsWith("Initializing ") || it.startsWith("Spawned Monster ") }) return null
+            // The first line after the separator identifies the player's action. Spirit exhaustion and
+            // target effect messages can precede it, and Scan uses a separate formatted log entry.
+            val first = oldestFirst.firstOrNull { it != "Spirit Stance Exhausted" && " gains the effect " !in it } ?: return null
+            return when {
+                first.startsWith("Scanning ") -> "Scan"
+                first.contains("Spirit Stance Engaged") || first.contains("Spirit Stance Disengaged") -> "Spirit"
+                first.contains("Defending.") -> "Defend"
+                first.contains("Focusing.") -> "Focus"
+                else -> castPattern.matchEntire(first)?.groupValues?.get(1) ?: "Attack"
+            }
+        }
+
         private val roundPattern = Regex("""Round (\d+)\s*/\s*(\d+)""")
         private val floorPattern = Regex("""Floor (\d+)""")
         private val spawnPattern = Regex("""Spawned Monster ([A-J]): MID=(\d+) \((.+)\) LV=\d+ HP=(\d+)""")

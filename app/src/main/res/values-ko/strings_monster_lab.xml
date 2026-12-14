@@ -1,0 +1,73 @@
+<resources>
+    <string name="lab_actions">연구소 관리</string>
+    <string name="lab_panel_expanded">펼쳐짐</string>
+    <string name="lab_panel_collapsed">접힘</string>
+    <string name="lab_no_monsters">몬스터 없음</string>
+    <string name="lab_received_gifts">받은 선물</string>
+    <string name="lab_gift_materials">재료</string>
+    <string name="lab_gifts">선물 합계</string>
+    <string name="lab_bulk">일괄 강화</string>
+    <string name="lab_power_calc">전투력 계산기</string>
+    <plurals name="lab_failed">
+        <item quantity="one">몬스터 %1$d마리의 정보를 불러오지 못했어요</item>
+        <item quantity="other">몬스터 %1$d마리의 정보를 불러오지 못했어요</item>
+    </plurals>
+    <string name="lab_record">승리 %1$s · 처치 %2$s</string>
+    <string name="lab_no_gifts">기록된 선물 없음</string>
+    <string name="lab_gift_total">몬스터 %1$d마리 · 아이템 %2$,d개</string>
+    <string name="lab_gift_count">%1$s × %2$,d</string>
+    <string name="lab_custom">직접 설정</string>
+    <string name="lab_power">파워 레벨: %1$d</string>
+    <string name="lab_crystals">총 크리스털: %1$,d</string>
+    <string name="lab_limits">기본 능력치 0~25 · 속성 피해 감소 0~50</string>
+    <string name="lab_primary">기본 능력치</string>
+    <string name="lab_elemental">속성 피해 감소</string>
+    <string name="lab_unread">이용 불가</string>
+    <string name="lab_budget">%1$s\n필요 %2$,d · 보유 %3$,d</string>
+    <string name="lab_working">%1$s 강화 중(%2$d/%3$d)</string>
+    <string name="lab_done">%2$d개 중 %1$d개 완료</string>
+    <string name="lab_stopped">%2$d개 중 %1$d개 강화를 확인하고 중지했어요. 새로고침해서 등급을 확인해 주세요.</string>
+    <string name="lab_submit">강화</string>
+    <string name="lab_review">확인</string>
+    <string name="lab_current_rank">현재 등급: %1$d / %2$d</string>
+    <string name="lab_increase">%1$s 목표 등급 올리기</string>
+    <string name="lab_decrease">%1$s 목표 등급 내리기</string>
+    <string name="lab_target_rank">%1$s 목표 등급</string>
+    <string name="lab_remove_goal">%1$s 목표 등급 해제</string>
+    <string name="lab_goal_count">강화 횟수: %1$d</string>
+    <string name="lab_interrupted">강화가 중단됐어요. 현재 등급을 확인해 주세요.</string>
+    <string name="lab_plan_unavailable">일부 강화가 불가능해요. 재료와 등급을 확인해 주세요.</string>
+    <string name="lab_chaos">혼돈</string>
+    <string name="lab_monster">몬스터</string>
+    <string name="lab_prev_columns">이전 능력치</string>
+    <string name="lab_next_columns">다음 능력치</string>
+    <string name="lab_cell">%1$s, %2$s %3$s</string>
+    <string name="lab_capped">%1$s · %2$d(최대)</string>
+    <string name="calc_quantity_total">몬스터 %1$d마리</string>
+    <string name="calc_add">빌드 추가</string>
+    <string name="calc_mean">크리스털 종류별 평균</string>
+    <string name="calc_diff">차이: +%1$s</string>
+    <string name="calc_build">빌드 %1$d</string>
+    <string name="calc_milestones">전투력별 혜택</string>
+    <string name="calc_revert">되돌리기</string>
+    <string name="calc_save">저장</string>
+    <string name="calc_quantity">몬스터 수</string>
+    <string name="calc_count_edit">수량: %1$d</string>
+    <string name="calc_remove">빌드 삭제</string>
+    <string-array name="calc_effects">
+        <item>몬스터에게 이름을 지어 주면 전투에 참여할 수 있어요.</item>
+        <item>두 번째 공격 스킬을 배워요.</item>
+        <item>몬스터를 삭제할 수 없게 되고 사기 감소 속도가 절반으로 줄어요.</item>
+        <item>몬스터용 식품을 먹기 시작해요.</item>
+        <item>영혼 공격을 배워요.</item>
+        <item>고급 재료를 선물로 가져올 수 있어요.</item>
+        <item>사기 감소 속도가 1/3로 줄고 하급 선물을 가져오지 않아요.</item>
+        <item>몬스터용 요리를 먹기 시작해요.</item>
+        <item>항상 활동 상태를 유지해요.</item>
+        <item>모든 혼돈 강화가 열려요.</item>
+        <item>사기 감소 속도가 1/4로 줄어요.</item>
+        <item>고급 재료만 선물로 가져와요.</item>
+        <item>사기 감소 속도가 1/5로 줄어요.</item>
+        <item>최대 전투력에 도달했어요. 사기 감소 속도가 1/6로 줄어요.</item>
+    </string-array>
+</resources>

@@ -7,4 +7,7 @@
     <string name="inventory_ui_remove">移除</string>
     <string name="inventory_ui_quantity">数量：%1$s</string>
     <string name="inventory_ui_equipped">已装入</string>
+    <string name="inventory_ui_back_to_slots">返回战斗携带品</string>
+    <string name="inventory_ui_categories">返回分类</string>
+    <string name="inventory_ui_kind_count">%1$d 种</string>
 </resources>

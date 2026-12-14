@@ -1,0 +1,165 @@
+<resources>
+    <string name="rule_variable_used">使用中的变量</string>
+    <string name="rule_choose_metric">选择排序指标</string>
+    <string name="rule_reading">读数</string>
+    <string name="rule_if_yes">满足时</string>
+    <string name="rule_if_no">未满足时</string>
+    <string name="rule_structure_limit">这个组合已达到嵌套或长度上限。可将部分计算保存为变量。</string>
+    <string name="rule_variables">记录与变量 · %1$d</string>
+    <string name="rule_add_variable">添加变量</string>
+    <string name="rule_var_name">变量名称</string>
+    <string name="rule_scope_let">计算值</string>
+    <string name="rule_scope_wave">本轮记录</string>
+    <string name="rule_scope_fight">整场记录</string>
+    <string name="rule_scope_slotvar">每个目标的本轮记录</string>
+    <string name="rule_filter">筛选目标</string>
+    <string name="rule_sort">目标优先级</string>
+    <string name="rule_custom_order">自定义排序</string>
+    <string name="rule_highest">从高到低</string>
+    <string name="rule_low">从低到高</string>
+    <string name="rule_more_score">添加次优先级</string>
+    <string name="rule_builder">选择积木</string>
+    <string name="rule_replace">更换积木</string>
+    <string name="rule_compare">比较数值</string>
+    <string name="rule_combine">组合条件</string>
+    <string name="rule_value">数值</string>
+    <string name="rule_argument">第 %1$d 项</string>
+    <string name="rule_parameter">选择或填写名称</string>
+    <string name="rule_custom">自定义名称</string>
+    <string name="rule_group_guard">适用条件</string>
+    <string name="rule_group">规则组 %1$d</string>
+    <string name="rule_name_error">可用汉字、字母、数字和下划线，限 64 个字符。开头不能用数字，请避开已有名称和积木名。</string>
+    <string name="rule_set_value">设置取值</string>
+    <string name="rule_shared">所有规则共用</string>
+    <string name="rule_add_guard">添加适用条件</string>
+    <string name="rule_game_fields">战斗条件</string>
+    <string name="rule_simple">数值条件</string>
+    <string name="rule_all_targets">全部可选目标</string>
+    <string-array name="rule_categories"><item>角色与状态</item><item>怪物与目标</item><item>战场与轮次</item><item>动作与冷却</item><item>入战装备</item><item>判断与组合</item><item>计算与范围</item><item>记录与变量</item></string-array>
+    <string-array name="rule_term_labels">
+        <item>生命比例</item>
+        <item>魔力比例</item>
+        <item>灵力比例</item>
+        <item>斗气比例</item>
+        <item>生命点数</item>
+        <item>魔力点数</item>
+        <item>灵力点数</item>
+        <item>最大生命</item>
+        <item>最大魔力</item>
+        <item>最大灵力</item>
+        <item>角色等级</item>
+        <item>灵动架势已开启</item>
+        <item>自身状态剩余回合</item>
+        <item>自身状态计时</item>
+        <item>自身状态层数</item>
+        <item>自身状态图标</item>
+        <item>怪物类别</item>
+        <item>攻击类型</item>
+        <item>战斗力</item>
+        <item>目标生命比例</item>
+        <item>目标魔力比例</item>
+        <item>目标灵力比例</item>
+        <item>目标状态剩余回合</item>
+        <item>目标状态层数</item>
+        <item>目标等级</item>
+        <item>目标生命点数</item>
+        <item>目标最大生命</item>
+        <item>目标站位</item>
+        <item>怪物数据天数</item>
+        <item>是首领</item>
+        <item>首领类别</item>
+        <item>名称等于</item>
+        <item>名称包含</item>
+        <item>名称匹配模式</item>
+        <item>存活敌人数</item>
+        <item>出场敌人数</item>
+        <item>已击败敌人数</item>
+        <item>当前轮次</item>
+        <item>总轮数</item>
+        <item>剩余轮数</item>
+        <item>层数</item>
+        <item>首位怪物等级</item>
+        <item>首领数量</item>
+        <item>存活首领数</item>
+        <item>击败首领数</item>
+        <item>世界</item>
+        <item>场景</item>
+        <item>难度</item>
+        <item>上次目标站位</item>
+        <item>动作出现在战斗栏</item>
+        <item>动作可用</item>
+        <item>冷却回合</item>
+        <item>本轮使用次数</item>
+        <item>本场使用次数</item>
+        <item>距上次动作</item>
+        <item>上次计时动作</item>
+        <item>上次战斗动作</item>
+        <item>计时动作次数</item>
+        <item>元素法伤加成 (%)</item>
+        <item>主手武器</item>
+        <item>副手装备</item>
+        <item>最高元素法伤 (%)</item>
+        <item>最高加成元素</item>
+        <item>武器类型</item>
+        <item>入战流派</item>
+        <item>总是</item>
+        <item>从不</item>
+        <item>数值</item>
+        <item>同时满足</item>
+        <item>满足其一</item>
+        <item>不满足</item>
+        <item>至少</item>
+        <item>至多</item>
+        <item>低于</item>
+        <item>高于</item>
+        <item>等于</item>
+        <item>不等于</item>
+        <item>读数已知</item>
+        <item>按条件取值</item>
+        <item>缺少读数时取值</item>
+        <item>加</item>
+        <item>减</item>
+        <item>乘</item>
+        <item>除</item>
+        <item>取余数</item>
+        <item>取相反数</item>
+        <item>较小值</item>
+        <item>较大值</item>
+        <item>绝对值</item>
+        <item>向上取整</item>
+        <item>向下取整</item>
+        <item>在范围内</item>
+        <item>符合条件的敌人数</item>
+        <item>对敌人求和</item>
+        <item>指定站位的值</item>
+        <item>最优目标站位</item>
+        <item>范围内符合数量</item>
+        <item>相邻站位符合数量</item>
+        <item>群体施法中心站位</item>
+        <item>范围内数值总和</item>
+        <item>范围内最高值</item>
+        <item>覆盖外围目标所需施法次数</item>
+        <item>上次记录值</item>
+        <item>历史百分位数</item>
+        <item>历史动作检查</item>
+    </string-array>
+    <string name="rule_persona_number">人格 %1$d</string>
+    <string name="rule_set_number">套装 %1$d</string>
+    <string name="rule_resume_auto">恢复自动匹配</string>
+    <string name="rule_width">作用目标数（1–3）</string>
+    <string name="rule_tail">跳过末尾站位数（负数表示只查看开头几个站位）</string>
+    <string name="rule_reverse">从下向上搜索</string>
+    <string name="rule_eligible">目标需满足的条件</string>
+    <string name="rule_exclude_width">不计入的中心范围（0 表示全部计入）</string>
+    <string name="rule_group_width">施法宽度</string>
+    <string name="binding_title">自动匹配</string>
+    <string name="binding_select_persona">选择人格</string>
+    <string name="binding_select_set">选择套装</string>
+    <string name="binding_program">%1$s配置</string>
+    <string name="binding_scenes">场景配置</string>
+    <string name="binding_no_personas">暂无可选人格</string>
+    <string name="binding_no_sets">暂无可选套装</string>
+    <string name="binding_unset">未设置</string>
+    <string name="binding_need_program">暂无可用配置</string>
+    <string name="binding_manual">手动应用 · %1$s</string>
+</resources>

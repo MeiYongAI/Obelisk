@@ -1,0 +1,22 @@
+<resources>
+    <string name="lottery_period">第 %1$d 期</string>
+    <string name="lottery_jump">跳轉期數</string>
+    <string name="lottery_number">期號</string>
+    <string name="lottery_search">搜索彩票</string>
+    <string name="lottery_find">裝備名或中獎者</string>
+    <string name="lottery_unknown_period">沒有這一期</string>
+    <string name="lottery_period_failed">讀取失敗，請重試</string>
+    <string name="lottery_scanned">已可搜索 %1$d 期</string>
+    <string name="lottery_scan_failed">部分期數讀取失敗</string>
+    <string name="lottery_search_all">搜索全部往期</string>
+    <string name="lottery_no_matches">已查期數中沒有匹配結果</string>
+    <string name="lottery_grand">一等獎</string>
+    <string name="lottery_held">我的票數  %1$s</string>
+    <string name="lottery_sold">本期已售 %1$s 張</string>
+    <string name="lottery_current">回到本期</string>
+    <string name="lottery_buy">購票</string>
+    <string name="lottery_buy_price">購票　%1$s GP / 張</string>
+    <string name="lottery_golden_stock">庫存 %1$s</string>
+    <string name="lottery_closed">已停售</string>
+    <string name="lottery_drawn">已開獎</string>
+</resources>

@@ -2,7 +2,7 @@ package com.mitahv.mobile.model
 
 private val elementalEffects = setOf("Searing Skin", "Freezing Limbs", "Turbulent Air", "Deep Burns", "Breached Defense", "Blunted Attack")
 
-/** Mirrors JPX's saved-effects table when HV fills all six visible slots. */
+/** Tracks effects from the combat log when the game fills all six visible slots. */
 internal fun monsterEffectHistory(previous: Map<String, List<BattleEffect>>, enemies: List<BattleEnemy>,
                                  additions: List<String>): Map<String, List<BattleEffect>> {
     if (previous.isEmpty() && enemies.none { it.targetable && it.effects.size >= 5 }) return emptyMap()

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forum_proxy_auth_required">此代理需要认证，请使用账号或 Cookie 登录。</string>
+    <string name="forum_proxy_unavailable">当前 WebView 和网络设置无法使用网页登录，请使用账号或 Cookie 登录。</string>
+</resources>

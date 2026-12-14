@@ -28,7 +28,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cookie
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material3.FilledTonalButton
+import com.mitahv.mobile.model.AppLanguage
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -47,6 +56,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +70,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -71,7 +80,21 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mitahv.mobile.i18n.messageText
+import com.mitahv.mobile.model.AppProxySettings
 
+/**
+ * Displays the available sign-in methods and the app's network proxy entry point.
+ * @param busy Boolean indicating that authentication is in progress.
+ * @param error String describing an authentication error, when present.
+ * @param onClearError Callback dismissing the current error.
+ * @param onCredentials Callback receiving the submitted username and password strings.
+ * @param onCookieImport Callback receiving a cookie header String.
+ * @param onWebLogin Callback opening the forum sign-in page.
+ * @param onProxy Callback opening the device's Obelisk proxy settings.
+ * @param language AppLanguage selected for the application. @param changeLanguage (AppLanguage) -> Unit applying a selection.
+ * @return Unit. Displays the sign-in form.
+ * Callers: MainActivity.kt:ObeliskApp.
+ */
 @Composable
 internal fun LoginScreen(
     busy: Boolean,
@@ -80,7 +103,12 @@ internal fun LoginScreen(
     onCredentials: (String, String) -> Unit,
     onCookieImport: (String) -> Unit,
     onWebLogin: () -> Unit,
+    onProxy: () -> Unit,
+    language: AppLanguage,
+    changeLanguage: (AppLanguage) -> Unit,
 ) {
+    var showLanguages by rememberSaveable { mutableStateOf(false) }
+    if (showLanguages) LanguageDialog(language, busy, changeLanguage) { showLanguages = false }
     var username by rememberSaveable { mutableStateOf("") }
     // Secrets stay in memory and are never written to saved instance state.
     var password by remember { mutableStateOf("") }
@@ -91,11 +119,13 @@ internal fun LoginScreen(
     val passwordFocus = remember { FocusRequester() }
     val canSubmit = !busy && username.isNotBlank() && password.isNotEmpty()
 
+    /** Submit entered credentials once the form is ready. No parameters. @return Unit. Callers: LoginScreen button and IME. */
     fun submit() {
         if (!canSubmit) return
         focusManager.clearFocus()
         onCredentials(username.trim(), password)
     }
+    /** Clear imported text on dismissal. No parameters. @return Unit. Callers: LoginScreen import dialog. */
     fun closeCookieDialog() {
         if (!busy) {
             cookieDialog = false
@@ -106,22 +136,36 @@ internal fun LoginScreen(
 
     BackHandler(enabled = busy) { }
     Scaffold(
+        contentWindowInsets = pageFrameInsets,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_login)) },
+                title = {},
+                navigationIcon = {
+                    IconButton(onClick = { focusManager.clearFocus(); showLanguages = true }, enabled = !busy) {
+                        Icon(Icons.Filled.Language, stringResource(R.string.app_language))
+                    }
+                },
+                actions = {
+                    TextButton(onClick = { focusManager.clearFocus(); onProxy() }, enabled = !busy) {
+                        Icon(Icons.Filled.Lan, null, Modifier.size(18.dp))
+                        Text(stringResource(R.string.proxy_title), Modifier.padding(start = 6.dp))
+                    }
+                },
             )
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.widthIn(max = 480.dp).fillMaxWidth()
-                    .verticalScroll(rememberScrollState()).padding(24.dp),
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = pageBottom).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text("Obelisk", style = MaterialTheme.typography.displaySmall,
-                    modifier = Modifier.padding(bottom = 16.dp))
+                ObeliskIdentity("HentaiVerse", Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp))
                 OutlinedTextField(
                     value = username,
+                    leadingIcon = { Icon(Icons.Outlined.Person, null) },
+                    shape = MaterialTheme.shapes.large,
                     onValueChange = { username = it; onClearError() },
                     label = { Text(stringResource(R.string.app_username)) },
                     singleLine = true,
@@ -132,6 +176,8 @@ internal fun LoginScreen(
                 )
                 OutlinedTextField(
                     value = password,
+                    leadingIcon = { Icon(Icons.Outlined.Lock, null) },
+                    shape = MaterialTheme.shapes.large,
                     onValueChange = { password = it; onClearError() },
                     label = { Text(stringResource(R.string.app_password)) },
                     singleLine = true,
@@ -154,15 +200,21 @@ internal fun LoginScreen(
                     if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                     else Text(stringResource(R.string.app_login))
                 }
-                OutlinedButton(onClick = { focusManager.clearFocus(); onClearError(); cookieDialog = true }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Icon(Icons.Filled.Cookie, null, Modifier.padding(end = 8.dp))
-                    Text(stringResource(R.string.app_cookie_login))
-                }
-                OutlinedButton(onClick = { focusManager.clearFocus(); onWebLogin() }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Icon(Icons.Filled.Language, null, Modifier.padding(end = 8.dp))
-                    Text(stringResource(R.string.app_web_login))
+                val stackButtons = LocalConfiguration.current.screenWidthDp < 360 * LocalDensity.current.fontScale
+                FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (stackButtons) 1 else 2,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FilledTonalButton(onClick = { focusManager.clearFocus(); onClearError(); cookieDialog = true },
+                        enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
+                        Icon(Icons.Filled.Cookie, null, Modifier.size(18.dp))
+                        Text(stringResource(R.string.app_cookie_login), Modifier.padding(start = 6.dp))
+                    }
+                    FilledTonalButton(onClick = { focusManager.clearFocus(); onWebLogin() }, enabled = !busy,
+                        modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
+                        Icon(Icons.Outlined.Public, null, Modifier.size(18.dp))
+                        Text(stringResource(R.string.app_web_login), Modifier.padding(start = 6.dp))
+                    }
                 }
             }
         }
@@ -194,21 +246,39 @@ internal fun LoginScreen(
     )
 }
 
+/**
+ * Displays forum login after the configured WebView route has taken effect.
+ * @param busy Boolean indicating an outstanding sign-in request.
+ * @param error Localized sign-in error String, or null.
+ * @param loginUrl String containing the forum's HTTPS login URL.
+ * @param proxy [AppProxySettings] selected for this session.
+ * @param onBack Callback returning to the login methods.
+ * @param onCookiesCaptured Callback receiving the completed forum session's cookie header.
+ * @return [Unit]. Displays the login browser, preparation progress, or an unavailable sign-in method.
+ * Callers: MainActivity.kt:ObeliskApp.
+ */
 @Composable
 internal fun ForumLoginScreen(
     busy: Boolean,
     error: String?,
     loginUrl: String,
+    proxy: AppProxySettings,
     onBack: () -> Unit,
     onCookiesCaptured: (String) -> Unit,
 ) {
     var webView by remember { mutableStateOf<WebView?>(null) }
     val resources = LocalResources.current
-    val context = LocalContext.current
+    var proxyState by remember(proxy) { mutableStateOf(ForumProxyState.Applying) }
+    LaunchedEffect(proxy) {
+        val configured = forumWebProxy.configure(proxy, forLogin = true)
+        proxyState = if (configured == ForumProxyState.Ready && WebView.getCurrentWebViewPackage() == null)
+            ForumProxyState.Unavailable else configured
+    }
+    val ready = proxyState == ForumProxyState.Ready
     var loading by remember { mutableStateOf(true) }
     var pageError by remember { mutableStateOf<String?>(null) }
     var lastSubmittedCookies by remember { mutableStateOf<String?>(null) }
-    val initialCookies = remember { forumAuthCookieHeader() }
+    val initialCookies = remember(ready) { if (ready) forumAuthCookieHeader() else null }
     val currentBusy by rememberUpdatedState(busy)
     val captureCallback by rememberUpdatedState(onCookiesCaptured)
 
@@ -234,6 +304,7 @@ internal fun ForumLoginScreen(
 
     BackHandler(enabled = true) { navigateBack() }
     Scaffold(
+        contentWindowInsets = pageFrameInsets,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_web_login)) },
@@ -243,18 +314,26 @@ internal fun ForumLoginScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { pageError = null; webView?.reload() }, enabled = !busy) {
-                        Icon(Icons.Filled.Refresh, stringResource(R.string.app_refresh_login))
-                    }
-                    TextButton(onClick = { captureCookies(automatic = false) }, enabled = !busy) {
-                        Text(stringResource(R.string.app_finish_login))
+                    if (ready) {
+                        IconButton(onClick = { pageError = null; webView?.reload() }, enabled = !busy) {
+                            Icon(Icons.Filled.Refresh, stringResource(R.string.app_refresh_login))
+                        }
+                        TextButton(onClick = { captureCookies(automatic = false) }, enabled = !busy) {
+                            Text(stringResource(R.string.app_finish_login))
+                        }
                     }
                 },
             )
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
-            if (loading || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (proxyState == ForumProxyState.Applying || ready && (loading || busy)) LinearProgressIndicator(Modifier.fillMaxWidth())
+            when (proxyState) {
+                ForumProxyState.AuthRequired -> LoginError(stringResource(R.string.forum_proxy_auth_required), Modifier.padding(16.dp))
+                ForumProxyState.Unavailable -> LoginError(stringResource(R.string.forum_proxy_unavailable), Modifier.padding(16.dp))
+                else -> Unit
+            }
+            if (!ready) return@Column
             (error ?: pageError)?.let { message ->
                 LoginError(message, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }

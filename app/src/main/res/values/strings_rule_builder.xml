@@ -1,0 +1,165 @@
+<resources>
+    <string name="rule_variable_used">Variable in use</string>
+    <string name="rule_choose_metric">Choose what to sort by</string>
+    <string name="rule_reading">Reading</string>
+    <string name="rule_if_yes">When true</string>
+    <string name="rule_if_no">When false</string>
+    <string name="rule_structure_limit">This block is too long or has too many layers. Save part of the calculation as a variable.</string>
+    <string name="rule_variables">Memory and variables · %1$d</string>
+    <string name="rule_add_variable">Add variable</string>
+    <string name="rule_var_name">Variable name</string>
+    <string name="rule_scope_let">Calculated value</string>
+    <string name="rule_scope_wave">Saved for this round</string>
+    <string name="rule_scope_fight">Saved for this battle</string>
+    <string name="rule_scope_slotvar">Saved per target this round</string>
+    <string name="rule_filter">Filter targets</string>
+    <string name="rule_sort">Target priority</string>
+    <string name="rule_custom_order">Custom order</string>
+    <string name="rule_highest">Highest first</string>
+    <string name="rule_low">Lowest first</string>
+    <string name="rule_more_score">Add tie-breaker</string>
+    <string name="rule_builder">Choose a block</string>
+    <string name="rule_replace">Change block</string>
+    <string name="rule_compare">Compare values</string>
+    <string name="rule_combine">Combine conditions</string>
+    <string name="rule_value">Value</string>
+    <string name="rule_argument">Input %1$d</string>
+    <string name="rule_parameter">Choose or enter a name</string>
+    <string name="rule_custom">Custom name</string>
+    <string name="rule_group_guard">Group condition</string>
+    <string name="rule_group">Rule group %1$d</string>
+    <string name="rule_name_error">Use up to 64 letters, numbers or underscores. Don’t start with a number or reuse a variable or block name.</string>
+    <string name="rule_set_value">Set value</string>
+    <string name="rule_shared">Shared by all rules</string>
+    <string name="rule_add_guard">Add group condition</string>
+    <string name="rule_game_fields">Battle conditions</string>
+    <string name="rule_simple">Threshold</string>
+    <string name="rule_all_targets">All eligible targets</string>
+    <string-array name="rule_categories"><item>Player and effects</item><item>Monsters and targets</item><item>Battle and rounds</item><item>Actions and cooldowns</item><item>Gear at battle start</item><item>Conditions and logic</item><item>Math and area</item><item>Memory and variables</item></string-array>
+    <string-array name="rule_term_labels">
+        <item>Health %</item>
+        <item>Mana %</item>
+        <item>Spirit %</item>
+        <item>Overcharge %</item>
+        <item>Health points</item>
+        <item>Mana points</item>
+        <item>Spirit points</item>
+        <item>Max health</item>
+        <item>Max mana</item>
+        <item>Max spirit</item>
+        <item>Player level</item>
+        <item>Spirit Stance is active</item>
+        <item>Turns left on effect</item>
+        <item>Status timer</item>
+        <item>Effect stacks</item>
+        <item>Status icon</item>
+        <item>Monster class</item>
+        <item>Attack type</item>
+        <item>Power level</item>
+        <item>Target health %</item>
+        <item>Target mana %</item>
+        <item>Target spirit %</item>
+        <item>Turns left on target’s effect</item>
+        <item>Target effect stacks</item>
+        <item>Target level</item>
+        <item>Target health points</item>
+        <item>Target max health</item>
+        <item>Target position</item>
+        <item>Days since last update</item>
+        <item>Target is a boss</item>
+        <item>Boss category</item>
+        <item>Exact name</item>
+        <item>Name contains</item>
+        <item>Name pattern</item>
+        <item>Enemies alive</item>
+        <item>Spawned enemies</item>
+        <item>Defeated enemies</item>
+        <item>Current round</item>
+        <item>Total rounds</item>
+        <item>Remaining rounds</item>
+        <item>Floor</item>
+        <item>First monster level</item>
+        <item>Boss count</item>
+        <item>Bosses alive</item>
+        <item>Defeated bosses</item>
+        <item>World</item>
+        <item>Battle mode</item>
+        <item>Difficulty</item>
+        <item>Last target position</item>
+        <item>Action is listed</item>
+        <item>Action is available</item>
+        <item>Cooldown in turns</item>
+        <item>Uses this round</item>
+        <item>Uses this battle</item>
+        <item>Actions since last use</item>
+        <item>Last timed action</item>
+        <item>Last combat action</item>
+        <item>Timed actions</item>
+        <item>Elemental damage (%)</item>
+        <item>Main hand</item>
+        <item>Off hand</item>
+        <item>Highest spell bonus (%)</item>
+        <item>Strongest element</item>
+        <item>Weapon style</item>
+        <item>Build at battle start</item>
+        <item>Always</item>
+        <item>Never</item>
+        <item>Number</item>
+        <item>All of</item>
+        <item>Any of</item>
+        <item>Not</item>
+        <item>At least</item>
+        <item>At most</item>
+        <item>Less than</item>
+        <item>Greater than</item>
+        <item>Equals</item>
+        <item>Does not equal</item>
+        <item>Value is known</item>
+        <item>Choose by condition</item>
+        <item>Value when unknown</item>
+        <item>Add</item>
+        <item>Subtract</item>
+        <item>Multiply</item>
+        <item>Divide</item>
+        <item>Remainder</item>
+        <item>Negate</item>
+        <item>Minimum</item>
+        <item>Maximum</item>
+        <item>Absolute value</item>
+        <item>Round up</item>
+        <item>Round down</item>
+        <item>Within range</item>
+        <item>Count matching enemies</item>
+        <item>Sum over enemies</item>
+        <item>Value at position</item>
+        <item>Best target position</item>
+        <item>Count enemies in area</item>
+        <item>Count nearby enemies</item>
+        <item>Group cast position</item>
+        <item>Sum within cast area</item>
+        <item>Highest value within cast area</item>
+        <item>Casts to cover targets outside area</item>
+        <item>Previous value</item>
+        <item>History percentile</item>
+        <item>Check action history</item>
+    </string-array>
+    <string name="rule_persona_number">Persona %1$d</string>
+    <string name="rule_set_number">Set %1$d</string>
+    <string name="rule_resume_auto">Resume auto-match</string>
+    <string name="rule_width">Targets affected (1–3)</string>
+    <string name="rule_tail">Skip slots at the end (−3 checks only the first 3)</string>
+    <string name="rule_reverse">Start from the bottom</string>
+    <string name="rule_eligible">Eligible targets</string>
+    <string name="rule_exclude_width">Center slots to skip (0 includes all)</string>
+    <string name="rule_group_width">Cast width</string>
+    <string name="binding_title">Auto-match</string>
+    <string name="binding_select_persona">Choose a persona</string>
+    <string name="binding_select_set">Choose a set</string>
+    <string name="binding_program">%1$s setup</string>
+    <string name="binding_scenes">Setups by battle mode</string>
+    <string name="binding_no_personas">No personas available</string>
+    <string name="binding_no_sets">No equipment sets available</string>
+    <string name="binding_unset">Not set</string>
+    <string name="binding_need_program">No setups available</string>
+    <string name="binding_manual">Manual setup · %1$s</string>
+</resources>

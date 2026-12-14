@@ -1,0 +1,17 @@
+<resources>
+    <string name="proxy_title">プロキシ</string>
+    <string name="proxy_network">ネットワーク</string>
+    <string name="proxy_enabled">プロキシを使う</string>
+    <string name="proxy_off">オフ</string>
+    <string name="proxy_server">サーバー</string>
+    <string name="proxy_http_auth">HTTP 認証</string>
+    <string name="proxy_host">ホスト</string>
+    <string name="proxy_port">ポート</string>
+    <string name="proxy_username">ユーザー名（任意）</string>
+    <string name="proxy_password">パスワード（任意）</string>
+    <string name="proxy_invalid_host">ホスト名かIPアドレスを入力してください。</string>
+    <string name="proxy_invalid_port">1～65535のポート番号を入力してください。</string>
+    <string name="proxy_missing_username">プロキシのユーザー名を入力してください。</string>
+    <string name="proxy_invalid_username">コロンと制御文字を削除してください。</string>
+    <string name="proxy_invalid_password">制御文字を削除してください。</string>
+</resources>

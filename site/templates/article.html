@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block main %}
+{% if section == 'docs/' %}
+<div class="wrap reader">
+  <aside class="chapters">
+    <h2>文档</h2>
+    <nav aria-label="文档章节">
+      {% for path, (label, _) in docs.items() %}
+      <a href="{{ base }}{{ path }}" {% if route == path %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <a class="skill-link" href="{{ base }}downloads/obelisk-battle-config.zip" download><svg aria-hidden="true"><use href="#download"/></svg>下载 AI Skill</a>
+  </aside>
+  <div class="paper">{{ body|safe }}</div>
+  <aside class="outline"><h2>本页目录</h2>{{ toc|safe }}</aside>
+</div>
+{% else %}
+<div class="wrap changes">{{ body|safe }}</div>
+{% endif %}
+{% endblock %}

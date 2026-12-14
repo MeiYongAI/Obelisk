@@ -1,0 +1,17 @@
+<resources>
+    <string name="proxy_title">프록시</string>
+    <string name="proxy_network">네트워크</string>
+    <string name="proxy_enabled">프록시 사용</string>
+    <string name="proxy_off">끄기</string>
+    <string name="proxy_server">서버</string>
+    <string name="proxy_http_auth">HTTP 인증</string>
+    <string name="proxy_host">호스트</string>
+    <string name="proxy_port">포트</string>
+    <string name="proxy_username">사용자 이름(선택)</string>
+    <string name="proxy_password">비밀번호(선택)</string>
+    <string name="proxy_invalid_host">호스트 이름이나 IP 주소를 입력해 주세요.</string>
+    <string name="proxy_invalid_port">1~65535 사이의 포트를 입력해 주세요.</string>
+    <string name="proxy_missing_username">프록시 사용자 이름을 입력해 주세요.</string>
+    <string name="proxy_invalid_username">콜론과 제어 문자를 삭제해 주세요.</string>
+    <string name="proxy_invalid_password">제어 문자를 삭제해 주세요.</string>
+</resources>

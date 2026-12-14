@@ -1,0 +1,24 @@
+<resources>
+    <string name="shop_category">カテゴリ</string>
+    <string name="shop_balance">残高：%1$s C</string>
+    <string name="shop_owned">所持：%1$s</string>
+    <string name="shop_owned_label">購入済み</string>
+    <string name="shop_stock">在庫あり</string>
+    <string name="shop_unit_price">単価</string>
+    <string name="shop_maximum">上限：%1$s</string>
+    <string name="shop_max">最大</string>
+    <string name="shop_out_of_stock">在庫切れ</string>
+    <string name="shop_insufficient_credits">クレジット不足</string>
+    <string name="shrine_offering">供物</string>
+    <string name="shrine_count">所持数 / 必要数</string>
+    <string name="shrine_weapons">武器</string>
+    <string name="shrine_cloth">布装備</string>
+    <string name="shrine_light">軽装備</string>
+    <string name="shrine_heavy">重装備</string>
+    <string name="shrine_times">供物</string>
+    <string name="shrine_offer">捧げる</string>
+    <string name="shrine_offer_cost">%1$d回捧げる · 消費 %2$d</string>
+    <string name="shrine_stop">停止</string>
+    <string name="shrine_progress">奉納 %1$d / %2$d回</string>
+    <string name="shrine_stopped">停止 · %2$d回中%1$d回確認済み</string>
+</resources>

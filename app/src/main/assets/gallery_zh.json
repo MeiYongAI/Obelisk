@@ -1,0 +1,739 @@
+{
+  "source": "https://github.com/ehtagtranslation/ehsyringe/tree/c40dd445434157cae53a80a4227ee0ca87acf683/src/services/ui-translation/data",
+  "license": "licenses/EhSyringe-MIT.txt",
+  "groups": [
+    {
+      "id": "hathperks",
+      "conditions": [
+        {
+          "pattern": "/hathperks\\.php"
+        }
+      ],
+      "rules": [
+        {
+          "text": "Free with a $20 donation.",
+          "value": "捐赠 $20 免费解锁"
+        },
+        {
+          "text": "Free with a $50 donation.",
+          "value": "捐赠 $50 免费解锁"
+        },
+        {
+          "text": "Free with a $100 donation.",
+          "value": "捐赠 $100 免费解锁"
+        },
+        {
+          "text": "Ads-Be-Gone",
+          "value": "广告不见了"
+        },
+        {
+          "text": "Makes ads be gone.",
+          "value": "让广告消失。"
+        },
+        {
+          "text": "Source Nexus",
+          "value": "原始之力"
+        },
+        {
+          "text": "Unlocks the Original Images functionality on E-Hentai Galleries. This allows you to browse most files with the original, non-resampled version.",
+          "value": "解锁 E-Hentai 图库的原始图像功能，这允许您直接浏览大部分图像的原始非重采样版本。"
+        },
+        {
+          "text": "Multi-Page Viewer",
+          "value": "多页查看器"
+        },
+        {
+          "text": "More Thumbs",
+          "value": "更多缩略图"
+        },
+        {
+          "text": "Doubles the maximum number of thumbnail rows.",
+          "value": "缩略图行数上限翻倍。"
+        },
+        {
+          "text": "Thumbs Up",
+          "value": "超多缩略图"
+        },
+        {
+          "text": "Further increases the maximum number of thumbnail rows to 20.",
+          "value": "将最大缩略图行数增加到 20。"
+        },
+        {
+          "text": "All Thumbs",
+          "value": "全部缩略图"
+        },
+        {
+          "text": "Further increases the maximum number of thumbnail rows to 40.",
+          "value": "将最大缩略图行数增加到 40。"
+        },
+        {
+          "text": "More Pages",
+          "value": "更多页面"
+        },
+        {
+          "text": "Increases all limits on how many pages you can view by a factor of two.",
+          "value": "将图像限制变为原来的 2 倍。"
+        },
+        {
+          "text": "Lots of Pages",
+          "value": "超多页面"
+        },
+        {
+          "text": "Increases all limits on how many pages you can view by a factor of five.",
+          "value": "将图像限制变为原来的 5 倍。"
+        },
+        {
+          "text": "Too Many Pages",
+          "value": "全部页面"
+        },
+        {
+          "text": "Increases all limits on how many pages you can view by a factor of ten.",
+          "value": "将图像限制变为原来的 10 倍。"
+        },
+        {
+          "text": "More Favorite Notes I",
+          "value": "更多收藏备注 I"
+        },
+        {
+          "text": "Increases the number of favorite note slots to 10000.",
+          "value": "将收藏备注限制增加到 10000。"
+        },
+        {
+          "text": "More Favorite Notes II",
+          "value": "更多收藏备注 II"
+        },
+        {
+          "text": "Increases the number of favorite note slots to 25000.",
+          "value": "将收藏备注限制增加到 25000。"
+        },
+        {
+          "text": "Paging Enlargement I",
+          "value": "页面扩大 I"
+        },
+        {
+          "text": "Increases the number of results you can show per page on the index, search and torrent pages to 50.",
+          "value": "将索引、搜索和种子页面的结果数量变为 50。"
+        },
+        {
+          "text": "Paging Enlargement II",
+          "value": "页面扩大 II"
+        },
+        {
+          "text": "Increases the number of results you can show per page on the index, search and torrent pages to 100.",
+          "value": "将索引、搜索和种子页面的结果数量变为 100。"
+        },
+        {
+          "text": "Postage Paid",
+          "value": "邮费已付"
+        },
+        {
+          "text": "You no longer have to pay postage or CoD fees on messages sent through MoogleMail.",
+          "value": "您使用莫古利邮局可免收邮费和货到付款手续费。"
+        },
+        {
+          "text": "Vigorous Vitality",
+          "value": "生机勃勃"
+        },
+        {
+          "text": "Increases your base health by 10%.",
+          "value": "增加您的基础生命值 10%。"
+        },
+        {
+          "text": "Effluent Ether",
+          "value": "溢流以太"
+        },
+        {
+          "text": "Increases your base mana by 10%.",
+          "value": "增加您的基础魔力值 10%。"
+        },
+        {
+          "text": "Suffusive Spirit",
+          "value": "心灵坚强"
+        },
+        {
+          "text": "Increases your base spirit by 10%.",
+          "value": "增加您的基础灵力值 10%。"
+        },
+        {
+          "text": "Resplendent Regeneration",
+          "value": "辉煌再起"
+        },
+        {
+          "text": "Increases your in-combat regeneration by 50%.",
+          "value": "增强您战斗中的再生能力 50%。"
+        },
+        {
+          "text": "Enigma Energizer",
+          "value": "谜之劲量"
+        },
+        {
+          "text": "Doubles the bonus from the riddlemaster, and increases duration to 50 turns.",
+          "value": "加倍御谜士的奖励，持续回合数增加至 50 回合。"
+        },
+        {
+          "text": "Yakety Sax",
+          "value": "叶克蒂·萨克斯"
+        },
+        {
+          "text": "Monsters will never catch you when fleeing.",
+          "value": "您逃跑时不会被怪物抓到。"
+        },
+        {
+          "text": "Soul Catcher",
+          "value": "灵魂捕手"
+        },
+        {
+          "text": "Get ten free soul fragments per day.",
+          "value": "每天可得到十片免费的灵魂碎片。"
+        },
+        {
+          "text": "These are added automatically if you have opened HV at some point during the past 30 days.",
+          "value": "如果您最近 30 天内还有开启游戏将会自动增加。"
+        },
+        {
+          "text": "Extra Strength Formula",
+          "value": "特强配方"
+        },
+        {
+          "text": "Happy Pills are twice as effective at improving monster morale.",
+          "value": "快乐药丸会加倍恢复怪物的士气值。"
+        },
+        {
+          "text": "That's Good Eatin'",
+          "value": "这倒是挺好吃的！"
+        },
+        {
+          "text": "Increases monster food recovery amount by 20%.",
+          "value": "增加怪物食物的饱足感 20%。"
+        },
+        {
+          "text": "Coupon Clipper",
+          "value": "食利者"
+        },
+        {
+          "text": "10% discount on all purchases at the Item Shop.",
+          "value": "在道具店购买物品享九折优惠。"
+        },
+        {
+          "text": "Long Gone Before Daylight",
+          "value": "黎明之前"
+        },
+        {
+          "text": "The first energy drink used in a day gives twice the normal amount of stamina.",
+          "value": "每天的第一瓶能量饮料恢复量加倍。"
+        },
+        {
+          "text": "Dark Descent",
+          "value": "黑暗后裔"
+        },
+        {
+          "text": "Increases the number of World Seeds dropped from higher-level arenas.",
+          "value": "增加高等级竞技场掉落的世界种子数量。"
+        },
+        {
+          "text": "Eminent Elementalist",
+          "value": "元素大师"
+        },
+        {
+          "text": "Increases effective Elemental Magic Proficiency by 10% of your natural base proficiency.",
+          "value": "您自身的基础元素魔法熟练度的 10% 会增加到有效熟练度里。"
+        },
+        {
+          "text": "Divine Warmage",
+          "value": "圣战法师"
+        },
+        {
+          "text": "Increases effective Divine Magic Proficiency by 10% of your natural base proficiency.",
+          "value": "您自身的基础神圣魔法熟练度的 10% 会增加到有效熟练度里。"
+        },
+        {
+          "text": "Death and Decay",
+          "value": "死亡凋零"
+        },
+        {
+          "text": "Increases effective Forbidden Magic Proficiency by 10% of your natural base proficiency.",
+          "value": "您自身的基础黑暗魔法熟练度的 10% 会增加到有效熟练度里。"
+        },
+        {
+          "text": "Evil Enchantress",
+          "value": "邪恶的女巫"
+        },
+        {
+          "text": "Increases effective Deprecating Magic Proficiency by 10% of your natural base proficiency.",
+          "value": "您自身的基础减益魔法熟练度的 10% 会增加到有效熟练度里。"
+        },
+        {
+          "text": "Force of Nature",
+          "value": "自然之力"
+        },
+        {
+          "text": "Increases effective Supportive Magic Proficiency by 10% of your natural base proficiency.",
+          "value": "您自身的基础增益魔法熟练度的 10% 会增加到有效熟练度里。"
+        },
+        {
+          "text": "Manehattan Project",
+          "value": "曼哈顿计划"
+        },
+        {
+          "text": "Significantly boosts the damage output of the Orbital Friendship Cannon.",
+          "value": "大幅提升「友情小马炮」的杀伤力。"
+        },
+        {
+          "text": "Follower of Snowflake",
+          "value": "雪花的信徒"
+        },
+        {
+          "text": "Displays your unyielding devotion to Snowflake, the Goddess of Loot and Harvest.",
+          "value": "雪花 ─ 专司战利品与收获的女神。宣示您对她不屈不挠的奉献精神。"
+        },
+        {
+          "text": "Limit Breaker I",
+          "value": "极限突破 I"
+        },
+        {
+          "text": "For those who believe that power is but a number; increases the equipment stat fusion cap to 210.",
+          "value": "献给那些相信力量只是一个数字的人。将装备属性融合上限提升至 210。"
+        },
+        {
+          "text": "Limit Breaker II",
+          "value": "极限突破 II"
+        },
+        {
+          "text": "Further increases the equipment stat fusion cap to 220.",
+          "value": "进一步提高装备属性融合上限至 220。"
+        },
+        {
+          "text": "Limit Breaker III",
+          "value": "极限突破 III"
+        },
+        {
+          "text": "Further increases the equipment stat fusion cap to 230.",
+          "value": "进一步提高装备属性融合上限至 230。"
+        },
+        {
+          "text": "Limit Breaker IV",
+          "value": "极限突破 IV"
+        },
+        {
+          "text": "Further increases the equipment stat fusion cap to 240.",
+          "value": "进一步提高装备属性融合上限至 240。"
+        },
+        {
+          "text": "Limit Breaker V",
+          "value": "极限突破 V"
+        },
+        {
+          "text": "Further increases the equipment stat fusion cap to 250.",
+          "value": "进一步提高装备属性融合上限至 250。"
+        },
+        {
+          "text": "Thinking Cap",
+          "value": "深思"
+        },
+        {
+          "text": "Increases EXP gain by 25%. For calculation purposes, this bonus is added to the HentaiVerse training bonus.",
+          "value": "所有取得的经验值提升 25%。为计算方便，此奖励被合并到 HentaiVerse 训练奖励。"
+        },
+        {
+          "text": "Mentats",
+          "value": "晶算师"
+        },
+        {
+          "text": "Increases this EXP bonus to 50%.",
+          "value": "提升经验值奖励至 50%。"
+        },
+        {
+          "text": "Learning Chip",
+          "value": "学习晶片"
+        },
+        {
+          "text": "Increases this EXP bonus to 75%.",
+          "value": "提升经验值奖励至 75%。"
+        },
+        {
+          "text": "Cybernetic Implants",
+          "value": "神经植入物"
+        },
+        {
+          "text": "Increases this EXP bonus to 100%.",
+          "value": "提升经验值奖励至 100%。"
+        },
+        {
+          "text": "Innate Arcana I",
+          "value": "天赋奥术 I"
+        },
+        {
+          "text": "Applies a 10% upkeep discount on autocast spells.",
+          "value": "维持自动施法所需魔力减少10%。"
+        },
+        {
+          "text": "Innate Arcana II",
+          "value": "天赋奥术 II"
+        },
+        {
+          "text": "Increases the upkeep discount on autocast spells to 20%.",
+          "value": "维持自动施法所需魔力减少20%。"
+        },
+        {
+          "text": "Innate Arcana III",
+          "value": "天赋奥术 III"
+        },
+        {
+          "text": "Increases the upkeep discount on autocast spells to 30%.",
+          "value": "维持自动施法所需魔力减少30%。"
+        },
+        {
+          "text": "Innate Arcana IV",
+          "value": "天赋奥术 IV"
+        },
+        {
+          "text": "Increases the upkeep discount on autocast spells to 40%.",
+          "value": "维持自动施法所需魔力减少40%。"
+        },
+        {
+          "text": "Innate Arcana V",
+          "value": "天赋奥术 V"
+        },
+        {
+          "text": "Increases the upkeep discount on autocast spells to 50%.",
+          "value": "维持自动施法所需魔力减少50%。"
+        },
+        {
+          "text": "Crystarium I",
+          "value": "水晶矿脉 I"
+        },
+        {
+          "text": "Whenever a monster drops a crystal in the HentaiVerse, you will receive an additional bonus crystal.",
+          "value": "在 HentaiVerse 里每当一只怪物掉落一颗水晶时，您将会再获得一颗水晶作为追加奖励。"
+        },
+        {
+          "text": "Crystarium II",
+          "value": "水晶矿脉 II"
+        },
+        {
+          "text": "Further increases the number of crystals received per drop to three.",
+          "value": "进一步提高水晶掉落数量至三倍。"
+        },
+        {
+          "text": "Crystarium III",
+          "value": "水晶矿脉 III"
+        },
+        {
+          "text": "Further increases the number of crystals received per drop to five.",
+          "value": "进一步提高水晶掉落数量至五倍。"
+        },
+        {
+          "text": "Crystarium IV",
+          "value": "水晶矿脉 IV"
+        },
+        {
+          "text": "Further increases the number of crystals received per drop to seven.",
+          "value": "进一步提高水晶掉落数量至七倍。"
+        },
+        {
+          "text": "Crystarium V",
+          "value": "水晶矿脉 V"
+        },
+        {
+          "text": "Further increases the number of crystals received per drop to ten.",
+          "value": "进一步提高水晶掉落数量至十倍。"
+        },
+        {
+          "text": "Tokenizer I",
+          "value": "令牌技师 I"
+        },
+        {
+          "text": "Doubles the chance of random mob token drops.",
+          "value": "打怪的令牌掉落率变成双倍。"
+        },
+        {
+          "text": "Tokenizer II",
+          "value": "令牌技师 II"
+        },
+        {
+          "text": "Triples the chance of random mob token drops.",
+          "value": "打怪的令牌掉落率变成三倍。"
+        },
+        {
+          "text": "Tokenizer III",
+          "value": "令牌技师 III"
+        },
+        {
+          "text": "Quadruples the chance of random mob token drops.",
+          "value": "打怪的令牌掉落率变成四倍。"
+        },
+        {
+          "text": "Hoarder I",
+          "value": "囤积者 I"
+        },
+        {
+          "text": "The first 200 equips placed in storage do not count towards your equipment limit.",
+          "value": "放置于仓库的前 200 件装备不计入您的装备数量限制。"
+        },
+        {
+          "text": "Hoarder II",
+          "value": "囤积者 II"
+        },
+        {
+          "text": "Increases the equipment storage allowance to 400 equips.",
+          "value": "仓库中不计入装备数量限制的装备增加至 400 件。"
+        },
+        {
+          "text": "Hoarder III",
+          "value": "囤积者 III"
+        },
+        {
+          "text": "Increases the equipment storage allowance to 600 equips.",
+          "value": "仓库中不计入装备数量限制的装备增加至 600 件。"
+        },
+        {
+          "text": "Hoarder IV",
+          "value": "囤积者 IV"
+        },
+        {
+          "text": "Increases the equipment storage allowance to 800 equips.",
+          "value": "仓库中不计入装备数量限制的装备增加至 800 件。"
+        },
+        {
+          "text": "Hoarder V",
+          "value": "囤积者 V"
+        },
+        {
+          "text": "Increases the equipment storage allowance to 1000 equips.",
+          "value": "仓库中不计入装备数量限制的装备增加至 1000 件。"
+        },
+        {
+          "text": "Repair Bear Mk.1",
+          "value": "修理熊 Mk.1"
+        },
+        {
+          "text": "The latest invention from Moogle Dynamics, the Repair Bear will follow you around and help you keep your equipment in good shape at all times, reducing effective equipment wear by half. Does not affect charms.",
+          "value": "作为莫古利动力学的最新发明，修理熊会一路跟随您，帮助您随时维护装备，使装备的实际磨损降低一半。对护身符无效。"
+        },
+        {
+          "text": "Repair Bear Mk.2",
+          "value": "修理熊 Mk.2"
+        },
+        {
+          "text": "Further hones the skills of your Repair Bear, making it better at maintaining your equipment. Effective equipment wear is reduced to 25% of normal.",
+          "value": "进一步磨练您的修理熊的技巧，使它精于维护您的装备。有效装备耗损程度减少为正常值的 25%。"
+        },
+        {
+          "text": "Repair Bear Mk.3",
+          "value": "修理熊 Mk.3"
+        },
+        {
+          "text": "Trains your Repair Bear to the penultimate level, making those pesky forge visits (almost) a distant memory. Effective equipment wear is reduced to 10% of normal.",
+          "value": "将您的修理熊培训至完全体，让那些烦人的锻造次数 (几乎) 成为遥远的记忆。有效装备耗损程度减少为正常值的 10%。"
+        },
+        {
+          "text": "Repair Bear Mk.4",
+          "value": "修理熊 Mk.4"
+        },
+        {
+          "text": "The pinnacle of Repair Bear Technology, providing the ultimate in-the-field preventive equipment maintenance. Equipment wear is fully eliminated, and equipment durability loss on defeat is cut by half.",
+          "value": "修理熊科技的顶尖之作，提供实地预防性装备维护的终极方案。装备耗损完全消除，且被击败时的装备耐久度损耗减半。"
+        },
+        {
+          "text": "Dæmon Duality I",
+          "value": "双重守护精灵 I"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 10%.",
+          "value": "提升攻击伤害和魔法伤害各 10%。"
+        },
+        {
+          "text": "Dæmon Duality II",
+          "value": "双重守护精灵 II"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 15%.",
+          "value": "提升攻击伤害和魔法伤害各 15%。"
+        },
+        {
+          "text": "Dæmon Duality III",
+          "value": "双重守护精灵 III"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 20%.",
+          "value": "提升攻击伤害和魔法伤害各 20%。"
+        },
+        {
+          "text": "Dæmon Duality IV",
+          "value": "双重守护精灵 IV"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 25%.",
+          "value": "提升攻击伤害和魔法伤害各 25%。"
+        },
+        {
+          "text": "Dæmon Duality V",
+          "value": "双重守护精灵 V"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 30%.",
+          "value": "提升攻击伤害和魔法伤害各 30%。"
+        },
+        {
+          "text": "Dæmon Duality VI",
+          "value": "双重守护精灵 VI"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 35%.",
+          "value": "提升攻击伤害和魔法伤害各 35%。"
+        },
+        {
+          "text": "Dæmon Duality VII",
+          "value": "双重守护精灵 VII"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 40%.",
+          "value": "提升攻击伤害和魔法伤害各 40%。"
+        },
+        {
+          "text": "Dæmon Duality VIII",
+          "value": "双重守护精灵 VIII"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 45%.",
+          "value": "提升攻击伤害和魔法伤害各 45%。"
+        },
+        {
+          "text": "Dæmon Duality IX",
+          "value": "双重守护精灵 IX"
+        },
+        {
+          "text": "Increases attack damage and magic damage by 50%.",
+          "value": "提升攻击伤害和魔法伤害各 50%。"
+        },
+        {
+          "text": "Activated!",
+          "value": "已激活！"
+        },
+        {
+          "text": "Unlocks the Multi-Page Viewer function on E-Hentai Galleries. This allows you to view all images from a gallery on one page.",
+          "value": "解锁 E-Hentai 图库的多页查看器功能，这允许您在单个页面上查看图库中的所有图像。"
+        },
+        {
+          "text": "(demo)",
+          "value": "（演示）"
+        }
+      ]
+    },
+    {
+      "id": "exchange",
+      "conditions": [
+        {
+          "pattern": "/exchange\\.php"
+        }
+      ],
+      "rules": [
+        {
+          "pattern": "\\bHigh:\\s*",
+          "value": "最高价："
+        },
+        {
+          "pattern": "\\bLow:\\s*",
+          "value": "最低价："
+        },
+        {
+          "pattern": "\\bAvg:\\s*",
+          "value": "均价："
+        },
+        {
+          "pattern": "\\bVol:\\s*",
+          "value": "成交量："
+        },
+        {
+          "pattern": "^Available:\\s*([\\d,]+) (Credits|kGP|GP|Hath)$",
+          "value": "可用：$1 $2"
+        },
+        {
+          "text": "Insufficient credits",
+          "value": "Credits 不足"
+        },
+        {
+          "text": "Insufficient Hath",
+          "value": "Hath 不足"
+        },
+        {
+          "text": "Insufficient GP",
+          "value": "GP 不足"
+        }
+      ]
+    },
+    {
+      "id": "credits",
+      "conditions": [
+        {
+          "pattern": "/logs\\.php\\?t=credits\\b"
+        }
+      ],
+      "rules": [
+        {
+          "pattern": "^Equipment Upgrade$",
+          "value": "装备升级"
+        },
+        {
+          "pattern": "^Salvaged ([\\d,]+)x equipment$",
+          "value": "分解了 $1 件装备"
+        },
+        {
+          "pattern": "^Sold ([\\d,]+)x equipment$",
+          "value": "出售了 $1 件装备"
+        },
+        {
+          "pattern": "^Purchased ([\\d,]+) \"(.+)\"$",
+          "value": "购买了 $1 份「$2」",
+          "translateGroups": [
+            2
+          ]
+        },
+        {
+          "pattern": "^Training: (.+)$",
+          "value": "训练：$1",
+          "translateGroups": [
+            1
+          ]
+        },
+        {
+          "pattern": "^Training Refund: Cancelled (.+)$",
+          "value": "取消训练「$1」退款",
+          "translateGroups": [
+            1
+          ]
+        },
+        {
+          "pattern": "^Attached credits to message #?(\\d+)$",
+          "value": "向邮件 #$1 附加了 Credits"
+        },
+        {
+          "pattern": "^Removed credits from message #?(\\d+)$",
+          "value": "从邮件 #$1 取出 Credits"
+        },
+        {
+          "pattern": "^CoD paid for message #?(\\d+)$",
+          "value": "支付邮件 #$1 的货到付款金额"
+        },
+        {
+          "pattern": "^CoD received for message #?(\\d+)$",
+          "value": "收到邮件 #$1 的货到付款金额"
+        }
+      ]
+    },
+    {
+      "id": "karma",
+      "conditions": [
+        {
+          "pattern": "/logs\\.php\\?t=karma\\b"
+        }
+      ],
+      "rules": [
+        {
+          "pattern": "^Total Karma:\\s*([+\\-]?[\\d,]+)$",
+          "value": "总 Karma：$1"
+        }
+      ]
+    }
+  ]
+}

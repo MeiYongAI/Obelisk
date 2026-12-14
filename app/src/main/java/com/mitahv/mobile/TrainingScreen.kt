@@ -1,16 +1,14 @@
 package com.mitahv.mobile
 
 import android.os.SystemClock
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
@@ -35,10 +33,20 @@ import com.mitahv.mobile.model.NativeAction
 import kotlinx.coroutines.delay
 import java.util.Locale
 
+/**
+ * Displays training progress and the cost and availability of each course.
+ *
+ * @param page [CharacterSectionsPage] containing courses and active training.
+ * @param busy Whether a server request prevents training actions.
+ * @param responseRevision Response number identifying the current progress reading.
+ * @param onAction Callback for the selected training [NativeAction].
+ * @return [Unit].
+ * Callers: CharacterSectionsScreen.kt:CharacterSectionsScreen.
+ */
 @Composable
 internal fun TrainingScreen(page: CharacterSectionsPage, busy: Boolean, responseRevision: Int,
     onAction: (NativeAction) -> Unit) {
-    val rows = page.groups.flatMap { it.rows }
+    val rows = remember(page.groups) { page.groups.flatMap { it.rows }.filter { it.training != null } }
     var detailName by rememberSaveable { mutableStateOf<String?>(null) }
     val compactHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
     Column(Modifier.fillMaxSize()) {
@@ -47,8 +55,7 @@ internal fun TrainingScreen(page: CharacterSectionsPage, busy: Boolean, response
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp))
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp).withPageBottom()) {
             items(page.notices) { message ->
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
                     Text(messageText(message), Modifier.fillMaxWidth().padding(12.dp), color = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -57,16 +64,9 @@ internal fun TrainingScreen(page: CharacterSectionsPage, busy: Boolean, response
             if (compactHeight) page.trainingProgress?.let { progress ->
                 item(key = "progress") { TrainingProgressPanel(progress, busy, responseRevision, onAction) }
             }
-            if (page.summary.isNotEmpty()) item(key = "balance") {
-                Text(messageText(page.summary.joinToString(" · ")),
-                    Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
             items(rows, key = { it.title }) { row ->
-                row.training?.let { info ->
-                    TrainingRow(row, info, page.trainingProgress?.name == row.title, busy,
-                        onDetails = { detailName = row.title }, onAction = onAction)
-                }
+                TrainingRow(row, requireNotNull(row.training), page.trainingProgress?.name == row.title, busy,
+                    onDetails = { detailName = row.title }, onAction = onAction)
             }
         }
     }
@@ -78,40 +78,45 @@ internal fun TrainingScreen(page: CharacterSectionsPage, busy: Boolean, response
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TrainingRow(row: CharacterSectionRow, info: CharacterTrainingInfo, active: Boolean,
     busy: Boolean, onDetails: () -> Unit, onAction: (NativeAction) -> Unit) {
-    Surface(onClick = onDetails, shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(gameText(row.title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+    val action = row.actions.firstOrNull()
+    val canStart = !active && !info.atCurrentCap && action != null
+    Row(Modifier.fillMaxWidth().clickable(onClick = onDetails).heightIn(min = 64.dp)
+        .padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(gameText(row.title), style = MaterialTheme.typography.titleSmall)
                 TrainingLevel(row, info)
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (info.atCurrentCap) {
-                TrainingEffect(info.effect)
-                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(if (info.levelCap == 0) Icons.Default.Block else Icons.Default.CheckCircle,
-                        null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(info.capLabel), style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TrainingEffect(info.effect)
+            TrainingEffect(info.effect)
+        }
+        val cost = info.cost?.let { "$it C" }
+        if (canStart) {
+            val label = cost ?: stringResource(R.string.training_ui_start)
+            val description = stringResource(R.string.training_ui_start_cost, gameText(row.title), label)
+            TextButton(onClick = { action?.let(onAction) }, enabled = !busy,
+                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description },
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)) {
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(label, style = MaterialTheme.typography.titleSmall)
                     TrainingDuration(info.duration)
                 }
-                if (active) Text(stringResource(R.string.training_ui_in_progress), style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary)
-                else TrainingStartButton(row, info, busy, onAction)
+            }
+        } else if (active || !info.atCurrentCap || info.levelCap == 0) {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(stringResource(if (active) R.string.training_ui_in_progress else R.string.training_ui_unavailable),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (cost != null && !active) Text(cost, style = MaterialTheme.typography.labelMedium)
+                TrainingDuration(info.duration)
             }
         }
     }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
 
 private val CharacterTrainingInfo.atCurrentCap: Boolean
@@ -122,7 +127,7 @@ private val CharacterTrainingInfo.capLabel: Int
 
 @Composable
 private fun TrainingEffect(effect: String) {
-    // JPX appends explanatory notes in full-width parentheses; keep them in the dialog.
+    // Keep parenthesized translation notes in the details dialog.
     Text(gameText(effect).substringBefore('（').trimEnd(), style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }

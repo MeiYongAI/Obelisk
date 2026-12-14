@@ -1,0 +1,35 @@
+<resources>
+    <string name="hv_preferences">ゲーム設定</string>
+    <string name="hv_settings_general">一般</string>
+    <string name="hv_settings_battle">戦闘</string>
+    <string name="hv_settings_loot">装備と祭壇</string>
+    <string name="hv_settings_web">ウェブ表示</string>
+    <string name="hv_settings_font">ウェブフォント</string>
+    <string name="hv_settings_sets">セットごとに個別設定</string>
+    <string name="hv_settings_armor">防具</string>
+    <string name="hv_settings_weapons">武器</string>
+    <string name="hv_settings_shields">盾</string>
+    <string name="hv_settings_equipment">装備</string>
+    <string name="hv_settings_sell">売却</string>
+    <string name="hv_settings_salvage">分解</string>
+    <string name="hv_settings_off">オフ</string>
+    <string name="hv_settings_default">デフォルト</string>
+    <string name="hv_settings_no_upgrade">強化しない</string>
+    <string name="hv_settings_level_default">キャラクターレベルに合わせる</string>
+    <string name="hv_settings_save">設定を保存</string>
+    <string name="hv_settings_undo">変更を元に戻す</string>
+    <string name="hv_settings_custom_font">カスタムフォント</string>
+    <string name="hv_settings_font_family">フォント名</string>
+    <string name="hv_settings_font_size">サイズ（pt）</string>
+    <string name="hv_settings_font_weight">太さ</string>
+    <string name="hv_settings_font_style">スタイル</string>
+    <string name="hv_settings_font_offset">縦位置（px）</string>
+    <string name="hv_settings_set_abilities">アビリティ</string>
+    <string name="hv_settings_set_skills">クイックバーと自動詠唱</string>
+    <string name="hv_font_regular">標準</string>
+    <string name="hv_font_bold">太字</string>
+    <string name="hv_font_bolder">さらに太く</string>
+    <string name="hv_font_lighter">細く</string>
+    <string name="hv_font_italic">イタリック</string>
+    <string name="hv_font_oblique">斜体</string>
+</resources>

@@ -8,10 +8,32 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** The device holds one verified HV session. Only an explicit login establishes its identity. */
-internal class SessionStore(initial: String?, private val write: (String?) -> Boolean) {
+internal class SessionStore(initial: String?, initialDisplayName: String?, private val write: (String?, String?) -> Boolean) {
     private var cookies = initial?.let {
         runCatching { SessionCookies.decode(JSONArray(it), System.currentTimeMillis()) }.getOrNull()
     }.orEmpty().filter { it.isHvCookie() }
+
+    private var displayName = initialDisplayName?.takeIf { it.isNotBlank() && memberId() != null }
+
+    /** 读取当前会话的论坛显示名。
+     * @param memberId String，界面正在显示的会员 ID。
+     * @return String?，仅在会话匹配且已取得名称时返回显示名。
+     * Callers: PersistentCookieJar.displayName、SessionStoreTest。
+     */
+    @Synchronized
+    fun displayName(memberId: String): String? = displayName?.takeIf { memberId() == memberId }
+
+    /** 在同一把会话锁内核对账号和保存名称，拒绝退出或切换账号后的响应。
+     * @param memberId String，请求发起时的会员 ID。
+     * @param name String，已解析的非空论坛显示名。
+     * @return Boolean，是否已保存至当前会话。
+     * Callers: PersistentCookieJar.saveDisplayName、SessionStoreTest。
+     */
+    @Synchronized
+    fun saveDisplayName(memberId: String, name: String): Boolean {
+        require(name.isNotBlank())
+        return memberId() == memberId && persist(cookies, name)
+    }
 
     @Synchronized
     fun memberId(): String? = auth(cookies)?.memberId
@@ -23,11 +45,11 @@ internal class SessionStore(initial: String?, private val write: (String?) -> Bo
     @Synchronized
     fun replaceHvSession(auth: HvAuthCookies, verified: List<Cookie>) {
         val session = verified.filter { it.isHvCookie() && it.name !in HvAuthCookies.names && it.expiresAt > System.currentTimeMillis() }
-        if (!persist(session + auth.forDomain("hentaiverse.org"))) throw IOException("无法保存登录会话，请重试。")
+        if (!persist(session + auth.forDomain("hentaiverse.org"), null)) throw IOException("无法保存登录会话，请重试。")
     }
 
     @Synchronized
-    fun logout(): Boolean = persist(emptyList())
+    fun logout(): Boolean = persist(emptyList(), null)
 
     @Synchronized
     fun saveFromResponse(url: HttpUrl, incoming: List<Cookie>) {
@@ -41,12 +63,19 @@ internal class SessionStore(initial: String?, private val write: (String?) -> Bo
             if (cookie.expiresAt <= now) merged.remove(cookie.key()) else merged[cookie.key()] = cookie
         }
         val next = merged.values.toList().takeIf { auth(it)?.memberId == id }.orEmpty()
-        if (next != cookies && !persist(next)) throw IOException("无法保存登录会话，请重试。")
+        if (next != cookies && !persist(next, displayName.takeIf { next.isNotEmpty() })) throw IOException("无法保存登录会话，请重试。")
     }
 
-    private fun persist(next: List<Cookie>): Boolean {
-        if (!write(if (next.isEmpty()) null else SessionCookies.encode(next).toString())) return false
+    /** 一并提交会话和显示名，写入失败时保留原有内存状态。
+     * @param next List<Cookie>，新会话的 Cookie，空列表表示清除会话。
+     * @param name String?，属于该会话的论坛显示名。
+     * @return Boolean，持久化是否成功。
+     * Callers: replaceHvSession、logout、saveFromResponse、saveDisplayName。
+     */
+    private fun persist(next: List<Cookie>, name: String?): Boolean {
+        if (!write(if (next.isEmpty()) null else SessionCookies.encode(next).toString(), name)) return false
         cookies = next
+        displayName = name
         return true
     }
 

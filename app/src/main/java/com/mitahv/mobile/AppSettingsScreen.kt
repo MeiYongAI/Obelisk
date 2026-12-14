@@ -1,22 +1,25 @@
 package com.mitahv.mobile
 
-import com.mitahv.mobile.data.BattleStrategy
-import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,141 +31,235 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.mitahv.mobile.model.AppAppearance
 import com.mitahv.mobile.model.AppThemeMode
-import com.mitahv.mobile.data.JpxLibrary
+import com.mitahv.mobile.data.BattleProgramStore
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.PictureInPictureAlt
+import androidx.compose.material.icons.filled.Notifications
 import com.mitahv.mobile.model.AppLanguage
+import com.mitahv.mobile.model.AppProxySettings
 import com.mitahv.mobile.i18n.messageText
 
+internal enum class SettingsPage { Home, Programs, Theme, About }
+
+/**
+ * Displays the settings tab and its nested editors, or a standalone settings stack during battle.
+ * @param page SettingsPage currently selected by the host.
+ * @param onPageChanged (SettingsPage) -> Unit opening a detail or restoring the settings list.
+ * @param settingsList LazyListState preserving the list position across tab changes.
+ * @param showBack Boolean showing the title and back button only in standalone settings.
+ * @param configLibrary BattleProgramStore for the current account and world, when signed in.
+ * @param loadSlots Reads persona or equipment slot choices for the local binding editor.
+ * @param siteIsAlt Boolean selecting the alternate game site.
+ * @param onSiteChanged Callback accepting the new site selection.
+ * @param proxy AppProxySettings used to display the current connection mode.
+ * @param onProxy Callback opening the shared proxy editor.
+ * @param autoNextRound Boolean controlling automatic continuation.
+ * @param showMonsterData Displays monster class, attack and power in battle.
+ * @param onMonsterDataChanged Saves the display preference.
+ * @param onAutoNextRoundChanged Callback accepting a new continuation preference.
+ * @param overlayEnabled Boolean indicating whether to show floating controls during battles.
+ * @param onOverlayChanged Callback accepting the requested overlay preference.
+ * @param notificationsEnabled Boolean selecting Android battle notifications.
+ * @param onNotificationsChanged Callback accepting the requested notification preference.
+ * @param appearance AppAppearance for the whole app.
+ * @param onThemeChanged (AppAppearance) -> Unit applying and saving a single edit.
+ * @param updates AppUpdates tracking the installed and published versions.
+ * @param checkUpdates () -> Unit starting a manual check.
+ * @param language AppLanguage selecting the interface language.
+ * @param onLanguageChanged Callback accepting an AppLanguage.
+ * @param accountLabel String showing the forum display name or the verified ID while the name is unavailable.
+ * @param onSignOut Callback confirming the sign-out request.
+ * @param onBack () -> Unit returning to the previous game tab or active battle.
+ * @param busy Boolean disabling changes during a pending operation.
+ * @param error String containing a settings error when present.
+ * @param onClearError Callback dismissing the settings error.
+ * @return Unit. Displays settings, the theme editor or the configuration library.
+ * Callers: MainActivity.kt:ObeliskApp and BattleProgramScreenTest.
+ */
 @Composable
 internal fun AppSettingsScreen(
-    configLibrary: JpxLibrary?,
-    strategy: BattleStrategy,
+    page: SettingsPage,
+    updates: AppUpdates,
+    checkUpdates: () -> Unit,
+    onPageChanged: (SettingsPage) -> Unit,
+    settingsList: LazyListState,
+    showBack: Boolean,
+    configLibrary: BattleProgramStore?,
+    loadSlots: suspend (Boolean) -> Map<Int, String> = { emptyMap() },
     siteIsAlt: Boolean,
     onSiteChanged: (Boolean) -> Unit,
+    proxy: AppProxySettings,
+    onProxy: () -> Unit,
     autoNextRound: Boolean,
     onAutoNextRoundChanged: (Boolean) -> Unit,
-    themeMode: AppThemeMode,
-    onThemeChanged: (AppThemeMode) -> Unit,
+    showMonsterData: Boolean,
+    onMonsterDataChanged: (Boolean) -> Unit,
+    overlayEnabled: Boolean,
+    onOverlayChanged: (Boolean) -> Unit,
+    notificationsEnabled: Boolean,
+    onNotificationsChanged: (Boolean) -> Unit,
+    appearance: AppAppearance,
+    onThemeChanged: (AppAppearance) -> Unit,
     language: AppLanguage,
     onLanguageChanged: (AppLanguage) -> Unit,
-    dynamicColorEnabled: Boolean,
-    onDynamicColorChanged: (Boolean) -> Unit,
-    memberId: String,
+    accountLabel: String,
     onSignOut: () -> Unit,
     onBack: () -> Unit,
     busy: Boolean = false,
     error: String? = null,
     onClearError: () -> Unit = {},
 ) {
-    var showConfigs by rememberSaveable { mutableStateOf(false) }
-    if (showConfigs && configLibrary != null) {
-        key(configLibrary) { BattleConfigsScreen(configLibrary, strategy) { showConfigs = false } }
-        return
-    }
     var sitePickerOpen by rememberSaveable { mutableStateOf(false) }
-    var themePickerOpen by rememberSaveable { mutableStateOf(false) }
     var languagePickerOpen by rememberSaveable { mutableStateOf(false) }
     var signOutOpen by rememberSaveable { mutableStateOf(false) }
-    BackHandler(onBack = onBack)
-
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-        topBar = {
-            Surface {
-                Row(
-                    Modifier.fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                        .heightIn(min = 64.dp).padding(horizontal = 8.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back)) }
-                    Text(stringResource(R.string.app_settings), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+    val target = if (page == SettingsPage.Programs && configLibrary == null) SettingsPage.Home else page
+    // The docked bar changes the viewport, while the floating bar changes its content padding.
+    // Keep Appearance visible as the bar returns, until the user takes over scrolling.
+    var anchorAppearance by remember { mutableStateOf(false) }
+    val returnFromTheme = {
+        anchorAppearance = true
+        onPageChanged(SettingsPage.Home)
+    }
+    if (anchorAppearance && target == SettingsPage.Home) {
+        LaunchedEffect(settingsList) {
+            snapshotFlow {
+                val layout = settingsList.layoutInfo
+                layout.viewportSize.height - layout.afterContentPadding to layout.totalItemsCount
+            }.collect { (_, count) ->
+                if (count > 0 && settingsList.canScrollForward && !settingsList.isScrollInProgress) {
+                    settingsList.requestScrollToItem(count - 1)
                 }
             }
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
-            LazyColumn(
-                modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (busy) item("progress") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                if (error != null) item("error") {
-                    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.large) {
-                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Text(messageText(error), Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer)
-                            IconButton(onClick = onClearError) { Icon(Icons.Filled.Close, stringResource(R.string.app_dismiss_error)) }
+        }
+        if (settingsList.isScrollInProgress) LaunchedEffect(Unit) { anchorAppearance = false }
+    }
+    BackHandler(enabled = target != SettingsPage.Programs) {
+        if (target == SettingsPage.Home) onBack() else returnFromTheme()
+    }
+
+    PageStack(target, depth = { if (it == SettingsPage.Home) 0 else 1 }) { destination ->
+        if (destination == SettingsPage.About) {
+            AboutScreen(updates, checkUpdates, returnFromTheme)
+            return@PageStack
+        }
+        if (destination == SettingsPage.Theme) {
+            ThemeScreen(appearance, onThemeChanged, returnFromTheme)
+            return@PageStack
+        }
+        if (destination == SettingsPage.Programs) {
+            configLibrary?.let { library ->
+                key(library) { BattleProgramScreen(library, loadSlots) { onPageChanged(SettingsPage.Home) } }
+            }
+            return@PageStack
+        }
+        Scaffold(
+            contentWindowInsets = pageFrameInsets,
+            topBar = {
+                if (showBack) Surface {
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .windowInsetsPadding(pageFrameInsets)
+                            .heightIn(min = 64.dp).padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
                         }
+                        Text(stringResource(R.string.app_settings), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                     }
                 }
-                item("site") {
-                    AppSettingCard {
-                        AppSettingChoiceRow(stringResource(R.string.app_site), if (siteIsAlt) "alt.hentaiverse.org" else "hentaiverse.org",
-                            Icons.Filled.Public, !busy) { sitePickerOpen = true }
-                    }
-                }
-                item("battle-configs") {
-                    AppSettingCard {
-                        AppSettingChoiceRow(stringResource(R.string.jpx_title),
-                            stringResource(if (configLibrary == null) R.string.jpx_sign_in else R.string.jpx_manage),
-                            Icons.Filled.FolderOpen, configLibrary != null && !busy) { showConfigs = true }
-                    }
-                }
-                item("battle-automation-heading") { AppSettingsHeading(stringResource(R.string.battle_automation)) }
-                item("auto-next-round") {
-                    AppSettingCard {
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                                .toggleable(autoNextRound, enabled = !busy, role = Role.Switch, onValueChange = onAutoNextRoundChanged)
-                                .padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            Icon(Icons.Filled.SkipNext, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(stringResource(R.string.battle_auto_next_round), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                            Switch(checked = autoNextRound, onCheckedChange = null, enabled = !busy)
-                        }
-                    }
-                }
-                item("appearance-heading") { AppSettingsHeading(stringResource(R.string.app_appearance)) }
-                item("appearance") {
-                    AppSettingCard {
-                        AppSettingChoiceRow(stringResource(R.string.app_language), language.title, Icons.Filled.Language, !busy) { languagePickerOpen = true }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        AppSettingChoiceRow(stringResource(R.string.app_theme), themeMode.title, Icons.Filled.BrightnessAuto, !busy) { themePickerOpen = true }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        val available = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 72.dp)
-                                .toggleable(value = dynamicColorEnabled, enabled = !busy && available,
-                                    role = Role.Switch, onValueChange = onDynamicColorChanged)
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            Icon(Icons.Filled.Palette, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(stringResource(R.string.app_dynamic_color), style = MaterialTheme.typography.bodyLarge)
-                                if (!available) Text(stringResource(R.string.app_android_12), style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
+                LazyColumn(
+                    state = settingsList,
+                    modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp).withPageBottom(),
+                    verticalArrangement = Arrangement.spacedBy(PreferenceSpacing),
+                ) {
+                    if (busy) item("progress") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                    if (error != null) item("error") {
+                        Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.large) {
+                            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(messageText(error), Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer)
+                                IconButton(onClick = onClearError) { Icon(Icons.Filled.Close, stringResource(R.string.app_dismiss_error)) }
                             }
-                            Switch(checked = dynamicColorEnabled, onCheckedChange = null, enabled = !busy && available)
                         }
                     }
-                }
-                item("session") {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Filled.Person, null)
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.app_current_account), style = MaterialTheme.typography.labelMedium)
-                            Text(memberId, style = MaterialTheme.typography.bodyLarge)
+                    item("account-heading") { AppSettingsHeading(stringResource(R.string.app_account)) }
+                    item("account") {
+                        AppSettingCard {
+                            PreferenceRow(Icons.Filled.Person) {
+                                Text(accountLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                TextButton(onClick = { signOutOpen = true }, enabled = !busy) {
+                                    Text(stringResource(R.string.app_logout))
+                                }
+                            }
                         }
-                        TextButton(onClick = { signOutOpen = true }, enabled = !busy) { Text(stringResource(R.string.app_logout)) }
+                    }
+                    item("network-heading") { AppSettingsHeading(stringResource(R.string.proxy_network)) }
+                    item("network") {
+                        AppSettingGroup(
+                            {
+                                AppSettingChoiceRow(stringResource(R.string.app_site), if (siteIsAlt) "alt.hentaiverse.org" else "hentaiverse.org",
+                                    Icons.Filled.Public, !busy) { sitePickerOpen = true }
+                            },
+                            {
+                                AppSettingChoiceRow(stringResource(R.string.proxy_title),
+                                    if (proxy.enabled) proxy.type.name else stringResource(R.string.proxy_off),
+                                    Icons.Filled.Lan, !busy, onClick = onProxy)
+                            },
+                        )
+                    }
+                    item("battle-heading") { AppSettingsHeading(stringResource(R.string.hv_settings_battle)) }
+                    item("battle") {
+                        AppSettingGroup(
+                            {
+                                AppSettingChoiceRow(stringResource(R.string.block_title),
+                                    if (configLibrary == null) stringResource(R.string.block_sign_in) else null,
+                                    Icons.Filled.FolderOpen, configLibrary != null && !busy) { onPageChanged(SettingsPage.Programs) }
+                            },
+                            {
+                                AppSettingSwitchRow(stringResource(R.string.battle_auto_next_round), Icons.Filled.SkipNext,
+                                    autoNextRound, !busy, onAutoNextRoundChanged)
+                            },
+                            {
+                                AppSettingSwitchRow(stringResource(R.string.battle_overlay_setting), Icons.Filled.PictureInPictureAlt,
+                                    overlayEnabled, !busy, onOverlayChanged)
+                            },
+                            {
+                                AppSettingSwitchRow(stringResource(R.string.battle_notification_setting), Icons.Filled.Notifications,
+                                    notificationsEnabled, !busy, onNotificationsChanged)
+                            },
+                            {
+                                AppSettingSwitchRow(stringResource(R.string.battle_monster_display), Icons.Filled.Tune,
+                                    showMonsterData, !busy, onMonsterDataChanged)
+                            },
+                        )
+                    }
+                    item("appearance-heading") { AppSettingsHeading(stringResource(R.string.app_appearance)) }
+                    item("appearance") {
+                        AppSettingGroup(
+                            {
+                                AppSettingChoiceRow(stringResource(R.string.app_language), language.title, Icons.Filled.Language, !busy) { languagePickerOpen = true }
+                            },
+                            {
+                                AppSettingChoiceRow(stringResource(R.string.app_theme), appearance.mode.title,
+                                    Icons.Filled.Palette, !busy) { onPageChanged(SettingsPage.Theme) }
+                            },
+                        )
+                    }
+                    item("about") {
+                        AppSettingCard {
+                            AppSettingChoiceRow(stringResource(R.string.about_title), null, Icons.Outlined.Info, !busy) {
+                                onPageChanged(SettingsPage.About)
+                            }
+                        }
                     }
                 }
             }
@@ -177,59 +274,121 @@ internal fun AppSettingsScreen(
         onDismiss = { sitePickerOpen = false },
         onSelect = { index -> sitePickerOpen = false; if ((index == 1) != siteIsAlt) onSiteChanged(index == 1) },
     )
-    if (themePickerOpen) AppSettingsChoiceDialog(
-        title = stringResource(R.string.app_theme),
-        choices = AppThemeMode.entries.map { AppSettingsChoice(it.title) },
-        selected = AppThemeMode.entries.indexOf(themeMode),
-        busy = busy,
-        onDismiss = { themePickerOpen = false },
-        onSelect = { index -> themePickerOpen = false; if (AppThemeMode.entries[index] != themeMode) onThemeChanged(AppThemeMode.entries[index]) },
-    )
-    if (languagePickerOpen) AppSettingsChoiceDialog(
-        title = stringResource(R.string.app_language),
-        choices = AppLanguage.entries.map { AppSettingsChoice(it.title) },
-        selected = AppLanguage.entries.indexOf(language),
-        busy = busy,
-        onDismiss = { languagePickerOpen = false },
-        onSelect = { index ->
-            languagePickerOpen = false
-            if (AppLanguage.entries[index] != language) onLanguageChanged(AppLanguage.entries[index])
-        },
-    )
+    if (languagePickerOpen) LanguageDialog(language, busy, onLanguageChanged) { languagePickerOpen = false }
     if (signOutOpen) AlertDialog(
         onDismissRequest = { signOutOpen = false },
         title = { Text(stringResource(R.string.app_sign_out_question)) },
-        text = { Text(memberId) },
+        text = { Text(accountLabel) },
         confirmButton = { TextButton(onClick = { signOutOpen = false; onSignOut() }, enabled = !busy) { Text(stringResource(R.string.app_sign_out)) } },
         dismissButton = { TextButton(onClick = { signOutOpen = false }) { Text(stringResource(R.string.app_cancel)) } },
     )
 }
 
+internal val PreferenceSpacing = 4.dp
+
+/** 显示应用设置和游戏偏好的分组标题，并标记无障碍标题语义。
+ * @param title [String]，当前语言的分组名称。
+ * @return [Unit]，在对应分组前显示标题。
+ * Callers: AppSettingsScreen.kt:AppSettingsScreen、GameSettingsScreen.kt:GameSettingsScreen、ProxySettingsScreen.kt:ProxySettingsScreen。
+ */
 @Composable
-private fun AppSettingsHeading(title: String) {
-    Text(title, Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp).semantics { heading() },
-        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+internal fun AppSettingsHeading(title: String) {
+    Text(title, Modifier.padding(horizontal = 4.dp, vertical = 6.dp).semantics { heading() },
+        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 
+/** 根据条目在组中的位置为外侧和相邻边设置圆角。
+ * @param index [Int]，从零开始的条目位置。
+ * @param count [Int]，本组的条目总数。
+ * @return [RoundedCornerShape]，用于条目背景和点击反馈的裁剪形状。
+ * Callers: AppSettingsScreen.kt:AppSettingCard、GameSettingsScreen.kt:SettingsNavigationRow、SettingsSwitch、SettingsChoiceSheet。
+ */
+internal fun preferenceShape(index: Int, count: Int): RoundedCornerShape {
+    val top = if (index == 0) 22.dp else 5.dp
+    val bottom = if (index == count - 1) 22.dp else 5.dp
+    return RoundedCornerShape(top, top, bottom, bottom)
+}
+
+/** 为单独的设置、表单或组内条目提供独立的背景和圆角。
+ * @param index [Int]，条目在组内从零开始的位置。
+ * @param count [Int]，组内条目数，独立卡片为一项。
+ * @param content 组合函数 `() -> Unit`，卡片内的控件。
+ * @return [Unit]，显示占满可用宽度的设置卡片。
+ * Callers: AppSettingsScreen.kt:AppSettingsScreen、AppSettingGroup、ProxySettingsScreen.kt:ProxySettingsScreen。
+ */
 @Composable
-private fun AppSettingCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.fillMaxWidth(), content = content)
+internal fun AppSettingCard(index: Int = 0, count: Int = 1, content: @Composable () -> Unit) {
+    Surface(Modifier.fillMaxWidth(), shape = preferenceShape(index, count),
+        color = MaterialTheme.colorScheme.surfaceContainerLow, content = content)
+}
+
+/** 按顺序排列同组设置，在条目之间露出页面背景。
+ * @param rows 可变数量的组合函数 `() -> Unit`，每项提供一行设置控件。
+ * @param modifier [Modifier]，控制整组在页面中的位置。
+ * @return [Unit]，显示自动计算首尾圆角的设置组。
+ * Callers: AppSettingsScreen.kt:AppSettingsScreen、AboutScreen.kt:AboutScreen。
+ */
+@Composable
+internal fun AppSettingGroup(vararg rows: @Composable () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(PreferenceSpacing)) {
+        rows.forEachIndexed { index, row -> AppSettingCard(index, rows.size, row) }
     }
 }
 
+/** 对齐游戏偏好和应用设置的主色图标、文字与行尾控件。
+ * @param icon [ImageVector]，标识当前设置的功能图标。
+ * @param modifier [Modifier]，整行使用的交互和无障碍修饰符。
+ * @param content 组合函数 `RowScope.() -> Unit`，图标右侧的文字和控件。
+ * @return [Unit]，显示最小高度为 64 dp 的设置行。
+ * Callers: AppSettingsScreen.kt:AppSettingsScreen、AppSettingSwitchRow、AppSettingChoiceRow、GameSettingsScreen.kt:SettingsNavigationRow。
+ */
 @Composable
-private fun AppSettingChoiceRow(title: String, value: String, icon: ImageVector, enabled: Boolean, onClick: () -> Unit) {
-    Surface(onClick = onClick, enabled = enabled, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
-                Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun PreferenceRow(icon: ImageVector, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        content()
+    }
+}
+
+/** 将整行作为开关的单个无障碍操作目标。
+ * @param title [String]，设置名称。
+ * @param icon [ImageVector]，行首功能图标。
+ * @param checked [Boolean]，当前选中状态。
+ * @param enabled [Boolean]，是否允许切换。
+ * @param onChange (Boolean) -> Unit，提交用户选择的开关状态。
+ * @return [Unit]，显示带文字和图标的开关。
+ * Callers: AppSettingsScreen.kt:AppSettingsScreen、ThemeScreen.kt:ThemeScreen、ProxySettingsScreen.kt:ProxySettingsScreen、
+ * AboutScreen.kt:AboutScreen、EncounterButton.kt:EncounterDialog。
+ */
+@Composable
+internal fun AppSettingSwitchRow(title: String, icon: ImageVector, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    PreferenceRow(icon, Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+/** 显示可打开的设置项及其当前值。
+ * @param title [String]，设置名称。
+ * @param value [String]?，当前值、地址或不可用原因，空值时仅显示标题。
+ * @param icon [ImageVector]，行首功能图标。
+ * @param enabled [Boolean]，是否允许打开此项。
+ * @param trailingIcon [ImageVector]，行尾的导航或外部链接图标。
+ * @param onClick () -> Unit，打开该设置的操作。
+ * @return [Unit]，显示可整行点击的设置项。
+ * Callers: AppSettingsScreen.kt:AppSettingsScreen、AboutScreen.kt:AboutScreen。
+ */
+@Composable
+internal fun AppSettingChoiceRow(title: String, value: String?, icon: ImageVector, enabled: Boolean,
+    trailingIcon: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    PreferenceRow(icon, Modifier.clickable(enabled = enabled, onClick = onClick)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (value != null) Text(value, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
+        Icon(trailingIcon, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
     }
 }
 
@@ -251,7 +410,7 @@ private fun AppSettingsChoiceDialog(
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp).selectableGroup()) {
                 items(choices.size) { index ->
                     val choice = choices[index]
-                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         .selectable(selected = selected == index, enabled = !busy, role = Role.RadioButton,
                             onClick = { onSelect(index) }).padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -269,17 +428,40 @@ private fun AppSettingsChoiceDialog(
     )
 }
 
-private val AppThemeMode.title: String
+internal val AppThemeMode.title: String
     @Composable get() = when (this) {
         AppThemeMode.System -> stringResource(R.string.app_system)
         AppThemeMode.Light -> stringResource(R.string.app_light)
         AppThemeMode.Dark -> stringResource(R.string.app_dark)
     }
 
+/** Shared endonym list for the login and settings pages.
+ * @param language AppLanguage currently selected. @param busy Boolean locking selection during submission.
+ * @param onLanguageChanged (AppLanguage) -> Unit applying the new locale. @param onDismiss () -> Unit closing the list.
+ * @return Unit. Callers: LoginScreen, AppSettingsScreen.
+ */
+@Composable
+internal fun LanguageDialog(language: AppLanguage, busy: Boolean, onLanguageChanged: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
+    AppSettingsChoiceDialog(
+        title = stringResource(R.string.app_language),
+        choices = AppLanguage.entries.map { AppSettingsChoice(it.title) },
+        selected = AppLanguage.entries.indexOf(language),
+        busy = busy,
+        onDismiss = onDismiss,
+        onSelect = { index ->
+            onDismiss()
+            if (AppLanguage.entries[index] != language) onLanguageChanged(AppLanguage.entries[index])
+        },
+    )
+}
+
 private val AppLanguage.title: String
     @Composable get() = when (this) {
         AppLanguage.System -> stringResource(R.string.app_system)
         AppLanguage.English -> stringResource(R.string.app_english)
-        AppLanguage.SimplifiedChinese -> stringResource(R.string.app_chinese)
+        AppLanguage.SimplifiedChinese -> "简体中文"
+        AppLanguage.Taiwan -> "繁體中文（台灣）"
+        AppLanguage.HongKong -> "繁體中文（香港）"
+        AppLanguage.Japanese -> "日本語"
+        AppLanguage.Korean -> "한국어"
     }
-

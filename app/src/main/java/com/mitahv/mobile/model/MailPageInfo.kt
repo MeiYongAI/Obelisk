@@ -35,4 +35,13 @@ data class MailPageInfo(
     val attachmentCount: Long? = null,
     val attachmentLimit: Long? = null,
     val cod: Long? = null,
-)
+) {
+    val pageNumber: Int get() = (listAction?.url?.queryParameter("page")?.toIntOrNull() ?: 0)
+        .coerceIn(0, Int.MAX_VALUE - 1) + 1
+
+    fun pageAction(number: Int): NativeAction {
+        require(mode == MailViewMode.List && number > 0)
+        val list = requireNotNull(listAction)
+        return list.copy(url = list.url.newBuilder().setQueryParameter("page", (number - 1).toString()).build())
+    }
+}

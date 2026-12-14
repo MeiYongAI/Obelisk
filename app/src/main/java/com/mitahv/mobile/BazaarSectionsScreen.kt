@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -22,19 +21,17 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.mitahv.mobile.model.*
 import java.security.MessageDigest
@@ -86,6 +83,17 @@ internal fun bazaarDraftSnapshot(page: BazaarSectionsPage, initialValues: Map<St
     return digest.digest().joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
 }
 
+/**
+ * Renders the monster lab or lottery beneath the selected destination.
+ *
+ * @param page Parsed [BazaarSectionsPage] with the current forms and entries.
+ * @param access [PageInteraction] permissions for available actions.
+ * @param onAction Callback for the selected [NativeAction].
+ * @param onDraftChanged Callback receiving whether the form has unsaved edits.
+ * @param responseRevision Response number used to reset transient selections.
+ * @return [Unit].
+ * Callers: MainActivity.kt:GameShell.
+ */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteraction, onAction: (NativeAction) -> Unit,
@@ -110,18 +118,14 @@ internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteract
     SideEffect { if (savedDraft !== draft) savedDraft = draft }
     var query by draft.query
     val values = draft.values
-    var operationFormKey by remember(snapshot, responseRevision) { mutableStateOf<String?>(null) }
-    val operationForms = page.forms.filter { form ->
-        page.route == HvRoute.MonsterLab && form.key == "monster-rename"
-    }
-    val inlineForms = page.forms.filterNot { it in operationForms }
-    val lottery = page.route in setOf(HvRoute.WeaponLottery, HvRoute.ArmorLottery)
-    val ticketEntry = if (lottery) page.sections.flatMap { it.entries }.firstOrNull { it.key == "tickets" } else null
+    var renameOpen by rememberSaveable(snapshot, responseRevision) { mutableStateOf(false) }
     val summaryIndex = page.sections.indexOfFirst { group ->
         page.route == HvRoute.MonsterLab && group.facts.any { it.first == "Slot" }
     }.takeIf { it >= 0 }
     val topPageActions = page.route == HvRoute.MonsterLab && summaryIndex == null
-    val menuPageActions = operationForms.isNotEmpty()
+    val renameForm = if (summaryIndex != null) page.forms.firstOrNull { it.key == "monster-rename" } else null
+    val inlineForms = page.forms.filterNot { it == renameForm }
+    val menuPageActions = renameForm != null && page.actions.isNotEmpty()
     val changed = values.toMap() != initialValues
     // Unchanged server fields can still be a new response after a rejected edit.
     LaunchedEffect(snapshot, changed, responseRevision) { onDraftChanged(changed) }
@@ -139,28 +143,29 @@ internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteract
         if (entry.quantity != null || entry.choices.isNotEmpty()) selected = BazaarSelection(entry.key, groupIndex)
         else entry.action?.let { submit(it, null) }
     }
-    val showSearch = page.sections.sumOf { it.entries.size } > 15
+    val monsterLab = page.route == HvRoute.MonsterLab
+    val showSearch = !monsterLab && page.sections.sumOf { it.entries.size } > 15
     Column(Modifier.fillMaxSize()) {
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), state = listState,
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            contentPadding = PaddingValues(16.dp).withPageBottom(),
+            verticalArrangement = Arrangement.spacedBy(if (monsterLab) 4.dp else 12.dp)) {
             items(page.messages) { message ->
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
                     Text(messageText(message), Modifier.fillMaxWidth().padding(16.dp), color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
-            if (page.links.isNotEmpty()) item { BazaarPageNavigation(page, access, onAction) }
+            if (page.links.isNotEmpty()) item {
+                if (monsterLab && summaryIndex != null) MonsterNavigation(page.links, access, onAction)
+                else BazaarPageNavigation(page, access, onAction)
+            }
             summaryIndex?.let { index -> item(key = "summary-$index") {
                 val group = page.sections[index]
-                MonsterStatusContent(group.title, group.facts)
+                MonsterStatusContent(group.title, group.facts, canRename = !busy,
+                    onRename = renameForm?.let { { renameOpen = true } })
             } }
-            if (operationForms.isNotEmpty()) item {
+            if (menuPageActions) item {
                 var moreOpen by remember { mutableStateOf(false) }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    operationForms.forEach { form ->
-                        OutlinedButton(onClick = { operationFormKey = form.key }, enabled = !busy) { Text(messageText(form.title)) }
-                    }
-                    if (page.actions.isNotEmpty()) Box {
+                Box {
                         IconButton(onClick = { moreOpen = true }, enabled = page.actions.any(access::allows)) { Icon(Icons.Default.MoreVert, stringResource(R.string.game_ui_more_actions)) }
                         DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                             page.actions.forEach { action ->
@@ -168,12 +173,11 @@ internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteract
                                     onClick = { moreOpen = false; onAction(action) })
                             }
                         }
-                    }
                 }
             }
             if (topPageActions && page.actions.isNotEmpty()) item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    page.actions.forEach { action -> FilledTonalButton(onClick = { onAction(action) }, enabled = access.allows(action)) { Text(messageText(action.label)) } }
+                    page.actions.forEach { action -> TextButton(onClick = { onAction(action) }, enabled = access.allows(action)) { Text(messageText(action.label)) } }
                 }
             }
             if (showSearch) item {
@@ -181,16 +185,23 @@ internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteract
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) })
             }
             inlineForms.forEach { form ->
-                item(key = "${form.key}-heading") {
-                    Text(messageText(form.title), style = MaterialTheme.typography.titleLarge)
-                    BazaarFacts(form.facts)
-                    if (form.presets.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        form.presets.forEach { preset -> OutlinedButton(onClick = { values.putAll(preset.applyTo(values)) }, enabled = !busy) { Text(messageText(preset.label)) } }
+                if (form.monsterSkills.isNotEmpty()) {
+                    val entered = formValues(form)
+                    items(form.monsterSkills, key = { "${form.key}/${it.name.key}" }) { skill ->
+                        MonsterSkillEditor(skill, entered, !busy) { field, value -> values["${form.key}/${field.key}"] = value }
                     }
-                }
-                items(form.fields, key = { "${form.key}/${it.key}" }) { field ->
-                    BazaarField(field, values["${form.key}/${field.key}"].orEmpty(), !busy) { newValue ->
-                        values["${form.key}/${field.key}"] = newValue
+                } else {
+                    item(key = "${form.key}-heading") {
+                        Text(messageText(form.title), style = MaterialTheme.typography.titleLarge)
+                        BazaarFacts(form.facts)
+                        if (form.presets.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            form.presets.forEach { preset -> OutlinedButton(onClick = { values.putAll(preset.applyTo(values)) }, enabled = !busy) { Text(messageText(preset.label)) } }
+                        }
+                    }
+                    items(form.fields, key = { "${form.key}/${it.key}" }) { field ->
+                        BazaarField(field, values["${form.key}/${field.key}"].orEmpty(), !busy) { newValue ->
+                            values["${form.key}/${field.key}"] = newValue
+                        }
                     }
                 }
                 item(key = "${form.key}-actions") {
@@ -213,32 +224,38 @@ internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteract
             page.sections.forEachIndexed { groupIndex, group ->
                 if (groupIndex == summaryIndex) return@forEachIndexed
                 val entries = group.entries.filter { entry ->
-                    entry !== ticketEntry && (query.isBlank() || entry.title.contains(query, true) ||
-                        (!entry.hasUserTitle(page.route) && translator.translate(entry.title).contains(query, true)))
+                    !showSearch || query.isBlank() || entry.title.contains(query, true) ||
+                        (!entry.hasUserTitle(page.route) && translator.translate(entry.title).contains(query, true))
                 }
-                if (group.entries.isEmpty() && group.facts.isEmpty() && group.emptyText.isBlank()) return@forEachIndexed
-                item(key = "group-$groupIndex") {
+                val facts = when {
+                    monsterLab && group.title == "Monster Lab" -> emptyList()
+                    else -> group.facts
+                }
+                if (group.entries.isEmpty() && facts.isEmpty() && group.emptyText.isBlank()) return@forEachIndexed
+                val showTitle = group.title.isNotBlank() && group.title != page.route.label
+                val noMatches = entries.isEmpty() && showSearch && query.isNotBlank()
+                if (showTitle || facts.isNotEmpty() || group.emptyText.isNotBlank() || noMatches) item(key = "group-$groupIndex") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (group.title.isNotBlank()) {
-                            val title = if (page.route == HvRoute.MonsterLab && group.facts.any { it.first == "Slot" }) group.title
-                            else messageText(group.title)
-                            Text(title, style = MaterialTheme.typography.titleLarge)
-                        }
-                        BazaarFacts(group.facts)
+                        if (showTitle) Text(messageText(group.title), Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleMedium)
+                        if (facts.isNotEmpty()) BazaarFacts(facts)
                         if (group.emptyText.isNotBlank()) Text(messageText(group.emptyText), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else if (entries.isEmpty() && query.isNotBlank()) Text(
+                        else if (noMatches) Text(
                             stringResource(R.string.game_ui_no_matching_items),
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 items(entries, key = { "$groupIndex/${it.key}" }) { entry ->
                     if (page.route == HvRoute.MonsterLab && entry.key.startsWith("monster-")) {
-                        Surface(onClick = { choose(entry, groupIndex = groupIndex) }, enabled = canOpen(entry),
-                            shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                            Box(Modifier.padding(16.dp)) { MonsterStatusContent(entry.title, entry.details) }
+                        Column {
+                            Surface(onClick = { choose(entry, groupIndex) }, enabled = canOpen(entry)) {
+                                MonsterStatusContent(entry.title, entry.details)
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
-                    }
-                    else BazaarEntry(entry, !canOpen(entry), preserveTitle = entry.hasUserTitle(page.route), onClick = { choose(entry, groupIndex = groupIndex) })
+                    } else if (monsterLab && summaryIndex != null) {
+                        MonsterActionRow(entry, access, onAction)
+                    } else BazaarEntry(entry, !canOpen(entry), preserveTitle = entry.hasUserTitle(page.route), onClick = { choose(entry, groupIndex = groupIndex) })
                 }
             }
             if (page.actions.isNotEmpty() && !topPageActions && !menuPageActions) item {
@@ -247,19 +264,10 @@ internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteract
                 }
             }
         }
-        ticketEntry?.let { entry ->
-            Surface(tonalElevation = 3.dp) {
-                Button(onClick = { choose(entry, groupIndex = page.sections.indexOfFirst { entry in it.entries }) },
-                    enabled = canOpen(entry),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 48.dp)) {
-                    Text(if (entry.enabled) messageText(entry.title) else stringResource(R.string.game_ui_lottery_insufficient_gp))
-                }
-            }
-        }
     }
-    operationForms.firstOrNull { it.key == operationFormKey }?.let { form ->
-        BazaarOperationDialog(form, busy, responseRevision, onDismiss = { operationFormKey = null },
-            onSubmit = { action -> operationFormKey = null; onAction(action) })
+    if (renameOpen && renameForm != null) {
+        BazaarOperationDialog(renameForm, busy, responseRevision, onDismiss = { renameOpen = false },
+            onSubmit = { action -> renameOpen = false; onAction(action) })
     }
     selected?.let { selection ->
         val entry = page.sections.getOrNull(selection.groupIndex)?.entries?.firstOrNull { it.key == selection.entryKey }
@@ -269,7 +277,7 @@ internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteract
                     selected = null
                     submit(quantity.submit(count), null)
                 }
-            } ?: AlertDialog(onDismissRequest = { selected = null }, title = {
+            } ?: BazaarDialog(onDismissRequest = { selected = null }, title = {
                 if (entry.isEquipmentName()) EquipmentNameText(entry.title, originalName = entry.originalEquipmentName)
                 else Text(if (entry.hasUserTitle(page.route)) entry.title else messageText(entry.title))
             }, text = {
@@ -292,37 +300,6 @@ private fun BazaarSectionsEntry.isEquipmentName(): Boolean =
 private data class BazaarSelection(val entryKey: String, val groupIndex: Int)
 
 @Composable
-internal fun BazaarSearchDialog(query: String, onDismiss: () -> Unit, onSearch: (String) -> Unit) {
-    var entered by rememberSaveable { mutableStateOf(query) }
-    val focusRequester = remember { FocusRequester() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.game_ui_search)) },
-        text = {
-            OutlinedTextField(
-                value = entered,
-                onValueChange = { entered = it },
-                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                label = { Text(stringResource(R.string.game_ui_search_items)) },
-                singleLine = true,
-                trailingIcon = {
-                    if (entered.isNotEmpty()) IconButton(onClick = { entered = "" }) {
-                        Icon(Icons.Default.Close, stringResource(R.string.game_ui_clear_search))
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSearch(entered.trim()) }),
-            )
-            LaunchedEffect(Unit) { focusRequester.requestFocus() }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSearch(entered.trim()) }) { Text(stringResource(R.string.game_ui_search)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.game_ui_cancel)) } },
-    )
-}
-
-@Composable
 internal fun BazaarFacts(facts: List<Pair<String, String>>) {
     val largeText = LocalDensity.current.fontScale >= 1.3f
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -331,21 +308,32 @@ internal fun BazaarFacts(facts: List<Pair<String, String>>) {
             val preserveValue = label in setOf("收件人", "寄信人", "主题", "正文", "To", "From", "Subject", "Body", "Sender", "Recipient",
                 "Equip Winner", "Core Winner", "Winner")
             val displayValue = if (preserveValue) value else messageText(value)
+            val displayLabel = messageText(label)
             if (label == "正文" || label == "Body") SelectionContainer { Text(value, Modifier.fillMaxWidth().padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge) }
             else if (label.isBlank()) Text(displayValue, style = MaterialTheme.typography.bodyMedium)
             else if (largeText || displayValue.length > 42 || '\n' in displayValue) Column(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(messageText(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(displayLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(displayValue, style = MaterialTheme.typography.bodyMedium)
             }
             else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(messageText(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(displayLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(displayValue, Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
 }
 
+/**
+ * Displays an entry with its available action and any separately accessible details.
+ *
+ * @param entry [BazaarSectionsEntry] containing a title, facts, and available actions.
+ * @param busy Whether the primary action is temporarily disabled.
+ * @param preserveTitle Whether the entry has a user-defined name.
+ * @param onClick Callback performing the entry's primary action.
+ * @return [Unit].
+ * Callers: BazaarSectionsScreen.kt:BazaarSectionsScreen.
+ */
 @Composable
 private fun BazaarEntry(entry: BazaarSectionsEntry, busy: Boolean, preserveTitle: Boolean = false, onClick: () -> Unit) {
     var showDetails by rememberSaveable(entry.key) { mutableStateOf(false) }
@@ -353,7 +341,7 @@ private fun BazaarEntry(entry: BazaarSectionsEntry, busy: Boolean, preserveTitle
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().then(when {
             interactive -> Modifier.clickable(enabled = !busy && entry.enabled, onClick = onClick)
-            entry.moreDetails.isNotEmpty() -> Modifier.clickable { showDetails = true }
+            entry.moreDetails.isNotEmpty() -> Modifier.clickable(onClickLabel = stringResource(R.string.game_ui_show_details)) { showDetails = true }
             else -> Modifier
         }).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -363,15 +351,17 @@ private fun BazaarEntry(entry: BazaarSectionsEntry, busy: Boolean, preserveTitle
                 else Text(if (preserveTitle) entry.title else messageText(entry.title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                     color = if (entry.enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                 if (entry.action?.method == "GET") Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                if (entry.moreDetails.isNotEmpty()) IconButton(onClick = { showDetails = true }) {
-                    Icon(Icons.Default.Info, stringResource(R.string.game_ui_show_details))
+                if (entry.moreDetails.isNotEmpty()) {
+                    if (interactive) IconButton(onClick = { showDetails = true }) {
+                        Icon(Icons.Default.Info, stringResource(R.string.game_ui_show_details))
+                    } else Icon(Icons.Default.Info, null, Modifier.size(20.dp))
                 }
             }
-            BazaarFacts(entry.details)
+            if (entry.details.isNotEmpty()) BazaarFacts(entry.details)
             val actionLabel = when {
                 entry.quantity != null -> messageText(entry.quantity.action.label)
                 entry.choices.isNotEmpty() -> stringResource(R.string.game_ui_select)
-                entry.action?.method == "POST" -> messageText(entry.action.label)
+                entry.action?.method == "POST" && entry.action.label != entry.title -> messageText(entry.action.label)
                 else -> null
             }
             if (actionLabel != null) Text(actionLabel, Modifier.align(Alignment.End), style = MaterialTheme.typography.labelLarge,
@@ -379,13 +369,29 @@ private fun BazaarEntry(entry: BazaarSectionsEntry, busy: Boolean, preserveTitle
         }
     }
     if (showDetails) BazaarDetailsDialog(entry.title, entry.moreDetails, preserveTitle = preserveTitle,
-        equipmentName = entry.isEquipmentName(), originalEquipmentName = entry.originalEquipmentName) { showDetails = false }
+        readout = entry.readout, equipmentName = entry.isEquipmentName(), originalEquipmentName = entry.originalEquipmentName) { showDetails = false }
 }
 
+/** Presents structured equipment in the shared sheet and other item facts in a dialog.
+ * @param title String heading supplied by the game.
+ * @param facts List of label and value pairs for a non-equipment item.
+ * @param preserveTitle Boolean keeping a custom name verbatim.
+ * @param equipmentName Boolean applying equipment name styling to the dialog title.
+ * @param originalEquipmentName String? canonical title of a renamed item.
+ * @param readout EquipmentReadout? containing structured attributes for inspection.
+ * @param onDismiss () -> Unit closing the details.
+ * @return Unit. Callers: BazaarEntry, BazaarField, MonsterActionRow, BazaarOperationDialog,
+ * ItemWorldEquipmentRow, LotteryScreen, MailAttachmentRow and ShrineScreen.
+ */
 @Composable
 internal fun BazaarDetailsDialog(title: String, facts: List<Pair<String, String>>, preserveTitle: Boolean = false,
-    equipmentName: Boolean = false, originalEquipmentName: String? = null, onDismiss: () -> Unit) {
-    AlertDialog(
+    equipmentName: Boolean = false, originalEquipmentName: String? = null, readout: EquipmentReadout? = null,
+    onDismiss: () -> Unit) {
+    if (readout != null) {
+        EquipmentReadoutSheet(title, originalEquipmentName, readout, onDismiss)
+        return
+    }
+    BazaarDialog(
         onDismissRequest = onDismiss,
         title = {
             if (equipmentName) EquipmentNameText(title, originalName = originalEquipmentName,
@@ -422,7 +428,7 @@ internal fun BazaarField(field: BazaarSectionsField, value: String, enabled: Boo
                 }
             }
             if (showDetails) BazaarDetailsDialog(field.label, field.details, equipmentName = field.name == "eqids[]",
-                originalEquipmentName = field.originalEquipmentName) { showDetails = false }
+                originalEquipmentName = field.originalEquipmentName, readout = field.readout) { showDetails = false }
         }
         "select" -> Column {
             Text(messageText(field.label), style = MaterialTheme.typography.labelLarge)
@@ -449,16 +455,28 @@ internal fun BazaarField(field: BazaarSectionsField, value: String, enabled: Boo
     }
 }
 
+/** Edits a quantity within the limits of the current offer.
+ * @param entry BazaarSectionsEntry identifying the offer.
+ * @param quantity BazaarSectionsQuantity specifying the initial value and range.
+ * @param busy Boolean disabling submission while another operation is pending.
+ * @param onDismiss () -> Unit cancelling the edit.
+ * @param extraContent Optional composable () -> Unit showing available stock.
+ * @param onSubmit (Long) -> Unit accepting the validated quantity.
+ * @return Unit. Callers: BazaarSectionsScreen and LotteryScreen.
+ */
 @Composable
-private fun BazaarQuantityDialog(entry: BazaarSectionsEntry, quantity: BazaarSectionsQuantity, busy: Boolean, onDismiss: () -> Unit, onSubmit: (Long) -> Unit) {
-    var value by remember(quantity.field, quantity.initial) { mutableStateOf(quantity.initial.coerceIn(quantity.minimum, quantity.maximum).toString()) }
+internal fun BazaarQuantityDialog(entry: BazaarSectionsEntry, quantity: BazaarSectionsQuantity, busy: Boolean,
+    onDismiss: () -> Unit, extraContent: (@Composable () -> Unit)? = null, onSubmit: (Long) -> Unit) {
+    var value by remember(quantity.field, quantity.initial, quantity.maximum) {
+        mutableStateOf(quantity.initial.coerceAtLeast(quantity.minimum).coerceAtMost(quantity.maximum).toString())
+    }
     val count = value.toLongOrNull()
     val valid = count != null && count in quantity.minimum..quantity.maximum
-    AlertDialog(onDismissRequest = onDismiss, title = {
+    BazaarDialog(onDismissRequest = onDismiss, title = {
         if (entry.isEquipmentName()) EquipmentNameText(entry.title, originalName = entry.originalEquipmentName)
         else Text(messageText(entry.title))
     }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 IconButton(onClick = { value = ((count ?: quantity.minimum) - 1).coerceAtLeast(quantity.minimum).toString() }, enabled = !busy && (count ?: 0) > quantity.minimum) { Icon(Icons.Default.Remove, stringResource(R.string.game_ui_decrease_quantity)) }
                 OutlinedTextField(value, { if (it.all(Char::isDigit)) value = it }, Modifier.weight(1f), label = { Text(stringResource(if (quantity.field == "action_value") R.string.game_ui_cod else R.string.game_ui_quantity)) }, singleLine = true,
@@ -467,6 +485,7 @@ private fun BazaarQuantityDialog(entry: BazaarSectionsEntry, quantity: BazaarSec
             }
             if (quantity.maximum != Long.MAX_VALUE) Text(stringResource(R.string.game_ui_maximum_quantity, quantity.maximum), style = MaterialTheme.typography.bodyMedium)
             if (valid && quantity.unitCost != null) Text(stringResource(R.string.game_ui_cost_amount, count!! * quantity.unitCost, messageText(quantity.currency)), style = MaterialTheme.typography.headlineSmall)
+            extraContent?.invoke()
         }
     }, confirmButton = { Button(onClick = { count?.let(onSubmit) }, enabled = !busy && valid) { Text(messageText(quantity.action.label)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.game_ui_cancel)) } })

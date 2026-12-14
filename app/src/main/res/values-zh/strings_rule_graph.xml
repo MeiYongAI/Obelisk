@@ -1,0 +1,28 @@
+<resources>
+    <string name="flow_order">规则顺序</string>
+    <string name="flow_toggle">启用规则 %1$d</string>
+    <string name="flow_disabled">已停用</string>
+    <string name="flow_enabled_count">已启用 %1$d / %2$d 条</string>
+    <string name="flow_order_help">每回合从上往下检查已启用的规则，执行第一个满足条件且可用的动作。</string>
+    <string name="flow_first">先选一个动作</string>
+    <string name="flow_add_logic">逻辑</string>
+    <string name="flow_shared">共用设置</string>
+    <string name="flow_add_input">给「%1$s」添加输入</string>
+    <string name="flow_output">从「%1$s」连线</string>
+    <string name="flow_input">连到「%1$s」</string>
+    <string name="flow_connect">点选目标节点的上端口</string>
+    <string name="flow_hint">拖动模块排版，拖动圆点连线</string>
+    <string name="flow_disconnect">断开</string>
+    <string name="flow_rejected">请连接到动作或逻辑的可用输入，不能形成回路。</string>
+    <string name="flow_detached">有模块未连接，请连线或删除。</string>
+    <string name="flow_missing">逻辑输入不足，点上端口添加条件。</string>
+    <string name="flow_arrange">自动排列</string>
+    <string name="flow_not">取反</string>
+    <string name="flow_node_options">「%1$s」的模块操作</string>
+    <string name="flow_edit">编辑模块</string>
+    <string name="flow_more">更多战斗条件</string>
+    <string name="flow_all_inputs">全部满足时执行</string>
+    <string name="flow_back_canvas">返回画布</string>
+    <string name="flow_wired">已连接 %1$d 个输入</string>
+    <string name="flow_action_hint">点动作更换，点上端口添加条件</string>
+</resources>

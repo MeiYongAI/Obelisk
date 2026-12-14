@@ -1,0 +1,4444 @@
+{
+ "groups": [
+  {
+   "rules": [
+    {
+     "text": "Reset all",
+     "value": "모두 초기화"
+    },
+    {
+     "text": "Unlock slots",
+     "value": "슬롯 열기"
+    },
+    {
+     "text": "Learn",
+     "value": "배우기"
+    },
+    {
+     "text": "Slots",
+     "value": "슬롯"
+    },
+    {
+     "text": "Upgrades",
+     "value": "강화"
+    },
+    {
+     "text": "No slots",
+     "value": "슬롯 없음"
+    },
+    {
+     "text": "Major",
+     "value": "주력"
+    },
+    {
+     "text": "Support",
+     "value": "보조"
+    },
+    {
+     "text": "Protection",
+     "value": "방어"
+    },
+    {
+     "text": "Drain",
+     "value": "흡수"
+    },
+    {
+     "text": "All categories",
+     "value": "모든 분류"
+    },
+    {
+     "text": "No abilities",
+     "value": "능력 없음"
+    },
+    {
+     "text": "Choose a slot",
+     "value": "슬롯 선택"
+    },
+    {
+     "text": "Locked",
+     "value": "잠김"
+    },
+    {
+     "text": "Hide details",
+     "value": "상세 정보 접기"
+    },
+    {
+     "text": "You haven’t learned any abilities in this category that fit this slot.",
+     "value": "이 분류에서 해당 슬롯에 장착할 수 있는 능력을 아직 배우지 않았어요."
+    },
+    {
+     "text": "Unlock a matching slot first.",
+     "value": "먼저 해당 슬롯을 열어 주세요."
+    },
+    {
+     "text": "Max tier",
+     "value": "최고 단계"
+    },
+    {
+     "text": "Met",
+     "value": "충족"
+    },
+    {
+     "text": "Unmet",
+     "value": "미충족"
+    },
+    {
+     "text": "Upgrade unavailable",
+     "value": "강화 불가"
+    },
+    {
+     "text": "Magic",
+     "value": "마법"
+    },
+    {
+     "text": "Other",
+     "value": "기타"
+    },
+    {
+     "text": "Can unlock",
+     "value": "열 수 있음"
+    },
+    {
+     "text": "Upgrades for equipped abilities",
+     "value": "장착한 능력 강화"
+    },
+    {
+     "text": "No upgrades available for your equipped abilities.",
+     "value": "장착한 능력 중 강화할 수 있는 능력이 없어요."
+    },
+    {
+     "text": "Couldn’t check every category.",
+     "value": "일부 분류를 확인하지 못했어요."
+    },
+    {
+     "text": "Ability simulator",
+     "value": "능력 시뮬레이터"
+    },
+    {
+     "text": "Back to abilities",
+     "value": "능력으로 돌아가기"
+    },
+    {
+     "text": "Custom",
+     "value": "직접 설정"
+    },
+    {
+     "text": "Abilities",
+     "value": "능력"
+    },
+    {
+     "text": "Level plan",
+     "value": "레벨별 계획"
+    },
+    {
+     "text": "No abilities selected",
+     "value": "선택한 능력 없음"
+    },
+    {
+     "text": "Level",
+     "value": "레벨"
+    },
+    {
+     "text": "Total AP",
+     "value": "총 AP"
+    },
+    {
+     "text": "AP gap",
+     "value": "부족한 AP"
+    },
+    {
+     "text": "Back",
+     "value": "뒤로"
+    },
+    {
+     "text": "Settings",
+     "value": "설정"
+    },
+    {
+     "text": "Dismiss error",
+     "value": "오류 닫기"
+    },
+    {
+     "text": "Site",
+     "value": "접속 사이트"
+    },
+    {
+     "text": "Appearance",
+     "value": "화면 설정"
+    },
+    {
+     "text": "Theme",
+     "value": "테마"
+    },
+    {
+     "text": "Dynamic color",
+     "value": "다이내믹 색상"
+    },
+    {
+     "text": "Android 12 or later",
+     "value": "Android 12 이상"
+    },
+    {
+     "text": "Main",
+     "value": "기본"
+    },
+    {
+     "text": "Alternate",
+     "value": "보조"
+    },
+    {
+     "text": "Cancel",
+     "value": "취소"
+    },
+    {
+     "text": "Sign out?",
+     "value": "로그아웃할까요?"
+    },
+    {
+     "text": "Sign out",
+     "value": "로그아웃"
+    },
+    {
+     "text": "Account",
+     "value": "계정"
+    },
+    {
+     "text": "System default",
+     "value": "시스템 설정 따르기"
+    },
+    {
+     "text": "Light",
+     "value": "라이트"
+    },
+    {
+     "text": "Dark",
+     "value": "암흑"
+    },
+    {
+     "text": "Language",
+     "value": "언어"
+    },
+    {
+     "text": "Sign in",
+     "value": "로그인"
+    },
+    {
+     "text": "Username",
+     "value": "사용자 이름"
+    },
+    {
+     "text": "Password",
+     "value": "비밀번호"
+    },
+    {
+     "text": "Hide password",
+     "value": "비밀번호 숨기기"
+    },
+    {
+     "text": "Show password",
+     "value": "비밀번호 표시"
+    },
+    {
+     "text": "Sign in with cookies",
+     "value": "쿠키 로그인"
+    },
+    {
+     "text": "Sign in on the web",
+     "value": "웹 로그인"
+    },
+    {
+     "text": "Refresh sign-in page",
+     "value": "로그인 화면 새로고침"
+    },
+    {
+     "text": "Finish sign-in",
+     "value": "로그인 완료"
+    },
+    {
+     "text": "Sign in to the forum to continue.",
+     "value": "먼저 포럼에 로그인해 주세요."
+    },
+    {
+     "text": "Couldn’t load the sign-in page. Refresh to try again.",
+     "value": "로그인 화면을 불러오지 못했어요. 새로고침해 주세요."
+    },
+    {
+     "text": "Confirm",
+     "value": "확인"
+    },
+    {
+     "text": "Discard your attribute changes?",
+     "value": "능력치 변경을 취소할까요?"
+    },
+    {
+     "text": "Discard unsaved changes?",
+     "value": "저장하지 않은 변경 사항을 버릴까요?"
+    },
+    {
+     "text": "Discard",
+     "value": "버리기"
+    },
+    {
+     "text": "Keep editing",
+     "value": "계속 편집"
+    },
+    {
+     "text": "You can’t restore stamina here.",
+     "value": "여기서는 스태미나를 회복할 수 없어요."
+    },
+    {
+     "text": "Refresh",
+     "value": "새로고침"
+    },
+    {
+     "text": "Use recovery item",
+     "value": "회복 아이템 사용"
+    },
+    {
+     "text": "Close",
+     "value": "닫기"
+    },
+    {
+     "text": "Refresh page",
+     "value": "페이지 새로고침"
+    },
+    {
+     "text": "Retry",
+     "value": "다시 시도"
+    },
+    {
+     "text": "Refresh to see if your stamina changed.",
+     "value": "새로고침해서 스태미나가 바뀌었는지 확인해 주세요."
+    },
+    {
+     "text": "Couldn’t sign out. Try again.",
+     "value": "로그아웃하지 못했어요. 다시 시도해 주세요."
+    },
+    {
+     "text": "Couldn’t find the server. Check your connection or DNS settings.",
+     "value": "서버를 찾을 수 없어요. 연결이나 DNS 설정을 확인해 주세요."
+    },
+    {
+     "text": "The server took too long to respond",
+     "value": "서버 응답 시간이 초과됐어요"
+    },
+    {
+     "text": "Couldn’t connect securely",
+     "value": "보안 연결에 실패했어요"
+    },
+    {
+     "text": "Couldn’t read this page. Refresh or check that you’re signed in.",
+     "value": "페이지를 읽을 수 없어요. 새로고침하거나 로그인 상태를 확인해 주세요."
+    },
+    {
+     "text": "Armory actions",
+     "value": "장비 관리"
+    },
+    {
+     "text": "Inventory",
+     "value": "소지품"
+    },
+    {
+     "text": "Storage",
+     "value": "창고"
+    },
+    {
+     "text": "Fuse into",
+     "value": "융합 대상"
+    },
+    {
+     "text": "Pinning",
+     "value": "고정 설정"
+    },
+    {
+     "text": "Location",
+     "value": "보관 위치"
+    },
+    {
+     "text": "Pin",
+     "value": "고정"
+    },
+    {
+     "text": "Unpin",
+     "value": "고정 해제"
+    },
+    {
+     "text": "Protect",
+     "value": "보호"
+    },
+    {
+     "text": "Lock",
+     "value": "잠금"
+    },
+    {
+     "text": "Unprotect",
+     "value": "보호 해제"
+    },
+    {
+     "text": "Unchanged",
+     "value": "변경 없음"
+    },
+    {
+     "text": "Upgrade",
+     "value": "강화"
+    },
+    {
+     "text": "Charms",
+     "value": "부적"
+    },
+    {
+     "text": "Base rolls",
+     "value": "기본 옵션"
+    },
+    {
+     "text": "Battle setups",
+     "value": "전투 설정"
+    },
+    {
+     "text": "Sign in to edit battle setups",
+     "value": "로그인하면 전투 설정을 편집할 수 있어요"
+    },
+    {
+     "text": "New setup",
+     "value": "새 설정"
+    },
+    {
+     "text": "Setup name",
+     "value": "설정 이름"
+    },
+    {
+     "text": "Name and tags",
+     "value": "이름과 태그"
+    },
+    {
+     "text": "Battle modes",
+     "value": "전투 모드"
+    },
+    {
+     "text": "General",
+     "value": "일반"
+    },
+    {
+     "text": "Apply",
+     "value": "적용"
+    },
+    {
+     "text": "Applied",
+     "value": "적용 중"
+    },
+    {
+     "text": "Save",
+     "value": "저장"
+    },
+    {
+     "text": "Delete",
+     "value": "삭제"
+    },
+    {
+     "text": "Add rule",
+     "value": "규칙 추가"
+    },
+    {
+     "text": "When",
+     "value": "조건"
+    },
+    {
+     "text": "And",
+     "value": "그리고"
+    },
+    {
+     "text": "Always",
+     "value": "항상"
+    },
+    {
+     "text": "Do",
+     "value": "실행"
+    },
+    {
+     "text": "Target",
+     "value": "대상"
+    },
+    {
+     "text": "Condition",
+     "value": "조건"
+    },
+    {
+     "text": "Add condition",
+     "value": "조건 추가"
+    },
+    {
+     "text": "Remove condition",
+     "value": "조건 삭제"
+    },
+    {
+     "text": "Action",
+     "value": "행동"
+    },
+    {
+     "text": "Move up",
+     "value": "위로"
+    },
+    {
+     "text": "Move down",
+     "value": "아래로"
+    },
+    {
+     "text": "Enemies remaining",
+     "value": "남은 적"
+    },
+    {
+     "text": "Round",
+     "value": "라운드"
+    },
+    {
+     "text": "below",
+     "value": "미만"
+    },
+    {
+     "text": "at least",
+     "value": "이상"
+    },
+    {
+     "text": "First enemy",
+     "value": "첫 번째 적"
+    },
+    {
+     "text": "Last enemy",
+     "value": "마지막 적"
+    },
+    {
+     "text": "Use item",
+     "value": "아이템 사용"
+    },
+    {
+     "text": "Use skill",
+     "value": "스킬 사용"
+    },
+    {
+     "text": "Cast spell",
+     "value": "마법 사용"
+    },
+    {
+     "text": "Wait for your input",
+     "value": "직접 조작 대기"
+    },
+    {
+     "text": "Threshold",
+     "value": "기준값"
+    },
+    {
+     "text": "Done",
+     "value": "완료"
+    },
+    {
+     "text": "No rules can run right now",
+     "value": "지금 실행할 수 있는 규칙이 없어요"
+    },
+    {
+     "text": "Auto",
+     "value": "자동"
+    },
+    {
+     "text": "Pause",
+     "value": "일시정지"
+    },
+    {
+     "text": "Refresh before running the rules again",
+     "value": "새로고침한 뒤 규칙을 다시 실행해 주세요"
+    },
+    {
+     "text": "Encounter",
+     "value": "조우전"
+    },
+    {
+     "text": "No setups yet",
+     "value": "아직 설정이 없어요"
+    },
+    {
+     "text": "Rename",
+     "value": "이름 변경"
+    },
+    {
+     "text": "Auto-start the next round",
+     "value": "다음 라운드 자동 시작"
+    },
+    {
+     "text": "The next round hasn’t loaded yet.",
+     "value": "다음 라운드를 불러오는 중이에요."
+    },
+    {
+     "text": "Import",
+     "value": "가져오기"
+    },
+    {
+     "text": "Export",
+     "value": "내보내기"
+    },
+    {
+     "text": "Setup exported",
+     "value": "설정을 내보냈어요"
+    },
+    {
+     "text": "Choose an Obelisk battle setup file.",
+     "value": "Obelisk 전투 설정 파일을 선택해 주세요."
+    },
+    {
+     "text": "This version of the setup file isn’t supported.",
+     "value": "지원하지 않는 설정 파일 버전이에요."
+    },
+    {
+     "text": "Choose a file no larger than 1 MiB.",
+     "value": "1 MiB 이하의 파일을 선택해 주세요."
+    },
+    {
+     "text": "Can’t access this file. Try a different location.",
+     "value": "파일을 열 수 없어요. 다른 위치를 선택해 주세요."
+    },
+    {
+     "text": "My setup",
+     "value": "내 설정"
+    },
+    {
+     "text": "Enter a name for this setup",
+     "value": "설정 이름을 입력해 주세요"
+    },
+    {
+     "text": "Toggle Spirit Stance",
+     "value": "영혼 태세 전환"
+    },
+    {
+     "text": "Build",
+     "value": "빌드"
+    },
+    {
+     "text": "Weapons and spell damage",
+     "value": "무기와 마법 피해"
+    },
+    {
+     "text": "Empty",
+     "value": "비어 있음"
+    },
+    {
+     "text": "Reason for pausing",
+     "value": "정지 이유"
+    },
+    {
+     "text": "Battle mode",
+     "value": "전투 모드"
+    },
+    {
+     "text": "Any build",
+     "value": "모든 빌드"
+    },
+    {
+     "text": "One-handed",
+     "value": "한손"
+    },
+    {
+     "text": "1H Mage",
+     "value": "한손 마법"
+    },
+    {
+     "text": "Two-handed",
+     "value": "양손"
+    },
+    {
+     "text": "2H Mage",
+     "value": "양손 마법"
+    },
+    {
+     "text": "Dual wield",
+     "value": "쌍수"
+    },
+    {
+     "text": "DW Mage",
+     "value": "쌍수 마법"
+    },
+    {
+     "text": "Niten Ichiryu",
+     "value": "이천일류"
+    },
+    {
+     "text": "NI Mage",
+     "value": "이천일류 마법"
+    },
+    {
+     "text": "Staff",
+     "value": "지팡이"
+    },
+    {
+     "text": "Unarmed",
+     "value": "맨손"
+    },
+    {
+     "text": "Show monster details",
+     "value": "몬스터 정보 표시"
+    },
+    {
+     "text": "No details for this monster yet",
+     "value": "아직 이 몬스터의 정보가 없어요"
+    },
+    {
+     "text": "Expand rule",
+     "value": "규칙 펼치기"
+    },
+    {
+     "text": "Collapse rule",
+     "value": "규칙 접기"
+    },
+    {
+     "text": "Any battle mode",
+     "value": "모든 전투 모드"
+    },
+    {
+     "text": "Common",
+     "value": "공통"
+    },
+    {
+     "text": "Battle item",
+     "value": "전투 아이템"
+    },
+    {
+     "text": "Check",
+     "value": "확인"
+    },
+    {
+     "text": "Checking…",
+     "value": "확인 중…"
+    },
+    {
+     "text": "Enter battle",
+     "value": "전투 시작"
+    },
+    {
+     "text": "Enter battle in Persistent",
+     "value": "일반 세계에서 시작"
+    },
+    {
+     "text": "Entering…",
+     "value": "입장 중…"
+    },
+    {
+     "text": "Encounter available",
+     "value": "조우전에 입장할 수 있어요"
+    },
+    {
+     "text": "Finish your battle in Persistent to start this encounter.",
+     "value": "일반 세계에서 진행 중인 전투를 먼저 끝내 주세요."
+    },
+    {
+     "text": "No encounter available",
+     "value": "참여할 조우전이 없어요"
+    },
+    {
+     "text": "This encounter is no longer available.",
+     "value": "이미 종료된 조우전이에요."
+    },
+    {
+     "text": "Helmet",
+     "value": "투구"
+    },
+    {
+     "text": "Current",
+     "value": "현재"
+    },
+    {
+     "text": "New",
+     "value": "변경 후"
+    },
+    {
+     "text": "Change",
+     "value": "변경"
+    },
+    {
+     "text": "None",
+     "value": "없음"
+    },
+    {
+     "text": "Compare",
+     "value": "비교"
+    },
+    {
+     "text": "Equipment comparison",
+     "value": "장비 비교"
+    },
+    {
+     "text": "No stat changes",
+     "value": "능력치 변화 없음"
+    },
+    {
+     "text": "Not enough data to compare stats",
+     "value": "비교할 데이터가 부족해요"
+    },
+    {
+     "text": "Gear",
+     "value": "장비"
+    },
+    {
+     "text": "Stats",
+     "value": "능력치"
+    },
+    {
+     "text": "Equipment set",
+     "value": "장비 세트"
+    },
+    {
+     "text": "Back to equipment",
+     "value": "장비로 돌아가기"
+    },
+    {
+     "text": "Equip",
+     "value": "장착"
+    },
+    {
+     "text": "Unequip",
+     "value": "해제"
+    },
+    {
+     "text": "Equipped",
+     "value": "장착 중"
+    },
+    {
+     "text": "Protected",
+     "value": "보호 중"
+    },
+    {
+     "text": "Damaged",
+     "value": "손상됨"
+    },
+    {
+     "text": "Unusable",
+     "value": "사용 불가"
+    },
+    {
+     "text": "Stored",
+     "value": "보관 중"
+    },
+    {
+     "text": "Pinned",
+     "value": "고정됨"
+    },
+    {
+     "text": "Your level is too low",
+     "value": "레벨이 부족해요"
+    },
+    {
+     "text": "Base roll",
+     "value": "기본 수치"
+    },
+    {
+     "text": "Max forge",
+     "value": "최대 단조"
+    },
+    {
+     "text": "Average roll",
+     "value": "평균 옵션"
+    },
+    {
+     "text": "Decimal places",
+     "value": "소수 자릿수"
+    },
+    {
+     "text": "Open equipment link",
+     "value": "장비 링크 열기"
+    },
+    {
+     "text": "Equipment link found",
+     "value": "장비 링크를 찾았어요"
+    },
+    {
+     "text": "Equipment link",
+     "value": "장비 링크"
+    },
+    {
+     "text": "Open",
+     "value": "열기"
+    },
+    {
+     "text": "Open from clipboard",
+     "value": "클립보드에서 열기"
+    },
+    {
+     "text": "No equipment link in your clipboard.",
+     "value": "클립보드에 장비 링크가 없어요."
+    },
+    {
+     "text": "Enter a HentaiVerse equipment link.",
+     "value": "HentaiVerse 장비 링크를 입력해 주세요."
+    },
+    {
+     "text": "Couldn’t load equipment details from this link.",
+     "value": "링크에서 장비 정보를 불러오지 못했어요."
+    },
+    {
+     "text": "Sign in to HentaiVerse again to view this equipment.",
+     "value": "장비를 보려면 HentaiVerse에 다시 로그인해 주세요."
+    },
+    {
+     "text": "Battle notifications",
+     "value": "전투 알림"
+    },
+    {
+     "text": "Pony verification",
+     "value": "포니 인증"
+    },
+    {
+     "text": "Start round",
+     "value": "라운드 시작"
+    },
+    {
+     "text": "Solve riddle",
+     "value": "정답 입력"
+    },
+    {
+     "text": "Ready to start",
+     "value": "시작 가능"
+    },
+    {
+     "text": "Battle in progress",
+     "value": "전투 중"
+    },
+    {
+     "text": "Floating battle controls",
+     "value": "플로팅 전투 패널"
+    },
+    {
+     "text": "Show floating battle controls",
+     "value": "전투 패널 표시"
+    },
+    {
+     "text": "Hide floating battle controls",
+     "value": "전투 패널 숨기기"
+    },
+    {
+     "text": "Auto-battle",
+     "value": "자동 전투"
+    },
+    {
+     "text": "Pause auto-battle",
+     "value": "자동 전투 일시정지"
+    },
+    {
+     "text": "Solve",
+     "value": "답하기"
+    },
+    {
+     "text": "Tap to return to battle. Drag to move the controls.",
+     "value": "탭하면 전투로 돌아가고 드래그하면 패널이 이동해요."
+    },
+    {
+     "text": "Allow Obelisk to display over other apps to use floating battle controls.",
+     "value": "전투 패널을 사용하려면 다른 앱 위에 표시하도록 허용해 주세요."
+    },
+    {
+     "text": "Close floating controls",
+     "value": "전투 패널 닫기"
+    },
+    {
+     "text": "Battle controls",
+     "value": "전투 제어"
+    },
+    {
+     "text": "Obelisk battle controls",
+     "value": "Obelisk 전투"
+    },
+    {
+     "text": "Floating battle controls are on",
+     "value": "전투 패널 표시 중"
+    },
+    {
+     "text": "Auto-battle is running",
+     "value": "자동 전투 중"
+    },
+    {
+     "text": "Solve the riddle to continue the battle",
+     "value": "정답을 입력하면 전투를 계속할 수 있어요"
+    },
+    {
+     "text": "Your proxy needs a username and password. Sign in with your account or cookies.",
+     "value": "프록시 인증이 필요해요. 계정이나 쿠키로 로그인해 주세요."
+    },
+    {
+     "text": "Web sign-in isn’t available with these settings. Sign in with your account or cookies.",
+     "value": "현재 설정에서는 웹 로그인을 사용할 수 없어요. 계정이나 쿠키로 로그인해 주세요."
+    },
+    {
+     "text": "Credits history",
+     "value": "크레딧 내역"
+    },
+    {
+     "text": "Karma history",
+     "value": "카르마 내역"
+    },
+    {
+     "text": "GP Exchange",
+     "value": "GP 거래소"
+    },
+    {
+     "text": "Hath Exchange",
+     "value": "Hath 거래소"
+    },
+    {
+     "text": "Hath Perks",
+     "value": "Hath 혜택"
+    },
+    {
+     "text": "Previous",
+     "value": "이전"
+    },
+    {
+     "text": "Next",
+     "value": "다음"
+    },
+    {
+     "text": "No entries",
+     "value": "내역 없음"
+    },
+    {
+     "text": "Buy orders",
+     "value": "매수 주문"
+    },
+    {
+     "text": "Sell orders",
+     "value": "매도 주문"
+    },
+    {
+     "text": "Order book",
+     "value": "호가창"
+    },
+    {
+     "text": "Recent trades",
+     "value": "최근 거래"
+    },
+    {
+     "text": "Buy",
+     "value": "구매"
+    },
+    {
+     "text": "Sell",
+     "value": "판매"
+    },
+    {
+     "text": "Unit price (Credits)",
+     "value": "개당 가격(크레딧)"
+    },
+    {
+     "text": "Review order",
+     "value": "주문 확인"
+    },
+    {
+     "text": "Cancel buy order",
+     "value": "매수 주문 취소"
+    },
+    {
+     "text": "Cancel sell order",
+     "value": "매도 주문 취소"
+    },
+    {
+     "text": "Owned",
+     "value": "보유 중"
+    },
+    {
+     "text": "Available",
+     "value": "구매 가능"
+    },
+    {
+     "text": "All",
+     "value": "전체"
+    },
+    {
+     "text": "Hath balance",
+     "value": "Hath 잔액"
+    },
+    {
+     "text": "Total Karma",
+     "value": "총 카르마"
+    },
+    {
+     "text": "Create",
+     "value": "만들기"
+    },
+    {
+     "text": "Search",
+     "value": "검색"
+    },
+    {
+     "text": "Expanded",
+     "value": "펼쳐짐"
+    },
+    {
+     "text": "Collapsed",
+     "value": "접힘"
+    },
+    {
+     "text": "Filter",
+     "value": "필터"
+    },
+    {
+     "text": "Clear search",
+     "value": "검색어 지우기"
+    },
+    {
+     "text": "Collapse",
+     "value": "접기"
+    },
+    {
+     "text": "Expand",
+     "value": "펼치기"
+    },
+    {
+     "text": "Details",
+     "value": "상세 정보"
+    },
+    {
+     "text": "Show details",
+     "value": "상세 정보 보기"
+    },
+    {
+     "text": "Show stats",
+     "value": "능력치 보기"
+    },
+    {
+     "text": "Hide stats",
+     "value": "능력치 숨기기"
+    },
+    {
+     "text": "Select",
+     "value": "선택"
+    },
+    {
+     "text": "Selected",
+     "value": "선택됨"
+    },
+    {
+     "text": "Switch persona",
+     "value": "페르소나 전환"
+    },
+    {
+     "text": "Current persona",
+     "value": "현재 페르소나"
+    },
+    {
+     "text": "Rename persona",
+     "value": "페르소나 이름 변경"
+    },
+    {
+     "text": "Rename monster",
+     "value": "몬스터 이름 변경"
+    },
+    {
+     "text": "Create persona",
+     "value": "페르소나 만들기"
+    },
+    {
+     "text": "Copy current persona",
+     "value": "현재 페르소나 복사"
+    },
+    {
+     "text": "Create blank persona",
+     "value": "빈 페르소나 만들기"
+    },
+    {
+     "text": "Persona name",
+     "value": "페르소나 이름"
+    },
+    {
+     "text": "Refresh status",
+     "value": "상태 새로고침"
+    },
+    {
+     "text": "Attributes",
+     "value": "기본 능력치"
+    },
+    {
+     "text": "Available EXP",
+     "value": "사용 가능한 경험치"
+    },
+    {
+     "text": "Undo",
+     "value": "실행 취소"
+    },
+    {
+     "text": "Couldn’t load all your attributes. Refresh to try again.",
+     "value": "일부 능력치를 불러오지 못했어요. 새로고침해 주세요."
+    },
+    {
+     "text": "Copy this persona?",
+     "value": "이 페르소나를 복사할까요?"
+    },
+    {
+     "text": "Create a blank persona?",
+     "value": "빈 페르소나를 만들까요?"
+    },
+    {
+     "text": "The new persona will have the same attributes, slots, equipment and abilities. You can’t delete it later.",
+     "value": "능력치, 슬롯, 장비, 능력을 그대로 복사해요. 만든 뒤에는 삭제할 수 없어요."
+    },
+    {
+     "text": "Once you create a persona, you can’t delete it.",
+     "value": "한 번 만든 페르소나는 삭제할 수 없어요."
+    },
+    {
+     "text": "No slots available",
+     "value": "빈 슬롯 없음"
+    },
+    {
+     "text": "No settings available",
+     "value": "설정 항목 없음"
+    },
+    {
+     "text": "Search items",
+     "value": "아이템 검색"
+    },
+    {
+     "text": "No items",
+     "value": "아이템 없음"
+    },
+    {
+     "text": "No matching items",
+     "value": "일치하는 아이템 없음"
+    },
+    {
+     "text": "No matches",
+     "value": "검색 결과 없음"
+    },
+    {
+     "text": "Item inventory",
+     "value": "아이템 목록"
+    },
+    {
+     "text": "Battle slots",
+     "value": "전투 슬롯"
+    },
+    {
+     "text": "Ability slots",
+     "value": "능력 슬롯"
+    },
+    {
+     "text": "Close menu",
+     "value": "메뉴 닫기"
+    },
+    {
+     "text": "Switch world",
+     "value": "세계 전환"
+    },
+    {
+     "text": "Current world",
+     "value": "현재 세계"
+    },
+    {
+     "text": "Trading rules",
+     "value": "거래 규칙"
+    },
+    {
+     "text": "Items",
+     "value": "아이템"
+    },
+    {
+     "text": "Market sections",
+     "value": "시장 분류"
+    },
+    {
+     "text": "More actions",
+     "value": "더보기"
+    },
+    {
+     "text": "Wallet",
+     "value": "지갑"
+    },
+    {
+     "text": "Balance unavailable",
+     "value": "잔액을 확인할 수 없어요"
+    },
+    {
+     "text": "Transfer credits",
+     "value": "크레딧 보내기"
+    },
+    {
+     "text": "My buy orders",
+     "value": "내 매수 주문"
+    },
+    {
+     "text": "My sell orders",
+     "value": "내 매도 주문"
+    },
+    {
+     "text": "Bid",
+     "value": "매수가"
+    },
+    {
+     "text": "Ask",
+     "value": "매도가"
+    },
+    {
+     "text": "Price",
+     "value": "가격"
+    },
+    {
+     "text": "Quantity",
+     "value": "수량"
+    },
+    {
+     "text": "Total",
+     "value": "합계"
+    },
+    {
+     "text": "Average",
+     "value": "보통"
+    },
+    {
+     "text": "Volume",
+     "value": "거래량"
+    },
+    {
+     "text": "Batches",
+     "value": "묶음 수"
+    },
+    {
+     "text": "Price per batch",
+     "value": "묶음당 가격"
+    },
+    {
+     "text": "Orders",
+     "value": "주문"
+    },
+    {
+     "text": "View details",
+     "value": "자세히 보기"
+    },
+    {
+     "text": "Buy order",
+     "value": "매수 주문"
+    },
+    {
+     "text": "Sell order",
+     "value": "매도 주문"
+    },
+    {
+     "text": "Previous item",
+     "value": "이전 아이템"
+    },
+    {
+     "text": "Next item",
+     "value": "다음 아이템"
+    },
+    {
+     "text": "Use these order details",
+     "value": "이 주문 내용 사용"
+    },
+    {
+     "text": "Price history",
+     "value": "가격 추이"
+    },
+    {
+     "text": "Account history",
+     "value": "계정 내역"
+    },
+    {
+     "text": "Trade history",
+     "value": "거래 내역"
+    },
+    {
+     "text": "Market history",
+     "value": "시장 내역"
+    },
+    {
+     "text": "Trades",
+     "value": "거래"
+    },
+    {
+     "text": "Clear selection",
+     "value": "선택 해제"
+    },
+    {
+     "text": "Select all",
+     "value": "모두 선택"
+    },
+    {
+     "text": "Attachments",
+     "value": "첨부물"
+    },
+    {
+     "text": "Select protected equipment",
+     "value": "보호 중인 장비 선택"
+    },
+    {
+     "text": "Decrease quantity",
+     "value": "수량 줄이기"
+    },
+    {
+     "text": "Increase quantity",
+     "value": "수량 늘리기"
+    },
+    {
+     "text": "CoD (C)",
+     "value": "대금 청구(C)"
+    },
+    {
+     "text": "No challenges available",
+     "value": "도전할 수 있는 항목 없음"
+    },
+    {
+     "text": "Start",
+     "value": "시작"
+    },
+    {
+     "text": "Cooldown",
+     "value": "재사용 대기시간"
+    },
+    {
+     "text": "Unavailable",
+     "value": "이용 불가"
+    },
+    {
+     "text": "Start this challenge?",
+     "value": "도전을 시작할까요?"
+    },
+    {
+     "text": "Cancel selection",
+     "value": "선택 취소"
+    },
+    {
+     "text": "Spirit",
+     "value": "영혼"
+    },
+    {
+     "text": "Defend",
+     "value": "방어"
+    },
+    {
+     "text": "Focus",
+     "value": "집중"
+    },
+    {
+     "text": "Attack",
+     "value": "공격"
+    },
+    {
+     "text": "Skills",
+     "value": "스킬"
+    },
+    {
+     "text": "No actions available",
+     "value": "가능한 행동 없음"
+    },
+    {
+     "text": "Innate",
+     "value": "고유"
+    },
+    {
+     "text": "Weapon",
+     "value": "무기"
+    },
+    {
+     "text": "Damage",
+     "value": "피해"
+    },
+    {
+     "text": "Deprecating",
+     "value": "약화"
+    },
+    {
+     "text": "Curative",
+     "value": "회복"
+    },
+    {
+     "text": "Supportive",
+     "value": "보조"
+    },
+    {
+     "text": "Battle log",
+     "value": "전투 기록"
+    },
+    {
+     "text": "EXP",
+     "value": "경험치"
+    },
+    {
+     "text": "Overcharge",
+     "value": "오버차지"
+    },
+    {
+     "text": "Battle ended",
+     "value": "전투 종료"
+    },
+    {
+     "text": "Return to challenge",
+     "value": "도전으로 돌아가기"
+    },
+    {
+     "text": "No battle events yet",
+     "value": "아직 전투 기록이 없어요"
+    },
+    {
+     "text": "Expires when triggered",
+     "value": "발동 시 해제"
+    },
+    {
+     "text": "GrindFest",
+     "value": "그라인드 페스트"
+    },
+    {
+     "text": "The Tower",
+     "value": "탑"
+    },
+    {
+     "text": "Rounds",
+     "value": "라운드 수"
+    },
+    {
+     "text": "Max rounds",
+     "value": "최대 라운드"
+    },
+    {
+     "text": "Enter",
+     "value": "입장"
+    },
+    {
+     "text": "Stamina",
+     "value": "스태미나"
+    },
+    {
+     "text": "Ranking",
+     "value": "순위"
+    },
+    {
+     "text": "Floor",
+     "value": "층"
+    },
+    {
+     "text": "Daily attempts",
+     "value": "오늘 도전 횟수"
+    },
+    {
+     "text": "Daily clears",
+     "value": "오늘 클리어 횟수"
+    },
+    {
+     "text": "You’ve reached today’s clear limit",
+     "value": "오늘 클리어 한도에 도달했어요"
+    },
+    {
+     "text": "You’ve used all your attempts today",
+     "value": "오늘 도전 기회를 모두 사용했어요"
+    },
+    {
+     "text": "Highest floor cleared",
+     "value": "최고 클리어 층"
+    },
+    {
+     "text": "Minimum level",
+     "value": "최소 레벨"
+    },
+    {
+     "text": "EXP multiplier",
+     "value": "경험치 배율"
+    },
+    {
+     "text": "Entry cost",
+     "value": "입장 비용"
+    },
+    {
+     "text": "Clear bonus",
+     "value": "클리어 보너스"
+    },
+    {
+     "text": "World level",
+     "value": "세계 레벨"
+    },
+    {
+     "text": "Monster level",
+     "value": "몬스터 레벨"
+    },
+    {
+     "text": "Difficulty",
+     "value": "난이도"
+    },
+    {
+     "text": "Start GrindFest",
+     "value": "그라인드 페스트 시작"
+    },
+    {
+     "text": "Enter Item World",
+     "value": "아이템 세계 입장"
+    },
+    {
+     "text": "No equipment available",
+     "value": "사용 가능한 장비 없음"
+    },
+    {
+     "text": "Equipment stats",
+     "value": "장비 능력치"
+    },
+    {
+     "text": "Rules",
+     "value": "규칙"
+    },
+    {
+     "text": "RiddleMaster",
+     "value": "리들 마스터"
+    },
+    {
+     "text": "Riddle image",
+     "value": "문제 이미지"
+    },
+    {
+     "text": "Verification image",
+     "value": "인증 이미지"
+    },
+    {
+     "text": "Pony reference",
+     "value": "포니 목록"
+    },
+    {
+     "text": "Submitting…",
+     "value": "제출 중…"
+    },
+    {
+     "text": "Refresh to continue",
+     "value": "새로고침 후 계속"
+    },
+    {
+     "text": "Submit answer",
+     "value": "정답 제출"
+    },
+    {
+     "text": "No image link available",
+     "value": "이미지 링크 없음"
+    },
+    {
+     "text": "Couldn’t load the image",
+     "value": "이미지를 불러오지 못했어요"
+    },
+    {
+     "text": "Enlarge image",
+     "value": "이미지 확대"
+    },
+    {
+     "text": "Reload",
+     "value": "다시 불러오기"
+    },
+    {
+     "text": "Zoom out",
+     "value": "축소"
+    },
+    {
+     "text": "Reset zoom",
+     "value": "원래 크기로"
+    },
+    {
+     "text": "Zoom in",
+     "value": "확대"
+    },
+    {
+     "text": "Base attribute",
+     "value": "기본 능력치"
+    },
+    {
+     "text": "Next point",
+     "value": "다음 1포인트"
+    },
+    {
+     "text": "Overview",
+     "value": "개요"
+    },
+    {
+     "text": "Not enough GP to buy tickets",
+     "value": "티켓을 구매할 GP가 부족해요"
+    },
+    {
+     "text": "EXP spent",
+     "value": "사용한 경험치"
+    },
+    {
+     "text": "EXP refunded",
+     "value": "돌려받은 경험치"
+    },
+    {
+     "text": "EXP left",
+     "value": "남은 경험치"
+    },
+    {
+     "text": "Equipment bonus",
+     "value": "장비 보너스"
+    },
+    {
+     "text": "Precursor Artifact",
+     "value": "고대 유물"
+    },
+    {
+     "text": "Isekai (all stats)",
+     "value": "이세계(모든 능력치)"
+    },
+    {
+     "text": "Current total",
+     "value": "현재 합계"
+    },
+    {
+     "text": "New total",
+     "value": "변경 후 합계"
+    },
+    {
+     "text": "Experience",
+     "value": "경험치"
+    },
+    {
+     "text": "Level progress",
+     "value": "레벨 진행도"
+    },
+    {
+     "text": "EXP to next level",
+     "value": "다음 레벨까지"
+    },
+    {
+     "text": "Earned this level",
+     "value": "현재 레벨에서 얻은 경험치"
+    },
+    {
+     "text": "EXP needed this level",
+     "value": "현재 레벨에 필요한 경험치"
+    },
+    {
+     "text": "Total EXP",
+     "value": "누적 경험치"
+    },
+    {
+     "text": "Total EXP at next level",
+     "value": "다음 레벨의 누적 경험치"
+    },
+    {
+     "text": "Can’t confirm set",
+     "value": "세트를 확인할 수 없어요"
+    },
+    {
+     "text": "Combat stats",
+     "value": "전투 능력치"
+    },
+    {
+     "text": "Proficiency",
+     "value": "숙련도"
+    },
+    {
+     "text": "Vitals",
+     "value": "기본 상태"
+    },
+    {
+     "text": "Gear and charms",
+     "value": "장비와 부적"
+    },
+    {
+     "text": "Gear only",
+     "value": "장비만"
+    },
+    {
+     "text": "No direct bonuses found",
+     "value": "직접 적용되는 보너스 없음"
+    },
+    {
+     "text": "Couldn’t check every charm. Gear totals include charms.",
+     "value": "일부 부적을 확인하지 못해 장비 합계에 포함했어요."
+    },
+    {
+     "text": "Some gear details are missing or your set has changed.",
+     "value": "일부 장비 정보가 없거나 세트가 바뀌었어요."
+    },
+    {
+     "text": "Couldn’t load your ability slots.",
+     "value": "능력 슬롯을 불러오지 못했어요."
+    },
+    {
+     "text": "Item stats",
+     "value": "아이템 능력치"
+    },
+    {
+     "text": "Game preferences",
+     "value": "게임 설정"
+    },
+    {
+     "text": "Battle",
+     "value": "전투"
+    },
+    {
+     "text": "Equipment & Shrine",
+     "value": "장비와 제단"
+    },
+    {
+     "text": "Website appearance",
+     "value": "웹 화면"
+    },
+    {
+     "text": "Website font",
+     "value": "웹 글꼴"
+    },
+    {
+     "text": "Separate settings for each equipment set",
+     "value": "장비 세트별 설정"
+    },
+    {
+     "text": "Armor",
+     "value": "방어구"
+    },
+    {
+     "text": "Weapons",
+     "value": "무기"
+    },
+    {
+     "text": "Shields",
+     "value": "방패"
+    },
+    {
+     "text": "Equipment",
+     "value": "장비"
+    },
+    {
+     "text": "Salvage",
+     "value": "분해"
+    },
+    {
+     "text": "Off",
+     "value": "끄기"
+    },
+    {
+     "text": "Default",
+     "value": "기본값"
+    },
+    {
+     "text": "Don’t upgrade",
+     "value": "강화 안 함"
+    },
+    {
+     "text": "Match character level",
+     "value": "캐릭터 레벨에 맞춤"
+    },
+    {
+     "text": "Save settings",
+     "value": "설정 저장"
+    },
+    {
+     "text": "Undo changes",
+     "value": "변경 취소"
+    },
+    {
+     "text": "Custom font",
+     "value": "사용자 지정 글꼴"
+    },
+    {
+     "text": "Font family",
+     "value": "글꼴 이름"
+    },
+    {
+     "text": "Size (pt)",
+     "value": "크기(pt)"
+    },
+    {
+     "text": "Weight",
+     "value": "굵기"
+    },
+    {
+     "text": "Style",
+     "value": "스타일"
+    },
+    {
+     "text": "Vertical offset (px)",
+     "value": "세로 위치(px)"
+    },
+    {
+     "text": "Quickbar & Auto-Cast",
+     "value": "단축 바와 자동 시전"
+    },
+    {
+     "text": "Scrolls",
+     "value": "주문서"
+    },
+    {
+     "text": "Infusions",
+     "value": "속성 부여"
+    },
+    {
+     "text": "Remove",
+     "value": "제거"
+    },
+    {
+     "text": "Back to battle items",
+     "value": "전투 아이템으로 돌아가기"
+    },
+    {
+     "text": "Back to categories",
+     "value": "분류로 돌아가기"
+    },
+    {
+     "text": "Go to drawing",
+     "value": "추첨 회차로 이동"
+    },
+    {
+     "text": "Drawing number",
+     "value": "추첨 회차"
+    },
+    {
+     "text": "Search drawings",
+     "value": "추첨 검색"
+    },
+    {
+     "text": "Equipment or winner",
+     "value": "장비 또는 당첨자"
+    },
+    {
+     "text": "Drawing not found",
+     "value": "해당 회차를 찾을 수 없어요"
+    },
+    {
+     "text": "Couldn’t load this drawing. Try again.",
+     "value": "추첨 결과를 불러오지 못했어요. 다시 시도해 주세요."
+    },
+    {
+     "text": "Couldn’t load some drawings",
+     "value": "일부 회차를 불러오지 못했어요"
+    },
+    {
+     "text": "Search all past drawings",
+     "value": "지난 회차 모두 검색"
+    },
+    {
+     "text": "No matches in these drawings",
+     "value": "일치하는 결과 없음"
+    },
+    {
+     "text": "Grand prize",
+     "value": "1등 상품"
+    },
+    {
+     "text": "Current drawing",
+     "value": "현재 회차"
+    },
+    {
+     "text": "Buy tickets",
+     "value": "티켓 구매"
+    },
+    {
+     "text": "Sales closed",
+     "value": "판매 종료"
+    },
+    {
+     "text": "Drawing complete",
+     "value": "추첨 완료"
+    },
+    {
+     "text": "Go to page",
+     "value": "페이지 이동"
+    },
+    {
+     "text": "Page number",
+     "value": "페이지 번호"
+    },
+    {
+     "text": "Go",
+     "value": "이동"
+    },
+    {
+     "text": "Enter a valid page number",
+     "value": "올바른 페이지 번호를 입력해 주세요"
+    },
+    {
+     "text": "No messages on this page",
+     "value": "이 페이지에는 메시지가 없어요"
+    },
+    {
+     "text": "Couldn’t load this page. Try again.",
+     "value": "페이지를 불러오지 못했어요. 다시 시도해 주세요."
+    },
+    {
+     "text": "Subject or recipient",
+     "value": "제목 또는 받는 사람"
+    },
+    {
+     "text": "Subject or sender",
+     "value": "제목 또는 보낸 사람"
+    },
+    {
+     "text": "Couldn’t search every page",
+     "value": "일부 페이지를 검색하지 못했어요"
+    },
+    {
+     "text": "No matching messages",
+     "value": "일치하는 메시지 없음"
+    },
+    {
+     "text": "Inbox",
+     "value": "받은편지함"
+    },
+    {
+     "text": "Read",
+     "value": "읽음"
+    },
+    {
+     "text": "Sent",
+     "value": "보낸편지함"
+    },
+    {
+     "text": "Compose",
+     "value": "새 메일"
+    },
+    {
+     "text": "No mail",
+     "value": "메일 없음"
+    },
+    {
+     "text": "No subject",
+     "value": "제목 없음"
+    },
+    {
+     "text": "From",
+     "value": "보낸 사람"
+    },
+    {
+     "text": "To",
+     "value": "받는 사람"
+    },
+    {
+     "text": "Subject",
+     "value": "제목"
+    },
+    {
+     "text": "Message",
+     "value": "내용"
+    },
+    {
+     "text": "Unread",
+     "value": "읽지 않음"
+    },
+    {
+     "text": "Edit",
+     "value": "편집"
+    },
+    {
+     "text": "Add attachment",
+     "value": "첨부물 추가"
+    },
+    {
+     "text": "Send",
+     "value": "보내기"
+    },
+    {
+     "text": "Reply",
+     "value": "답장"
+    },
+    {
+     "text": "Collect all",
+     "value": "모두 받기"
+    },
+    {
+     "text": "Remove attachment",
+     "value": "첨부물 제거"
+    },
+    {
+     "text": "Collect attachment",
+     "value": "첨부물 받기"
+    },
+    {
+     "text": "Currency",
+     "value": "통화"
+    },
+    {
+     "text": "Cash on delivery",
+     "value": "대금 청구"
+    },
+    {
+     "text": "Enter 0 to remove the payment request.",
+     "value": "0을 입력하면 대금 청구가 취소돼요."
+    },
+    {
+     "text": "Amount (C)",
+     "value": "금액(C)"
+    },
+    {
+     "text": "Lab management",
+     "value": "연구소 관리"
+    },
+    {
+     "text": "No monsters yet",
+     "value": "몬스터 없음"
+    },
+    {
+     "text": "Gifts received",
+     "value": "받은 선물"
+    },
+    {
+     "text": "Materials",
+     "value": "재료"
+    },
+    {
+     "text": "Gift totals",
+     "value": "선물 합계"
+    },
+    {
+     "text": "Batch upgrade",
+     "value": "일괄 강화"
+    },
+    {
+     "text": "Power calculator",
+     "value": "전투력 계산기"
+    },
+    {
+     "text": "No gifts recorded yet",
+     "value": "기록된 선물 없음"
+    },
+    {
+     "text": "Primary attributes: 0–25 · Elemental mitigation: 0–50",
+     "value": "기본 능력치 0~25 · 속성 피해 감소 0~50"
+    },
+    {
+     "text": "Primary attributes",
+     "value": "기본 능력치"
+    },
+    {
+     "text": "Elemental mitigation",
+     "value": "속성 피해 감소"
+    },
+    {
+     "text": "Review",
+     "value": "확인"
+    },
+    {
+     "text": "Upgrade interrupted. Check your current ranks.",
+     "value": "강화가 중단됐어요. 현재 등급을 확인해 주세요."
+    },
+    {
+     "text": "Some upgrades aren’t available. Check your materials and ranks.",
+     "value": "일부 강화가 불가능해요. 재료와 등급을 확인해 주세요."
+    },
+    {
+     "text": "Chaos",
+     "value": "혼돈"
+    },
+    {
+     "text": "Monster",
+     "value": "몬스터"
+    },
+    {
+     "text": "Previous stats",
+     "value": "이전 능력치"
+    },
+    {
+     "text": "Next stats",
+     "value": "다음 능력치"
+    },
+    {
+     "text": "Add build",
+     "value": "빌드 추가"
+    },
+    {
+     "text": "Average per crystal type",
+     "value": "크리스털 종류별 평균"
+    },
+    {
+     "text": "Power milestones",
+     "value": "전투력별 혜택"
+    },
+    {
+     "text": "Revert",
+     "value": "되돌리기"
+    },
+    {
+     "text": "Monster count",
+     "value": "몬스터 수"
+    },
+    {
+     "text": "Remove build",
+     "value": "빌드 삭제"
+    },
+    {
+     "text": "You can name your monster. Once named, it can enter battle.",
+     "value": "몬스터에게 이름을 지어 주면 전투에 참여할 수 있어요."
+    },
+    {
+     "text": "Your monster gains a second skill attack.",
+     "value": "두 번째 공격 스킬을 배워요."
+    },
+    {
+     "text": "You can no longer delete this monster. It loses morale at half the normal rate.",
+     "value": "몬스터를 삭제할 수 없게 되고 사기 감소 속도가 절반으로 줄어요."
+    },
+    {
+     "text": "Your monster now eats Monster Edibles.",
+     "value": "몬스터용 식품을 먹기 시작해요."
+    },
+    {
+     "text": "Your monster gains a spirit attack.",
+     "value": "영혼 공격을 배워요."
+    },
+    {
+     "text": "Gifts can include high-grade materials.",
+     "value": "고급 재료를 선물로 가져올 수 있어요."
+    },
+    {
+     "text": "Morale drops at 1/3 the normal rate. Your monster stops bringing low-grade gifts.",
+     "value": "사기 감소 속도가 1/3로 줄고 하급 선물을 가져오지 않아요."
+    },
+    {
+     "text": "Your monster now eats Monster Cuisine.",
+     "value": "몬스터용 요리를 먹기 시작해요."
+    },
+    {
+     "text": "Your monster stays active permanently.",
+     "value": "항상 활동 상태를 유지해요."
+    },
+    {
+     "text": "All Chaos upgrades are now available.",
+     "value": "모든 혼돈 강화가 열려요."
+    },
+    {
+     "text": "Morale drops at 1/4 the normal rate.",
+     "value": "사기 감소 속도가 1/4로 줄어요."
+    },
+    {
+     "text": "Your monster brings only high-grade materials as gifts.",
+     "value": "고급 재료만 선물로 가져와요."
+    },
+    {
+     "text": "Morale drops at 1/5 the normal rate.",
+     "value": "사기 감소 속도가 1/5로 줄어요."
+    },
+    {
+     "text": "Your monster has reached maximum power. Morale drops at 1/6 the normal rate.",
+     "value": "최대 전투력에 도달했어요. 사기 감소 속도가 1/6로 줄어요."
+    },
+    {
+     "text": "Proxy",
+     "value": "프록시"
+    },
+    {
+     "text": "Network",
+     "value": "네트워크"
+    },
+    {
+     "text": "Use proxy",
+     "value": "프록시 사용"
+    },
+    {
+     "text": "Host",
+     "value": "호스트"
+    },
+    {
+     "text": "Port",
+     "value": "포트"
+    },
+    {
+     "text": "Username (optional)",
+     "value": "사용자 이름(선택)"
+    },
+    {
+     "text": "Password (optional)",
+     "value": "비밀번호(선택)"
+    },
+    {
+     "text": "Enter a hostname or IP address.",
+     "value": "호스트 이름이나 IP 주소를 입력해 주세요."
+    },
+    {
+     "text": "Enter a port between 1 and 65535.",
+     "value": "1~65535 사이의 포트를 입력해 주세요."
+    },
+    {
+     "text": "Enter your proxy username.",
+     "value": "프록시 사용자 이름을 입력해 주세요."
+    },
+    {
+     "text": "Remove colons and control characters.",
+     "value": "콜론과 제어 문자를 삭제해 주세요."
+    },
+    {
+     "text": "Remove control characters.",
+     "value": "제어 문자를 삭제해 주세요."
+    },
+    {
+     "text": "Variable in use",
+     "value": "사용 중인 변수"
+    },
+    {
+     "text": "Choose what to sort by",
+     "value": "정렬 기준 선택"
+    },
+    {
+     "text": "Reading",
+     "value": "읽은 값"
+    },
+    {
+     "text": "When true",
+     "value": "참일 때"
+    },
+    {
+     "text": "When false",
+     "value": "거짓일 때"
+    },
+    {
+     "text": "This block is too long or has too many layers. Save part of the calculation as a variable.",
+     "value": "블록이 너무 길거나 단계가 많아요. 계산 일부를 변수로 저장해 주세요."
+    },
+    {
+     "text": "Add variable",
+     "value": "변수 추가"
+    },
+    {
+     "text": "Variable name",
+     "value": "변수 이름"
+    },
+    {
+     "text": "Calculated value",
+     "value": "계산 결과"
+    },
+    {
+     "text": "Saved for this round",
+     "value": "이번 라운드 동안 저장"
+    },
+    {
+     "text": "Saved for this battle",
+     "value": "이번 전투 동안 저장"
+    },
+    {
+     "text": "Saved per target this round",
+     "value": "이번 라운드 동안 대상별로 저장"
+    },
+    {
+     "text": "Filter targets",
+     "value": "대상 필터"
+    },
+    {
+     "text": "Target priority",
+     "value": "대상 우선순위"
+    },
+    {
+     "text": "Custom order",
+     "value": "직접 정렬"
+    },
+    {
+     "text": "Highest first",
+     "value": "높은 순"
+    },
+    {
+     "text": "Lowest first",
+     "value": "낮은 순"
+    },
+    {
+     "text": "Add tie-breaker",
+     "value": "동점 기준 추가"
+    },
+    {
+     "text": "Choose a block",
+     "value": "블록 선택"
+    },
+    {
+     "text": "Change block",
+     "value": "블록 변경"
+    },
+    {
+     "text": "Compare values",
+     "value": "값 비교"
+    },
+    {
+     "text": "Combine conditions",
+     "value": "조건 조합"
+    },
+    {
+     "text": "Value",
+     "value": "값"
+    },
+    {
+     "text": "Choose or enter a name",
+     "value": "이름 선택 또는 입력"
+    },
+    {
+     "text": "Custom name",
+     "value": "직접 입력"
+    },
+    {
+     "text": "Group condition",
+     "value": "그룹 조건"
+    },
+    {
+     "text": "Use up to 64 letters, numbers or underscores. Don’t start with a number or reuse a variable or block name.",
+     "value": "영문, 숫자, 밑줄로 64자까지 입력하세요. 숫자로 시작하거나 변수 및 블록 이름과 같을 수 없어요."
+    },
+    {
+     "text": "Set value",
+     "value": "값 설정"
+    },
+    {
+     "text": "Shared by all rules",
+     "value": "모든 규칙에 공유"
+    },
+    {
+     "text": "Add group condition",
+     "value": "그룹 조건 추가"
+    },
+    {
+     "text": "Battle conditions",
+     "value": "전투 조건"
+    },
+    {
+     "text": "All eligible targets",
+     "value": "조건에 맞는 모든 대상"
+    },
+    {
+     "text": "Player and effects",
+     "value": "플레이어와 효과"
+    },
+    {
+     "text": "Monsters and targets",
+     "value": "몬스터와 대상"
+    },
+    {
+     "text": "Battle and rounds",
+     "value": "전투와 라운드"
+    },
+    {
+     "text": "Actions and cooldowns",
+     "value": "행동과 대기시간"
+    },
+    {
+     "text": "Gear at battle start",
+     "value": "전투 시작 시 장비"
+    },
+    {
+     "text": "Conditions and logic",
+     "value": "조건과 논리"
+    },
+    {
+     "text": "Math and area",
+     "value": "계산과 범위"
+    },
+    {
+     "text": "Memory and variables",
+     "value": "기억과 변수"
+    },
+    {
+     "text": "Health points",
+     "value": "현재 HP"
+    },
+    {
+     "text": "Mana points",
+     "value": "현재 MP"
+    },
+    {
+     "text": "Spirit points",
+     "value": "현재 SP"
+    },
+    {
+     "text": "Max health",
+     "value": "최대 HP"
+    },
+    {
+     "text": "Max mana",
+     "value": "최대 MP"
+    },
+    {
+     "text": "Max spirit",
+     "value": "최대 SP"
+    },
+    {
+     "text": "Player level",
+     "value": "플레이어 레벨"
+    },
+    {
+     "text": "Spirit Stance is active",
+     "value": "영혼 태세 활성화"
+    },
+    {
+     "text": "Turns left on effect",
+     "value": "효과의 남은 턴"
+    },
+    {
+     "text": "Status timer",
+     "value": "상태 타이머"
+    },
+    {
+     "text": "Effect stacks",
+     "value": "효과 중첩 수"
+    },
+    {
+     "text": "Status icon",
+     "value": "상태 아이콘"
+    },
+    {
+     "text": "Monster class",
+     "value": "몬스터 종족"
+    },
+    {
+     "text": "Attack type",
+     "value": "공격 유형"
+    },
+    {
+     "text": "Power level",
+     "value": "파워 레벨"
+    },
+    {
+     "text": "Turns left on target’s effect",
+     "value": "대상 효과의 남은 턴"
+    },
+    {
+     "text": "Target effect stacks",
+     "value": "대상 효과 중첩 수"
+    },
+    {
+     "text": "Target level",
+     "value": "대상 레벨"
+    },
+    {
+     "text": "Target health points",
+     "value": "대상 HP"
+    },
+    {
+     "text": "Target max health",
+     "value": "대상 최대 HP"
+    },
+    {
+     "text": "Target position",
+     "value": "대상 위치"
+    },
+    {
+     "text": "Days since last update",
+     "value": "마지막 갱신 후 경과 일수"
+    },
+    {
+     "text": "Target is a boss",
+     "value": "대상이 보스임"
+    },
+    {
+     "text": "Boss category",
+     "value": "보스 유형"
+    },
+    {
+     "text": "Exact name",
+     "value": "이름 일치"
+    },
+    {
+     "text": "Name contains",
+     "value": "이름에 포함"
+    },
+    {
+     "text": "Name pattern",
+     "value": "이름 패턴"
+    },
+    {
+     "text": "Enemies alive",
+     "value": "살아 있는 적"
+    },
+    {
+     "text": "Spawned enemies",
+     "value": "등장한 적"
+    },
+    {
+     "text": "Defeated enemies",
+     "value": "처치한 적"
+    },
+    {
+     "text": "Current round",
+     "value": "현재 라운드"
+    },
+    {
+     "text": "Total rounds",
+     "value": "전체 라운드 수"
+    },
+    {
+     "text": "Remaining rounds",
+     "value": "남은 라운드 수"
+    },
+    {
+     "text": "First monster level",
+     "value": "첫 몬스터 레벨"
+    },
+    {
+     "text": "Boss count",
+     "value": "보스 수"
+    },
+    {
+     "text": "Bosses alive",
+     "value": "살아 있는 보스"
+    },
+    {
+     "text": "Defeated bosses",
+     "value": "처치한 보스"
+    },
+    {
+     "text": "World",
+     "value": "세계"
+    },
+    {
+     "text": "Last target position",
+     "value": "마지막 대상 위치"
+    },
+    {
+     "text": "Action is listed",
+     "value": "목록에 있는 행동"
+    },
+    {
+     "text": "Action is available",
+     "value": "사용 가능한 행동"
+    },
+    {
+     "text": "Cooldown in turns",
+     "value": "재사용 대기 턴 수"
+    },
+    {
+     "text": "Uses this round",
+     "value": "이번 라운드 사용 횟수"
+    },
+    {
+     "text": "Uses this battle",
+     "value": "이번 전투 사용 횟수"
+    },
+    {
+     "text": "Actions since last use",
+     "value": "마지막 사용 후 행동 횟수"
+    },
+    {
+     "text": "Last timed action",
+     "value": "최근 시간을 소모한 행동"
+    },
+    {
+     "text": "Last combat action",
+     "value": "최근 전투 행동"
+    },
+    {
+     "text": "Timed actions",
+     "value": "시간을 소모하는 행동"
+    },
+    {
+     "text": "Main hand",
+     "value": "주 무기"
+    },
+    {
+     "text": "Off hand",
+     "value": "보조 장비"
+    },
+    {
+     "text": "Strongest element",
+     "value": "최강 속성"
+    },
+    {
+     "text": "Weapon style",
+     "value": "무기 유형"
+    },
+    {
+     "text": "Build at battle start",
+     "value": "전투 시작 시 빌드"
+    },
+    {
+     "text": "Never",
+     "value": "실행 안 함"
+    },
+    {
+     "text": "Number",
+     "value": "숫자"
+    },
+    {
+     "text": "All of",
+     "value": "모두 충족"
+    },
+    {
+     "text": "Any of",
+     "value": "하나 이상 충족"
+    },
+    {
+     "text": "Not",
+     "value": "부정"
+    },
+    {
+     "text": "At least",
+     "value": "이상"
+    },
+    {
+     "text": "At most",
+     "value": "이하"
+    },
+    {
+     "text": "Less than",
+     "value": "미만"
+    },
+    {
+     "text": "Greater than",
+     "value": "초과"
+    },
+    {
+     "text": "Equals",
+     "value": "같음"
+    },
+    {
+     "text": "Does not equal",
+     "value": "다름"
+    },
+    {
+     "text": "Value is known",
+     "value": "알려진 값"
+    },
+    {
+     "text": "Choose by condition",
+     "value": "조건에 따라 선택"
+    },
+    {
+     "text": "Value when unknown",
+     "value": "알 수 없을 때의 값"
+    },
+    {
+     "text": "Add",
+     "value": "더하기"
+    },
+    {
+     "text": "Subtract",
+     "value": "빼기"
+    },
+    {
+     "text": "Multiply",
+     "value": "곱하기"
+    },
+    {
+     "text": "Divide",
+     "value": "나누기"
+    },
+    {
+     "text": "Remainder",
+     "value": "나머지"
+    },
+    {
+     "text": "Negate",
+     "value": "부호 반전"
+    },
+    {
+     "text": "Minimum",
+     "value": "최솟값"
+    },
+    {
+     "text": "Maximum",
+     "value": "최댓값"
+    },
+    {
+     "text": "Absolute value",
+     "value": "절댓값"
+    },
+    {
+     "text": "Round up",
+     "value": "올림"
+    },
+    {
+     "text": "Round down",
+     "value": "내림"
+    },
+    {
+     "text": "Within range",
+     "value": "범위 안"
+    },
+    {
+     "text": "Count matching enemies",
+     "value": "조건에 맞는 적 수"
+    },
+    {
+     "text": "Sum over enemies",
+     "value": "모든 적의 합계"
+    },
+    {
+     "text": "Value at position",
+     "value": "지정 위치의 값"
+    },
+    {
+     "text": "Best target position",
+     "value": "최적 대상 위치"
+    },
+    {
+     "text": "Count enemies in area",
+     "value": "범위 안의 적 수"
+    },
+    {
+     "text": "Count nearby enemies",
+     "value": "주변 적 수"
+    },
+    {
+     "text": "Group cast position",
+     "value": "광역 시전 위치"
+    },
+    {
+     "text": "Sum within cast area",
+     "value": "시전 범위 내 합계"
+    },
+    {
+     "text": "Highest value within cast area",
+     "value": "시전 범위 내 최댓값"
+    },
+    {
+     "text": "Casts to cover targets outside area",
+     "value": "범위 밖 대상에 필요한 시전 횟수"
+    },
+    {
+     "text": "Previous value",
+     "value": "이전 값"
+    },
+    {
+     "text": "History percentile",
+     "value": "기록 백분위수"
+    },
+    {
+     "text": "Check action history",
+     "value": "행동 기록 확인"
+    },
+    {
+     "text": "Resume auto-match",
+     "value": "자동 매칭 재개"
+    },
+    {
+     "text": "Targets affected (1–3)",
+     "value": "영향받는 대상 수(1~3)"
+    },
+    {
+     "text": "Skip slots at the end (−3 checks only the first 3)",
+     "value": "끝에서 건너뛸 칸 수(−3이면 앞 3칸만 확인)"
+    },
+    {
+     "text": "Start from the bottom",
+     "value": "아래부터 시작"
+    },
+    {
+     "text": "Eligible targets",
+     "value": "선택 가능한 대상"
+    },
+    {
+     "text": "Center slots to skip (0 includes all)",
+     "value": "가운데 건너뛸 칸 수(0이면 모두 포함)"
+    },
+    {
+     "text": "Cast width",
+     "value": "시전 범위 너비"
+    },
+    {
+     "text": "Auto-match",
+     "value": "자동 매칭"
+    },
+    {
+     "text": "Choose a persona",
+     "value": "페르소나 선택"
+    },
+    {
+     "text": "Choose a set",
+     "value": "세트 선택"
+    },
+    {
+     "text": "Setups by battle mode",
+     "value": "전투 모드별 설정"
+    },
+    {
+     "text": "No personas available",
+     "value": "사용 가능한 페르소나 없음"
+    },
+    {
+     "text": "No equipment sets available",
+     "value": "사용 가능한 장비 세트 없음"
+    },
+    {
+     "text": "Not set",
+     "value": "미설정"
+    },
+    {
+     "text": "No setups available",
+     "value": "사용 가능한 설정 없음"
+    },
+    {
+     "text": "Rule order",
+     "value": "규칙 순서"
+    },
+    {
+     "text": "Disabled",
+     "value": "사용 안 함"
+    },
+    {
+     "text": "Each turn, Obelisk checks enabled rules from top to bottom and runs the first match with an available action.",
+     "value": "매 턴 활성화된 규칙을 위에서부터 확인하고, 조건에 맞고 실행 가능한 첫 행동을 수행해요."
+    },
+    {
+     "text": "Choose an action to start",
+     "value": "먼저 행동을 선택해 주세요"
+    },
+    {
+     "text": "Logic",
+     "value": "논리"
+    },
+    {
+     "text": "Shared settings",
+     "value": "공통 설정"
+    },
+    {
+     "text": "Tap the top dot on the block you want to connect to.",
+     "value": "연결할 블록 위의 점을 탭해 주세요."
+    },
+    {
+     "text": "Drag blocks to move them. Drag between dots to connect them.",
+     "value": "블록을 드래그해 옮기고 점과 점 사이를 드래그해 연결하세요."
+    },
+    {
+     "text": "Disconnect",
+     "value": "연결 해제"
+    },
+    {
+     "text": "Choose a free input on a logic or action block. Connections can’t form a loop.",
+     "value": "논리 또는 행동 블록의 빈 입력을 선택하세요. 순환 연결은 불가능해요."
+    },
+    {
+     "text": "A block is missing a connection. Connect it or delete it.",
+     "value": "연결이 빠진 블록을 연결하거나 삭제해 주세요."
+    },
+    {
+     "text": "Tap the top dot to add the missing condition.",
+     "value": "위쪽 점을 탭해 빠진 조건을 추가하세요."
+    },
+    {
+     "text": "Arrange blocks",
+     "value": "블록 정렬"
+    },
+    {
+     "text": "Edit block",
+     "value": "블록 편집"
+    },
+    {
+     "text": "More battle conditions",
+     "value": "전투 조건 더보기"
+    },
+    {
+     "text": "When all conditions match",
+     "value": "모든 조건을 충족할 때"
+    },
+    {
+     "text": "Back to canvas",
+     "value": "캔버스로 돌아가기"
+    },
+    {
+     "text": "Tap the action to change it. Tap the top dot to add a condition.",
+     "value": "행동을 탭해 변경하고 위쪽 점을 탭해 조건을 추가하세요."
+    },
+    {
+     "text": "Category",
+     "value": "분류"
+    },
+    {
+     "text": "In stock",
+     "value": "재고 있음"
+    },
+    {
+     "text": "Unit price",
+     "value": "개당 가격"
+    },
+    {
+     "text": "Max",
+     "value": "최대"
+    },
+    {
+     "text": "Out of stock",
+     "value": "품절"
+    },
+    {
+     "text": "Not enough Credits",
+     "value": "크레딧 부족"
+    },
+    {
+     "text": "Offering",
+     "value": "제물"
+    },
+    {
+     "text": "Owned / needed",
+     "value": "보유 / 필요"
+    },
+    {
+     "text": "Cloth",
+     "value": "천 방어구"
+    },
+    {
+     "text": "Heavy",
+     "value": "중갑"
+    },
+    {
+     "text": "Offerings",
+     "value": "제물"
+    },
+    {
+     "text": "Offer",
+     "value": "바치기"
+    },
+    {
+     "text": "Stop",
+     "value": "중지"
+    },
+    {
+     "text": "Color mode",
+     "value": "색상 모드"
+    },
+    {
+     "text": "Use a black background in dark mode",
+     "value": "다크 모드에서 검은 배경 사용"
+    },
+    {
+     "text": "Theme color",
+     "value": "테마 색상"
+    },
+    {
+     "text": "Color style",
+     "value": "색상 스타일"
+    },
+    {
+     "text": "Standard",
+     "value": "표준"
+    },
+    {
+     "text": "Vivid",
+     "value": "선명하게"
+    },
+    {
+     "text": "Muted",
+     "value": "차분하게"
+    },
+    {
+     "text": "Navigation bar",
+     "value": "탐색 메뉴"
+    },
+    {
+     "text": "Floating",
+     "value": "플로팅"
+    },
+    {
+     "text": "Docked",
+     "value": "고정"
+    },
+    {
+     "text": "Icons only",
+     "value": "아이콘만 표시"
+    },
+    {
+     "text": "Tab animation",
+     "value": "탭 전환 효과"
+    },
+    {
+     "text": "Slide",
+     "value": "슬라이드"
+    },
+    {
+     "text": "Fade",
+     "value": "페이드"
+    },
+    {
+     "text": "Font",
+     "value": "글꼴"
+    },
+    {
+     "text": "Serif",
+     "value": "명조체"
+    },
+    {
+     "text": "Monospace",
+     "value": "고정폭"
+    },
+    {
+     "text": "Text size",
+     "value": "글자 크기"
+    },
+    {
+     "text": "Custom color",
+     "value": "직접 색상 선택"
+    },
+    {
+     "text": "Hue",
+     "value": "색조"
+    },
+    {
+     "text": "Saturation",
+     "value": "채도"
+    },
+    {
+     "text": "Brightness",
+     "value": "밝기"
+    },
+    {
+     "text": "Remove selected color",
+     "value": "선택한 색상 삭제"
+    },
+    {
+     "text": "Reset theme",
+     "value": "테마 초기화"
+    },
+    {
+     "text": "Reset the theme and remove all custom colors?",
+     "value": "테마를 초기화하고 직접 추가한 색상을 모두 삭제할까요?"
+    },
+    {
+     "text": "Violet",
+     "value": "보라색"
+    },
+    {
+     "text": "Blue",
+     "value": "파란색"
+    },
+    {
+     "text": "Cyan",
+     "value": "청록색"
+    },
+    {
+     "text": "Teal",
+     "value": "짙은 청록색"
+    },
+    {
+     "text": "Green",
+     "value": "초록색"
+    },
+    {
+     "text": "Amber",
+     "value": "호박색"
+    },
+    {
+     "text": "Orange",
+     "value": "주황색"
+    },
+    {
+     "text": "Coral",
+     "value": "산호색"
+    },
+    {
+     "text": "Rose",
+     "value": "장미색"
+    },
+    {
+     "text": "Slate",
+     "value": "청회색"
+    },
+    {
+     "text": "Level cap reached",
+     "value": "최고 레벨 도달"
+    },
+    {
+     "text": "Training unavailable",
+     "value": "훈련 불가"
+    },
+    {
+     "text": "Training",
+     "value": "훈련"
+    },
+    {
+     "text": "Train",
+     "value": "훈련 시작"
+    },
+    {
+     "text": "Cancel training",
+     "value": "훈련 취소"
+    },
+    {
+     "text": "About",
+     "value": "앱 정보"
+    },
+    {
+     "text": "Project on GitHub",
+     "value": "GitHub 프로젝트"
+    },
+    {
+     "text": "Check for updates",
+     "value": "업데이트 확인"
+    },
+    {
+     "text": "Check for updates automatically",
+     "value": "자동으로 업데이트 확인"
+    },
+    {
+     "text": "GitHub is limiting requests. Try again later.",
+     "value": "GitHub 요청 한도에 도달했어요. 잠시 후 다시 시도해 주세요."
+    },
+    {
+     "text": "Couldn’t reach GitHub. Check your connection.",
+     "value": "GitHub에 연결할 수 없어요. 네트워크를 확인해 주세요."
+    },
+    {
+     "text": "Couldn’t read the release version.",
+     "value": "버전 정보를 읽을 수 없어요."
+    },
+    {
+     "text": "No stable releases yet.",
+     "value": "아직 정식 버전이 없어요."
+    },
+    {
+     "text": "You’re up to date.",
+     "value": "최신 버전이에요."
+    },
+    {
+     "text": "View release",
+     "value": "출시 정보 보기"
+    },
+    {
+     "text": "Encounter alerts",
+     "value": "조우전 알림"
+    },
+    {
+     "text": "Tap to enter the battle",
+     "value": "탭하여 전투 시작"
+    },
+    {
+     "text": "Finish your current action first. You can enter from the encounter menu.",
+     "value": "현재 작업을 마친 다음 조우전 메뉴에서 입장해 주세요."
+    },
+    {
+     "text": "Android couldn’t schedule an encounter check.",
+     "value": "조우전 확인을 예약할 수 없어요."
+    },
+    {
+     "text": "Arena",
+     "value": "투기장"
+    },
+    {
+     "text": "Ring of Blood",
+     "value": "피의 경기장"
+    },
+    {
+     "text": "Item World",
+     "value": "아이템 세계"
+    },
+    {
+     "text": "Tower",
+     "value": "탑"
+    },
+    {
+     "text": "Character",
+     "value": "캐릭터"
+    },
+    {
+     "text": "Bazaar",
+     "value": "시장"
+    },
+    {
+     "text": "Persistent",
+     "value": "일반 세계"
+    },
+    {
+     "text": "Isekai",
+     "value": "이세계"
+    },
+    {
+     "text": "The Arena",
+     "value": "투기장"
+    },
+    {
+     "text": "The Armory",
+     "value": "장비 보관소"
+    },
+    {
+     "text": "The Shrine",
+     "value": "제단"
+    },
+    {
+     "text": "The Market",
+     "value": "거래소"
+    },
+    {
+     "text": "Monster Lab",
+     "value": "몬스터 연구소"
+    },
+    {
+     "text": "MoogleMail",
+     "value": "모그리 메일"
+    },
+    {
+     "text": "Weapon Lottery",
+     "value": "무기 복권"
+    },
+    {
+     "text": "Armor Lottery",
+     "value": "방어구 복권"
+    },
+    {
+     "text": "Item Shop",
+     "value": "아이템 상점"
+    },
+    {
+     "text": "Challenge Level",
+     "value": "난이도"
+    },
+    {
+     "text": "Display Title",
+     "value": "칭호"
+    },
+    {
+     "text": "Equipment Sets",
+     "value": "장비 세트"
+    },
+    {
+     "text": "Quickbar Slots",
+     "value": "단축 바"
+    },
+    {
+     "text": "Auto-Cast Slots",
+     "value": "자동 시전"
+    },
+    {
+     "text": "Auto-Sell / Auto-Salvage",
+     "value": "자동 판매 및 분해"
+    },
+    {
+     "text": "Shrine Trophy Upgrades",
+     "value": "제단 트로피 강화"
+    },
+    {
+     "text": "Vital Bar Style",
+     "value": "상태 바 모양"
+    },
+    {
+     "text": "Font Engine",
+     "value": "웹 글꼴"
+    },
+    {
+     "text": "Normal",
+     "value": "보통"
+    },
+    {
+     "text": "Hard",
+     "value": "어려움"
+    },
+    {
+     "text": "Easier",
+     "value": "쉬움"
+    },
+    {
+     "text": "Harder",
+     "value": "매우 어려움"
+    },
+    {
+     "text": "Nightmare",
+     "value": "악몽"
+    },
+    {
+     "text": "Hell",
+     "value": "지옥"
+    },
+    {
+     "text": "Utilitarian",
+     "value": "간소화"
+    },
+    {
+     "text": "Strength",
+     "value": "힘"
+    },
+    {
+     "text": "Dexterity",
+     "value": "손재주"
+    },
+    {
+     "text": "Agility",
+     "value": "민첩"
+    },
+    {
+     "text": "Endurance",
+     "value": "지구력"
+    },
+    {
+     "text": "Intelligence",
+     "value": "지능"
+    },
+    {
+     "text": "Wisdom",
+     "value": "지혜"
+    },
+    {
+     "text": "Health",
+     "value": "체력"
+    },
+    {
+     "text": "Mana",
+     "value": "마나"
+    },
+    {
+     "text": "Physical Attack",
+     "value": "물리 공격"
+    },
+    {
+     "text": "Magical Attack",
+     "value": "마법 공격"
+    },
+    {
+     "text": "Physical Damage",
+     "value": "물리 피해"
+    },
+    {
+     "text": "Magical Damage",
+     "value": "마법 피해"
+    },
+    {
+     "text": "Physical Mitigation",
+     "value": "물리 피해 감소"
+    },
+    {
+     "text": "Magical Mitigation",
+     "value": "마법 피해 감소"
+    },
+    {
+     "text": "Hit Chance",
+     "value": "명중률"
+    },
+    {
+     "text": "Critical Chance",
+     "value": "치명타 확률"
+    },
+    {
+     "text": "Critical Damage",
+     "value": "치명타 피해"
+    },
+    {
+     "text": "Attack Speed",
+     "value": "공격 속도"
+    },
+    {
+     "text": "Cast Speed",
+     "value": "시전 속도"
+    },
+    {
+     "text": "Evade Chance",
+     "value": "회피율"
+    },
+    {
+     "text": "Block Chance",
+     "value": "방어 확률"
+    },
+    {
+     "text": "Parry Chance",
+     "value": "쳐내기 확률"
+    },
+    {
+     "text": "Resist Chance",
+     "value": "저항 확률"
+    },
+    {
+     "text": "Damage Mitigation",
+     "value": "피해 감소"
+    },
+    {
+     "text": "Damage Type",
+     "value": "피해 유형"
+    },
+    {
+     "text": "Damage Bonus",
+     "value": "피해 보너스"
+    },
+    {
+     "text": "Spell Damage",
+     "value": "마법 피해"
+    },
+    {
+     "text": "Burden",
+     "value": "부담"
+    },
+    {
+     "text": "Interference",
+     "value": "간섭"
+    },
+    {
+     "text": "Health Regen",
+     "value": "체력 회복"
+    },
+    {
+     "text": "Mana Regen",
+     "value": "마나 회복"
+    },
+    {
+     "text": "Spirit Regen",
+     "value": "영혼 회복"
+    },
+    {
+     "text": "Health Bonus",
+     "value": "체력 보너스"
+    },
+    {
+     "text": "Mana Bonus",
+     "value": "마나 보너스"
+    },
+    {
+     "text": "Spirit Bonus",
+     "value": "영혼 보너스"
+    },
+    {
+     "text": "Elemental",
+     "value": "원소"
+    },
+    {
+     "text": "Elemental Magic",
+     "value": "원소 마법"
+    },
+    {
+     "text": "Divine Magic",
+     "value": "신성 마법"
+    },
+    {
+     "text": "Forbidden Magic",
+     "value": "금단 마법"
+    },
+    {
+     "text": "Deprecating Magic",
+     "value": "약화 마법"
+    },
+    {
+     "text": "Supportive Magic",
+     "value": "보조 마법"
+    },
+    {
+     "text": "Curative Magic",
+     "value": "회복 마법"
+    },
+    {
+     "text": "Cloth Armor",
+     "value": "천 방어구"
+    },
+    {
+     "text": "Light Armor",
+     "value": "경갑"
+    },
+    {
+     "text": "Heavy Armor",
+     "value": "중갑"
+    },
+    {
+     "text": "Dual Wielding",
+     "value": "쌍수"
+    },
+    {
+     "text": "One-Handed Weapons",
+     "value": "한손 무기"
+    },
+    {
+     "text": "Two-Handed Weapons",
+     "value": "양손 무기"
+    },
+    {
+     "text": "Staffs",
+     "value": "지팡이"
+    },
+    {
+     "text": "Main Hand",
+     "value": "주 무기"
+    },
+    {
+     "text": "Off Hand",
+     "value": "보조 장비"
+    },
+    {
+     "text": "Head",
+     "value": "머리"
+    },
+    {
+     "text": "Body",
+     "value": "몸통"
+    },
+    {
+     "text": "Hands",
+     "value": "손"
+    },
+    {
+     "text": "Legs",
+     "value": "다리"
+    },
+    {
+     "text": "Feet",
+     "value": "발"
+    },
+    {
+     "text": "Equipment Name",
+     "value": "장비 이름"
+    },
+    {
+     "text": "Crude",
+     "value": "조잡"
+    },
+    {
+     "text": "Fair",
+     "value": "일반"
+    },
+    {
+     "text": "Fine",
+     "value": "양호"
+    },
+    {
+     "text": "Superior",
+     "value": "우수"
+    },
+    {
+     "text": "Exquisite",
+     "value": "정교"
+    },
+    {
+     "text": "Magnificent",
+     "value": "화려"
+    },
+    {
+     "text": "Legendary",
+     "value": "전설"
+    },
+    {
+     "text": "Peerless",
+     "value": "무쌍"
+    },
+    {
+     "text": "Cotton",
+     "value": "면"
+    },
+    {
+     "text": "Phase",
+     "value": "위상"
+    },
+    {
+     "text": "Leather",
+     "value": "가죽"
+    },
+    {
+     "text": "Shade",
+     "value": "그림자"
+    },
+    {
+     "text": "Plate",
+     "value": "판금"
+    },
+    {
+     "text": "Power",
+     "value": "힘"
+    },
+    {
+     "text": "Fire",
+     "value": "화염"
+    },
+    {
+     "text": "Cold",
+     "value": "냉기"
+    },
+    {
+     "text": "Elec",
+     "value": "전기"
+    },
+    {
+     "text": "Wind",
+     "value": "바람"
+    },
+    {
+     "text": "Holy",
+     "value": "신성"
+    },
+    {
+     "text": "Slashing",
+     "value": "참격"
+    },
+    {
+     "text": "Piercing",
+     "value": "관통"
+    },
+    {
+     "text": "Crushing",
+     "value": "타격"
+    },
+    {
+     "text": "Soul Fragments",
+     "value": "영혼 조각"
+    },
+    {
+     "text": "Credits",
+     "value": "크레딧"
+    },
+    {
+     "text": "Consumables",
+     "value": "소모품"
+    },
+    {
+     "text": "Restoratives",
+     "value": "회복 아이템"
+    },
+    {
+     "text": "Artifacts",
+     "value": "유물"
+    },
+    {
+     "text": "Trophies",
+     "value": "트로피"
+    },
+    {
+     "text": "Crystals",
+     "value": "크리스털"
+    },
+    {
+     "text": "Health Potion",
+     "value": "체력 물약"
+    },
+    {
+     "text": "Mana Potion",
+     "value": "마나 물약"
+    },
+    {
+     "text": "Spirit Potion",
+     "value": "영혼 물약"
+    },
+    {
+     "text": "Health Draught",
+     "value": "지속 체력 물약"
+    },
+    {
+     "text": "Mana Draught",
+     "value": "지속 마나 물약"
+    },
+    {
+     "text": "Spirit Draught",
+     "value": "지속 영혼 물약"
+    },
+    {
+     "text": "Health Elixir",
+     "value": "체력 영약"
+    },
+    {
+     "text": "Mana Elixir",
+     "value": "마나 영약"
+    },
+    {
+     "text": "Spirit Elixir",
+     "value": "영혼 영약"
+    },
+    {
+     "text": "Cure",
+     "value": "치유"
+    },
+    {
+     "text": "Regen",
+     "value": "재생"
+    },
+    {
+     "text": "Haste",
+     "value": "가속"
+    },
+    {
+     "text": "Shadow Veil",
+     "value": "그림자 장막"
+    },
+    {
+     "text": "Spark of Life",
+     "value": "생명의 불꽃"
+    },
+    {
+     "text": "Spirit Shield",
+     "value": "영혼 보호막"
+    },
+    {
+     "text": "Heartseeker",
+     "value": "심장 추적자"
+    },
+    {
+     "text": "Arcane Focus",
+     "value": "마력 집중"
+    },
+    {
+     "text": "Channeling",
+     "value": "정신 집중"
+    },
+    {
+     "text": "Weaken",
+     "value": "약화"
+    },
+    {
+     "text": "Slow",
+     "value": "감속"
+    },
+    {
+     "text": "Silence",
+     "value": "침묵"
+    },
+    {
+     "text": "Blind",
+     "value": "실명"
+    },
+    {
+     "text": "Sleep",
+     "value": "수면"
+    },
+    {
+     "text": "Imperil",
+     "value": "저항 감소"
+    },
+    {
+     "text": "Poison",
+     "value": "중독"
+    },
+    {
+     "text": "MagNet",
+     "value": "마법 그물"
+    },
+    {
+     "text": "Spirit Stance",
+     "value": "영혼 태세"
+    },
+    {
+     "text": "Defeated",
+     "value": "처치"
+    },
+    {
+     "text": "Victory",
+     "value": "승리"
+    },
+    {
+     "text": "You are victorious!",
+     "value": "승리했어요!"
+    },
+    {
+     "text": "You have been defeated.",
+     "value": "패배했어요."
+    },
+    {
+     "text": "Continue",
+     "value": "계속"
+    },
+    {
+     "text": "Return",
+     "value": "돌아가기"
+    },
+    {
+     "text": "Use",
+     "value": "사용"
+    },
+    {
+     "text": "Name",
+     "value": "이름"
+    },
+    {
+     "text": "Description",
+     "value": "설명"
+    },
+    {
+     "text": "Duration",
+     "value": "지속 시간"
+    },
+    {
+     "text": "Cost",
+     "value": "비용"
+    },
+    {
+     "text": "Required Level",
+     "value": "필요 레벨"
+    },
+    {
+     "text": "Class",
+     "value": "종족"
+    },
+    {
+     "text": "Species",
+     "value": "종족"
+    },
+    {
+     "text": "Morale",
+     "value": "사기"
+    },
+    {
+     "text": "Hunger",
+     "value": "허기"
+    },
+    {
+     "text": "Create Monster",
+     "value": "몬스터 만들기"
+    },
+    {
+     "text": "Feed All",
+     "value": "모두 먹이 주기"
+    },
+    {
+     "text": "Give Happy Pills",
+     "value": "행복의 알약 주기"
+    },
+    {
+     "text": "Slot",
+     "value": "슬롯"
+    },
+    {
+     "text": "Required",
+     "value": "필요"
+    },
+    {
+     "text": "Save Settings",
+     "value": "설정 저장"
+    },
+    {
+     "text": "Settings saved.",
+     "value": "설정을 저장했어요."
+    },
+    {
+     "text": "Invalid username or password.",
+     "value": "사용자 이름이나 비밀번호가 올바르지 않아요."
+    },
+    {
+     "text": "Not enough items in stock",
+     "value": "재고가 부족해요"
+    },
+    {
+     "text": "Not enough funds",
+     "value": "잔액이 부족해요"
+    },
+    {
+     "text": "Select equipment",
+     "value": "장비 선택"
+    },
+    {
+     "text": "Refresh to try again.",
+     "value": "새로고침한 뒤 다시 시도해 주세요."
+    },
+    {
+     "text": "Enter your username",
+     "value": "사용자 이름을 입력해 주세요."
+    },
+    {
+     "text": "Enter your password",
+     "value": "비밀번호를 입력해 주세요."
+    },
+    {
+     "text": "Enter your username and password",
+     "value": "사용자 이름과 비밀번호를 입력해 주세요."
+    },
+    {
+     "text": "The forum needs to verify your sign-in. Sign in on the web to continue.",
+     "value": "포럼에서 본인 확인이 필요해요. 웹에서 로그인해 주세요."
+    },
+    {
+     "text": "Couldn’t sign in. Check your username and password or sign in on the web.",
+     "value": "로그인하지 못했어요. 사용자 이름과 비밀번호를 확인하거나 웹에서 로그인해 주세요."
+    },
+    {
+     "text": "Check that your cookies include valid ipb_member_id and ipb_pass_hash values.",
+     "value": "쿠키의 ipb_member_id와 ipb_pass_hash 값이 올바른지 확인해 주세요."
+    },
+    {
+     "text": "You’re not signed in to HentaiVerse. Check your cookies or sign in on the web.",
+     "value": "HentaiVerse에 로그인하지 않았어요. 쿠키를 확인하거나 웹에서 로그인해 주세요."
+    },
+    {
+     "text": "Sign-in redirected to an unofficial site.",
+     "value": "공식 사이트가 아닌 곳으로 연결되어 로그인을 중단했어요."
+    },
+    {
+     "text": "Couldn’t switch personas.",
+     "value": "페르소나를 전환하지 못했어요."
+    },
+    {
+     "text": "Refresh to check which persona and set are active.",
+     "value": "새로고침해서 현재 페르소나와 장비 세트를 확인해 주세요."
+    },
+    {
+     "text": "Couldn’t save the persona name.",
+     "value": "페르소나 이름을 저장하지 못했어요."
+    },
+    {
+     "text": "Refresh to check if your new persona was created.",
+     "value": "새로고침해서 새 페르소나가 생성됐는지 확인해 주세요."
+    },
+    {
+     "text": "Your attributes don’t match the changes you made. Check them before spending more points.",
+     "value": "변경한 능력치가 반영되지 않았어요. 포인트를 더 쓰기 전에 다시 확인해 주세요."
+    },
+    {
+     "text": "Your settings have been saved.",
+     "value": "설정을 저장했어요."
+    },
+    {
+     "text": "Settings have been saved.",
+     "value": "설정을 저장했어요."
+    },
+    {
+     "text": "The settings were successfully saved.",
+     "value": "설정을 저장했어요."
+    }
+   ]
+  },
+  {
+   "priority": 5,
+   "routes": [
+    "Character/se"
+   ],
+   "rules": [
+    {
+     "text": "Newbie",
+     "value": "새내기"
+    },
+    {
+     "text": "Beginner",
+     "value": "초보자"
+    },
+    {
+     "text": "Novice",
+     "value": "입문자"
+    },
+    {
+     "text": "Apprentice",
+     "value": "견습생"
+    },
+    {
+     "text": "Journeyman",
+     "value": "숙련자"
+    },
+    {
+     "text": "Artisan",
+     "value": "장인"
+    },
+    {
+     "text": "Expert",
+     "value": "전문가"
+    },
+    {
+     "text": "Master",
+     "value": "달인"
+    },
+    {
+     "text": "Champion",
+     "value": "챔피언"
+    },
+    {
+     "text": "Hero",
+     "value": "영웅"
+    },
+    {
+     "text": "Lord",
+     "value": "군주"
+    },
+    {
+     "text": "Ascended",
+     "value": "초월자"
+    },
+    {
+     "text": "Destined",
+     "value": "선택받은 자"
+    },
+    {
+     "text": "Godslayer",
+     "value": "신을 죽인 자"
+    },
+    {
+     "text": "Dovahkiin",
+     "value": "도바킨"
+    },
+    {
+     "text": "No Bonus",
+     "value": "보너스 없음"
+    },
+    {
+     "text": "+The power of the Dragonborn.",
+     "value": "드래곤본의 힘"
+    },
+    {
+     "text": "Hard",
+     "value": "어려움"
+    },
+    {
+     "text": "Nightmare",
+     "value": "악몽"
+    },
+    {
+     "text": "Hell",
+     "value": "지옥"
+    },
+    {
+     "text": "Shield",
+     "value": "방패"
+    },
+    {
+     "text": "Cotton Armor",
+     "value": "면 방어구"
+    },
+    {
+     "text": "Gossamer Armor",
+     "value": "얇은 비단 방어구"
+    },
+    {
+     "text": "Ironsilk Armor",
+     "value": "강철 비단 방어구"
+    },
+    {
+     "text": "Phase Armor",
+     "value": "위상 방어구"
+    },
+    {
+     "text": "Leather Armor",
+     "value": "가죽 방어구"
+    },
+    {
+     "text": "Shade Armor",
+     "value": "그림자 방어구"
+    },
+    {
+     "text": "Plate Armor",
+     "value": "판금 방어구"
+    },
+    {
+     "text": "Power Armor",
+     "value": "파워 방어구"
+    },
+    {
+     "text": "Tower Shield",
+     "value": "타워 실드"
+    },
+    {
+     "text": "Force Shield",
+     "value": "역장 방패"
+    },
+    {
+     "text": "Kite Shield",
+     "value": "카이트 실드"
+    },
+    {
+     "text": "Buckler",
+     "value": "버클러"
+    },
+    {
+     "text": "Allowed: 5 to 20 (points)",
+     "value": "5~20pt"
+    },
+    {
+     "text": "Allowed: normal, bold, bolder, lighter",
+     "value": "입력 가능 값: normal, bold, bolder, lighter"
+    },
+    {
+     "text": "Allowed: normal, italic, oblique",
+     "value": "입력 가능 값: normal, italic, oblique"
+    },
+    {
+     "text": "Allowed: -8 to 8 pixels (tweak until text appears centered)",
+     "value": "글자가 가운데 오도록 −8~8px 사이에서 조절하세요."
+    },
+    {
+     "text": "When you get too powerful to be challenged by the mobs on the normal difficulty, you can increase the Challenge Level here. Playing on a higher Challenge Level will increase the EXP you get from each mob, but the mobs have increased HP and hit harder. Additional difficulty levels unlock as you level up.",
+     "value": "난이도를 높이면 적의 체력과 공격력이 올라가고 경험치도 더 많이 받아요. 레벨이 오르면 더 높은 난이도가 열려요."
+    },
+    {
+     "text": "Here you can choose which of your available titles that will be displayed below your level and on the forums.",
+     "value": "레벨 아래와 포럼에 표시할 칭호를 선택하세요."
+    },
+    {
+     "text": "Here you can choose a custom font instead of the standard HentaiVerse font engine. This mostly affects how fast pages will render and how pretty they will look.",
+     "value": "게임 웹페이지의 글꼴을 바꿀 수 있어요. 글꼴에 따라 표시 속도와 모양이 달라져요."
+    },
+    {
+     "text": "If you want to have separate slotted abilities, battle items and skillbars/autocast assignments per equipment set for your current persona, you can toggle the options below. If this is changed, the current persona's shared set will be assigned to Set 1 and vice versa. This can be set differently for each persona.",
+     "value": "현재 페르소나의 능력, 전투 아이템, 단축 바와 자동 시전을 장비 세트별로 설정할 수 있어요. 전환하면 공통 설정과 1번 세트 설정이 서로 바뀌어요."
+    },
+    {
+     "text": "You can either use the standard bar which uses pips for charges, or a more utilitarian (and skinnable) bar that has numerical bars for everything.",
+     "value": "기본형은 충전량을 눈금으로 표시해요. 숫자형은 모든 게이지를 숫자로 표시하고 스킨도 바꿀 수 있어요."
+    },
+    {
+     "text": "By default, as you gain levels, Snowflake will start accepting more lower-tier trophies for a higher-trophy roll in the Shrine. You can override this behavior here.",
+     "value": "기본 설정에서는 레벨이 오르면 낮은 등급의 트로피를 모아 더 높은 등급의 보상을 받을 수 있어요. 여기서 목표 등급을 정할 수 있어요."
+    },
+    {
+     "text": "Here you can set up which spells will appear on the battle screen quickbar.",
+     "value": "전투 중 단축 바에 표시할 주문을 선택하세요."
+    },
+    {
+     "text": "Here you can set which spells will be automatically cast at the start of each battle.",
+     "value": "전투를 시작할 때 자동으로 시전할 주문을 선택하세요."
+    },
+    {
+     "text": "If your MP decreases below 10%, the innate spells will dissipate. They will be recast when it goes back above 25%.",
+     "value": "MP가 10% 미만이면 효과가 사라지고, 25%를 넘으면 다시 시전돼요."
+    },
+    {
+     "text": "If you want to automatically dump junk equipment on the closest travelling salesmoogle or break it down into parts, you can do so here. All equipment of the specified qualify and below will be automatically sold or turned in to salvage. If a dropped equipment qualifies for both sell and salvage, the action with the lowest required quality will be taken.",
+     "value": "지정한 품질 이하의 장비를 자동으로 판매하거나 분해해요. 두 조건에 모두 해당하면 더 낮은 품질로 설정한 쪽을 우선해요."
+    },
+    {
+     "pattern": "^Upkeep: ([\\d.]+) MP/round$",
+     "value": "유지 비용: 라운드당 MP $1"
+    },
+    {
+     "pattern": "^\\+([\\d.]+)% Damage$",
+     "value": "피해량 +$1%"
+    },
+    {
+     "pattern": "^\\+([\\d.]+)% Damage, \\+([\\d.]+)% Evade$",
+     "value": "피해량 +$1%, 회피 +$2%"
+    }
+   ]
+  },
+  {
+   "id": "native-armory",
+   "priority": 30,
+   "routes": [
+    "Bazaar/am"
+   ],
+   "rules": [
+    {
+     "text": "Rename Equipment",
+     "value": "장비 이름 변경"
+    },
+    {
+     "text": "Equipment name",
+     "value": "장비 이름"
+    },
+    {
+     "text": "Modify",
+     "value": "개조"
+    },
+    {
+     "text": "Organize",
+     "value": "정리"
+    },
+    {
+     "text": "Repair",
+     "value": "수리"
+    },
+    {
+     "text": "Repair Equipment",
+     "value": "장비 수리"
+    },
+    {
+     "text": "Soulbind",
+     "value": "영혼 귀속"
+    },
+    {
+     "text": "Purchase",
+     "value": "구매"
+    },
+    {
+     "text": "Sell",
+     "value": "판매"
+    },
+    {
+     "text": "Salvage",
+     "value": "분해"
+    },
+    {
+     "text": "Upgrade Equipment",
+     "value": "장비 강화"
+    },
+    {
+     "text": "Upgrade Tier",
+     "value": "강화 단계"
+    },
+    {
+     "text": "Challenge Item World",
+     "value": "아이템계 도전"
+    },
+    {
+     "text": "Stat Fusion",
+     "value": "능력치 융합"
+    },
+    {
+     "text": "Fuse Equipment Stats",
+     "value": "장비 능력치 융합"
+    },
+    {
+     "text": "Charm Slot",
+     "value": "부적 슬롯"
+    },
+    {
+     "text": "Charm Points",
+     "value": "부적 포인트"
+    },
+    {
+     "text": "CP",
+     "value": "점"
+    },
+    {
+     "text": "Charm",
+     "value": "부적"
+    },
+    {
+     "text": "Charm Pouch",
+     "value": "부적 주머니"
+    },
+    {
+     "text": "No Charm",
+     "value": "부적 없음"
+    },
+    {
+     "text": "(empty)",
+     "value": "비어 있음"
+    },
+    {
+     "text": "Attach Charm",
+     "value": "부적 장착"
+    },
+    {
+     "text": "Replace Charm",
+     "value": "부적 교체"
+    },
+    {
+     "text": "Destroy Charm",
+     "value": "부적 파괴"
+    },
+    {
+     "text": "Replace Pouch",
+     "value": "부적 주머니 교체"
+    },
+    {
+     "text": "Repair Pouch",
+     "value": "부적 주머니 수리"
+    },
+    {
+     "text": "Replace Charms & Pouches",
+     "value": "부적과 주머니 교체"
+    },
+    {
+     "text": "Not enough Charm Points",
+     "value": "부적 포인트가 부족합니다"
+    },
+    {
+     "text": "This will destroy the Charm and Charm Pouch in this slot.",
+     "value": "이 슬롯의 부적과 주머니가 사라집니다."
+    },
+    {
+     "text": "This will destroy the current Charm.",
+     "value": "장착 중인 부적이 사라집니다."
+    },
+    {
+     "text": "This will destroy the current Charm Pouch.",
+     "value": "장착 중인 부적 주머니가 사라집니다."
+    },
+    {
+     "text": "Lesser",
+     "value": "소형"
+    },
+    {
+     "text": "Greater",
+     "value": "대형"
+    },
+    {
+     "text": "Featherweight",
+     "value": "경량화"
+    },
+    {
+     "text": "Juggernaut",
+     "value": "생명력"
+    },
+    {
+     "text": "Capacitor",
+     "value": "마나"
+    },
+    {
+     "text": "Butcher",
+     "value": "공격력"
+    },
+    {
+     "text": "Fatality",
+     "value": "치명타 피해"
+    },
+    {
+     "text": "Overpower",
+     "value": "압도"
+    },
+    {
+     "text": "Swiftness",
+     "value": "신속"
+    },
+    {
+     "text": "Annihilator",
+     "value": "마법 치명타"
+    },
+    {
+     "text": "Archmage",
+     "value": "대마법사"
+    },
+    {
+     "text": "Economizer",
+     "value": "절약"
+    },
+    {
+     "text": "Penetrator",
+     "value": "관통"
+    },
+    {
+     "text": "Spellweaver",
+     "value": "시전 속도"
+    },
+    {
+     "text": "Voidseeker",
+     "value": "공허"
+    },
+    {
+     "text": "Aether",
+     "value": "에테르"
+    },
+    {
+     "text": "Hollowforged",
+     "value": "공허 제련"
+    },
+    {
+     "text": "Silk Pouch",
+     "value": "비단 부적 주머니"
+    },
+    {
+     "text": "Silk Charm Pouch",
+     "value": "비단 부적 주머니"
+    },
+    {
+     "text": "Kevlar Pouch",
+     "value": "케블라 부적 주머니"
+    },
+    {
+     "text": "Kevlar Charm Pouch",
+     "value": "케블라 부적 주머니"
+    },
+    {
+     "text": "Mithril Pouch",
+     "value": "미스릴 부적 주머니"
+    },
+    {
+     "text": "Mithril Charm Pouch",
+     "value": "미스릴 부적 주머니"
+    },
+    {
+     "text": "Fire-proof",
+     "value": "화염 저항"
+    },
+    {
+     "text": "Fire Strike",
+     "value": "화염 속성 공격"
+    },
+    {
+     "text": "Cold-proof",
+     "value": "냉기 저항"
+    },
+    {
+     "text": "Cold Strike",
+     "value": "냉기 속성 공격"
+    },
+    {
+     "text": "Lightning-proof",
+     "value": "번개 저항"
+    },
+    {
+     "text": "Lightning Strike",
+     "value": "번개 속성 공격"
+    },
+    {
+     "text": "Wind-proof",
+     "value": "바람 저항"
+    },
+    {
+     "text": "Wind Strike",
+     "value": "바람 속성 공격"
+    },
+    {
+     "text": "Holy-proof",
+     "value": "신성 저항"
+    },
+    {
+     "text": "Holy Strike",
+     "value": "신성 속성 공격"
+    },
+    {
+     "text": "Dark-proof",
+     "value": "암흑 저항"
+    },
+    {
+     "text": "Dark Strike",
+     "value": "암흑 속성 공격"
+    },
+    {
+     "pattern": "^Missing ([\\d,]+)x (.+)$",
+     "value": "$2 $1개 부족",
+     "translateGroups": [
+      2
+     ]
+    },
+    {
+     "pattern": "^This charm is already attached in Slot (\\d+)\\.$",
+     "value": "$1번 슬롯에 이미 장착했습니다"
+    },
+    {
+     "pattern": "^This charm cannot be attached due to the charm in Slot (\\d+)\\.$",
+     "value": "$1번 슬롯의 부적과 함께 쓸 수 없습니다"
+    }
+   ]
+  }
+ ]
+}

@@ -22,14 +22,24 @@ data class CharacterPage(
     val canRenamePersona: Boolean = false,
     val canSwitchPersona: Boolean = false,
     val messages: List<String> = emptyList(),
+    val isekaiBonus: String? = null,
+    val levelExperience: LevelExperience? = null,
 )
+
+/** Total experience and the two cumulative thresholds for one player level. */
+data class LevelExperience(val level: Int, val total: Long, val start: Long, val target: Long) {
+    val earned = total - start
+    val required = target - start
+    val remaining = target - total
+    val progress = earned.toDouble() / required
+}
 
 data class CharacterAttribute(
     val key: String,
     val name: String,
     val value: Int,
+    val artifactBonus: String,
     val equipmentBonus: String,
-    val secondaryBonus: String,
     val pendingDelta: Int,
     val nextExperience: Long,
 )

@@ -1,0 +1,14 @@
+<resources>
+    <string name="encounter_check">確認</string>
+    <string name="encounter_checking">確認中…</string>
+    <string name="encounter_enter">戦闘開始</string>
+    <string name="encounter_enter_persistent">通常世界で戦闘開始</string>
+    <string name="encounter_entering">入場中…</string>
+    <string name="encounter_ready">遭遇戦に参加できます</string>
+    <string name="encounter_world_busy">通常世界の戦闘を終えると遭遇戦に参加できます。</string>
+    <string name="encounter_count">この端末で本日 %1$d / %2$d 回</string>
+    <string name="encounter_cooldown">次の確認まで %1$s</string>
+    <string name="encounter_reset">日付変更まで %1$s</string>
+    <string name="encounter_none">遭遇戦はありません</string>
+    <string name="encounter_unavailable">この遭遇戦は終了しました。</string>
+</resources>

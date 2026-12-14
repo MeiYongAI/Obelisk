@@ -10,8 +10,8 @@ internal data class PageSnapshot(
     val url: HttpUrl,
     val navigation: HvNavigation?,
     val state: RequestState,
-    val playerLevel: Int? = null,
     val bodyDigest: ByteString? = null,
+    val playerLevel: Int? = null,
 )
 
 /** Session-local previews. A complete model can also serve a matching, freshly received response. */

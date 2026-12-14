@@ -1,0 +1,174 @@
+<resources>
+    <string name="rule_variable_used">사용 중인 변수</string>
+    <string name="rule_choose_metric">정렬 기준 선택</string>
+    <string name="rule_reading">읽은 값</string>
+    <string name="rule_if_yes">참일 때</string>
+    <string name="rule_if_no">거짓일 때</string>
+    <string name="rule_structure_limit">블록이 너무 길거나 단계가 많아요. 계산 일부를 변수로 저장해 주세요.</string>
+    <string name="rule_variables">기억과 변수 · %1$d</string>
+    <string name="rule_add_variable">변수 추가</string>
+    <string name="rule_var_name">변수 이름</string>
+    <string name="rule_scope_let">계산 결과</string>
+    <string name="rule_scope_wave">이번 라운드 동안 저장</string>
+    <string name="rule_scope_fight">이번 전투 동안 저장</string>
+    <string name="rule_scope_slotvar">이번 라운드 동안 대상별로 저장</string>
+    <string name="rule_filter">대상 필터</string>
+    <string name="rule_sort">대상 우선순위</string>
+    <string name="rule_custom_order">직접 정렬</string>
+    <string name="rule_highest">높은 순</string>
+    <string name="rule_low">낮은 순</string>
+    <string name="rule_more_score">동점 기준 추가</string>
+    <string name="rule_builder">블록 선택</string>
+    <string name="rule_replace">블록 변경</string>
+    <string name="rule_compare">값 비교</string>
+    <string name="rule_combine">조건 조합</string>
+    <string name="rule_value">값</string>
+    <string name="rule_argument">입력 %1$d</string>
+    <string name="rule_parameter">이름 선택 또는 입력</string>
+    <string name="rule_custom">직접 입력</string>
+    <string name="rule_group_guard">그룹 조건</string>
+    <string name="rule_group">규칙 그룹 %1$d</string>
+    <string name="rule_name_error">영문, 숫자, 밑줄로 64자까지 입력하세요. 숫자로 시작하거나 변수 및 블록 이름과 같을 수 없어요.</string>
+    <string name="rule_set_value">값 설정</string>
+    <string name="rule_shared">모든 규칙에 공유</string>
+    <string name="rule_add_guard">그룹 조건 추가</string>
+    <string name="rule_game_fields">전투 조건</string>
+    <string name="rule_simple">기준값</string>
+    <string name="rule_all_targets">조건에 맞는 모든 대상</string>
+    <string-array name="rule_categories">
+        <item>플레이어와 효과</item>
+        <item>몬스터와 대상</item>
+        <item>전투와 라운드</item>
+        <item>행동과 대기시간</item>
+        <item>전투 시작 시 장비</item>
+        <item>조건과 논리</item>
+        <item>계산과 범위</item>
+        <item>기억과 변수</item>
+    </string-array>
+    <string-array name="rule_term_labels">
+        <item>HP 비율</item>
+        <item>MP 비율</item>
+        <item>SP 비율</item>
+        <item>오버차지 비율</item>
+        <item>현재 HP</item>
+        <item>현재 MP</item>
+        <item>현재 SP</item>
+        <item>최대 HP</item>
+        <item>최대 MP</item>
+        <item>최대 SP</item>
+        <item>플레이어 레벨</item>
+        <item>영혼 태세 활성화</item>
+        <item>효과의 남은 턴</item>
+        <item>상태 타이머</item>
+        <item>효과 중첩 수</item>
+        <item>상태 아이콘</item>
+        <item>몬스터 종족</item>
+        <item>공격 유형</item>
+        <item>파워 레벨</item>
+        <item>대상 HP 비율</item>
+        <item>대상 MP 비율</item>
+        <item>대상 SP 비율</item>
+        <item>대상 효과의 남은 턴</item>
+        <item>대상 효과 중첩 수</item>
+        <item>대상 레벨</item>
+        <item>대상 HP</item>
+        <item>대상 최대 HP</item>
+        <item>대상 위치</item>
+        <item>마지막 갱신 후 경과 일수</item>
+        <item>대상이 보스임</item>
+        <item>보스 유형</item>
+        <item>이름 일치</item>
+        <item>이름에 포함</item>
+        <item>이름 패턴</item>
+        <item>살아 있는 적</item>
+        <item>등장한 적</item>
+        <item>처치한 적</item>
+        <item>현재 라운드</item>
+        <item>전체 라운드 수</item>
+        <item>남은 라운드 수</item>
+        <item>층</item>
+        <item>첫 몬스터 레벨</item>
+        <item>보스 수</item>
+        <item>살아 있는 보스</item>
+        <item>처치한 보스</item>
+        <item>세계</item>
+        <item>전투 모드</item>
+        <item>난이도</item>
+        <item>마지막 대상 위치</item>
+        <item>목록에 있는 행동</item>
+        <item>사용 가능한 행동</item>
+        <item>재사용 대기 턴 수</item>
+        <item>이번 라운드 사용 횟수</item>
+        <item>이번 전투 사용 횟수</item>
+        <item>마지막 사용 후 행동 횟수</item>
+        <item>최근 시간을 소모한 행동</item>
+        <item>최근 전투 행동</item>
+        <item>시간을 소모하는 행동</item>
+        <item>속성 피해(%)</item>
+        <item>주 무기</item>
+        <item>보조 장비</item>
+        <item>최고 마법 보너스(%)</item>
+        <item>최강 속성</item>
+        <item>무기 유형</item>
+        <item>전투 시작 시 빌드</item>
+        <item>항상</item>
+        <item>실행 안 함</item>
+        <item>숫자</item>
+        <item>모두 충족</item>
+        <item>하나 이상 충족</item>
+        <item>부정</item>
+        <item>이상</item>
+        <item>이하</item>
+        <item>미만</item>
+        <item>초과</item>
+        <item>같음</item>
+        <item>다름</item>
+        <item>알려진 값</item>
+        <item>조건에 따라 선택</item>
+        <item>알 수 없을 때의 값</item>
+        <item>더하기</item>
+        <item>빼기</item>
+        <item>곱하기</item>
+        <item>나누기</item>
+        <item>나머지</item>
+        <item>부호 반전</item>
+        <item>최솟값</item>
+        <item>최댓값</item>
+        <item>절댓값</item>
+        <item>올림</item>
+        <item>내림</item>
+        <item>범위 안</item>
+        <item>조건에 맞는 적 수</item>
+        <item>모든 적의 합계</item>
+        <item>지정 위치의 값</item>
+        <item>최적 대상 위치</item>
+        <item>범위 안의 적 수</item>
+        <item>주변 적 수</item>
+        <item>광역 시전 위치</item>
+        <item>시전 범위 내 합계</item>
+        <item>시전 범위 내 최댓값</item>
+        <item>범위 밖 대상에 필요한 시전 횟수</item>
+        <item>이전 값</item>
+        <item>기록 백분위수</item>
+        <item>행동 기록 확인</item>
+    </string-array>
+    <string name="rule_persona_number">페르소나 %1$d</string>
+    <string name="rule_set_number">세트 %1$d</string>
+    <string name="rule_resume_auto">자동 매칭 재개</string>
+    <string name="rule_width">영향받는 대상 수(1~3)</string>
+    <string name="rule_tail">끝에서 건너뛸 칸 수(−3이면 앞 3칸만 확인)</string>
+    <string name="rule_reverse">아래부터 시작</string>
+    <string name="rule_eligible">선택 가능한 대상</string>
+    <string name="rule_exclude_width">가운데 건너뛸 칸 수(0이면 모두 포함)</string>
+    <string name="rule_group_width">시전 범위 너비</string>
+    <string name="binding_title">자동 매칭</string>
+    <string name="binding_select_persona">페르소나 선택</string>
+    <string name="binding_select_set">세트 선택</string>
+    <string name="binding_program">%1$s 설정</string>
+    <string name="binding_scenes">전투 모드별 설정</string>
+    <string name="binding_no_personas">사용 가능한 페르소나 없음</string>
+    <string name="binding_no_sets">사용 가능한 장비 세트 없음</string>
+    <string name="binding_unset">미설정</string>
+    <string name="binding_need_program">사용 가능한 설정 없음</string>
+    <string name="binding_manual">수동 설정 · %1$s</string>
+</resources>

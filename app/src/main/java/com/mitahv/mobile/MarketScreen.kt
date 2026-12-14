@@ -9,14 +9,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,10 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mitahv.mobile.i18n.LocalMessageTranslator
 import com.mitahv.mobile.i18n.messageText
 import com.mitahv.mobile.model.*
-import kotlinx.coroutines.launch
 
 /** Market navigation and trade composition have separate surfaces on a phone. */
 @Composable
@@ -54,6 +51,18 @@ internal fun MarketScreen(
     }
 }
 
+/**
+ * Displays the current market view with its filters, order book, and trading actions.
+ *
+ * @param page [BazaarSectionsPage] containing the current market response.
+ * @param access [PageInteraction] permissions for available actions.
+ * @param onBack Callback accepting the [NativeAction] that returns to the market list.
+ * @param onAction Callback for a selected page or trade [NativeAction].
+ * @param onDraftChanged Callback receiving whether a trade form has unsaved changes.
+ * @param responseRevision Response number identifying the current form.
+ * @return [Unit].
+ * Callers: MarketScreen.kt:MarketScreen.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarketPage(
@@ -65,12 +74,10 @@ private fun MarketPage(
     responseRevision: Int,
 ) {
     val busy = !access.canSubmit
-    val translator = LocalMessageTranslator.current
     val links = page.marketLinks
     val itemName = links?.currentItem.orEmpty()
     val detail = itemName.isNotBlank()
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     val initialValues = remember(page) {
         page.forms.flatMap { form -> form.fields.map { field ->
             "${form.key}/${field.key}" to if (field.kind == "checkbox" && !field.checked) "" else field.value
@@ -85,7 +92,6 @@ private fun MarketPage(
     }
     SideEffect { if (savedDraft !== draft) savedDraft = draft }
     val values = draft.values
-    var query by draft.query
     var dialog by rememberSaveable(snapshot) { mutableStateOf<String?>(null) }
     var recordKey by remember(snapshot) { mutableStateOf<String?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -112,11 +118,11 @@ private fun MarketPage(
         val targetKey = (preset.minimumValues.keys.firstOrNull() ?: preset.values.keys.firstOrNull())?.substringBefore('/')
         orderForms.firstOrNull { it.key == targetKey }?.let { dialog = it.key }
     }
-    val detailTabs = remember(page.sections) { buildList {
+    val detailTabs = buildList {
         if (page.sections.any { it.isOrderBook() }) add("Orders")
         if (page.sections.any { it.title == "Price History" }) add("Price History")
-        if (page.sections.any { it.title == "Recent Trades" }) add("Recent Trades")
-    } }
+        if (links?.fullTradeLog != null || page.sections.any { it.title == "Recent Trades" }) add("Recent Trades")
+    }
     var detailTab by rememberSaveable { mutableStateOf("Orders") }
     val activeTab = detailTab.takeIf { it in detailTabs } ?: detailTabs.firstOrNull()
     val visibleGroups = page.sections.filter { group -> !detail || when {
@@ -125,7 +131,19 @@ private fun MarketPage(
         else -> true
     } }
 
-    Column(Modifier.fillMaxSize()) {
+    PageWithActions(showActions = detail && orderForms.isNotEmpty(), actions = {
+        Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            orderForms.sortedBy { it.validation != "market_sell" }.forEach { form ->
+                val buying = form.validation == "market_buy"
+                Button(onClick = { dialog = form.key }, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                    colors = if (buying) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()) {
+                    Text(stringResource(if (buying) R.string.game_ui_market_buy_order else R.string.game_ui_market_sell_order),
+                        textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (detail) {
                 links?.backToList?.let { back ->
@@ -142,7 +160,7 @@ private fun MarketPage(
                     }
                 }
                 if (wallet != null) IconButton(onClick = { dialog = "transfer" }, enabled = !busy) {
-                    Icon(Icons.Default.AccountBalanceWallet, stringResource(R.string.game_ui_market_wallet))
+                    Icon(Icons.Default.SwapHoriz, stringResource(R.string.game_ui_market_transfer))
                 }
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
@@ -165,7 +183,7 @@ private fun MarketPage(
                         contentPadding = PaddingValues(horizontal = 8.dp), modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(marketViewLabel(currentView?.label.orEmpty()), Modifier.weight(1f, fill = false),
                             style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Icon(Icons.Default.ExpandMore, null, Modifier.size(20.dp))
+                        Icon(Icons.Default.ExpandMore, null, Modifier.size(20.dp).disclosureArrow(menuOpen))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         links?.views?.forEach { link ->
@@ -177,49 +195,52 @@ private fun MarketPage(
                 }
                 if (!links?.filters.isNullOrEmpty() || stockFilter != null) FilterChip(
                     selected = stockFiltered, onClick = { dialog = "filters" }, enabled = access.canNavigate,
-                    modifier = Modifier.widthIn(max = if (query.isBlank()) 152.dp else 116.dp),
+                    modifier = Modifier.widthIn(max = 152.dp),
                     label = { Text(messageText(currentCategory?.label ?: stringResource(R.string.game_ui_filter)), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Icon(Icons.Default.FilterList, null, Modifier.size(18.dp)) },
                 )
-                if (query.isNotBlank()) InputChip(selected = true, onClick = { dialog = "search" },
-                    modifier = Modifier.widthIn(max = 112.dp).padding(start = 4.dp),
-                    label = { Text(query, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    trailingIcon = { IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, stringResource(R.string.game_ui_clear_search)) } },
-                ) else if (page.sections.any { it.title == "Items" }) IconButton(onClick = { dialog = "search" }) {
-                    Icon(Icons.Default.Search, stringResource(R.string.game_ui_search))
-                }
                 if (wallet != null) IconButton(onClick = { dialog = "transfer" }, enabled = !busy) {
-                    Icon(Icons.Default.AccountBalanceWallet, stringResource(R.string.game_ui_market_wallet))
+                    Icon(Icons.Default.SwapHoriz, stringResource(R.string.game_ui_market_transfer))
                 }
             }
         }
-        if (detail && detailTabs.size > 1) PrimaryTabRow(selectedTabIndex = detailTabs.indexOf(activeTab)) {
-            detailTabs.forEach { tab ->
-                Tab(selected = activeTab == tab, onClick = {
-                    scope.launch { listState.scrollToItem(0); detailTab = tab }
-                }, text = { Text(marketGroupLabel(tab)) })
+        if (detail && detailTabs.size > 1) MotionSegments(
+            detailTabs.map { marketGroupLabel(it) }, detailTabs.indexOf(activeTab),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+            if (activeTab != detailTabs[it]) {
+                detailTab = detailTabs[it]
+                listState.requestScrollToItem(0)
             }
         }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().pageArrival(activeTab, position = detailTabs.indexOf(activeTab)), state = listState,
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp).withPageBottom(),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             items(page.messages) { message ->
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
                     Text(messageText(message), Modifier.fillMaxWidth().padding(12.dp))
                 }
             }
+            if (activeTab == "Recent Trades") links?.fullTradeLog?.let { link ->
+                item(key = "full-trade-log") {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        TextButton(onClick = { onAction(link.action) }, enabled = access.allows(link.action)) {
+                            Text(messageText(link.label))
+                        }
+                    }
+                }
+            }
             visibleGroups.forEachIndexed { index, group ->
-                val entries = group.entries.filter { detail || query.isBlank() || it.title.contains(query, true) || translator.translate(it.title).contains(query, true) }
+                val entries = group.entries
                 val orderBook = group.isOrderBook()
                 item(key = "heading-$index") {
-                    if (group.title != "Items" && !(detail && group.title == activeTab) && !(group.entries.isEmpty() && group.emptyText.isBlank())) {
+                    val viewTitle = if (detail) activeTab else currentView?.label
+                    if (group.title != "Items" && group.title != "Market" && group.title != viewTitle && !(group.entries.isEmpty() && group.emptyText.isBlank())) {
                         Text(marketGroupLabel(group.title), Modifier.padding(top = 12.dp, bottom = 4.dp),
                             style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                     }
                     if (group.facts.isNotEmpty()) BazaarFacts(group.facts)
                     if (entries.isEmpty()) Text(
-                        if (query.isNotBlank()) stringResource(R.string.game_ui_no_matching_items)
-                        else messageText(group.emptyText.ifBlank { stringResource(R.string.game_ui_no_items) }),
+                        messageText(group.emptyText.ifBlank { stringResource(R.string.game_ui_no_items) }),
                         Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     else if (group.title == "Items") MarketColumns(
@@ -249,25 +270,11 @@ private fun MarketPage(
                 }
             }
         }
-        if (detail && orderForms.isNotEmpty()) Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                orderForms.sortedBy { it.validation != "market_sell" }.forEach { form ->
-                    val buying = form.validation == "market_buy"
-                    Button(onClick = { dialog = form.key }, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                        colors = if (buying) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()) {
-                        Text(stringResource(if (buying) R.string.game_ui_market_buy_order else R.string.game_ui_market_sell_order))
-                    }
-                }
-            }
-        }
     }
     when (dialog) {
-        "search" -> BazaarSearchDialog(query, onDismiss = { dialog = null }, onSearch = { term ->
-            scope.launch { listState.scrollToItem(0); query = term; dialog = null }
-        })
         "filters" -> MarketFilterDialog(links?.filters.orEmpty(), stockFilter, access,
             onDismiss = { dialog = null }, onApply = { dialog = null; onAction(it) })
-        "rules" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(stringResource(R.string.game_ui_market_rules)) },
+        "rules" -> BazaarDialog(onDismissRequest = { dialog = null }, title = { Text(stringResource(R.string.game_ui_market_rules)) },
             text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 rules.forEach { Text(messageText(it)) }
             } }, confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.game_ui_close)) } })
@@ -281,7 +288,7 @@ private fun MarketPage(
     }
     page.sections.flatMap { it.entries }.firstOrNull { it.key == recordKey }?.let { record ->
         val priceHistory = page.sections.any { it.title == "Price History" && record in it.entries }
-        AlertDialog(onDismissRequest = { recordKey = null }, title = { Text(if (priceHistory) messageText(record.title) else record.title) },
+        BazaarDialog(onDismissRequest = { recordKey = null }, title = { Text(if (priceHistory) messageText(record.title) else record.title) },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) { MarketRecordFacts(record.details) } },
             confirmButton = { TextButton(onClick = { recordKey = null }) { Text(stringResource(R.string.game_ui_close)) } },
             dismissButton = { record.action?.let { action ->
@@ -394,10 +401,16 @@ private fun MarketRecordRow(entry: BazaarSectionsEntry, group: String, onClick: 
         } else if (detail["Info"] != null) Text(messageText(detail.getValue("Info")), style = MaterialTheme.typography.bodyMedium)
         else {
             val quantity = detail["Sold"] ?: detail["Count"]
-            if (quantity != null) Text("${stringResource(R.string.game_ui_market_count)} $quantity", style = MaterialTheme.typography.bodyMedium)
-            if (detail["Seller"] != null || detail["Buyer"] != null) Text(
-                "${detail["Seller"].orEmpty()} → ${detail["Buyer"].orEmpty()}",
-                style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val participants = listOfNotNull(detail["Seller"], detail["Buyer"]).joinToString(" → ")
+            if (participants.isNotEmpty() || quantity != null) Row(
+                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(participants, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (quantity != null) Text("${stringResource(R.string.game_ui_market_count)} $quantity",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
     }
@@ -423,6 +436,14 @@ private fun marketRecordLabel(label: String): String = when (label) {
     else -> messageText(label)
 }
 
+/** Edits the listing category and stock filters for the current market page.
+ * @param categories List of BazaarSectionsLink destinations for market categories.
+ * @param form BazaarSectionsForm? containing stock filters when available.
+ * @param access PageInteraction controlling which filters can be changed.
+ * @param onDismiss () -> Unit discarding edits.
+ * @param onApply (NativeAction) -> Unit requesting the filtered page.
+ * @return Unit. Callers: MarketPage.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarketFilterDialog(
@@ -437,7 +458,7 @@ private fun MarketFilterDialog(
     val fields = remember(form) { mutableStateMapOf<String, String>().apply {
         form?.fields?.forEach { put(it.key, if (it.kind == "checkbox" && !it.checked) "" else it.value) }
     } }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.game_ui_filter)) }, text = {
+    BazaarDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.game_ui_filter)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 categories.forEachIndexed { index, link ->
@@ -464,6 +485,21 @@ private fun MarketFilterDialog(
     }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.game_ui_cancel)) } })
 }
 
+/**
+ * Edits an order or a transfer between the character and market balances.
+ *
+ * @param form [BazaarSectionsForm] defining fields, constraints, and actions.
+ * @param itemName Display name of the item being traded for order forms.
+ * @param values Current field entries indexed by their string keys.
+ * @param busy Whether submission is temporarily disabled.
+ * @param edited Whether the player has changed the initial form values.
+ * @param onChange Callback accepting a field key and its new string value.
+ * @param onPreset Callback applying the selected [BazaarSectionsPreset].
+ * @param onDismiss Callback closing the dialog.
+ * @param onSubmit Callback accepting the validated [NativeAction].
+ * @return [Unit].
+ * Callers: MarketScreen.kt:MarketPage.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarketFormDialog(
@@ -478,10 +514,12 @@ private fun MarketFormDialog(
     onSubmit: (NativeAction) -> Unit,
 ) {
     val order = form.validation in setOf("market_buy", "market_sell")
-    val largeText = LocalDensity.current.fontScale >= 1.3f
-    AlertDialog(onDismissRequest = onDismiss,
+    val compactFields = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp() < 360.dp || fontScale >= 1.3f
+    }
+    BazaarDialog(onDismissRequest = onDismiss,
         title = { Text(if (order) stringResource(if (form.validation == "market_buy") R.string.game_ui_market_buy_order else R.string.game_ui_market_sell_order)
-            else stringResource(R.string.game_ui_market_wallet)) },
+            else stringResource(R.string.game_ui_market_transfer)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (order) {
@@ -500,7 +538,7 @@ private fun MarketFormDialog(
                     field.name.endsWith("_batchprice") -> stringResource(R.string.game_ui_market_batch_price)
                     else -> field.label
                 }) }
-                if (order && inputFields.size == 2 && !largeText) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (order && inputFields.size == 2 && !compactFields) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     inputFields.forEach { field -> Box(Modifier.weight(1f)) {
                         BazaarField(field, values[field.key].orEmpty(), !busy) { onChange(field.key, it) }
                     } }

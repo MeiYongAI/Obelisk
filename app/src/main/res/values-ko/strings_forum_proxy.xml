@@ -1,0 +1,4 @@
+<resources>
+    <string name="forum_proxy_auth_required">프록시 인증이 필요해요. 계정이나 쿠키로 로그인해 주세요.</string>
+    <string name="forum_proxy_unavailable">현재 설정에서는 웹 로그인을 사용할 수 없어요. 계정이나 쿠키로 로그인해 주세요.</string>
+</resources>

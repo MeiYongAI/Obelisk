@@ -11,7 +11,13 @@ data class BazaarSectionsPage(
     val shopBalance: Long? = null,
     val mail: MailPageInfo? = null,
     val armory: ArmoryPageInfo? = null,
+    val lottery: LotteryDraw? = null,
 )
+
+data class LotteryDraw(val base: okhttp3.HttpUrl, val number: Int, val previous: Int?, val historic: Boolean,
+    val prize: String, val winners: List<String>) {
+    fun url(period: Int) = base.newBuilder().setQueryParameter("lottery", period.toString()).build()
+}
 
 data class BazaarSectionsLink(val label: String, val action: NativeAction, val selected: Boolean = false)
 data class BazaarMarketLinks(
@@ -21,6 +27,7 @@ data class BazaarMarketLinks(
     val pages: List<BazaarSectionsLink> = emptyList(),
     val backToList: BazaarSectionsLink? = null,
     val currentItem: String? = null,
+    val fullTradeLog: BazaarSectionsLink? = null,
 )
 data class BazaarSectionsGroup(
     val title: String,
@@ -28,6 +35,7 @@ data class BazaarSectionsGroup(
     val facts: List<Pair<String, String>> = emptyList(),
     val emptyText: String = "",
     val originalEquipmentName: String? = null,
+    val readout: EquipmentReadout? = null,
 )
 data class BazaarSectionsEntry(
     val key: String,
@@ -41,8 +49,15 @@ data class BazaarSectionsEntry(
     val moreDetails: List<Pair<String, String>> = emptyList(),
     val category: String = "",
     val originalEquipmentName: String? = null,
+    val readout: EquipmentReadout? = null,
     val shopItem: BazaarShopItem? = null,
+    val offering: ShrineStock? = null,
+    val monsterUpgrade: MonsterUpgrade? = null,
 )
+
+data class ShrineStock(val owned: Long, val perOffering: Long) {
+    val maximum: Long get() = if (perOffering > 0) owned / perOffering else 0
+}
 
 data class BazaarShopItem(val id: String, val stock: Long, val owned: Long)
 
@@ -83,6 +98,18 @@ data class BazaarSectionsForm(
     val armoryCharm: ArmoryCharmConfig? = null,
     val armoryStatFusion: ArmoryStatFusionConfig? = null,
     val armoryRepair: ArmoryRepairConfig? = null,
+    val monsterSkills: List<MonsterSkillRow> = emptyList(),
+)
+data class MonsterSkillRow(
+    val name: BazaarSectionsField,
+    val defaultName: String,
+    val attackType: String,
+    val damageType: String,
+    val attackChoice: BazaarSectionsField?,
+    val damageChoice: BazaarSectionsField?,
+    val special: String,
+    val power: String,
+    val cost: String,
 )
 data class BazaarSectionsEquipmentCost(val credits: Long? = null, val items: Map<String, Long>? = null)
 data class BazaarSectionsMaterial(val name: String, val owned: Long)
@@ -100,17 +127,25 @@ data class BazaarSectionsField(
     val key: String = name,
     val details: List<Pair<String, String>> = emptyList(),
     val selectionConfirmation: String? = null,
+    val equipmentPreview: String? = null,
     val originalEquipmentName: String? = null,
+    val readout: EquipmentReadout? = null,
 )
 
-/** Mirrors the successful controls of the supplied form; submit buttons remain per action. */
+/** Encodes successful controls and builds a single confirmation for the selected operation.
+ * @receiver BazaarSectionsForm containing editable and hidden controls.
+ * @param action NativeAction for the pressed button. @param values Map of control keys to entered strings.
+ * @return NativeAction with submitted fields or query and the operation-specific confirmation.
+ * Callers: ArmoryOperationSheet, ArmoryEquipmentList, ArmorySelectionReview, ArmoryFusionReview, BazaarOperationDialog,
+ * BazaarSectionsScreen, MarketPage and form submission tests.
+ */
 fun BazaarSectionsForm.submit(action: NativeAction, values: Map<String, String>): NativeAction {
     val names = fields.map { it.name }.toSet()
     val entered = fields.mapNotNull { field ->
         val value = values[field.key] ?: if (field.kind == "checkbox" && !field.checked) "" else field.value
         if (field.kind == "checkbox" && value.isEmpty()) null else field.name to value
     }
-    val summaries = fields.filter { it.kind != "textarea" }.mapNotNull { field ->
+    val summaries = fields.filter { it.kind != "textarea" && armoryCharm == null && armoryStatFusion == null }.mapNotNull { field ->
         val value = values[field.key] ?: field.value
         if (value.isBlank() || field.kind == "checkbox" && values[field.key].isNullOrBlank()) null
         else if (field.kind == "checkbox") field.label
@@ -122,10 +157,13 @@ fun BazaarSectionsForm.submit(action: NativeAction, values: Map<String, String>)
         val query = action.url.newBuilder().query(null)
         submitted.forEach { (name, value) -> query.addQueryParameter(name, value) }
         action.copy(url = query.build(), fields = emptyList())
-    } else action.copy(fields = submitted,
+    } else action.copy(fields = submitted, label = armoryCharm?.label(values) ?: action.label,
         confirmation = action.confirmation?.let {
-            if (validation.startsWith("market_") && action.fields.any { field -> field.first in setOf("buyorder_cancel", "sellorder_cancel") }) it
-            else (listOf(it) + summaries).joinToString("\n")
+            when {
+                armoryStatFusion != null -> summaries.single()
+                validation.startsWith("market_") && action.fields.any { field -> field.first in setOf("buyorder_cancel", "sellorder_cancel") } -> it
+                else -> (listOf(it) + summaries).joinToString("\n")
+            }
         })
 }
 

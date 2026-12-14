@@ -60,10 +60,15 @@ internal fun MailAttachmentRow(entry: BazaarSectionsEntry, busy: Boolean, compos
         }
     }
     if (detailsOpen) BazaarDetailsDialog(entry.title, entry.moreDetails,
-        equipmentName = entry.mailEquipment, originalEquipmentName = entry.originalEquipmentName,
+        readout = entry.readout, equipmentName = entry.mailEquipment, originalEquipmentName = entry.originalEquipmentName,
         preserveTitle = entry.originalEquipmentName != null && entry.originalEquipmentName != entry.title) { detailsOpen = false }
 }
 
+/** Displays attachment categories and keeps search edits within the current category.
+ * @param form BazaarSectionsForm listing candidates. @param busy Boolean disabling actions.
+ * @param onDismiss () -> Unit closing the picker. @param onAction (NativeAction) -> Unit submitting a selection.
+ * @return Unit. Callers: MailScreen.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MailAttachmentPicker(form: BazaarSectionsForm, busy: Boolean, onDismiss: () -> Unit,
@@ -85,7 +90,7 @@ internal fun MailAttachmentPicker(form: BazaarSectionsForm, busy: Boolean, onDis
     val title = stringResource(R.string.mail_attach_add)
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState,
+    PageBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.semantics { paneTitle = title }) {
         Column(Modifier.fillMaxWidth().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(start = if (selected == null) 24.dp else 8.dp, end = 12.dp),
@@ -112,8 +117,10 @@ internal fun MailAttachmentPicker(form: BazaarSectionsForm, busy: Boolean, onDis
                     trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
                         Icon(Icons.Default.Close, stringResource(R.string.game_ui_clear_search))
                     } })
+                val viewport = Modifier.fillMaxWidth().weight(1f, fill = false)
+                    .pageArrival(activeCategory, position = categories.indexOf(activeCategory))
                 key(activeCategory, query) {
-                    LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), contentPadding = PaddingValues(16.dp),
+                    LazyColumn(viewport, contentPadding = PaddingValues(16.dp).withPageBottom(),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (visible.isEmpty()) item {
                             Text(stringResource(if (query.isBlank()) R.string.game_ui_no_items else R.string.game_ui_no_matching_items),
@@ -147,16 +154,19 @@ private fun ColumnScope.MailAttachmentQuantityPage(entry: BazaarSectionsEntry, b
     var value by rememberSaveable(entry.key) { mutableStateOf(quantity.initial.toString()) }
     val count = value.toLongOrNull()
     val valid = count != null && count in quantity.minimum..quantity.maximum
-    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        MailAttachmentName(entry)
-        if (entry.details.isNotEmpty()) BazaarFacts(entry.details)
-        if (entry.moreDetails.isNotEmpty()) BazaarFacts(entry.moreDetails)
-        if (!entry.mailEquipment) MailAttachmentAmountEditor(value, { value = it }, quantity, busy)
-    }
-    Button(onClick = { if (valid && !busy) onAction(quantity.submit(count!!)) }, enabled = !busy && entry.enabled && valid,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).heightIn(min = 52.dp)) {
-        Text(stringResource(R.string.mail_attach_add))
+    PageWithActions(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow, actions = {
+        Button(onClick = { if (valid && !busy) onAction(quantity.submit(count!!)) }, enabled = !busy && entry.enabled && valid,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).heightIn(min = 52.dp)) {
+            Text(stringResource(R.string.mail_attach_add))
+        }
+    }) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = pageBottom).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            MailAttachmentName(entry)
+            if (entry.details.isNotEmpty()) BazaarFacts(entry.details)
+            if (entry.moreDetails.isNotEmpty()) BazaarFacts(entry.moreDetails)
+            if (!entry.mailEquipment) MailAttachmentAmountEditor(value, { value = it }, quantity, busy)
+        }
     }
 }
 

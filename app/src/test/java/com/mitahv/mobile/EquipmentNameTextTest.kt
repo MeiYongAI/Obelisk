@@ -21,10 +21,10 @@ class EquipmentNameTextTest {
         val english = equipmentNameText(name, dark = false, translate = { it })
         assertEquals(name, english.text)
         val chinese = equipmentNameText(name, dark = false, translate = translate)
-        assertEquals("传奇 虚空(无负重干涉) 西洋剑(单) 杀戮(攻击+)", chinese.text)
+        assertEquals("传奇 虚空 西洋剑 杀戮", chinese.text)
         val coloredWords = chinese.spanStyles.filter { it.item.color != Color.Unspecified }
             .map { chinese.text.substring(it.start, it.end) }
-        assertTrue(coloredWords.containsAll(listOf("传奇", "虚空(无负重干涉)", "杀戮(攻击+)")))
+        assertTrue(coloredWords.containsAll(listOf("传奇", "虚空", "杀戮")))
         assertEquals(EquipmentNameTone.Wind, equipmentNameParts("Average Chain Helmet of the Wind-waker")!!.last().tone)
         assertEquals(EquipmentNameTone.Peerless, equipmentNameParts("Peerless Radiant Phase Robe of Surtr")!!.first().tone)
         assertNotNull(equipmentNameParts("Magnificent Arctic Katalox Staff of Niflheim"))
@@ -41,6 +41,15 @@ class EquipmentNameTextTest {
             assertNull(equipmentNameParts(text))
             assertEquals(text, equipmentNameText(text, dark = false, translate = { error("Unknown text translated") }).text)
         }
+    }
+
+    @Test fun staffNamesUseTheSameTermsAsTheCatalog() {
+        val name = "Peerless Arctic Ebony Staff of Destruction"
+        assertEquals("无双 极寒 乌木法杖 毁灭",
+            equipmentNameText(name, dark = true, translate = translate).text)
+        assertEquals(name, equipmentNameText(name, dark = true, translate = { it }).text)
+        val alias = "冰杖（自用）"
+        assertEquals(alias, equipmentNameText(alias, name, dark = true, translate = translate).text)
     }
 
     @Test fun colorsRemainReadableOnLightAndDarkEquipmentSurfaces() {

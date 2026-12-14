@@ -1,0 +1,37 @@
+<resources>
+    <string name="mail_page">第 %1$d 頁</string>
+    <string name="mail_search">搜尋</string>
+    <string name="mail_jump">跳轉到指定頁</string>
+    <string name="mail_page_number">頁碼</string>
+    <string name="mail_go">前往</string>
+    <string name="mail_invalid_page">請輸入有效頁碼</string>
+    <string name="mail_missing_page">這一頁沒有郵件</string>
+    <string name="mail_load_failed">載入失敗，請重試</string>
+    <string name="mail_find_sent">主題或收件人</string>
+    <string name="mail_find_read">主題或發件人</string>
+    <string name="mail_clear_search">清除搜尋</string>
+    <string name="mail_partial_search">部分頁面尚未搜尋</string>
+    <string name="mail_no_matches">沒有找到匹配的郵件</string>
+    <string name="mail_folder_inbox">收件箱</string>
+    <string name="mail_folder_read">已讀</string>
+    <string name="mail_folder_sent">已傳送</string>
+    <string name="mail_compose">寫郵件</string>
+    <string name="mail_empty">沒有郵件</string>
+    <string name="mail_previous">上一頁</string>
+    <string name="mail_next">下一頁</string>
+    <string name="mail_no_subject">無主題</string>
+    <string name="mail_from">寄信人</string>
+    <string name="mail_to">收件人</string>
+    <string name="mail_subject">主題</string>
+    <string name="mail_body">正文</string>
+    <string name="mail_unread">未讀</string>
+    <string name="mail_read">已讀</string>
+    <string name="mail_cod_amount">到付金額 · %1$s C</string>
+    <string name="mail_edit">修改</string>
+    <string name="mail_add_attachment">新增附件</string>
+    <string name="mail_postage">郵費 %1$s C</string>
+    <string name="mail_send">傳送</string>
+    <string name="mail_reply">回覆</string>
+    <string name="mail_pay_and_claim">支付 %1$s C 並領取</string>
+    <string name="mail_claim_all">領取全部</string>
+</resources>

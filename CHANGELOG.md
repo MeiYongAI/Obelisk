@@ -1,0 +1,27 @@
+# 更新日志
+
+正式版按发布日期编号，格式为 `YYYY.MM.DD`。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
+
+## 2026.12.14 · 首个正式版
+
+[下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.14/Obelisk-2026.12.14.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.14)
+
+- **角色和集市** 支持在永久区和异世界间切换，管理属性、技能和装备，查看市场订单。
+- **战斗配置** 可以在节点画布上连接条件、逻辑与动作，调整优先级，单独停用规则，按人格、装备套装和场景匹配配置。
+- **战斗过程** 可通过通知与悬浮窗控制当前轮次。战斗结束后可查看伤害、回合和收支统计。
+- **外观与语言** 支持调整主题颜色、导航栏和深色模式，并提供简体中文、繁体中文、英语、日语和韩语界面。
+- **文档与工具** 提供[配置创建教程](docs/战斗配置入门.md)、[杖法示例](docs/永久区杖法通用.md)及[生成配置的 AI Skill](docs/AI配置助手.md)。
+
+## 2026 年 11 月 26 日
+
+- 缩短游戏页面间的切换等待时间，刷新过程中或读取失败后仍可继续导航。[查看提交](https://github.com/MeiYongAI/Obelisk/commit/94752b8)
+
+## 2026 年 11 月 24 日
+
+- 调整法术目标选择，减少自动回合的等待时间。[查看提交](https://github.com/MeiYongAI/Obelisk/commit/074244d)
+- 战斗轮次可在当前页面更新，减少重新加载。[查看提交](https://github.com/MeiYongAI/Obelisk/commit/d702aed)
+
+## 2026 年 11 月 23 日
+
+- 简化手机上的技能分类浏览、解锁和升级操作。[查看提交](https://github.com/MeiYongAI/Obelisk/commit/d728824)
+- 可从底部导航直接打开页面选择器。[查看提交](https://github.com/MeiYongAI/Obelisk/commit/07f2024)

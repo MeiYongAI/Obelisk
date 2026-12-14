@@ -18,13 +18,29 @@ import java.util.concurrent.TimeUnit
 
 internal class LoginSessionClient(
     private val saveSession: (HvAuthCookies, List<Cookie>) -> Unit,
-    private val execute: (Request, LoginCookieJar) -> LoginResponse = ::executeLoginRequest,
+    private val execute: (Request, LoginCookieJar) -> LoginResponse,
     private val site: HvSite = HvSite.Main,
 ) {
-    constructor(persistentCookies: PersistentCookieJar, site: HvSite = HvSite.Main) :
-        this(persistentCookies::replaceHvSession, site = site)
+    /**
+     * Creates a login session using the current app connection settings.
+     * @param persistentCookies PersistentCookieJar receiving the verified session.
+     * @param site HvSite used to verify credentials.
+     * @param httpClient OkHttpClient configured for the selected proxy.
+     * @return LoginSessionClient for password, cookie and forum sign-in.
+     * Callers: MainActivity.kt:ObeliskApp.
+     */
+    constructor(persistentCookies: PersistentCookieJar, site: HvSite, httpClient: OkHttpClient) :
+        this(persistentCookies::replaceHvSession, { request, jar -> executeLoginRequest(httpClient, request, jar) }, site)
 
-    suspend fun signIn(username: String, password: String, world: HvWorld) = withContext(Dispatchers.IO) {
+    /**
+     * Verifies the forum credentials and saves the resulting HentaiVerse session.
+     * @param username Forum login name.
+     * @param password Forum password.
+     * @param world HvWorld in which to verify the session.
+     * @return Unit after the session has been verified and saved.
+     * Callers: MainActivity.kt:ObeliskApp and LoginSessionClientTest.
+     */
+    suspend fun signIn(username: String, password: String, world: HvWorld): Unit = withContext(Dispatchers.IO) {
         if (username.isBlank() || password.isEmpty()) throw LoginException("请输入账号和密码")
         val jar = LoginCookieJar()
         val request = ForumLoginProtocol.request(username.trim(), password)
@@ -63,8 +79,16 @@ internal class LoginSessionClient(
 
 internal data class LoginResponse(val code: Int, val html: String)
 
-private fun executeLoginRequest(request: Request, jar: LoginCookieJar): LoginResponse {
-    val client = OkHttpClient.Builder()
+/**
+ * Performs a login request using the selected connection and the temporary login cookie jar.
+ * @param base OkHttpClient with the app's active proxy and proxy authenticator.
+ * @param request Request to an official login or verification endpoint.
+ * @param jar LoginCookieJar scoped to the current authentication attempt.
+ * @return LoginResponse containing the HTTP status and the returned document.
+ * Callers: LoginSessionClient.kt:LoginSessionClient constructor.
+ */
+private fun executeLoginRequest(base: OkHttpClient, request: Request, jar: LoginCookieJar): LoginResponse {
+    val client = base.newBuilder()
         .cookieJar(jar)
         .retryOnConnectionFailure(false)
         .callTimeout(40, TimeUnit.SECONDS)

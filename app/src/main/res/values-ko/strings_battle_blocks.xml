@@ -1,0 +1,108 @@
+<resources>
+    <string name="block_title">전투 설정</string>
+    <string name="block_sign_in">로그인하면 전투 설정을 편집할 수 있어요</string>
+    <string name="block_new">새 설정</string>
+    <string name="block_name">설정 이름</string>
+    <string name="block_tags">이름과 태그</string>
+    <string name="block_scene_tags">전투 모드</string>
+    <string name="block_scene_general">일반</string>
+    <string name="block_tag_required">%1$s 선택</string>
+    <string name="block_apply">적용</string>
+    <string name="block_applied">적용 중</string>
+    <string name="block_save">저장</string>
+    <string name="block_remove">삭제</string>
+    <string name="block_delete_program">‘%1$s’을(를) 삭제할까요?</string>
+    <string name="block_discard">저장하지 않은 변경 사항을 버릴까요?</string>
+    <string name="block_discard_yes">버리기</string>
+    <string name="block_add">규칙 추가</string>
+    <string name="block_rule">규칙 %1$d</string>
+    <string name="block_when">조건</string>
+    <string name="block_and">그리고</string>
+    <string name="block_always">항상</string>
+    <string name="block_then">실행</string>
+    <string name="block_target">대상</string>
+    <string name="block_condition">조건</string>
+    <string name="block_add_condition">조건 추가</string>
+    <string name="block_remove_condition">조건 삭제</string>
+    <string name="block_action">행동</string>
+    <string name="block_up">위로</string>
+    <string name="block_down">아래로</string>
+    <string name="block_order">규칙 %1$d 옵션</string>
+    <string name="block_health">@string/game_ui_hp</string>
+    <string name="block_mana">@string/game_ui_mp</string>
+    <string name="block_spirit">@string/game_ui_sp</string>
+    <string name="block_charge">@string/game_ui_overcharge</string>
+    <string name="block_enemies">남은 적</string>
+    <string name="block_round">라운드</string>
+    <string name="block_below">미만</string>
+    <string name="block_at_least">이상</string>
+    <string name="block_first">첫 번째 적</string>
+    <string name="block_last">마지막 적</string>
+    <string name="block_lowest">HP 비율이 가장 낮은 적</string>
+    <string name="block_attack">@string/game_ui_attack</string>
+    <string name="block_item">아이템 사용</string>
+    <string name="block_skill">스킬 사용</string>
+    <string name="block_spell">마법 사용</string>
+    <string name="block_defend">@string/game_ui_defend</string>
+    <string name="block_focus">@string/game_ui_focus</string>
+    <string name="block_wait">직접 조작 대기</string>
+    <string name="block_threshold">기준값</string>
+    <string name="block_ok">완료</string>
+    <string name="block_no_action">지금 실행할 수 있는 규칙이 없어요</string>
+    <string name="block_halt">규칙 %1$d에서 직접 조작을 기다리고 있어요</string>
+    <plurals name="block_count">
+        <item quantity="one">규칙 %1$d개</item>
+        <item quantity="other">규칙 %1$d개</item>
+    </plurals>
+    <string name="block_auto_run">자동</string>
+    <string name="block_pause">일시정지</string>
+    <string name="block_refresh_run">새로고침한 뒤 규칙을 다시 실행해 주세요</string>
+    <string name="block_scene_encounter">조우전</string>
+    <string name="block_empty">아직 설정이 없어요</string>
+    <string name="block_rename">이름 변경</string>
+    <string name="battle_auto_next_round">다음 라운드 자동 시작</string>
+    <string name="battle_still_between_rounds">다음 라운드를 불러오는 중이에요.</string>
+    <string name="block_import">가져오기</string>
+    <string name="block_export">내보내기</string>
+    <string name="block_imported">‘%1$s’ 가져오기 완료</string>
+    <string name="block_exported">설정을 내보냈어요</string>
+    <string name="block_file_invalid">Obelisk 전투 설정 파일을 선택해 주세요.</string>
+    <string name="block_file_version">지원하지 않는 설정 파일 버전이에요.</string>
+    <string name="block_file_large">1 MiB 이하의 파일을 선택해 주세요.</string>
+    <string name="block_file_io">파일을 열 수 없어요. 다른 위치를 선택해 주세요.</string>
+    <string name="block_default_name">내 설정</string>
+    <string name="block_enter_name">설정 이름을 입력해 주세요</string>
+    <string name="block_remove_rule">규칙 %1$d 삭제</string>
+    <string name="block_named_action">%1$s %2$s</string>
+    <string name="tactic_stance">영혼 태세 전환</string>
+    <string name="tactic_build">빌드</string>
+    <string name="tactic_equipment">무기와 마법 피해</string>
+    <string name="tactic_empty_hand">비어 있음</string>
+    <string name="tactic_wait_reason">정지 이유</string>
+    <string name="tactic_scene">전투 모드</string>
+    <string name="tactic_equipment_unavailable">전투 장비를 불러오지 못했어요 · %1$s</string>
+    <string-array name="tactic_builds">
+        <item>모든 빌드</item>
+        <item>한손</item>
+        <item>한손 마법</item>
+        <item>양손</item>
+        <item>양손 마법</item>
+        <item>쌍수</item>
+        <item>쌍수 마법</item>
+        <item>이천일류</item>
+        <item>이천일류 마법</item>
+        <item>지팡이</item>
+        <item>맨손</item>
+    </string-array>
+    <string name="battle_monster_display">몬스터 정보 표시</string>
+    <string name="battle_monster_summary">%1$s · %2$s · PL %3$d</string>
+    <string name="battle_monster_details">종족: %1$s\n공격 유형: %2$s\n파워 레벨: %3$d</string>
+    <string name="battle_monster_unknown">아직 이 몬스터의 정보가 없어요</string>
+    <string name="block_options">%1$s 추가 옵션</string>
+    <string name="block_expand">규칙 펼치기</string>
+    <string name="block_collapse">규칙 접기</string>
+    <string name="rule_any_scene">모든 전투 모드</string>
+    <string name="rule_elemental_tier">최강 속성 · %1$d단계</string>
+    <string name="rule_common">공통</string>
+    <string name="rule_arena_boss">%1$s 투기장 보스</string>
+</resources>

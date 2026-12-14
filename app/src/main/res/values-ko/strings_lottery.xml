@@ -1,0 +1,22 @@
+<resources>
+    <string name="lottery_period">제%1$d회</string>
+    <string name="lottery_jump">추첨 회차로 이동</string>
+    <string name="lottery_number">추첨 회차</string>
+    <string name="lottery_search">추첨 검색</string>
+    <string name="lottery_find">장비 또는 당첨자</string>
+    <string name="lottery_unknown_period">해당 회차를 찾을 수 없어요</string>
+    <string name="lottery_period_failed">추첨 결과를 불러오지 못했어요. 다시 시도해 주세요.</string>
+    <string name="lottery_scanned">검색 가능한 회차: %1$d회</string>
+    <string name="lottery_scan_failed">일부 회차를 불러오지 못했어요</string>
+    <string name="lottery_search_all">지난 회차 모두 검색</string>
+    <string name="lottery_no_matches">일치하는 결과 없음</string>
+    <string name="lottery_grand">1등 상품</string>
+    <string name="lottery_held">내 티켓: %1$s</string>
+    <string name="lottery_sold">%1$s장 판매</string>
+    <string name="lottery_current">현재 회차</string>
+    <string name="lottery_buy">티켓 구매</string>
+    <string name="lottery_buy_price">장당 %1$s GP에 구매</string>
+    <string name="lottery_golden_stock">재고: %1$s</string>
+    <string name="lottery_closed">판매 종료</string>
+    <string name="lottery_drawn">추첨 완료</string>
+</resources>

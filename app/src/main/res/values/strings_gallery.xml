@@ -1,0 +1,47 @@
+<resources>
+    <string name="gallery_credit_log">Credits history</string>
+    <string name="gallery_karma_log">Karma history</string>
+    <string name="gallery_gp_exchange">GP Exchange</string>
+    <string name="gallery_hath_exchange">Hath Exchange</string>
+    <string name="gallery_perks">Hath Perks</string>
+    <string name="gallery_previous">Previous</string>
+    <string name="gallery_next">Next</string>
+    <string name="gallery_page">Page %1$d</string>
+    <string name="gallery_empty">No entries</string>
+    <string name="gallery_bids">Buy orders</string>
+    <string name="gallery_asks">Sell orders</string>
+    <string name="gallery_market">Order book</string>
+    <string name="gallery_trades">Recent trades</string>
+    <string name="gallery_buy">Buy</string>
+    <string name="gallery_sell">Sell</string>
+    <string name="gallery_buy_asset">Buy %1$s</string>
+    <string name="gallery_sell_asset">Sell %1$s</string>
+    <string name="gallery_quantity">Quantity (%1$s)</string>
+    <string name="gallery_price">Unit price (Credits)</string>
+    <string name="gallery_review">Review order</string>
+    <string name="gallery_bid_confirm">Buy %1$s %2$s at %3$s Credits each?</string>
+    <string name="gallery_ask_confirm">Sell %1$s %2$s at %3$s Credits each?</string>
+    <string name="gallery_cancel_bid">Cancel buy order</string>
+    <string name="gallery_cancel_ask">Cancel sell order</string>
+    <string name="gallery_cancel_confirm">%1$s (%2$s)?</string>
+    <string name="gallery_total">Total: %1$s Credits</string>
+    <string name="gallery_parties">%1$s → %2$s</string>
+    <string name="gallery_purchase_confirm">Buy %1$s for %2$s?</string>
+    <string name="gallery_owned">Owned</string>
+    <string name="gallery_available">Available</string>
+    <string name="gallery_all">All</string>
+    <string name="gallery_author">From %1$s</string>
+    <string name="gallery_hath_balance">Hath balance</string>
+    <string name="gallery_karma_total">Total Karma</string>
+    <string name="gallery_hath">%1$s Hath</string>
+    <string name="gallery_purchase_price">Buy for %1$s</string>
+    <string name="gallery_remaining_hath">After purchase: %1$s Hath</string>
+    <plurals name="gallery_minimum">
+        <item quantity="one">Minimum %1$d Credit</item>
+        <item quantity="other">Minimum %1$d Credits</item>
+    </plurals>
+    <plurals name="gallery_period">
+        <item quantity="one">Last %1$d hour</item>
+        <item quantity="other">Last %1$d hours</item>
+    </plurals>
+</resources>

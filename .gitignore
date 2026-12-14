@@ -6,3 +6,11 @@ local.properties
 __pycache__/
 *.py[cod]
 *.iml
+.venv/
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.dpapi
+keystore.properties
+signing.properties

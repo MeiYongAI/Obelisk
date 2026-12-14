@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battle_notification_setting">Battle notifications</string>
+    <string name="battle_notification_riddle">Pony verification</string>
+    <string name="battle_notification_start">Start round</string>
+    <string name="battle_notification_solve">Solve riddle</string>
+    <string name="battle_notification_waiting">Ready to start</string>
+    <string name="battle_notification_active">Battle in progress</string>
+    <string name="battle_notification_round_total">Round %1$d / %2$d</string>
+    <string name="battle_notification_round">Round %1$d</string>
+    <string name="battle_turn_interval">Interval %1$s ms</string>
+    <string name="battle_overlay_setting">Floating battle controls</string>
+    <string name="battle_overlay_enable">Show floating battle controls</string>
+    <string name="battle_overlay_disable">Hide floating battle controls</string>
+    <string name="floating_battle_start">Auto-battle</string>
+    <string name="floating_battle_pause">Pause</string>
+    <string name="floating_battle_pause_auto">Pause auto-battle</string>
+    <string name="floating_battle_verify">Solve</string>
+    <string name="floating_battle_open">Tap to return to battle. Drag to move the controls.</string>
+    <string name="floating_battle_permission_needed">Allow Obelisk to display over other apps to use floating battle controls.</string>
+    <string name="floating_battle_close">Close floating controls</string>
+    <string name="floating_battle_notification_channel">Battle controls</string>
+    <string name="floating_battle_notification_title">Obelisk battle controls</string>
+    <string name="floating_battle_notification_text">Floating battle controls are on</string>
+    <string name="floating_battle_notification_running">Auto-battle is running</string>
+    <string name="floating_battle_notification_verify">Solve the riddle to continue the battle</string>
+</resources>

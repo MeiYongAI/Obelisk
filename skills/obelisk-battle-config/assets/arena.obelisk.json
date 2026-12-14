@@ -1,0 +1,57 @@
+{
+  "format": "obelisk-battle-program",
+  "version": 5,
+  "program": {
+    "name": "竞技场单手 · 低血手动接管",
+    "worldTags": ["Persistent"],
+    "buildTags": ["OneHanded"],
+    "sceneTags": ["Arena"],
+    "variables": {},
+    "blocks": [
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "not known(hp)",
+        "scores": [],
+        "reason": "无法读取生命，请手动确认。"
+      },
+      {
+        "enabled": true,
+        "conditions": [["Health", "Below", 40]],
+        "move": "Item",
+        "choice": "Health Potion",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [["Health", "Below", 40]],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [],
+        "reason": "生命低于 40% 且药水不可用，请手动处理。"
+      },
+      {
+        "enabled": true,
+        "conditions": [["Health", "AtLeast", 40]],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Lowest",
+        "group": "",
+        "when": "true",
+        "scores": [],
+        "reason": ""
+      }
+    ]
+  }
+}

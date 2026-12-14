@@ -137,12 +137,16 @@ class AttributeAllocationTest {
         )
     }
 
+    /** Creates a base-only attribute for budget tests.
+     * @param key String attribute identifier. @param value Int displayed base. @param pendingDelta Int pending points.
+     * @return CharacterAttribute without bonuses. Callers: AttributeAllocationTest budget, refund and adjustment tests.
+     */
     private fun attribute(key: String, value: Int, pendingDelta: Int = 0) = CharacterAttribute(
         key = key,
         name = key,
         value = value,
         equipmentBonus = "",
-        secondaryBonus = "",
+        artifactBonus = "",
         pendingDelta = pendingDelta,
         nextExperience = 0L,
     )

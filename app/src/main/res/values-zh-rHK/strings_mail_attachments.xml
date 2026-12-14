@@ -1,0 +1,14 @@
+<resources>
+    <string name="mail_attach_add">添加附件</string>
+    <string name="mail_attach_remove">移除附件</string>
+    <string name="mail_attach_take">領取附件</string>
+    <string name="mail_attach_items">道具</string>
+    <string name="mail_attach_equipment">裝備</string>
+    <string name="mail_attach_currency">貨幣</string>
+    <string name="mail_attach_cod">貨到付款</string>
+    <string name="mail_attach_cod_zero">設為 0 可取消收款</string>
+    <string name="mail_attach_credits">金額（C）</string>
+    <string name="mail_attach_apply">確定</string>
+    <string name="mail_attach_maximum">最多 %1$s</string>
+    <string name="mail_attach_all">全部</string>
+</resources>

@@ -4,8 +4,13 @@ import java.net.URI
 import java.util.Locale
 import org.json.JSONObject
 
-/** Display-only translations. Editable names and user-authored text must stay raw. */
-class HvTextTranslator(json: String) {
+/** 页面显示词库。
+ * @param json 页面分组和翻译规则。
+ * @param region Map<String, String> 在填入玩家名称等动态内容前替换固定译文。
+ * @param gameTerm 用于规则明确标记的道具、训练等游戏术语。
+ */
+class HvTextTranslator(json: String, private val gameTerm: (String) -> String = { it },
+    private val region: Map<String, String> = emptyMap()) {
     private data class Rule(
         val value: String,
         val text: String?,
@@ -44,7 +49,7 @@ class HvTextTranslator(json: String) {
                     val actors = rule.optJSONArray("actorGroups")
                     val compounds = rule.optJSONArray("compoundGroups")
                     Rule(
-                        rule.getString("value"),
+                        rule.getString("value").let { region[it] ?: it },
                         rule.optString("text").takeIf(String::isNotEmpty),
                         rule.optString("pattern").takeIf(String::isNotEmpty)?.let { pattern ->
                             regex(pattern, rule.optString("flags"))
@@ -82,12 +87,13 @@ class HvTextTranslator(json: String) {
             }
         }
         return pageTranslations.getOrPut(matching) {
-            val scoped = ScopedTranslator(matching.flatMap { groups[it].rules }, battle)
+            val scoped = ScopedTranslator(matching.flatMap { groups[it].rules }, battle, gameTerm, region)
             Translations(scoped::translate, scoped::translateBattleLog)
         }
     }
 
-    private class ScopedTranslator(rules: List<Rule>, private val battle: Boolean) {
+    private class ScopedTranslator(rules: List<Rule>, private val battle: Boolean, private val gameTerm: (String) -> String,
+        private val region: Map<String, String>) {
         private val words: Map<String, String>
         private val singleLetterLabels: Map<String, String>
         private val phrases: Map<String, Lazy<Regex>>
@@ -145,7 +151,13 @@ class HvTextTranslator(json: String) {
                 }
                 if (spans.all { it.translated }) break
             }
-            return spans.joinToString("") { if (it.translated) it.text else translateWords(it.text) }
+            return buildString {
+                for (span in spans) {
+                    // Template captures (including player names) are already rendered.
+                    // If a remaining phrase contains unknown prose, keep the whole line readable.
+                    append(if (span.translated) span.text else translateWords(span.text) ?: return text)
+                }
+            }
         }
 
         /** Unknown log sentences may contain player names; never do fragment translation. */
@@ -168,11 +180,11 @@ class HvTextTranslator(json: String) {
                 index in rule.actorGroups -> when (captured.lowercase(Locale.ROOT)) {
                     "you" -> "你"
                     "your" -> "你的"
-                    "your offhand attack" -> "你的副手攻击"
+                    "your offhand attack" -> region["你的副手攻击"] ?: "你的副手攻击"
                     else -> captured
                 }
-                index in rule.compoundGroups -> translateWords(captured)
-                index in rule.translatedGroups -> words[key(captured)]?.trim() ?: captured
+                index in rule.compoundGroups -> translateWords(captured) ?: captured
+                index in rule.translatedGroups -> words[key(captured)]?.trim() ?: gameTerm(captured)
                 else -> captured
             }
         }
@@ -192,14 +204,18 @@ class HvTextTranslator(json: String) {
             return spans
         }
 
-        private fun translateWords(text: String): String {
+        private fun translateWords(text: String): String? {
             words[key(text)]?.let { return it }
             var copied = 0
             val result = StringBuilder()
             for (token in TOKENS.findAll(text)) {
                 if (token.range.first < copied) continue
-                val pattern = phrases[tokenKey(token.value)] ?: continue
-                val match = pattern.value.matchAt(text, token.range.first) ?: continue
+                val match = phrases[tokenKey(token.value)]?.value?.matchAt(text, token.range.first)
+                if (match == null) {
+                    if (token.value.any { it in 'a'..'z' || it in 'A'..'Z' } &&
+                        token.value !in literalUnits) return null
+                    continue
+                }
                 result.append(text, copied, token.range.first).append(words[key(match.value)] ?: match.value)
                 copied = match.range.last + 1
             }
@@ -208,6 +224,7 @@ class HvTextTranslator(json: String) {
     }
 
     private companion object {
+        val literalUnits = setOf("HP", "MP", "SP", "EXP", "AP", "GP", "C", "Credits", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
         val WHITESPACE = Regex("\\s+")
         val TOKENS = Regex("[A-Za-z0-9_]+|\\s+|(?s:.)", RegexOption.IGNORE_CASE)
         fun tokenKey(token: String) = if (token.first().isWhitespace()) " " else token.uppercase(Locale.ROOT).lowercase(Locale.ROOT)

@@ -4,16 +4,23 @@ import com.mitahv.mobile.model.CharacterPage
 
 internal sealed interface CharacterAction {
     data class Switch(val personaId: String) : CharacterAction
+    data class Equip(val set: Int) : CharacterAction
     data class Rename(val name: String) : CharacterAction
     data class Create(val kind: String) : CharacterAction
     data class Allocate(val deltas: Map<String, Int>) : CharacterAction
 }
 
-/** Checks the returned server state rather than treating HTTP 200 as a completed action. */
-internal fun CharacterAction.verify(before: CharacterPage, after: CharacterPage): String? {
+/** Checks the server response against the submitted character change.
+ * @param before CharacterPage submitted by the player. @param after CharacterPage read after the change.
+ * @param confirmedSet Int? selected by the returned equipment form.
+ * @return String? describing an unconfirmed change. Callers: ObeliskApp.updateCharacter, CharacterOverviewTest and CharacterActionTest.
+ */
+internal fun CharacterAction.verify(before: CharacterPage, after: CharacterPage, confirmedSet: Int? = null): String? {
     val matched = when (this) {
         is CharacterAction.Switch -> personaId.isNotBlank() &&
             before.personaOptions.any { it.id == personaId } && after.personaId == personaId
+        is CharacterAction.Equip -> set > 0 && confirmedSet == set && before.personaId.isNotBlank() &&
+            before.personaId == after.personaId
         is CharacterAction.Rename -> name.isNotBlank() && before.personaId.isNotBlank() &&
             after.personaId == before.personaId && after.personaName == name
         is CharacterAction.Create -> {
@@ -47,6 +54,7 @@ internal fun CharacterAction.verify(before: CharacterPage, after: CharacterPage)
     if (serverMessage.isNotBlank()) return serverMessage
     return when (this) {
         is CharacterAction.Switch -> "服务器未切换到所选人格。"
+        is CharacterAction.Equip -> "服务器未确认所选人格和套装，请刷新确认。"
         is CharacterAction.Rename -> "服务器未保存人格名称。"
         is CharacterAction.Create -> "服务器未返回新人格，请刷新确认。"
         is CharacterAction.Allocate -> "服务器返回的属性与提交不一致，请检查后重新分配。"

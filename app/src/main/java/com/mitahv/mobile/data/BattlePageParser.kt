@@ -2,6 +2,7 @@ package com.mitahv.mobile.data
 
 import com.mitahv.mobile.model.ArenaChallenge
 import com.mitahv.mobile.model.ArenaPage
+import com.mitahv.mobile.model.BattleAction
 import com.mitahv.mobile.model.BattleActionOption
 import com.mitahv.mobile.model.BattleItemText
 import com.mitahv.mobile.model.BattleEnemy
@@ -21,6 +22,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
+import org.jsoup.select.Selector
 import org.json.JSONObject
 
 internal object BattlePageParser {
@@ -42,7 +44,7 @@ internal object BattlePageParser {
         val rows = table.select("tbody > tr").mapNotNull { row ->
             val cells = row.children().filter { it.tagName() == "td" }
             if (cells.size < 6 || cells.take(5).any { (it.attr("colspan").toIntOrNull() ?: 1) > 1 }) return@mapNotNull null
-            val name = cells[0].hvText().takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val name = cells[0].hvText(title = true).takeIf(String::isNotBlank) ?: return@mapNotNull null
             val startControl = row.select("img[onclick]").firstOrNull {
                 !it.hasAttr("disabled") && !it.attr("aria-disabled").equals("true", true) &&
                     !it.attr("src").substringBefore('?').endsWith("_d.png") &&
@@ -75,6 +77,11 @@ internal object BattlePageParser {
         currentUrl: HttpUrl = HvRoute.Battle.url(world),
     ): BattlePage = parseBattle(Jsoup.parse(html), supplementalScripts, world, currentUrl)
 
+    /** Parses the battle and preserves server turn separators for the journal.
+     * @param document Document containing the battlefield. @param supplementalScripts List<String> with item descriptions.
+     * @param world HvWorld being played. @param currentUrl HttpUrl used to resolve navigation.
+     * @return BattlePage with chronological log groups. Callers: parseBattle(String), MainActivity.kt:parseLoadedPage.
+     */
     fun parseBattle(document: Document,
         supplementalScripts: List<String> = emptyList(), world: HvWorld = HvWorld.Persistent,
         currentUrl: HttpUrl = HvRoute.Battle.url(world)): BattlePage {
@@ -110,15 +117,14 @@ internal object BattlePageParser {
         val spells = groupedActions(document.selectFirst("#table_magic")).ifEmpty { document.select("#pane_magic .btsd").mapNotNull(::actionOption) }
         val shortcuts = document.select("#quickbar > div").mapNotNull(::actionOption)
         val items = items(document, itemText)
-        val allOptions = skills + spells + shortcuts + items
         var cooldowns = emptyMap<String, Int>()
         for (turn in fullLogGroups) {
             round = round.observe(turn.asReversed())
-            cooldowns = BattleCooldowns.observe(cooldowns, turn, allOptions)
+            cooldowns = BattleCooldowns.observe(cooldowns, turn, skills, spells, shortcuts, items)
         }
-        val monsters = enemies(document)
+        val monsters = enemies(document).withSpawnNames(round)
         return BattlePage(
-            token = token,
+            token = token, world = world, playerLevel = document.hvPlayerLevel(),
             playerVitals = vitals(document.selectFirst("#pane_vitals")),
             enemies = monsters,
             monsterEffects = monsterEffectHistory(emptyMap(), monsters, fullLogGroups.lastOrNull().orEmpty().asReversed()),
@@ -140,45 +146,85 @@ internal object BattlePageParser {
             completionLines = completion?.select("#btcp > div")?.map { it.hvText() }
                 .orEmpty().filter(String::isNotBlank).ifEmpty { listOfNotNull(completion.hvText().takeIf(String::isNotBlank)) },
             itemText = itemText,
-        )
+        ).also { it.logTurns = fullLogGroups }
     }
 
+    /** Reads the current bar widths and readouts in either battle layout.
+     * @param vitalPane Element? containing player bars and readouts.
+     * @return List<BattleVital> in display order. Callers: parseBattle and parseActionResponse.
+     */
     private fun vitals(vitalPane: Element?): List<BattleVital> {
         if (vitalPane == null) return emptyList()
-        val utilitarianVitals = vitalPane.selectFirst("#dvbh") != null
+        val utilitarianVitals = vitalPane.getElementById("dvbh") != null
         val vitalPrefix = if (utilitarianVitals) "d" else ""
-        // hvb.css defines both Standard and Utilitarian bars. Their IDs and
-        // full widths differ; the health readout can use either hb or hd.
-        fun vital(name: String, readout: String, image: String, fullWidth: Float): BattleVital? {
-            val text = vitalPane.selectFirst(readout) ?: return null
-            val width = vitalPane.selectFirst(image)?.let { WIDTH.find(it.attr("style"))?.groupValues?.get(1)?.toFloatOrNull() }
-            return BattleVital(name, text.hvText(), ((width ?: 0f) / fullWidth).coerceIn(0f, 1f), measured = width != null)
+        val health = vitalPane.selectFirst(if (utilitarianVitals) DENSE_HEALTH else STANDARD_HEALTH)
+        val resourceWidth = if (utilitarianVitals) 414f else 207f
+
+        /** Pairs a readout with its bar, retaining missing measurements.
+         * @param name String stat name. @param readout Element? containing the numeric value.
+         * @param bar String bar ID. @param fullWidth Float width of a full bar in pixels.
+         * @return BattleVital? when a readout exists. Callers: vitals.
+         */
+        fun vital(name: String, readout: Element?, bar: String, fullWidth: Float): BattleVital? {
+            if (readout == null) return null
+            val width = vitalPane.getElementById(bar)?.selectFirst(BAR_IMAGE)?.let(::measuredWidth)
+            return BattleVital(name, readout.hvText(), ((width ?: 0f) / fullWidth).coerceIn(0f, 1f), measured = width != null)
         }
         return listOfNotNull(
-            vital("Health", "#${vitalPrefix}vrhb, #${vitalPrefix}vrhd", "#${vitalPrefix}vbh img", if (utilitarianVitals) 414f else 496f),
-            vital("Mana", "#${vitalPrefix}vrm", "#${vitalPrefix}vbm img", if (utilitarianVitals) 414f else 207f),
-            vital("Spirit", "#${vitalPrefix}vrs", "#${vitalPrefix}vbs img", if (utilitarianVitals) 414f else 207f),
-            vital("Overcharge", "#dvrc", "#dvbc img", 414f) ?: if (!utilitarianVitals) standardOvercharge(vitalPane) else null,
+            vital("Health", health, "${vitalPrefix}vbh", if (utilitarianVitals) 414f else 496f),
+            vital("Mana", vitalPane.getElementById("${vitalPrefix}vrm"), "${vitalPrefix}vbm", resourceWidth),
+            vital("Spirit", vitalPane.getElementById("${vitalPrefix}vrs"), "${vitalPrefix}vbs", resourceWidth),
+            vital("Overcharge", vitalPane.getElementById("dvrc"), "dvbc", 414f)
+                ?: if (!utilitarianVitals) standardOvercharge(vitalPane) else null,
         )
     }
 
-    private fun enemies(root: Element) = root.select("#pane_monster > [id^=mkey_]").mapNotNull { enemy ->
-        val target = enemy.id().substringAfter("mkey_").toIntOrNull() ?: return@mapNotNull null
-        val level = enemy.selectFirst(".btm2").hvText()
-        val bars = enemy.select(".chbd img[alt]")
-        fun fraction(stat: String) = bars.firstOrNull { it.attr("alt").trim { c -> c <= ' ' }.equals(stat, ignoreCase = true) }?.let { img ->
-            WIDTH.find(img.attr("style"))?.groupValues?.get(1)?.toFloatOrNull()?.let { (it / 120f).coerceIn(0f, 1f) }
+    /**
+     * Reads target slots, including the visible spelling when a name is available only as sprites.
+     * @param root [Element] containing the monster pane.
+     * @return List of [BattleEnemy] in server order.
+     * Callers: BattlePageParser.kt:parseBattle, parseActionResponse.
+     */
+    private fun enemies(root: Element): List<BattleEnemy> {
+        val statBars = Selector.evaluatorOf(".chbd img[alt]")
+        return root.select("#pane_monster > [id^=mkey_]").mapNotNull { enemy ->
+            val target = enemy.id().substringAfter("mkey_").toIntOrNull() ?: return@mapNotNull null
+            val level = enemy.selectFirst(ENEMY_LEVEL).hvText()
+            val bars = enemy.select(statBars)
+            /** Reads the first matching stat bar, preserving absent and unmeasured values.
+             * @param stat String matching the image alt text.
+             * @return Float? measured fraction. Callers: enemies.
+             */
+            fun fraction(stat: String) = bars.firstOrNull { it.attr("alt").trim { c -> c <= ' ' }.equals(stat, ignoreCase = true) }?.let { img ->
+                measuredWidth(img)?.let { (it / 120f).coerceIn(0f, 1f) }
+            }
+            val health = fraction("health")
+            val label = enemy.selectFirst(ENEMY_NAME)
+            val name = label.hvText(title = true)
+            BattleEnemy(
+                target = target,
+                name = name,
+                bitmapName = name.takeIf { it.isNotEmpty() && label?.text().isNullOrBlank() },
+                level = level,
+                healthFraction = health ?: 0f, healthMeasured = health != null,
+                magicFraction = fraction("magic"), spiritFraction = fraction("spirit"),
+                effects = effects(enemy.selectFirst(ENEMY_EFFECTS)),
+                targetable = enabled(enemy) && COMMIT_TARGET.find(enemy.attr("onclick"))?.groupValues?.get(1)?.toIntOrNull() == target,
+            )
         }
-        val health = fraction("health")
-        BattleEnemy(
-            target = target,
-            name = enemy.selectFirst(".btm3").hvText(),
-            level = level,
-            healthFraction = health ?: 0f, healthMeasured = health != null,
-            magicFraction = fraction("magic"), spiritFraction = fraction("spirit"),
-            effects = effects(enemy.selectFirst(".btm6")),
-            targetable = enabled(enemy) && COMMIT_TARGET.find(enemy.attr("onclick"))?.groupValues?.get(1)?.toIntOrNull() == target,
-        )
+    }
+
+    /**
+     * Restores a sprite name from the matching spawn in the same target slot and round.
+     * @receiver Parsed enemies in the current monster pane.
+     * @param round [BattleRoundFacts] observed up to and including the current response.
+     * @return List of [BattleEnemy] with the names used by the battle log.
+     * Callers: BattlePageParser.kt:parseBattle, parseActionResponse.
+     */
+    private fun List<BattleEnemy>.withSpawnNames(round: BattleRoundFacts) = map { enemy ->
+        val bitmap = enemy.bitmapName ?: return@map enemy
+        val name = round.monsterNamesByTarget[enemy.target]?.takeIf { it.equals(bitmap, ignoreCase = true) } ?: bitmap
+        if (name == enemy.name) enemy else enemy.copy(name = name)
     }
 
     private fun items(root: Element, itemText: Map<String, BattleItemText>) = root.select("#pane_item .bti3 > div, #pane_item [id^=ikey_]").mapNotNull { item ->
@@ -231,10 +277,13 @@ internal object BattlePageParser {
         return document.outerHtml()
     }
 
-    /** The action API returns innerHTML per pane. Parse only supplied fragments, using
-     * the original container tag so table rows are not discarded by the HTML parser. */
+    /** Applies the supplied combat panes and retains only new lines for the journal.
+     * @param current BattlePage before the action. @param response JSONObject returned by the server.
+     * @param world HvWorld being played. @param currentUrl HttpUrl for navigation. @param submitted BattleAction? sent by the client.
+     * @return BattlePage? updated battle, null if no update exists. Callers: MainActivity.kt:submitBattleAction, parser tests.
+     */
     fun parseActionResponse(
-        current: BattlePage, response: JSONObject, world: HvWorld, currentUrl: HttpUrl,
+        current: BattlePage, response: JSONObject, world: HvWorld, currentUrl: HttpUrl, submitted: BattleAction? = null,
     ): BattlePage? {
         if (!hasActionUpdate(response)) return null
         val paneHtml = current.parsedPaneHtml.toMutableMap()
@@ -251,22 +300,48 @@ internal object BattlePageParser {
             Element("div").id("pane_completion").html(response.getString("pane_completion")) else null
         val completionText = completion.hvText()
         val logBatch = response.optJSONArray("textlog")
-        val additions = if (logBatch == null) emptyList() else buildList {
-            for (i in logBatch.length() - 1 downTo 0) {
-                val entry = logBatch.optJSONObject(i) ?: continue
+        val turns = mutableListOf<List<String>>()
+        var group = mutableListOf<String>()
+        if (logBatch != null) for (i in 0 until logBatch.length()) {
+            val entry = logBatch.getJSONObject(i)
+            if (entry.optString("c") == "s") {
+                if (group.isNotEmpty()) turns.add(group)
+                group = mutableListOf()
+            } else {
                 val text = fragmentText(entry.optString("t"), logCell = true)
-                if (text.isNotBlank()) add(text)
+                if (text.isNotBlank()) group.add(text)
             }
         }
+        if (group.isNotEmpty()) turns.add(group)
+        val additions = when (turns.size) {
+            0 -> emptyList()
+            1 -> turns.first().asReversed()
+            else -> turns.flatten().asReversed()
+        }
         val log = if (additions.isEmpty()) current.log else (additions + current.log).take(100)
-        val monsters = changedPane("pane_monster")?.let(::enemies) ?: current.enemies
+        val round = current.round.observe(additions)
+        val pane = changedPane("pane_monster")
+        val monsters = when {
+            pane != null -> enemies(pane).withSpawnNames(round)
+            round.monsterNamesByTarget != current.round.monsterNamesByTarget -> current.enemies.withSpawnNames(round)
+            else -> current.enemies
+        }
         val initializing = additions.any { it.startsWith("Initializing ") }
+        val nextWave = initializing && current.round.current != null && round.current == current.round.current + 1 &&
+            current.round.total != null && round.total == current.round.total
+        val aimed = submitted?.takeIf { action ->
+            action.mode == "attack" || action.mode == "magic" &&
+                listOf(current.skills, current.spells, current.quickActions).any { group ->
+                    group.any { it.skill == action.skill && it.targetsEnemy }
+                }
+        }?.target
         return current.copy(
-            encounterKey = if (initializing) Any() else current.encounterKey,
+            encounterKey = if (initializing && !nextWave) Any() else current.encounterKey,
             turnKey = Any(),
-            round = current.round.observe(additions),
+            lastTarget = aimed?.takeIf { !initializing && current.enemies.any { e -> e.target == it && e.targetable } },
+            round = if (nextWave) round.after(current.round) else round,
             remainingCooldowns = BattleCooldowns.observe(current.remainingCooldowns, additions.asReversed(),
-                current.skills + current.spells + current.quickActions + current.items),
+                current.skills, current.spells, current.quickActions, current.items),
             playerVitals = changedPane("pane_vitals")?.let(::vitals) ?: current.playerVitals,
             enemies = monsters,
             monsterEffects = monsterEffectHistory(if (initializing) emptyMap() else current.monsterEffects, monsters, additions),
@@ -284,7 +359,10 @@ internal object BattlePageParser {
             completionLines = completion?.select("#btcp > div")?.map { it.hvText() }.orEmpty()
                 .filter(String::isNotBlank).ifEmpty { listOfNotNull(completionText.takeIf(String::isNotBlank)) },
             continuation = completion?.let { continuation(it, world, currentUrl) },
-        ).also { it.parsedPaneHtml = paneHtml }
+        ).also {
+            it.parsedPaneHtml = paneHtml
+            it.logTurns = turns
+        }
     }
 
     fun hasCombatPane(response: JSONObject): Boolean = ACTION_UPDATE_IDS.any(response::has)
@@ -328,6 +406,13 @@ internal object BattlePageParser {
         }
     }
 
+    /** 提取 [element]（Element）中图片的合法文件名，返回 String?，不保留外部地址。Callers: actionOption、effects。 */
+    private fun iconFile(element: Element?): String? {
+        val file = element?.attr("src")?.substringBefore('?')?.substringBefore('#')?.substringAfterLast('/') ?: return null
+        return file.takeIf { it.endsWith(".png") }?.removeSuffix(".png")?.takeIf(ACTION_ICON_KEY::matches)
+    }
+
+    /** 从 [element]（Element）读取技能或道具及其可用性，返回 BattleActionOption?。Callers: parseBattle、items、groupedActions、parseActionResponse。 */
     private fun actionOption(element: Element): BattleActionOption? {
         val onclick = element.attr("onclick")
         val lock = LOCK_ACTION.find(onclick)
@@ -343,20 +428,26 @@ internal object BattlePageParser {
             mode = mode,
             skill = skill ?: 0,
             targetsEnemy = skillCall?.groupValues?.get(1) == "hostile",
-            enabled = enabled(element) && skill != null && mode in setOf("magic", "items"),
+            enabled = enabled(element) && skill != null && (mode == "magic" || mode == "items"),
             description = tooltip?.getOrNull(1)?.let(::fragmentText).orEmpty(),
             manaCost = tooltip?.getOrNull(3)?.toIntOrNull(),
             chargeCost = tooltip?.getOrNull(4)?.toIntOrNull(),
             cooldown = tooltip?.getOrNull(5)?.toIntOrNull(),
-            iconKey = tooltip?.getOrNull(2)?.takeIf(ACTION_ICON_KEY::matches),
+            iconKey = if (tooltip == null && mode != "magic") null else
+                iconFile(element.selectFirst(QUICK_ICON)) ?: tooltip?.getOrNull(2)?.takeIf(ACTION_ICON_KEY::matches),
         )
     }
 
+    /** Parses each action row with the last preceding group heading.
+     * @param table Element? containing the skill or magic table.
+     * @return List<BattleActionOption> in row order. Callers: parseBattle and parseActionResponse.
+     */
     private fun groupedActions(table: Element?): List<BattleActionOption> {
         if (table == null) return emptyList()
+        val groupHeader = Selector.evaluatorOf("td[colspan] > img[alt]")
         var group = ""
         return table.select("tr").flatMap { row ->
-            row.selectFirst("td[colspan] > img[alt]")?.attr("alt")?.let { header ->
+            row.selectFirst(groupHeader)?.attr("alt")?.let { header ->
                 group = when (header) {
                     "skills_innate" -> "Innate"; "skills_weapon" -> "Weapon"
                     "magic_damage" -> "Damage"; "magic_debuff" -> "Deprecating"
@@ -364,17 +455,16 @@ internal object BattlePageParser {
                     else -> ""
                 }
             }
-            row.select(".btsd").mapNotNull { actionOption(it)?.copy(group = group) }
-        }.ifEmpty { table.select(".btsd").mapNotNull(::actionOption) }
+            row.select(ACTION_CELL).mapNotNull { actionOption(it)?.copy(group = group) }
+        }.ifEmpty { table.select(ACTION_CELL).mapNotNull(::actionOption) }
     }
 
-    private fun effects(container: Element?): List<BattleEffect> = container?.select("[onmouseover]")?.mapNotNull {
+    /** 从 [container]（Element?）提取状态列表，返回 List<BattleEffect>。Callers: parseBattle、enemies、parseActionResponse。 */
+    private fun effects(container: Element?): List<BattleEffect> = container?.select(TOOLTIP)?.mapNotNull {
         val arguments = BattleTooltipParser.arguments(it.attr("onmouseover"), "set_infopane_effect") ?: return@mapNotNull null
         if (arguments.size != 3) return@mapNotNull null
-        val src = (if (it.tagName() == "img") it else it.selectFirst("img[src]"))?.attr("src").orEmpty()
-        val file = src.substringBefore('?').substringBefore('#').substringAfterLast('/')
-        BattleEffect(arguments[0], fragmentText(arguments[1]), arguments[2],
-            iconKey = file.takeIf { name -> name.endsWith(".png") }?.removeSuffix(".png"))
+        val image = if (it.tagName() == "img") it else it.selectFirst(EFFECT_ICON)
+        BattleEffect(arguments[0], fragmentText(arguments[1]), arguments[2], iconKey = iconFile(image))
     }.orEmpty()
 
     private fun fragmentText(html: String, logCell: Boolean = false): String {
@@ -400,8 +490,30 @@ internal object BattlePageParser {
         return BattleVital("Overcharge", value, charge / 10f)
     }
 
-    private fun barWidth(element: Element): Float = WIDTH.find(element.attr("style"))
-        ?.groupValues?.get(1)?.toFloatOrNull() ?: 0f
+    /** Reads the displayed width for summary bars.
+     * @param element Element providing the inline style.
+     * @return Float width in pixels. Callers: parseBattle and barFraction.
+     */
+    private fun barWidth(element: Element): Float = measuredWidth(element) ?: 0f
+
+    /** Reads a pixel width without conflating absent measurements with empty bars.
+     * @param element Element containing the inline style.
+     * @return Float? width in pixels. Callers: barWidth, vitals and enemies.
+     */
+    private fun measuredWidth(element: Element): Float? = WIDTH.find(element.attr("style"))
+        ?.groupValues?.get(1)?.toFloatOrNull()
+
+    // Keep simple predicates across turns. Ancestor selectors have traversal state and stay local to a pane.
+    private val ENEMY_LEVEL = Selector.evaluatorOf(".btm2")
+    private val ENEMY_NAME = Selector.evaluatorOf(".btm3")
+    private val ENEMY_EFFECTS = Selector.evaluatorOf(".btm6")
+    private val DENSE_HEALTH = Selector.evaluatorOf("#dvrhb, #dvrhd")
+    private val STANDARD_HEALTH = Selector.evaluatorOf("#vrhb, #vrhd")
+    private val BAR_IMAGE = Selector.evaluatorOf("img")
+    private val QUICK_ICON = Selector.evaluatorOf("img.btqi[src]")
+    private val ACTION_CELL = Selector.evaluatorOf(".btsd")
+    private val TOOLTIP = Selector.evaluatorOf("[onmouseover]")
+    private val EFFECT_ICON = Selector.evaluatorOf("img[src]")
 
     private val INIT_BATTLE_ID = Regex("""\s*init_battle\(\s*(\d+)\s*(?:,\s*\d+\s*)?\)\s*;?\s*""")
     private val ACTION_UPDATE_IDS = listOf(
@@ -414,7 +526,7 @@ internal object BattlePageParser {
     private val WIDTH = Regex("width\\s*:\\s*([0-9.]+)px")
     private val CONTROL_ACTION = Regex("""battle\.lock_action\(\s*this\s*,\s*0\s*,\s*['"]([^'"]+)['"]\s*\)""")
     private val CONTROL_MODES = setOf("attack", "skill", "items", "spirit", "defend", "focus")
-    private val ACTION_ICON_KEY = Regex("[a-z0-9_]{1,32}")
+    private val ACTION_ICON_KEY = Regex("[a-zA-Z0-9_-]{1,64}")
     private val COMMIT_TARGET = Regex("""battle\.commit_target\(\s*(\d+)\s*\)""")
     private val CONTINUE_BATTLE = Regex("""\s*battle\.battle_continue\(\s*\)\s*;?\s*""")
     private val GRINDFEST_RETURN = Regex("""\s*common\.goto_grindfest\(\s*\)\s*;?\s*""")

@@ -1,0 +1,23 @@
+<resources>
+    <string name="armory_operation">장비 관리</string>
+    <string name="armory_inventory">소지품</string>
+    <string name="armory_storage">창고</string>
+    <string name="armory_fusion_target">융합 대상</string>
+    <string name="armory_pinning">고정 설정</string>
+    <string name="armory_location">보관 위치</string>
+    <string name="armory_protection">방어</string>
+    <string name="armory_pin">고정</string>
+    <string name="armory_unpin">고정 해제</string>
+    <string name="armory_protect">보호</string>
+    <string name="armory_lock">잠금</string>
+    <string name="armory_unprotect">보호 해제</string>
+    <string name="armory_unchanged">변경 없음</string>
+    <string name="armory_cp_available">사용 가능: %1$d CP</string>
+    <string name="armory_fusion_donor">소모할 장비</string>
+    <string name="armory_fusion_boost">기본 능력치 +%1$d</string>
+    <string name="armory_fusion_cost">필요 %1$s · 보유 %2$s</string>
+    <string name="armory_fusion_missing">%1$s 부족</string>
+    <string name="armory_fusion_preview">융합 미리보기</string>
+    <string name="armory_fusion_destroy">이 장비는 영구적으로 사라지며 복구할 수 없습니다.</string>
+    <string name="armory_fusion_protected">보호됨</string>
+</resources>

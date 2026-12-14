@@ -42,11 +42,48 @@ data class BattlePage(
     val itemText: Map<String, BattleItemText> = emptyMap(),
     val remainingCooldowns: Map<String, Int> = emptyMap(),
     val difficulty: String? = null,
+    val lastTarget: Int? = null,
+    val world: HvWorld = HvWorld.Persistent,
+    val playerLevel: Int? = null,
+    val equipment: BattleEquipment? = null,
     val monsterEffects: Map<String, List<BattleEffect>> = emptyMap(),
 ) {
+    // Response metadata is separate from the visible field and its equality contract.
+    internal var logTurns: List<List<String>> = emptyList()
+
+    private var submittedAtMs: Long? = null
+    private var autoRunKey: Any? = null
+    internal var turnIntervalMs: Long? = null
+        private set
+
+    /** Records the submission gap on a confirmed reply before publishing this page.
+     * @param previous BattlePage that initiated the action.
+     * @param startedMs Long monotonic time in milliseconds when the client submitted it.
+     * @param runKey Any? identifying one uninterrupted automatic run, or null for manual play.
+     * @return Unit. Full page loads and transitions start without a measurement.
+     * Callers: MainActivity.kt:ObeliskApp.submitBattleAction and BattleTurnIntervalTest.
+     */
+    internal fun recordConfirmedTurn(previous: BattlePage, startedMs: Long, runKey: Any?) {
+        if (encounterKey !== previous.encounterKey || round.current != previous.round.current ||
+            round.floor != previous.round.floor) return
+        submittedAtMs = startedMs
+        autoRunKey = runKey
+        if (previous.autoRunKey === runKey) turnIntervalMs = previous.submittedAtMs?.let { startedMs - it }
+    }
+
     // These exact fragments describe this instance's parsed lists. A copy can replace a list
     // or enrich the item dictionary, so copy() intentionally starts with no recorded fragments.
     internal var parsedPaneHtml: Map<String, String> = emptyMap()
+
+    private val skillStyle = BattleEquipment.skillStyle(skills)
+    val battleStyle = skillStyle ?: equipment?.style
+    val currentEquipment = equipment?.takeUnless { skillStyle != null && it.style != null && it.style != skillStyle }
+    val battleBuild: String? get() = when (val style = battleStyle) {
+        "OneHanded", "TwoHanded", "DualWield", "Niten" -> currentEquipment?.maximum?.let {
+            if (it > (if (style == "OneHanded") 70 else 100)) style + "Mage" else style
+        }
+        else -> style
+    }
 
     internal fun afterRoundContinuation(previous: BattlePage): BattlePage {
         if (isComplete || !previous.isComplete || previous.continuation?.isNextRound != true) return this
@@ -59,11 +96,13 @@ data class BattlePage(
         if (round.current != null && expectedRound != null && round.current != expectedRound) return this
         // The server's next-round control still identifies the encounter if its log was truncated.
         return copy(encounterKey = previous.encounterKey, scene = scene ?: previous.scene,
-            difficulty = difficulty ?: previous.difficulty,
+            difficulty = difficulty ?: previous.difficulty, playerLevel = playerLevel ?: previous.playerLevel,
+            equipment = equipment ?: previous.currentEquipment,
             round = round.copy(current = round.current ?: expectedRound, total = total).after(previous.round))
     }
 
     val canContinue: Boolean get() = continuation != null
+    val isFinalResult: Boolean get() = isComplete && continuation?.isNextRound != true
     internal fun effectsOf(enemy: BattleEnemy): List<BattleEffect> =
         if (enemy.targetable && enemy.effects.size == 6) monsterEffects[enemy.name] ?: enemy.effects else enemy.effects
 }
@@ -91,6 +130,7 @@ data class BattleEnemy(
     val effects: List<BattleEffect> = emptyList(),
     val targetable: Boolean = false,
     val healthMeasured: Boolean = true,
+    internal val bitmapName: String? = null,
 )
 
 data class BattleEffect(val name: String, val description: String, val duration: String,

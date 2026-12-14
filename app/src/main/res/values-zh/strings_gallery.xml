@@ -1,0 +1,45 @@
+<resources>
+    <string name="gallery_credit_log">Credits 记录</string>
+    <string name="gallery_karma_log">Karma 记录</string>
+    <string name="gallery_gp_exchange">GP 交易</string>
+    <string name="gallery_hath_exchange">Hath 交易</string>
+    <string name="gallery_perks">Hath 特权</string>
+    <string name="gallery_previous">上一页</string>
+    <string name="gallery_next">下一页</string>
+    <string name="gallery_page">第 %1$d 页</string>
+    <string name="gallery_empty">暂无记录</string>
+    <string name="gallery_bids">买单</string>
+    <string name="gallery_asks">卖单</string>
+    <string name="gallery_market">当前挂单</string>
+    <string name="gallery_trades">最近成交</string>
+    <string name="gallery_buy">买入</string>
+    <string name="gallery_sell">卖出</string>
+    <string name="gallery_buy_asset">买入 %1$s</string>
+    <string name="gallery_sell_asset">卖出 %1$s</string>
+    <string name="gallery_quantity">数量（%1$s）</string>
+    <string name="gallery_price">单价（Credits）</string>
+    <string name="gallery_review">核对订单</string>
+    <string name="gallery_bid_confirm">以每单位 %3$s Credits 买入 %1$s %2$s？</string>
+    <string name="gallery_ask_confirm">以每单位 %3$s Credits 卖出 %1$s %2$s？</string>
+    <string name="gallery_cancel_bid">撤销买单</string>
+    <string name="gallery_cancel_ask">撤销卖单</string>
+    <string name="gallery_cancel_confirm">%1$s（%2$s）？</string>
+    <string name="gallery_total">合计 %1$s Credits</string>
+    <string name="gallery_parties">%1$s → %2$s</string>
+    <string name="gallery_purchase_confirm">花费 %2$s 购买「%1$s」？</string>
+    <string name="gallery_owned">已获得</string>
+    <string name="gallery_available">可购买</string>
+    <string name="gallery_all">全部</string>
+    <string name="gallery_author">来自 %1$s</string>
+    <string name="gallery_hath_balance">Hath 余额</string>
+    <string name="gallery_karma_total">总 Karma</string>
+    <string name="gallery_hath">%1$s Hath</string>
+    <string name="gallery_purchase_price">购买 · %1$s</string>
+    <string name="gallery_remaining_hath">购买后余额 · %1$s Hath</string>
+    <plurals name="gallery_minimum">
+        <item quantity="other">最低 %1$d Credits</item>
+    </plurals>
+    <plurals name="gallery_period">
+        <item quantity="other">最近 %1$d 小时</item>
+    </plurals>
+</resources>

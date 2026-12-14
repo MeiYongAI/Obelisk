@@ -1,0 +1,28 @@
+<resources>
+    <string name="flow_order">ルールの順序</string>
+    <string name="flow_toggle">ルール%1$dを有効化</string>
+    <string name="flow_disabled">無効</string>
+    <string name="flow_enabled_count">%2$d件中%1$d件有効</string>
+    <string name="flow_order_help">毎ターン、有効なルールを上から確認し、条件に合う実行可能な行動を1つ選びます。</string>
+    <string name="flow_first">まず行動を選択してください</string>
+    <string name="flow_add_logic">ロジック</string>
+    <string name="flow_shared">共通設定</string>
+    <string name="flow_add_input">%1$sに入力を追加</string>
+    <string name="flow_output">%1$sから接続</string>
+    <string name="flow_input">%1$sに接続</string>
+    <string name="flow_connect">接続先のブロックの上の点をタップしてください。</string>
+    <string name="flow_hint">ブロックをドラッグして移動し、点から点へドラッグして接続します。</string>
+    <string name="flow_disconnect">接続を解除</string>
+    <string name="flow_rejected">条件か行動ブロックの空き入力を選んでください。ループは作れません。</string>
+    <string name="flow_detached">未接続のブロックを接続するか削除してください。</string>
+    <string name="flow_missing">上の点をタップして条件を追加してください。</string>
+    <string name="flow_arrange">ブロックを整列</string>
+    <string name="flow_not">否定</string>
+    <string name="flow_node_options">%1$sのオプション</string>
+    <string name="flow_edit">ブロックを編集</string>
+    <string name="flow_more">戦闘条件をもっと見る</string>
+    <string name="flow_all_inputs">すべての条件を満たすとき</string>
+    <string name="flow_back_canvas">キャンバスに戻る</string>
+    <string name="flow_wired">接続済み入力：%1$d</string>
+    <string name="flow_action_hint">行動をタップして変更し、上の点で条件を追加します。</string>
+</resources>

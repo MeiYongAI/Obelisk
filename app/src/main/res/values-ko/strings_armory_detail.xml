@@ -1,0 +1,5 @@
+<resources>
+    <string name="armory_detail_upgrade">강화</string>
+    <string name="armory_detail_charms">부적</string>
+    <string name="armory_detail_rolls">기본 옵션</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="encounter_check">檢查</string>
+    <string name="encounter_checking">檢查中…</string>
+    <string name="encounter_enter">進入戰鬥</string>
+    <string name="encounter_enter_persistent">在永久區進入</string>
+    <string name="encounter_entering">正在入場…</string>
+    <string name="encounter_ready">有可進入的遭遇</string>
+    <string name="encounter_world_busy">永久區已有戰鬥，結束後可進入這次遭遇。</string>
+    <string name="encounter_count">本機今日 %1$d / %2$d 次</string>
+    <string name="encounter_cooldown">下次檢查 %1$s</string>
+    <string name="encounter_reset">距次日重置 %1$s</string>
+    <string name="encounter_none">未發現遭遇</string>
+    <string name="encounter_unavailable">該遭遇已失效</string>
+</resources>

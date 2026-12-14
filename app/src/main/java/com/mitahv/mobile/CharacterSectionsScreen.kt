@@ -1,6 +1,18 @@
 package com.mitahv.mobile
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.mitahv.mobile.i18n.messageText
 import com.mitahv.mobile.model.*
@@ -8,6 +20,31 @@ import com.mitahv.mobile.model.*
 private val itemSlotLabel = Regex("Slot ([SN]?[0-9]+)")
 private val equipmentSetLabel = Regex("Set ([0-9]+)")
 private val abilitySlotLabel = Regex("(Major|Supportive|Protection Augment|Drain Augment) ([0-9]+)")
+
+/** Opens a dropdown anchored to the selected label.
+ * @param options List<T> available entries. @param current T selected entry. @param label Composable (T) -> String title.
+ * @param enabled Boolean permitting menu access. @param available (T) -> Boolean allowing individual selections.
+ * @param onSelect (T) -> Unit applying a new choice. @return Unit. Callers: EquipmentOverview and ItemShopScreen.
+ */
+@Composable
+internal fun <T> CharacterChoiceMenu(options: List<T>, current: T, label: @Composable (T) -> String,
+    enabled: Boolean = true, available: (T) -> Boolean = { true }, onSelect: (T) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }, enabled = enabled,
+            modifier = Modifier.heightIn(min = 48.dp).widthIn(max = 132.dp)) {
+            Text(label(current), Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Icons.Default.ExpandMore, null, Modifier.padding(start = 4.dp).size(20.dp).disclosureArrow(open))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { option ->
+                DropdownMenuItem(text = { Text(label(option)) }, enabled = enabled && available(option),
+                    trailingIcon = { if (option == current) Icon(Icons.Default.Check, null) },
+                    onClick = { open = false; if (option != current) onSelect(option) })
+            }
+        }
+    }
+}
 
 @Composable
 internal fun characterLabel(text: String): String {
@@ -37,13 +74,11 @@ internal fun CharacterSectionsScreen(
     page: CharacterSectionsPage,
     access: PageInteraction,
     onAction: (NativeAction) -> Unit,
-    onDraftChanged: (Boolean) -> Unit = {},
     responseRevision: Int = 0,
 ) {
     when (page.route) {
         HvRoute.Training -> TrainingScreen(page, !access.canSubmit, responseRevision, onAction)
         HvRoute.ItemInventory -> InventoryScreen(page, access, onAction)
-        HvRoute.Settings -> GameSettingsScreen(page, access, onAction, onDraftChanged, responseRevision)
         else -> Unit
     }
 }

@@ -1,0 +1,4 @@
+<resources>
+    <string name="forum_proxy_auth_required">プロキシ認証が必要です。アカウントかCookieでログインしてください。</string>
+    <string name="forum_proxy_unavailable">現在の設定ではウェブログインが使えません。アカウントかCookieでログインしてください。</string>
+</resources>

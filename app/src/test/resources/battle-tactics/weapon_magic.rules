@@ -1,0 +1,13 @@
+# 武器与法伤 · 可在上方指定流派、场景
+let spellLine = 100
+let windStaff = mainHand("Willow Staff") and damage("Wind") >= spellLine
+let coldBlade = mainHand("Rapier") and offHand("Buckler") and damage("Cold") >= spellLine
+let mage = build("OneHandedMage") or build("TwoHandedMage") or build("DualWieldMage") or build("NitenMage") or style("Staff")
+let awake = effect("Asleep") < 0
+
+hp <= 40 -> Cure
+windStaff and alive >= 3 -> Storms of Njord | awake | area(5, awake)
+coldBlade and alive >= 3 -> Fimbulvetr | awake | area(5, awake)
+mage and bonus >= spellLine -> Elemental tier 2 | awake | -targetHP
+mage and bonus >= spellLine -> Elemental tier 1 | awake | -targetHP
+true -> Attack | awake | -targetHP

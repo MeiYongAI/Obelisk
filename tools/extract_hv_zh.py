@@ -1,4 +1,5 @@
 """Extract string dictionaries without evaluating the source userscript."""
+from argparse import ArgumentParser
 from pathlib import Path
 import json
 import re
@@ -150,11 +151,11 @@ NATIVE_TERMS = {
     'Current Drawing': '本期彩票',
     'Character': '角色', 'Bazaar': '集市', 'Battle': '战斗', 'Armory': '军械库',
     'Stat Fusion': '属性融合', 'Arena': '竞技场', 'Persistent': '永久世界', 'Isekai': '异世界',
-    'Credits': '信用点', 'Credit': '信用点', 'Attribute Points': '属性点',
-    'Attributes': '属性', 'Proficiencies': '熟练度', 'Abilities': '技能',
+    'Credits': 'Credits', 'Credit': 'Credits', 'Attribute Points': '属性点',
+    'Attributes': '属性', 'Proficiencies': '熟练度',
     'Equipment': '装备', 'Inventory': '物品栏', 'Persona': '人格', 'Personas': '人格',
-    'Battle Rounds': '战斗回合', 'World Level': '世界等级', 'Monster LVL': '怪物等级',
-    'World Seeds': '世界种子', 'Difficulty': '难度', 'Health': '生命', 'Magic': '魔力',
+    'Battle Rounds': '战斗场次', 'World Level': '道具界等级', 'Monster LVL': '怪物等级',
+    'World Seeds': '世界之种', 'Difficulty': '难度', 'Health': '生命', 'Magic': '魔力',
     'N/A': '不适用',
     'Elemental': '元素', 'Protection': '保护', 'Warding': '护佑', 'Swiftness': '迅捷', 'Focus': '专注',
     'hit': '击中', 'hits': '击中', 'crit': '暴击', 'crits': '暴击',
@@ -174,7 +175,61 @@ NATIVE_TERMS = {
     'Spark of Life saves you from the brink of defeat!': '生命火花将你从败北边缘救回！',
 }
 
+# The skill destination and its reset action use the same terms in every page scope.
+ABILITY_TEXT = {
+    'Abilities': '技能',
+    'Reseting this ability is free this time. Proceed?': '本次免费重置此技能，继续吗？',
+}
+
 # pattern, Chinese template, game-term capture indices (all other captures remain raw)
+# Native page text mirrors the information supplied by the server.
+PAGE_TEXT = {
+    'Restoratives': '补给',
+    'Normal': '普通', 'Hard': '困难', 'Nightmare': '噩梦', 'Hell': '地狱',
+    'Nintendo': '任天堂', 'IWBTH': 'I Wanna', 'PFUDOR': '彩虹小马',
+    'The Tower is an Isekai-Only battle mode where the goal is to get as high as possible before the end of the season.':
+        '塔楼是异世界专属的战斗模式，目标是在赛季结束前登上尽可能高的楼层。',
+    'Ranking high in this mode at the end of the season will provide you with some permanent bonuses on HV Persistent.':
+        '赛季结束时排名靠前，可在永久区获得永久加成。',
+    'The difficulty and monster level in this battle mode is locked to each floor, with an increase in monster level, difficulty or number of rounds for each floor.':
+        '每层的难度和怪物等级固定。楼层越高，怪物等级、难度或回合数也会提高。',
+    'Here you can choose a custom font instead of the standard HentaiVerse font engine.':
+        '可以选择使用自定义字体。',
+    'This mostly affects how fast pages will render and how pretty they will look.':
+        '字体会影响页面的显示效果和渲染速度。',
+    'When you get too powerful to be challenged by the mobs on the normal difficulty, you can increase the Challenge Level here.':
+        '普通难度的怪物失去挑战性后，可以在这里提高难度。',
+    'Playing on a higher Challenge Level will increase the EXP you get from each mob, but the mobs have increased HP and hit harder':
+        '在更高难度下，每只怪物提供的经验更多，生命值和伤害也更高',
+    'Additional difficulty levels unlock as you level up.': '提升等级可解锁更多难度。',
+    'After selecting a class, select the desired primary attack type of the monster to create it.':
+        '选好种族和主要攻击类型后，即可创建怪物。',
+    'You will then be able to feed it some crystals and name it to make it active in the game.':
+        '给怪物喂食晶石并为它命名后，它就会出现在战斗中。',
+}
+
+BATTLE_ENTRY_RULES = {
+    'Battle/rb': [
+        (r'^You have ([\d,]+) tokens? of blood\.?$', '你有 $1 枚鲜血令牌。'),
+        (r'^([\d,]+) tokens?$', '$1 枚鲜血令牌'),
+    ],
+    'Battle/tw': [
+        (r'^([\d,]+)(?:st|nd|rd|th)$', '第 $1 名'),
+        (r'^([\d,]+) \(([\d,]+) rounds?\)$', '第 $1 层（$2 回合）'),
+    ],
+    'Battle/gr': [
+        (r'^A Grindfest consists of up to ([\d,]+) rounds? of battle\.$', '压榨界最多可挑战 $1 场。'),
+        (r'^([\d,]+) rounds?$', '最多 $1 场'),
+        (r'^([\d,]+) Stamina$', '体力消耗 $1'),
+        (r'^Starting a Grindfest will consume ([\d,]+) points? of Stamina\.$', '进入压榨界消耗 $1 点体力。'),
+        (r'^There is a small credit reward at the end, if you make it all the way through\.$',
+         '通关可获得少量 Credits。'),
+    ],
+    'Battle/iw': [
+        (r'^([\d,]+) rounds? · ', '$1 场 · '),
+    ],
+}
+
 BATTLE_RULES = [
     (r'^Time Bonus: Recovered ([\d,]+) HP, ([\d,]+) MP and ([\d,]+) SP\.$', '快速回答奖励：恢复 $1 点生命、$2 点法力和 $3 点灵力。', []),
     (r'^Your spike shield hits (.+) for ([\d,]+) points of (.+) damage\.$', '你的尖刺盾击中 $1，造成 $2 点$3伤害。', [3]),
@@ -227,13 +282,13 @@ BATTLE_RULES = [
     (r'^Spawned Monster ([A-Z]): MID=(\d+) \((.+)\) LV=(\d+) HP=(\d+)$', '生成怪物 $1：MID=$2（$3）等级=$4 生命=$5', []),
     (r'^You received (?:a |an )?\[(.+)\]$', '你获得了 [$1]', [1]),
     (r'^(.+) dropped \[(.+)\]$', '$1 掉落 [$2]', [2]),
-    (r'^A traveling salesmoogle gives you \[([\d,]+) Credits\] for it\.$', '旅行商人莫古力给予了你 [$1 信用点]。', []),
+    (r'^A traveling salesmoogle gives you \[([\d,]+) Credits\] for it\.$', '旅行商人莫古力给予了你 [$1 Credits]。', []),
     (r'^Battle Clear Bonus! \[(.+)\]$', '战斗通关奖励！[$1]', [1]),
     (r'^You obtained ([\dx,.]+) \[(.+)\]$', '你获得 $1 [$2]', [2]),
     (r'^Arena Extra Bonus! You obtained ([\dx]+) \[(.+)\]$', '竞技场额外奖励！你获得 $1 [$2]', [2]),
     (r'^Arena Token Bonus! \[(.+)\]$', '竞技场令牌奖励！[$1]', [1]),
     (r'^You gain ([\d,]+) EXP!$', '你获得 $1 经验！', []),
-    (r'^You gain ([\d,]+) Credits!$', '你获得 $1 信用点！', []),
+    (r'^You gain ([\d,]+) Credits!$', '你获得 $1 Credits！', []),
     (r'^You gain ([\d.]+) points of (.+) proficiency\.$', '你获得 $1 点$2熟练度。', [2]),
     (r'^You have reached Level (\d+)!$', '你已达到等级 $1！', []),
 ]
@@ -285,7 +340,7 @@ ATTRIBUTION_RULES = [
 BATTLE_GROUPS = {28, 29, 30, 31, 32, 33}
 NATIVE_ROUTE_SCOPES = {
     2: ['Character/ch', 'Character/eq'], 3: ['Character/eq', 'Bazaar/am'],
-    23: ['Character/eq', 'Bazaar/am'],
+    15: ['Bazaar/am'], 23: ['Character/eq', 'Bazaar/am'],
     25: ['Bazaar/ss'], 34: ['Battle/*'], 42: ['Bazaar/ml'],
     43: ['Bazaar/ml'], 44: ['Bazaar/ml'], 49: ['Character/ch', 'Character/eq'],
     40: ['Bazaar/am'], 51: ['Bazaar/ss'],
@@ -357,7 +412,38 @@ def replacement(value):
     return None
 
 
+def compact_equipment_terms(groups):
+    """Use the same short equipment vocabulary in names, page text and loot messages."""
+    equipment = next(group for group in groups if group['id'] == 'equipment-name')
+    terms = {rule['text'].strip() for rule in equipment['rules'] if 'text' in rule}
+    for group in groups:
+        for rule in group['rules']:
+            if rule.get('text', '').strip() in terms:
+                rule['text'] = rule['text'].strip()
+                rule['value'] = re.sub(r'\([^()]*\)|（[^（）]*）', '', rule['value']).strip()
+
+    words = {r['text']: r['value'] for r in equipment['rules'] if 'text' in r}
+    bases = {wood + ' Staff': words[wood] + words['Staff'] for wood in ('Oak', 'Redwood', 'Willow', 'Katalox', 'Ebony')}
+    materials = 'Silk Gossamer Cotton Ironsilk Drakehide Kevlar Leather Chain Plate Phase Shade Power Reactive'
+    pieces = 'Cap Helmet Robe Breastplate Cuirass Armor Gloves Gauntlets Pants Leggings Greaves Shoes Boots Sabatons'
+    for material in materials.split():
+        for piece in pieces.split():
+            bases[f'{material} {piece}'] = words[material] + ('盔甲' if piece == 'Armor' else words[piece])
+    groups.append({'id': 'native-equipment-bases', 'priority': 20,
+                   'rules': [{'text': key, 'value': value} for key, value in bases.items()]})
+
+
 def export(source, output):
+    """Write the Android translation catalog from static userscript definitions.
+
+    Args:
+        source (Path): Userscript containing translations and their scope.
+        output (Path): Destination JSON asset.
+    Returns:
+        None.
+    Callers:
+        The command-line entry point in extract_hv_zh.py.
+    """
     script = source.read_text(encoding='utf-8')
     groups = LiteralReader(script, 'pageTranslations').value()
     result_groups = []
@@ -365,6 +451,17 @@ def export(source, output):
     callback_count = 0
 
     def build_rule(key, value, regex=False):
+        """Convert a source translation into a native catalog rule.
+
+        Args:
+            key (str | JsRegex): Source phrase or match expression.
+            value (str | Expression): Source translation or template.
+            regex (bool): Whether key describes a pattern.
+        Returns:
+            dict | None: Exportable rule, or None for an unsupported or empty entry.
+        Callers:
+            extract_hv_zh.py:export.
+        """
         nonlocal callback_count
         parsed = replacement(value)
         if parsed is None:
@@ -374,15 +471,20 @@ def export(source, output):
             callback_count += 1
         text, captures = parsed
         if not regex:
+            text = PAGE_TEXT.get(key.strip(), ABILITY_TEXT.get(key, text))
             for decoration in EQUIPMENT_DECORATIONS.get(key, ()):
                 text = text.replace(decoration, '')
             # Equipment Energy is a game resource, not a device battery level.
             # Keep the field and the source's equipment help text consistent.
             if re.search(r'\bEnergy\b', key):
                 text = text.replace('电量', '能量')
-        # The script intentionally keeps Credits in prose; native UI uses the
-        # same Chinese currency label in both resources and server messages.
-        text = re.sub(r'(?<![A-Za-z])credits?(?![A-Za-z])', '信用点', text, flags=re.I)
+        if regex and key.pattern in ('^Repair$', '^Salvage$'):
+            text = '修理' if key.pattern == '^Repair$' else '分解'
+        if not regex and key.strip() == 'Replace Charms & Pouches':
+            key, text = key.strip(), '更换护符和护符袋'
+        text = re.sub(r'(?<![A-Za-z])credits?(?![A-Za-z])', 'Credits', text, flags=re.I)
+        text = re.sub(r'(?<=[\u3400-\u9fff])Credits\b', ' Credits', text, flags=re.ASCII)
+        text = re.sub(r'\bCredits(?=[\u3400-\u9fff])', 'Credits ', text, flags=re.ASCII)
         rule = {'value': text}
         if regex:
             rule.update(pattern=key.pattern, flags=key.flags)
@@ -459,7 +561,58 @@ def export(source, output):
     result_groups.append({'id': 'native-attribution', 'priority': 30,
         'rules': [{'pattern': pattern, 'value': value} for pattern, value in ATTRIBUTION_RULES] + [
             {'pattern': r'^(.+) brought you a gift!$', 'value': '$1 送来了礼物！'}]})
+    for route, patterns in BATTLE_ENTRY_RULES.items():
+        result_groups.append({'id': 'native-entry-' + route.split('/')[1], 'priority': 30,
+            'routes': [route], 'rules': [{'pattern': pattern, 'flags': 'i', 'value': value}
+                                         for pattern, value in patterns]})
+    result_groups.append({'id': 'native-challenge-cooldown', 'priority': 30,
+        'routes': ['Battle/ar', 'Battle/rb'], 'rules': [
+            {'pattern': pattern, 'flags': 'i', 'value': value} for pattern, value in [
+                (r'^Cooldown:\s*(\d+)H\s*(\d+)M$', '冷却剩余 $1 小时 $2 分钟'),
+                (r'^Cooldown:\s*(\d+)H$', '冷却剩余 $1 小时'),
+                (r'^Cooldown:\s*(\d+)M$', '冷却剩余 $1 分钟'),
+            ]]})
+    feed_item = r'([\d,]+)\s*[x×]\s*(Monster Chow|Monster Edibles|Monster Cuisine|Happy Pills?)\b'
+    result_groups.append({'id': 'native-armory', 'priority': 30, 'routes': ['Bazaar/am'],
+        'rules': [
+            {'text': 'CP', 'value': '点'},
+            {'text': 'Repair Pouch', 'value': '修理护符袋'},
+            {'text': 'Charm Points 不足', 'value': '护符点数不足'},
+            {'text': 'Equipment name', 'value': '装备名称'},
+            {'text': 'Rename', 'value': '重命名'},
+            {'text': 'Replace Charms & Pouches', 'value': '更换护符和护符袋'},
+            {'pattern': '^Missing ([\\d,]+)x (.+)$', 'value': '还缺 $1 个$2', 'translateGroups': [2]},
+            {'pattern': '^This charm is already attached in Slot (\\d+)\\.$', 'value': '护符栏 $1 已装备该护符'},
+            {'pattern': '^This charm cannot be attached due to the charm in Slot (\\d+)\\.$', 'value': '与护符栏 $1 的护符冲突'},
+        ]})
+    result_groups.append({'id': 'native-monster-lab', 'priority': 30, 'routes': ['Bazaar/ml'],
+        'rules': [
+            {'pattern': r'^Next upgrade available at powerlevel\s+([\d,]+)\.?$', 'flags': 'i', 'value': '战力达到 $1 后可继续升级'},
+            {'pattern': r'^Upgrade Cost:\s*([\d,]+) Chaos Tokens?\s+Stock:\s*([\d,]+)$', 'flags': 'i', 'value': '需要混沌令牌 × $1，库存 $2'},
+            {'pattern': r'^Upgrade With:\s*(Crystal of [A-Za-z]+)\s+Cost:\s*([\d,]+)\s+Stock:\s*([\d,]+)$', 'flags': 'i', 'value': '需要$1 × $2，库存 $3', 'translateGroups': [1]},
+            {'pattern': r'\bPower\s+(\d+(?:\.\d+)?)\b', 'flags': 'i', 'value': '威力 $1'},
+            {'pattern': r'\bSpecial\s+None\b', 'flags': 'i', 'value': '无特殊效果'},
+            {'pattern': r'\bSpecial\s+', 'flags': 'i', 'value': '特殊效果 '},
+            {'pattern': r'^Needs:\s*([\d,]+) (Chows?|Edibles|Cuisines?|Happy Pills?)$', 'flags': 'i', 'value': '需要$2 × $1', 'translateGroups': [2]},
+            {'pattern': r'^(?:Requires|Needs):\s*' + feed_item, 'flags': 'i', 'value': '需要$2 × $1', 'translateGroups': [2]},
+            {'pattern': r',\s*' + feed_item, 'flags': 'i', 'value': '、$2 × $1', 'translateGroups': [2]},
+            {'pattern': r'^Stock:\s*([\d,]+)$', 'flags': 'i', 'value': '库存 $1'},
+        ] + [{'text': key, 'value': value} for key, value in {
+            'Hunger': '饱食度',
+            'At full hunger': '已吃饱',
+            'At full morale': '士气已满',
+            'Skill type': '攻击类型',
+            'Chow': '怪物饲料',
+            'Chows': '怪物饲料',
+            'Edibles': '怪物食品',
+            'Cuisine': '怪物料理',
+            'Cuisines': '怪物料理',
+            'Happy Pill': '快乐药丸',
+        }.items()]})
     # A complete date keeps ordinal days such as 21st from leaking into Chinese.
+    result_groups.append({'id': 'native-level-status', 'priority': 30, 'rules': [
+        {'pattern': r'^At\s+max(?:imum)?\s+level[.!]?$', 'flags': 'i', 'value': '已满级'},
+    ]})
     # Month names still use the selected userscript's lottery dictionary.
     result_groups.append({'id': 'native-lottery-date', 'priority': 30,
         'routes': ['Bazaar/lt', 'Bazaar/la'], 'rules': [{
@@ -483,8 +636,9 @@ def export(source, output):
                 token in pattern for token in ('received', 'obtained', 'dropped', 'Clear Bonus', 'Token Bonus')
             ):
                 rule['compoundGroups'] = rule.get('translateGroups', [])
+    compact_equipment_terms(result_groups)
     result = {
-        'source': 'JPX-PLUS/' + source.name,
+        'source': source.name,
         'version': re.search(r'// @version\s+(\S+)', script)[1],
         'author': re.search(r'// @author\s+([^\n]+)', script)[1].strip(),
         'license': re.search(r'// @license\s+(\S+)', script)[1],
@@ -501,4 +655,6 @@ def export(source, output):
 
 if __name__ == '__main__':
     root = Path(__file__).resolve().parents[1]
-    export(root.parent / 'JPX-PLUS/HentaiVerse-Chinese.user.js', root / 'app/src/main/assets/hv_zh.json')
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('source', type=Path, help='Path to HentaiVerse-Chinese.user.js')
+    export(parser.parse_args().source, root / 'app/src/main/assets/hv_zh.json')

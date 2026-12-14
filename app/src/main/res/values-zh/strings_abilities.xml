@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ability_ui_reset_all">重置全部</string>
+    <string name="ability_ui_unlock_slots">解锁槽位</string>
+    <string name="ability_ui_slot_price">解锁消耗 %1$s 精通点</string>
+    <string name="ability_ui_learn">研习</string>
     <string name="ability_ui_slots">槽位</string>
+    <string name="ability_ui_upgrades">可升级</string>
+    <string name="ability_ui_assign_named">装入%1$s</string>
+    <string name="ability_ui_no_slot_data">无槽位</string>
     <string name="ability_ui_major">主要</string>
     <string name="ability_ui_supportive">辅助</string>
     <string name="ability_ui_protection">守护</string>
     <string name="ability_ui_drain">枯竭</string>
     <string name="ability_ui_tree">全部分类</string>
     <string name="ability_ui_empty">暂无技能</string>
-    <string name="ability_ui_equipped_change">已装入 · 更换槽位</string>
     <string name="ability_ui_choose_slot">选择槽位</string>
     <string name="ability_ui_locked">未解锁</string>
     <string name="ability_ui_hide_details">收起详情</string>
@@ -15,8 +21,8 @@
     <string name="ability_ui_no_slots">尚无已解锁的兼容槽位。</string>
     <string name="ability_ui_point_cost">%1$s 技能点</string>
     <string name="ability_ui_rank">等级 %1$d/%2$d</string>
-    <string name="ability_ui_current_rank">当前 · 第 %1$d 级</string>
-    <string name="ability_ui_next_rank">下一级 · 第 %1$d 级</string>
+    <string name="ability_ui_current_rank">当前 %1$d 级</string>
+    <string name="ability_ui_next_rank">升至 %1$d 级</string>
     <string name="ability_ui_maxed">已满级</string>
     <string name="ability_ui_player_level">角色%1$d级</string>
     <string name="ability_ui_condition_met">已满足</string>
@@ -30,7 +36,17 @@
     <string name="ability_ui_need_points">还差 %1$d 技能点</string>
     <string name="ability_ui_unlockable">可解锁</string>
     <string name="ability_ui_mastery_cost">%1$s 精通点</string>
-    <string name="ability_ui_equipped_upgrades">已装入可升级</string>
+    <string name="ability_ui_equipped_upgrades">可升级的已装入技能</string>
     <string name="ability_ui_no_upgrades">当前没有可升级的已装入技能</string>
     <string name="ability_ui_upgrades_failed">部分分类未能读取</string>
+    <string name="ability_sim_title">加点模拟</string>
+    <string name="ability_sim_back">返回技能</string>
+    <string name="ability_sim_custom">自定义</string>
+    <string name="ability_sim_pick">技能选择</string>
+    <string name="ability_sim_table">等级表</string>
+    <string name="ability_sim_empty">尚未选择技能</string>
+    <string name="ability_sim_level">角色等级</string>
+    <string name="ability_sim_total">累计技能点</string>
+    <string name="ability_sim_gap">技能点缺口</string>
+    <string name="ability_sim_rank">%1$s　%2$d 级</string>
 </resources>

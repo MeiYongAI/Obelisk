@@ -1,6 +1,6 @@
 {
-  "source": "JPX-PLUS/HentaiVerse-Chinese.user.js",
-  "version": "2026.11.20.3",
+  "source": "HentaiVerse-Chinese.user.js",
+  "version": "2026.12.09.4",
   "author": "mbbdzz (original author), MeiYongAI (maintenance and enhancements)",
   "license": "MIT",
   "groups": [
@@ -143,31 +143,31 @@
           "text": "Click to switch to Isekai"
         },
         {
-          "value": "普通✖1 ",
+          "value": "普通",
           "text": "Normal"
         },
         {
-          "value": "困难✖2 ",
+          "value": "困难",
           "text": "Hard"
         },
         {
-          "value": "噩梦✖3 ",
+          "value": "噩梦",
           "text": "Nightmare"
         },
         {
-          "value": "地狱✖5 ",
+          "value": "地狱",
           "text": "Hell"
         },
         {
-          "value": "任天堂✖10 ",
+          "value": "任天堂",
           "text": "Nintendo"
         },
         {
-          "value": "I Wanna✖15 ",
+          "value": "I Wanna",
           "text": "IWBTH"
         },
         {
-          "value": "彩虹小马✖20",
+          "value": "彩虹小马",
           "text": "PFUDOR"
         },
         {
@@ -277,7 +277,7 @@
           "text": "Stamina:"
         },
         {
-          "value": "信用点 不足",
+          "value": "Credits 不足",
           "text": "Insufficient credits."
         },
         {
@@ -313,7 +313,7 @@
           "text": "Your equipment inventory is full"
         },
         {
-          "value": "你没有足够的 信用点 来执行操作！",
+          "value": "你没有足够的 Credits 来执行操作！",
           "text": "You do not have enough credits for that."
         },
         {
@@ -501,7 +501,7 @@
           "text": "Select ALL ponies you see in the image above then hit \"Submit Answer\" before the time limit runs out."
         },
         {
-          "value": "你缺少升级装备所需的材料或信用点",
+          "value": "你缺少升级装备所需的材料或 Credits",
           "text": "You are missing the required materials and credits to perform this upgrade"
         },
         {
@@ -545,27 +545,27 @@
           "text": "3000x Crystals"
         },
         {
-          "value": "出售获得了 $1 信用点",
+          "value": "出售获得了 $1 Credits",
           "pattern": "Sold it for (.+?) credits",
           "flags": "gi"
         },
         {
-          "value": "出售$1获得了 $2 信用点",
+          "value": "出售$1获得了 $2 Credits",
           "pattern": "Sold ((?:(?!equipment).)+?) for (.+?) Credits",
           "flags": "gi"
         },
         {
-          "value": "出售$1件装备获得了 $2 信用点",
+          "value": "出售$1件装备获得了 $2 Credits",
           "pattern": "Sold (.+?) equipment for (.+?) Credits",
           "flags": "gi"
         },
         {
-          "value": "花费 $2 信用点 购入了 $1",
+          "value": "花费 $2 Credits 购入了 $1",
           "pattern": "Bought ((?:(?!equipment).)+?) for (.+?) Credits",
           "flags": "gi"
         },
         {
-          "value": "花费 $2 信用点 购入了 $1 件装备",
+          "value": "花费 $2 Credits 购入了 $1 件装备",
           "pattern": "Bought (.+?) equipment for (.+?) Credits",
           "flags": "gi"
         },
@@ -1041,7 +1041,7 @@
           "text": "All"
         },
         {
-          "value": "回复品",
+          "value": "补给",
           "text": "Restoratives"
         },
         {
@@ -1319,7 +1319,7 @@
           "text": "suffixless"
         },
         {
-          "value": " 龙皮(轻)",
+          "value": "龙皮",
           "text": "Drakehide"
         }
       ],
@@ -1405,7 +1405,7 @@
           "text": "Shield"
         },
         {
-          "value": "法杖(双)",
+          "value": "法杖",
           "text": "Staff"
         },
         {
@@ -1821,7 +1821,7 @@
           "text": "Fair"
         },
         {
-          "value": "中等 ",
+          "value": "中等",
           "text": "Average"
         },
         {
@@ -1829,7 +1829,7 @@
           "text": "Superior"
         },
         {
-          "value": "优质 ",
+          "value": "优质",
           "text": "Fine"
         },
         {
@@ -1853,147 +1853,147 @@
           "text": "Ultimate"
         },
         {
-          "value": "斧(单)",
+          "value": "斧",
           "text": "Axe"
         },
         {
-          "value": "棍(单)",
+          "value": "棍",
           "text": "Club"
         },
         {
-          "value": "西洋剑(单)",
+          "value": "西洋剑",
           "text": "Rapier"
         },
         {
-          "value": "短剑(单)",
+          "value": "短剑",
           "text": "Shortsword"
         },
         {
-          "value": "脇差(单)",
+          "value": "脇差",
           "text": "Wakizashi"
         },
         {
-          "value": "匕首(单)",
+          "value": "匕首",
           "text": "Dagger"
         },
         {
-          "value": "刺剑(双)",
+          "value": "刺剑",
           "text": "Estoc"
         },
         {
-          "value": "长剑(双)",
+          "value": "长剑",
           "text": "Longsword"
         },
         {
-          "value": "太刀(双)",
+          "value": "太刀",
           "text": "Katana"
         },
         {
-          "value": "镰刀(双)",
+          "value": "镰刀",
           "text": "Scythe"
         },
         {
-          "value": "战锤(双)",
+          "value": "战锤",
           "text": "Mace"
         },
         {
-          "value": "战锤(双)",
+          "value": "战锤",
           "text": "Great Mace"
         },
         {
-          "value": "锁链双剑(双)",
+          "value": "锁链双剑",
           "text": "Swordchucks"
         },
         {
-          "value": "小圆盾(副)",
+          "value": "小圆盾",
           "text": "Buckler"
         },
         {
-          "value": "鸢盾(副)",
+          "value": "鸢盾",
           "text": "Kite Shield"
         },
         {
-          "value": "塔盾(副)",
+          "value": "塔盾",
           "text": "Tower Shield"
         },
         {
-          "value": "力场盾(副)",
+          "value": "力场盾",
           "text": "Force Shield"
         },
         {
-          "value": "橡木(增益熟练+圣法伤+)",
+          "value": "橡木",
           "text": "Oak"
         },
         {
-          "value": "红木(元素熟练/法伤+)",
+          "value": "红木",
           "text": "Redwood"
         },
         {
-          "value": "柳木(减益熟练+暗法伤+)",
+          "value": "柳木",
           "text": "Willow"
         },
         {
-          "value": "铁木(圣暗熟练/法伤+)",
+          "value": "铁木",
           "text": "Katalox"
         },
         {
-          "value": "乌木(元素圣暗熟练/法伤+)",
+          "value": "乌木",
           "text": "Ebony"
         },
         {
-          "value": "丝绸(布)",
+          "value": "丝绸",
           "text": "Silk"
         },
         {
-          "value": "薄纱(布)",
+          "value": "薄纱",
           "text": "Gossamer"
         },
         {
-          "value": "棉布(布)",
+          "value": "棉布",
           "text": "Cotton"
         },
         {
-          "value": "铁丝(布)",
+          "value": "铁丝",
           "text": "Ironsilk"
         },
         {
-          "value": "龙皮(轻)",
-          "text": "Drakehide "
+          "value": "龙皮",
+          "text": "Drakehide"
         },
         {
-          "value": "凯夫拉(轻)",
+          "value": "凯夫拉",
           "text": "Kevlar"
         },
         {
-          "value": "皮革(轻)",
+          "value": "皮革",
           "text": "Leather"
         },
         {
-          "value": "锁链(重)",
+          "value": "锁链",
           "text": "Chain"
         },
         {
-          "value": "板甲(重)",
+          "value": "板甲",
           "text": "Plate"
         },
         {
-          "value": "相位(布)",
+          "value": "相位",
           "text": "Phase"
         },
         {
-          "value": "暗影(轻)",
+          "value": "暗影",
           "text": "Shade"
         },
         {
-          "value": "动力(重)",
+          "value": "动力",
           "text": "Power"
         },
         {
-          "value": "反应装甲(重)",
+          "value": "反应装甲",
           "text": "Reactive"
         },
         {
-          "value": "帽 ",
+          "value": "帽",
           "text": "Cap"
         },
         {
@@ -2013,7 +2013,7 @@
           "text": "Cuirass"
         },
         {
-          "value": "动力(重)盔甲",
+          "value": "动力盔甲",
           "text": "Power Armor"
         },
         {
@@ -2049,272 +2049,272 @@
           "text": "Sabatons"
         },
         {
-          "value": "灼热(火法伤+)",
+          "value": "灼热",
           "text": "Fiery"
         },
         {
-          "value": "极寒(冰法伤+)",
+          "value": "极寒",
           "text": "Arctic"
         },
         {
-          "value": "闪电(电法伤+)",
+          "value": "闪电",
           "text": "Shocking"
         },
         {
-          "value": "风暴(风法伤+)",
+          "value": "风暴",
           "text": "Tempestuous"
         },
         {
-          "value": "神圣(圣法伤+)",
+          "value": "神圣",
           "text": "Hallowed"
         },
         {
-          "value": "恶魔(暗法伤+)",
+          "value": "恶魔",
           "text": "Demonic"
         },
         {
-          "value": "虚空(无负重干涉)",
+          "value": "虚空",
           "text": "Ethereal"
         },
         {
-          "value": "加固的(斩打刺减伤+)",
+          "value": "加固的",
           "text": "Reinforced"
         },
         {
-          "value": "魔光的(法伤+)",
+          "value": "魔光的",
           "text": "Radiant"
         },
         {
-          "value": "神秘的(法爆伤+)",
+          "value": "神秘的",
           "text": "Mystic"
         },
         {
-          "value": "充能的(施速+)",
+          "value": "充能的",
           "text": "Charged"
         },
         {
-          "value": "节能的(魔耗-)",
+          "value": "节能的",
           "text": "Frugal"
         },
         {
-          "value": "秘银的(负重-)",
+          "value": "秘银的",
           "text": "Mithril"
         },
         {
-          "value": "俊敏的(攻速+)",
+          "value": "俊敏的",
           "text": "Agile"
         },
         {
-          "value": "残暴的(攻暴伤+)",
+          "value": "残暴的",
           "text": "Savage"
         },
         {
-          "value": "盾化的(格挡+)",
+          "value": "盾化的",
           "text": "Shielding"
         },
         {
-          "value": "琥珀的(电抗+)",
+          "value": "琥珀的",
           "text": "Amber"
         },
         {
-          "value": "锆石的(圣抗+)",
+          "value": "锆石的",
           "text": "Zircon"
         },
         {
-          "value": "翡翠的(风抗+)",
+          "value": "翡翠的",
           "text": "Jade"
         },
         {
-          "value": "钴石的(冰抗+)",
+          "value": "钴石的",
           "text": "Cobalt"
         },
         {
-          "value": "红宝石(火抗+)",
+          "value": "红宝石",
           "text": "Ruby"
         },
         {
-          "value": "缟玛瑙(暗抗+)",
+          "value": "缟玛瑙",
           "text": "Onyx"
         },
         {
-          "value": " 杀戮(攻击+)",
-          "text": " of Slaughter"
+          "value": "杀戮",
+          "text": "of Slaughter"
         },
         {
-          "value": " 平衡(命中暴伤+)",
-          "text": " of Balance"
+          "value": "平衡",
+          "text": "of Balance"
         },
         {
-          "value": " 迅捷(攻速+)",
-          "text": " of Swiftness"
+          "value": "迅捷",
+          "text": "of Swiftness"
         },
         {
-          "value": " 吸血鬼(10%回血)",
-          "text": " of the Vampire"
+          "value": "吸血鬼",
+          "text": "of the Vampire"
         },
         {
-          "value": " 汲灵(5%回血+吸魔)",
-          "text": " of the Illithid"
+          "value": "汲灵",
+          "text": "of the Illithid"
         },
         {
-          "value": " 女妖(5%回血+吸灵)",
-          "text": " of the Banshee"
+          "value": "女妖",
+          "text": "of the Banshee"
         },
         {
-          "value": " 灵活(招架+)",
-          "text": " of the Nimble"
+          "value": "灵活",
+          "text": "of the Nimble"
         },
         {
-          "value": " 战法师(魔耗-魔命+无干涉)",
-          "text": " of the Battlecaster"
+          "value": "战法师",
+          "text": "of the Battlecaster"
         },
         {
-          "value": " 毁灭(法伤+)",
-          "text": " of Destruction"
+          "value": "毁灭",
+          "text": "of Destruction"
         },
         {
-          "value": " 专注(魔命+法暴伤+魔耗-)",
-          "text": " of Focus"
+          "value": "专注",
+          "text": "of Focus"
         },
         {
-          "value": " 苏尔特(火法伤+)",
-          "text": " of Surtr"
+          "value": "苏尔特",
+          "text": "of Surtr"
         },
         {
-          "value": " 尼芙菲姆(冰法伤+)",
-          "text": " of Niflheim"
+          "value": "尼芙菲姆",
+          "text": "of Niflheim"
         },
         {
-          "value": " 妙尔尼尔(电法伤+)",
-          "text": " of Mjolnir"
+          "value": "妙尔尼尔",
+          "text": "of Mjolnir"
         },
         {
-          "value": " 弗瑞尔(风法伤+)",
-          "text": " of Freyr"
+          "value": "弗瑞尔",
+          "text": "of Freyr"
         },
         {
-          "value": " 海姆达尔(圣法伤+)",
-          "text": " of Heimdall"
+          "value": "海姆达尔",
+          "text": "of Heimdall"
         },
         {
-          "value": " 芬里尔(暗法伤+)",
-          "text": " of Fenrir"
+          "value": "芬里尔",
+          "text": "of Fenrir"
         },
         {
-          "value": " 元素使(元素熟练+)",
-          "text": " of the Elementalist"
+          "value": "元素使",
+          "text": "of the Elementalist"
         },
         {
-          "value": " 天堂(神圣熟练+)",
-          "text": " of the Heaven-sent"
+          "value": "天堂",
+          "text": "of the Heaven-sent"
         },
         {
-          "value": " 恶魔(黑暗熟练+)",
-          "text": " of the Demon-fiend"
+          "value": "恶魔",
+          "text": "of the Demon-fiend"
         },
         {
-          "value": " 地行者(增益熟练+)",
-          "text": " of the Earth-walker"
+          "value": "地行者",
+          "text": "of the Earth-walker"
         },
         {
-          "value": " 织咒者(减益熟练+)",
-          "text": " of the Curse-weaver"
+          "value": "织咒者",
+          "text": "of the Curse-weaver"
         },
         {
-          "value": " 屏障(格挡+)",
-          "text": " of the Barrier"
+          "value": "屏障",
+          "text": "of the Barrier"
         },
         {
-          "value": " 护佑(魔减伤+)",
-          "text": " of Warding"
+          "value": "护佑",
+          "text": "of Warding"
         },
         {
-          "value": " 保护(物减伤+)",
-          "text": " of Protection"
+          "value": "保护",
+          "text": "of Protection"
         },
         {
-          "value": " 抑制(打减伤+)",
-          "text": " of Dampening"
+          "value": "抑制",
+          "text": "of Dampening"
         },
         {
-          "value": " 石肤(斩减伤+)",
-          "text": " of Stoneskin"
+          "value": "石肤",
+          "text": "of Stoneskin"
         },
         {
-          "value": " 偏转(刺减伤+)",
-          "text": " of Deflection"
+          "value": "偏转",
+          "text": "of Deflection"
         },
         {
-          "value": " 影武者(闪避攻暴+)",
-          "text": " of the Shadowdancer"
+          "value": "影武者",
+          "text": "of the Shadowdancer"
         },
         {
-          "value": " 秘法(智力智慧魔命+)",
-          "text": " of the Arcanist"
+          "value": "秘法",
+          "text": "of the Arcanist"
         },
         {
-          "value": " 迅捷(闪避+)",
-          "text": " of the Fleet"
+          "value": "迅捷",
+          "text": "of the Fleet"
         },
         {
-          "value": " 否定(抵抗+)",
-          "text": " of Negation"
+          "value": "否定",
+          "text": "of Negation"
         },
         {
-          "value": " 石肤者(物减伤+)",
-          "text": " of the Stone-skinned"
+          "value": "石肤者",
+          "text": "of the Stone-skinned"
         },
         {
-          "value": " 吞火者(火抗+)",
-          "text": " of the Fire-eater"
+          "value": "吞火者",
+          "text": "of the Fire-eater"
         },
         {
-          "value": " 冰诞者(冰抗+)",
-          "text": " of the Frost-born"
+          "value": "冰诞者",
+          "text": "of the Frost-born"
         },
         {
-          "value": " 雷之子(电抗+)",
-          "text": " of the Thunder-child"
+          "value": "雷之子",
+          "text": "of the Thunder-child"
         },
         {
-          "value": " 驭风者(风抗+)",
-          "text": " of the Wind-waker"
+          "value": "驭风者",
+          "text": "of the Wind-waker"
         },
         {
-          "value": " 恩典(圣抗+)",
-          "text": " of the Thrice-blessed"
+          "value": "恩典",
+          "text": "of the Thrice-blessed"
         },
         {
-          "value": " 魂护(暗抗+)",
-          "text": " of the Spirit-ward"
+          "value": "魂护",
+          "text": "of the Spirit-ward"
         },
         {
-          "value": " 公牛(力量+)",
-          "text": " of the Ox"
+          "value": "公牛",
+          "text": "of the Ox"
         },
         {
-          "value": " 浣熊(灵巧+)",
-          "text": " of the Raccoon"
+          "value": "浣熊",
+          "text": "of the Raccoon"
         },
         {
-          "value": " 猎豹(敏捷+)",
-          "text": " of the Cheetah"
+          "value": "猎豹",
+          "text": "of the Cheetah"
         },
         {
-          "value": " 乌龟(体质+)",
-          "text": " of the Turtle"
+          "value": "乌龟",
+          "text": "of the Turtle"
         },
         {
-          "value": " 乌龟(体质+)",
-          "text": " of Turtle"
+          "value": "乌龟",
+          "text": "of Turtle"
         },
         {
-          "value": " 狐狸(智力+)",
-          "text": " of the Fox"
+          "value": "狐狸",
+          "text": "of the Fox"
         },
         {
-          "value": " 猫头鹰(智慧+)",
-          "text": " of the Owl"
+          "value": "猫头鹰",
+          "text": "of the Owl"
         },
         {
           "value": "铜",
@@ -2361,15 +2361,15 @@
           "text": "Prism"
         },
         {
-          "value": " 镶边",
+          "value": "镶边",
           "text": "trimmed"
         },
         {
-          "value": " 装饰",
+          "value": "装饰",
           "text": "adorned"
         },
         {
-          "value": " 前端",
+          "value": "前端",
           "text": "tipped"
         },
         {
@@ -2381,12 +2381,12 @@
           "text": "Quintessential"
         },
         {
-          "value": " 牧师",
-          "text": " of Priestess"
+          "value": "牧师",
+          "text": "of Priestess"
         },
         {
-          "value": " 巨物(虚空抗+)",
-          "text": " of the Hulk"
+          "value": "巨物",
+          "text": "of the Hulk"
         },
         {
           "value": "装备已消失 id:",
@@ -2557,7 +2557,7 @@
           "text": "This will reset ALL mastery and ability point assignments. This time it is free. Proceed?"
         },
         {
-          "value": "重置本项能力本次是免费的,继续吗?",
+          "value": "本次免费重置此技能，继续吗？",
           "text": "Reseting this ability is free this time. Proceed?"
         },
         {
@@ -3245,7 +3245,7 @@
           "text": "Divine"
         },
         {
-          "value": "能力",
+          "value": "技能",
           "text": "Abilities"
         },
         {
@@ -6708,8 +6708,8 @@
           "text": "Protection"
         },
         {
-          "value": " 保护(物减伤+)",
-          "text": " of Protection"
+          "value": "保护",
+          "text": "of Protection"
         },
         {
           "value": "影纱[S]",
@@ -6890,15 +6890,15 @@
           "text": "Smiles"
         },
         {
-          "value": "当你变得足够强大，感到对付当前难度的怪物已经没有挑战性的时候，你可以在这里改变游戏的难度等级。",
+          "value": "普通难度的怪物失去挑战性后，可以在这里提高难度。",
           "text": "When you get too powerful to be challenged by the mobs on the normal difficulty, you can increase the Challenge Level here."
         },
         {
-          "value": "在更高的难度等级下，你会获得更好的掉落，更多的经验与信用点，怪物也将变得更强",
+          "value": "在更高难度下，每只怪物提供的经验更多，生命值和伤害也更高",
           "text": "Playing on a higher Challenge Level will increase the EXP you get from each mob, but the mobs have increased HP and hit harder"
         },
         {
-          "value": "更高的难度选项会在等级提升后解锁(150级解锁I Wanna难度,200级解锁彩虹小马难度)",
+          "value": "提升等级可解锁更多难度。",
           "text": "Additional difficulty levels unlock as you level up."
         },
         {
@@ -7010,11 +7010,11 @@
           "text": "Font Engine"
         },
         {
-          "value": "在这里你可以选择使用自定义字体取代HV的默认字体，",
+          "value": "可以选择使用自定义字体。",
           "text": "Here you can choose a custom font instead of the standard HentaiVerse font engine."
         },
         {
-          "value": "这将大幅改善页面的加载速度以及页面显示的字体效果。(为了完全汉化其它内容及更好的使用其它脚本，你必须设置自定义字体)",
+          "value": "字体会影响页面的显示效果和渲染速度。",
           "text": "This mostly affects how fast pages will render and how pretty they will look."
         },
         {
@@ -7222,7 +7222,7 @@
           "text": "Fair"
         },
         {
-          "value": "中等 ",
+          "value": "中等",
           "text": "Average"
         },
         {
@@ -7230,7 +7230,7 @@
           "text": "Superior"
         },
         {
-          "value": "优质 ",
+          "value": "优质",
           "text": "Fine"
         },
         {
@@ -7254,95 +7254,95 @@
           "text": "Ultimate"
         },
         {
-          "value": "斧(单)",
+          "value": "斧",
           "text": "Axe"
         },
         {
-          "value": "棍(单)",
+          "value": "棍",
           "text": "Club"
         },
         {
-          "value": "西洋剑(单)",
+          "value": "西洋剑",
           "text": "Rapier"
         },
         {
-          "value": "短剑(单)",
+          "value": "短剑",
           "text": "Shortsword"
         },
         {
-          "value": "脇差(单)",
+          "value": "脇差",
           "text": "Wakizashi"
         },
         {
-          "value": "匕首(单)",
+          "value": "匕首",
           "text": "Dagger"
         },
         {
-          "value": "刺剑(双)",
+          "value": "刺剑",
           "text": "Estoc"
         },
         {
-          "value": "长剑(双)",
+          "value": "长剑",
           "text": "Longsword"
         },
         {
-          "value": "太刀(双)",
+          "value": "太刀",
           "text": "Katana"
         },
         {
-          "value": "镰刀(双)",
+          "value": "镰刀",
           "text": "Scythe"
         },
         {
-          "value": "战锤(双)",
+          "value": "战锤",
           "text": "Mace"
         },
         {
-          "value": "战锤(双)",
+          "value": "战锤",
           "text": "Great Mace"
         },
         {
-          "value": "锁链双剑(双)",
+          "value": "锁链双剑",
           "text": "Swordchucks"
         },
         {
-          "value": "法杖(双)",
+          "value": "法杖",
           "text": "Staff"
         },
         {
-          "value": "小圆盾(副)",
+          "value": "小圆盾",
           "text": "Buckler"
         },
         {
-          "value": "鸢盾(副)",
+          "value": "鸢盾",
           "text": "Kite Shield"
         },
         {
-          "value": "塔盾(副)",
+          "value": "塔盾",
           "text": "Tower Shield"
         },
         {
-          "value": "橡木(增益熟练+圣法伤+)",
+          "value": "橡木",
           "text": "Oak"
         },
         {
-          "value": "红木(元素熟练/法伤+)",
+          "value": "红木",
           "text": "Redwood"
         },
         {
-          "value": "柳木(减益熟练+暗法伤+)",
+          "value": "柳木",
           "text": "Willow"
         },
         {
-          "value": "铁木(圣暗熟练/法伤+)",
+          "value": "铁木",
           "text": "Katalox"
         },
         {
-          "value": "乌木(元素圣暗熟练/法伤+)",
+          "value": "乌木",
           "text": "Ebony"
         },
         {
-          "value": "帽 ",
+          "value": "帽",
           "text": "Cap"
         },
         {
@@ -7362,7 +7362,7 @@
           "text": "Cuirass"
         },
         {
-          "value": "动力甲(重)",
+          "value": "动力甲",
           "text": "Power Armor"
         },
         {
@@ -7470,7 +7470,7 @@
           "text": "Reactive Armor"
         },
         {
-          "value": "力场盾(副)",
+          "value": "力场盾",
           "text": "Force Shield"
         }
       ],
@@ -7488,12 +7488,12 @@
       "selector": "#shrine_trophy",
       "rules": [
         {
-          "value": "$1累计已献祭奖杯价值：$2 信用点。$3",
+          "value": "$1累计已献祭奖杯价值：$2 Credits。$3",
           "pattern": "^(\\s*)You have handed in ([\\d,]+) credits worth of trophies\\.(\\s*)$",
           "flags": ""
         },
         {
-          "value": "$1库存奖杯价值：$2 信用点$3",
+          "value": "$1库存奖杯价值：$2 Credits$3",
           "pattern": "^(\\s*)You have ([\\d,]+) credits worth of trophies in the inventory\\.(\\s*)$",
           "flags": ""
         }
@@ -8098,7 +8098,7 @@
           "text": "You have to wait a short while between placing each order"
         },
         {
-          "value": "回复品",
+          "value": "补给",
           "text": "Restoratives"
         },
         {
@@ -8204,7 +8204,7 @@
           "text": "Plate Armor"
         },
         {
-          "value": "动力甲(重)",
+          "value": "动力甲",
           "text": "Power Armor"
         },
         {
@@ -8212,7 +8212,7 @@
           "text": "Reactive Armor"
         },
         {
-          "value": "力场盾(副)",
+          "value": "力场盾",
           "text": "Force Shield"
         }
       ],
@@ -8594,7 +8594,7 @@
           "text": "Current Balance: "
         },
         {
-          "value": "在这里，你可以出售不再需要的装备以换取信用点。你出售的任何可交易的装备都可以被其他玩家购买。",
+          "value": "在这里，你可以出售不再需要的装备以换取 Credits。你出售的任何可交易的装备都可以被其他玩家购买。",
           "text": "Here you can sell equipment you no longer need in exchange for Credits. Any tradeable equipment you sell can be bought by other players."
         },
         {
@@ -8606,7 +8606,7 @@
           "text": "Salvaging equipment you no longer need will allow you to extract useful materials that can be used for upgrading or repairing other equipment."
         },
         {
-          "value": "分解后，除了提取的材料外，装备本身也将变成分解残骸。你可以保留这些残骸，也可以以少量信用点出售。分解残骸仅列在分解选项卡下；除非进行维修，否则无法对其进行装备或改装，这将使其恢复到原始状态。",
+          "value": "分解后，除了提取的材料外，装备本身也将变成分解残骸。你可以保留这些残骸，也可以以少量 Credits 出售。分解残骸仅列在分解选项卡下；除非进行维修，否则无法对其进行装备或改装，这将使其恢复到原始状态。",
           "text": "After salvaging, in addition to the extracted materials, the equipment itself will turn into Salvage Remains. You can either keep these, or sell them for a small amount of credits. Salvage Remains are only listed under the Salvaged tabs; they cannot be equipped or modified unless they are repaired, which will restore them to their original condition."
         },
         {
@@ -8614,7 +8614,7 @@
           "text": "Repairing salvage remains will require all the materials you obtained from salvaging them, in addition to the normal repair materials for repairing from zero Condition and Energy."
         },
         {
-          "value": "分解后会返还90%的用于升级装备基础材料（低/中/高等级材料）和稀有材料（例如相位/动力/力场碎片等），但不会返还升级所消耗的核心/催化剂/信用点,属性融合中消耗的装备也不会返还.",
+          "value": "分解后会返还90%的用于升级装备基础材料（低/中/高等级材料）和稀有材料（例如相位/动力/力场碎片等），但不会返还升级所消耗的核心/催化剂/Credits,属性融合中消耗的装备也不会返还.",
           "text": "Salvaging an upgraded equipment will return 90% of the base materials spent upgrading it. It will not return cores or credits, nor any materials used for Stat Fusion."
         },
         {
@@ -8722,7 +8722,7 @@
           "text": "You cannot attach more than two strike charms"
         },
         {
-          "value": "你确定要消耗以下材料和信用点来升级你的装备吗,消耗的信用点和核心无法返还",
+          "value": "你确定要消耗以下材料和 Credits 来升级你的装备吗,消耗的 Credits 和核心无法返还",
           "text": "Are you sure you want to spend the requisite materials and credits to upgrade this equipment? Credits and Cores cannot be refunded."
         },
         {
@@ -8782,8 +8782,8 @@
           "text": "Swiftness"
         },
         {
-          "value": " 迅捷(攻速+)",
-          "text": " of Swiftness"
+          "value": "迅捷",
+          "text": "of Swiftness"
         },
         {
           "value": "小型",
@@ -8878,8 +8878,8 @@
           "text": "Replace Charm"
         },
         {
-          "value": "替换护符或护符袋",
-          "text": " Replace Charms & Pouches"
+          "value": "更换护符和护符袋",
+          "text": "Replace Charms & Pouches"
         },
         {
           "value": "在以下栏位安装新护符",
@@ -9124,6 +9124,9 @@
           "pattern": "^https?://(?:alt\\.)?hentaiverse\\.org/(?:isekai/)?\\?s=Bazaar&ss=am",
           "flags": ""
         }
+      ],
+      "routes": [
+        "Bazaar/am"
       ]
     },
     {
@@ -9297,7 +9300,7 @@
           "text": "From here you can send messages and items to other people in the HentaiVerse, kupo!"
         },
         {
-          "value": "你可以点击上面的按钮为此邮件添加道具、装备、信用点、Hath附件。",
+          "value": "你可以点击上面的按钮为此邮件添加道具、装备、Credits、Hath附件。",
           "text": "You can click the buttons above to attach items, equipment, credits or hath to this message. "
         },
         {
@@ -9313,7 +9316,7 @@
           "text": "You can optionally request payment for messages with attachments with the Credits on Delivery (CoD) setting after attaching at least one item. "
         },
         {
-          "value": "CoD 功能会令收件人在提取附件时向你支付指定数额的信用点。",
+          "value": "CoD 功能会令收件人在提取附件时向你支付指定数额的 Credits。",
           "text": "The receipient will have to pay the specified number of credits in order to remove the attachments from your message. "
         },
         {
@@ -9381,7 +9384,7 @@
           "text": "Your message has been sent."
         },
         {
-          "value": "发送本邮件将会收取你 10 信用点 的费用！确定要发送吗?",
+          "value": "发送本邮件将会收取你 10 Credits 的费用！确定要发送吗?",
           "text": "Sending it will cost you 10 credits, kupo! Are you sure you wish to send this message, kupo?"
         },
         {
@@ -9599,15 +9602,15 @@
           "text": "Are you sure you wish to spend 10 tokens to enter the"
         },
         {
-          "value": "塔楼是异世界独有的战斗模式，目标是在每个赛季结束前尽可能获得更高的排位。",
+          "value": "塔楼是异世界专属的战斗模式，目标是在赛季结束前登上尽可能高的楼层。",
           "text": "The Tower is an Isekai-Only battle mode where the goal is to get as high as possible before the end of the season. "
         },
         {
-          "value": "塔楼天梯榜以一个赛季为周期进行统计，你到达的塔楼层数越高,你的排名越高,根据你的排名数,你将在每个赛季结束后获得一些永久区的加成与对应的奖励。达到50层将在赛季结束后在永久区获得一张\"无双凭证\",如果达到100层会再额外获得一张,达到塔楼30层的玩家可在永久区获得全属性+1的加成,40层为+2,50层为+3.同时,每成功攀爬一层塔楼,你可在异世界中获得20%的经验加成并在永久区中获得0.1%的伤害加成（上限10%）,并获得(层数+1)*5的灵魂碎片(上限100)与层数/10的世界之种(上限10),并会根据塔楼当前的难度等级获得一件装备",
+          "value": "赛季结束时排名靠前，可在永久区获得永久加成。",
           "text": "Ranking high in this mode at the end of the season will provide you with some permanent bonuses on HV Persistent."
         },
         {
-          "value": "此模式下的战斗难度和怪物等级与对应层级绑定，和你的难度设置与自身等级无关。每一层都会伴随着怪物等级、战斗难度或者战斗场次的提升。塔楼在20层前每天可以尝试并通关5次,20层后每天限制通关1次,尝试3次,逃跑与被击败均视为消耗尝试次数",
+          "value": "每层的难度和怪物等级固定。楼层越高，怪物等级、难度或回合数也会提高。",
           "text": "The difficulty and monster level in this battle mode is locked to each floor, with an increase in monster level, difficulty or number of rounds for each floor."
         },
         {
@@ -9765,8 +9768,8 @@
           "text": "Focus"
         },
         {
-          "value": " 专注(魔命+法暴伤+魔耗-)",
-          "text": " of Focus"
+          "value": "专注",
+          "text": "of Focus"
         },
         {
           "value": "道具",
@@ -9781,8 +9784,8 @@
           "text": "Spirit"
         },
         {
-          "value": " 魂护(暗抗+)",
-          "text": " of the Spirit-ward"
+          "value": "魂护",
+          "text": "of the Spirit-ward"
         },
         {
           "value": "灵力宝石",
@@ -11326,147 +11329,147 @@
           "text": "Heavy Armor"
         },
         {
-          "value": "斧(单)",
+          "value": "斧",
           "text": "Axe"
         },
         {
-          "value": "棍(单)",
+          "value": "棍",
           "text": "Club"
         },
         {
-          "value": "西洋剑(单)",
+          "value": "西洋剑",
           "text": "Rapier"
         },
         {
-          "value": "短剑(单)",
+          "value": "短剑",
           "text": "Shortsword"
         },
         {
-          "value": "脇差(单)",
+          "value": "脇差",
           "text": "Wakizashi"
         },
         {
-          "value": "匕首(单)",
+          "value": "匕首",
           "text": "Dagger"
         },
         {
-          "value": "刺剑(双)",
+          "value": "刺剑",
           "text": "Estoc"
         },
         {
-          "value": "长剑(双)",
+          "value": "长剑",
           "text": "Longsword"
         },
         {
-          "value": "太刀(双)",
+          "value": "太刀",
           "text": "Katana"
         },
         {
-          "value": "镰刀(双)",
+          "value": "镰刀",
           "text": "Scythe"
         },
         {
-          "value": "战锤(双)",
+          "value": "战锤",
           "text": "Mace"
         },
         {
-          "value": "战锤(双)",
+          "value": "战锤",
           "text": "Great Mace"
         },
         {
-          "value": "锁链双剑(双)",
+          "value": "锁链双剑",
           "text": "Swordchucks"
         },
         {
-          "value": "小圆盾(副)",
+          "value": "小圆盾",
           "text": "Buckler"
         },
         {
-          "value": "鸢盾(副)",
+          "value": "鸢盾",
           "text": "Kite Shield"
         },
         {
-          "value": "塔盾(副)",
+          "value": "塔盾",
           "text": "Tower Shield"
         },
         {
-          "value": "力场盾(副)",
+          "value": "力场盾",
           "text": "Force Shield"
         },
         {
-          "value": "橡木(增益熟练+圣法伤+)",
+          "value": "橡木",
           "text": "Oak"
         },
         {
-          "value": "红木(元素熟练/法伤+)",
+          "value": "红木",
           "text": "Redwood"
         },
         {
-          "value": "柳木(减益熟练+暗法伤+)",
+          "value": "柳木",
           "text": "Willow"
         },
         {
-          "value": "铁木(圣暗熟练/法伤+)",
+          "value": "铁木",
           "text": "Katalox"
         },
         {
-          "value": "乌木(元素圣暗熟练/法伤+)",
+          "value": "乌木",
           "text": "Ebony"
         },
         {
-          "value": "丝绸(布)",
+          "value": "丝绸",
           "text": "Silk"
         },
         {
-          "value": "薄纱(布)",
+          "value": "薄纱",
           "text": "Gossamer"
         },
         {
-          "value": "棉布(布)",
+          "value": "棉布",
           "text": "Cotton"
         },
         {
-          "value": "铁丝(布)",
+          "value": "铁丝",
           "text": "Ironsilk"
         },
         {
-          "value": "龙皮(轻)",
-          "text": "Drakehide "
+          "value": "龙皮",
+          "text": "Drakehide"
         },
         {
-          "value": "凯夫拉(轻)",
+          "value": "凯夫拉",
           "text": "Kevlar"
         },
         {
-          "value": "皮革(轻)",
+          "value": "皮革",
           "text": "Leather"
         },
         {
-          "value": "锁链(重)",
+          "value": "锁链",
           "text": "Chain"
         },
         {
-          "value": "板甲(重)",
+          "value": "板甲",
           "text": "Plate"
         },
         {
-          "value": "相位(布)",
+          "value": "相位",
           "text": "Phase"
         },
         {
-          "value": "暗影(轻)",
+          "value": "暗影",
           "text": "Shade"
         },
         {
-          "value": "动力(重)",
+          "value": "动力",
           "text": "Power"
         },
         {
-          "value": "反应装甲(重)",
+          "value": "反应装甲",
           "text": "Reactive"
         },
         {
-          "value": "帽 ",
+          "value": "帽",
           "text": "Cap"
         },
         {
@@ -11486,7 +11489,7 @@
           "text": "Cuirass"
         },
         {
-          "value": "动力(重) 盔甲",
+          "value": "动力 盔甲",
           "text": "Power Armor"
         },
         {
@@ -11533,98 +11536,98 @@
       "id": "equipment-name",
       "sourceIndex": 27,
       "priority": 3,
-      "selector": ".eqb, .lc, .showequip, .postcolor, .eqp, #showequip, #pane_log, .hvut-bt-active, #lottery_eqname, .hvut-lt-div, .hvut-bt-equip, .hvut-ss-table, #btcp, #dropbox, .logtable, #bidInterface, .hvut-mm-attach, .hvut-mm-attach-e, #equipblurb, #confirm_body, #messagebox_inner",
+      "selector": ".eqb, .lc, .showequip, .postcolor, .eqp, #showequip, #pane_log, .hvut-bt-active, #lottery_eqname, .hvut-lt-div, .hvut-bt-equip, .hvut-ss-table, #btcp, #dropbox, .logtable, #bidInterface, .hvut-mm-attach, .hvut-mm-attach-e, #confirm_body, #messagebox_inner",
       "rules": [
         {
-          "value": "斧(单)",
+          "value": "斧",
           "text": "Axe"
         },
         {
-          "value": "棍(单)",
+          "value": "棍",
           "text": "Club"
         },
         {
-          "value": "西洋剑(单)",
+          "value": "西洋剑",
           "text": "Rapier"
         },
         {
-          "value": "短剑(单)",
+          "value": "短剑",
           "text": "Shortsword"
         },
         {
-          "value": "脇差(单)",
+          "value": "脇差",
           "text": "Wakizashi"
         },
         {
-          "value": "匕首(单)",
+          "value": "匕首",
           "text": "Dagger"
         },
         {
-          "value": "刺剑(双)",
+          "value": "刺剑",
           "text": "Estoc"
         },
         {
-          "value": "长剑(双)",
+          "value": "长剑",
           "text": "Longsword"
         },
         {
-          "value": "太刀(双)",
+          "value": "太刀",
           "text": "Katana"
         },
         {
-          "value": "镰刀(双)",
+          "value": "镰刀",
           "text": "Scythe"
         },
         {
-          "value": "战锤(双)",
+          "value": "战锤",
           "text": "Mace"
         },
         {
-          "value": "战锤(双)",
+          "value": "战锤",
           "text": "Great Mace"
         },
         {
-          "value": "锁链双剑(双)",
+          "value": "锁链双剑",
           "text": "Swordchucks"
         },
         {
-          "value": "法杖(双)",
+          "value": "法杖",
           "text": "Staff"
         },
         {
-          "value": "小圆盾(副)",
+          "value": "小圆盾",
           "text": "Buckler"
         },
         {
-          "value": "鸢盾(副)",
+          "value": "鸢盾",
           "text": "Kite Shield"
         },
         {
-          "value": "塔盾(副)",
+          "value": "塔盾",
           "text": "Tower Shield"
         },
         {
-          "value": "橡木(增益熟练+圣法伤+)",
+          "value": "橡木",
           "text": "Oak"
         },
         {
-          "value": "红木(元素熟练/法伤+)",
+          "value": "红木",
           "text": "Redwood"
         },
         {
-          "value": "柳木(减益熟练+暗法伤+)",
+          "value": "柳木",
           "text": "Willow"
         },
         {
-          "value": "铁木(圣暗熟练/法伤+)",
+          "value": "铁木",
           "text": "Katalox"
         },
         {
-          "value": "乌木(元素圣暗熟练/法伤+)",
+          "value": "乌木",
           "text": "Ebony"
         },
         {
-          "value": "帽 ",
+          "value": "帽",
           "text": "Cap"
         },
         {
@@ -11644,7 +11647,7 @@
           "text": "Cuirass"
         },
         {
-          "value": "动力(重) 盔甲",
+          "value": "动力 盔甲",
           "text": "Power Armor"
         },
         {
@@ -11680,196 +11683,196 @@
           "text": "Sabatons"
         },
         {
-          "value": "灼热(火法伤+)",
+          "value": "灼热",
           "text": "Fiery"
         },
         {
-          "value": "极寒(冰法伤+)",
+          "value": "极寒",
           "text": "Arctic"
         },
         {
-          "value": "闪电(电法伤+)",
+          "value": "闪电",
           "text": "Shocking"
         },
         {
-          "value": "风暴(风法伤+)",
+          "value": "风暴",
           "text": "Tempestuous"
         },
         {
-          "value": "神圣(圣法伤+)",
+          "value": "神圣",
           "text": "Hallowed"
         },
         {
-          "value": "恶魔(暗法伤+)",
+          "value": "恶魔",
           "text": "Demonic"
         },
         {
-          "value": "虚空(无负重干涉)",
+          "value": "虚空",
           "text": "Ethereal"
         },
         {
-          "value": "加固的(斩打刺减伤+)",
+          "value": "加固的",
           "text": "Reinforced"
         },
         {
-          "value": "神秘的(法爆伤+)",
+          "value": "神秘的",
           "text": "Mystic"
         },
         {
-          "value": "充能的(施速+)",
+          "value": "充能的",
           "text": "Charged"
         },
         {
-          "value": "节能的(魔耗-)",
+          "value": "节能的",
           "text": "Frugal"
         },
         {
-          "value": "秘银的(负重-)",
+          "value": "秘银的",
           "text": "Mithril"
         },
         {
-          "value": "俊敏的(攻速+)",
+          "value": "俊敏的",
           "text": "Agile"
         },
         {
-          "value": "残暴的(攻暴伤+)",
+          "value": "残暴的",
           "text": "Savage"
         },
         {
-          "value": "盾化的(格挡+)",
+          "value": "盾化的",
           "text": "Shielding"
         },
         {
-          "value": " 杀戮(攻击+)",
-          "text": " of Slaughter"
+          "value": "杀戮",
+          "text": "of Slaughter"
         },
         {
-          "value": " 平衡(命中暴伤+)",
-          "text": " of Balance"
+          "value": "平衡",
+          "text": "of Balance"
         },
         {
-          "value": " 迅捷(攻速+)",
-          "text": " of Swiftness"
+          "value": "迅捷",
+          "text": "of Swiftness"
         },
         {
-          "value": " 吸血鬼(10%回血)",
-          "text": " of the Vampire"
+          "value": "吸血鬼",
+          "text": "of the Vampire"
         },
         {
-          "value": " 汲灵(5%回血+吸魔)",
-          "text": " of the Illithid"
+          "value": "汲灵",
+          "text": "of the Illithid"
         },
         {
-          "value": " 女妖(5%回血+吸灵)",
-          "text": " of the Banshee"
+          "value": "女妖",
+          "text": "of the Banshee"
         },
         {
-          "value": " 灵活(招架+)",
-          "text": " of the Nimble"
+          "value": "灵活",
+          "text": "of the Nimble"
         },
         {
-          "value": " 战法师(魔耗-魔命+无干涉)",
-          "text": " of the Battlecaster"
+          "value": "战法师",
+          "text": "of the Battlecaster"
         },
         {
-          "value": " 毁灭(法伤+)",
-          "text": " of Destruction"
+          "value": "毁灭",
+          "text": "of Destruction"
         },
         {
-          "value": " 专注(魔命+法暴伤+魔耗-)",
-          "text": " of Focus"
+          "value": "专注",
+          "text": "of Focus"
         },
         {
-          "value": " 元素使(元素熟练+)",
-          "text": " of the Elementalist"
+          "value": "元素使",
+          "text": "of the Elementalist"
         },
         {
-          "value": " 天堂(神圣熟练+)",
-          "text": " of the Heaven-sent"
+          "value": "天堂",
+          "text": "of the Heaven-sent"
         },
         {
-          "value": " 恶魔(黑暗熟练+)",
-          "text": " of the Demon-fiend"
+          "value": "恶魔",
+          "text": "of the Demon-fiend"
         },
         {
-          "value": " 地行者(增益熟练+)",
-          "text": " of the Earth-walker"
+          "value": "地行者",
+          "text": "of the Earth-walker"
         },
         {
-          "value": " 织咒者(减益熟练+)",
-          "text": " of the Curse-weaver"
+          "value": "织咒者",
+          "text": "of the Curse-weaver"
         },
         {
-          "value": " 屏障(格挡+)",
-          "text": " of the Barrier"
+          "value": "屏障",
+          "text": "of the Barrier"
         },
         {
-          "value": " 护佑(魔减伤+)",
-          "text": " of Warding"
+          "value": "护佑",
+          "text": "of Warding"
         },
         {
-          "value": " 保护(物减伤+)",
-          "text": " of Protection"
+          "value": "保护",
+          "text": "of Protection"
         },
         {
-          "value": " 抑制(打减伤+)",
-          "text": " of Dampening"
+          "value": "抑制",
+          "text": "of Dampening"
         },
         {
-          "value": " 石肤(斩减伤+)",
-          "text": " of Stoneskin"
+          "value": "石肤",
+          "text": "of Stoneskin"
         },
         {
-          "value": " 偏转(刺减伤+)",
-          "text": " of Deflection"
+          "value": "偏转",
+          "text": "of Deflection"
         },
         {
-          "value": " 影武者(闪避攻暴+)",
-          "text": " of the Shadowdancer"
+          "value": "影武者",
+          "text": "of the Shadowdancer"
         },
         {
-          "value": " 秘法(智力智慧魔命+)",
-          "text": " of the Arcanist"
+          "value": "秘法",
+          "text": "of the Arcanist"
         },
         {
-          "value": " 迅捷(闪避+)",
-          "text": " of the Fleet"
+          "value": "迅捷",
+          "text": "of the Fleet"
         },
         {
-          "value": " 否定(抵抗+)",
-          "text": " of Negation"
+          "value": "否定",
+          "text": "of Negation"
         },
         {
-          "value": " 石肤者(物减伤+)",
-          "text": " of the Stone-skinned"
+          "value": "石肤者",
+          "text": "of the Stone-skinned"
         },
         {
-          "value": " 公牛(力量+)",
-          "text": " of the Ox"
+          "value": "公牛",
+          "text": "of the Ox"
         },
         {
-          "value": " 浣熊(灵巧+)",
-          "text": " of the Raccoon"
+          "value": "浣熊",
+          "text": "of the Raccoon"
         },
         {
-          "value": " 猎豹(敏捷+)",
-          "text": " of the Cheetah"
+          "value": "猎豹",
+          "text": "of the Cheetah"
         },
         {
-          "value": " 乌龟(体质+)",
-          "text": " of the Turtle"
+          "value": "乌龟",
+          "text": "of the Turtle"
         },
         {
-          "value": " 乌龟(体质+)",
-          "text": " of Turtle"
+          "value": "乌龟",
+          "text": "of Turtle"
         },
         {
-          "value": " 狐狸(智力+)",
-          "text": " of the Fox"
+          "value": "狐狸",
+          "text": "of the Fox"
         },
         {
-          "value": " 猫头鹰(智慧+)",
-          "text": " of the Owl"
+          "value": "猫头鹰",
+          "text": "of the Owl"
         },
         {
           "value": "铜",
@@ -11916,15 +11919,15 @@
           "text": "Prism"
         },
         {
-          "value": " 镶边",
+          "value": "镶边",
           "text": "trimmed"
         },
         {
-          "value": " 装饰",
+          "value": "装饰",
           "text": "adorned"
         },
         {
-          "value": " 前端",
+          "value": "前端",
           "text": "tipped"
         },
         {
@@ -11936,12 +11939,12 @@
           "text": "Quintessential"
         },
         {
-          "value": " 牧师",
-          "text": " of Priestess"
+          "value": "牧师",
+          "text": "of Priestess"
         },
         {
-          "value": " 巨物(虚空抗+)",
-          "text": " of the Hulk"
+          "value": "巨物",
+          "text": "of the Hulk"
         },
         {
           "value": "脆弱",
@@ -11988,144 +11991,144 @@
           "text": "Ultimate"
         },
         {
-          "value": "棉布(布)",
+          "value": "棉布",
           "text": "Cotton"
         },
         {
-          "value": "薄纱(布)",
+          "value": "薄纱",
           "text": "Gossamer"
         },
         {
-          "value": "铁丝(布)",
+          "value": "铁丝",
           "text": "Ironsilk"
         },
         {
-          "value": "丝绸(布)",
+          "value": "丝绸",
           "text": "Silk"
         },
         {
-          "value": "皮革(轻)",
+          "value": "皮革",
           "text": "Leather"
         },
         {
-          "value": "龙皮(轻)",
+          "value": "龙皮",
           "text": "Drakehide"
         },
         {
-          "value": "凯夫拉(轻)",
+          "value": "凯夫拉",
           "text": "Kevlar"
         },
         {
-          "value": "锁链(重)",
+          "value": "锁链",
           "text": "Chain"
         },
         {
-          "value": "板甲(重)",
+          "value": "板甲",
           "text": "Plate"
         },
         {
-          "value": "相位(布)",
+          "value": "相位",
           "text": "Phase"
         },
         {
-          "value": "暗影(轻)",
+          "value": "暗影",
           "text": "Shade"
         },
         {
-          "value": "动力(重)",
+          "value": "动力",
           "text": "Power"
         },
         {
-          "value": "反应装甲(重)",
+          "value": "反应装甲",
           "text": "Reactive"
         },
         {
-          "value": "力场盾(副)",
+          "value": "力场盾",
           "text": "Force Shield"
         },
         {
-          "value": "魔光的(法伤+)",
+          "value": "魔光的",
           "text": "Radiant"
         },
         {
-          "value": "红宝石(火抗+)",
+          "value": "红宝石",
           "text": "Ruby"
         },
         {
-          "value": "钴石的(冰抗+)",
+          "value": "钴石的",
           "text": "Cobalt"
         },
         {
-          "value": "琥珀的(电抗+)",
+          "value": "琥珀的",
           "text": "Amber"
         },
         {
-          "value": "翡翠的(风抗+)",
+          "value": "翡翠的",
           "text": "Jade"
         },
         {
-          "value": "锆石的(圣抗+)",
+          "value": "锆石的",
           "text": "Zircon"
         },
         {
-          "value": "缟玛瑙(暗抗+)",
+          "value": "缟玛瑙",
           "text": "Onyx"
         },
         {
-          "value": " 毁灭(法伤+)",
+          "value": "毁灭",
           "text": "of Destruction"
         },
         {
-          "value": " 苏尔特(火法伤+)",
+          "value": "苏尔特",
           "text": "of Surtr"
         },
         {
-          "value": " 尼芙菲姆(冰法伤+)",
+          "value": "尼芙菲姆",
           "text": "of Niflheim"
         },
         {
-          "value": " 姆乔尔尼尔(电法伤+)",
+          "value": "姆乔尔尼尔",
           "text": "of Mjolnir"
         },
         {
-          "value": " 弗瑞尔(风法伤+)",
+          "value": "弗瑞尔",
           "text": "of Freyr"
         },
         {
-          "value": " 海姆达(圣法伤+)",
+          "value": "海姆达",
           "text": "of Heimdall"
         },
         {
-          "value": " 芬里尔(暗法伤+)",
+          "value": "芬里尔",
           "text": "of Fenrir"
         },
         {
-          "value": " 杀戮(攻击+)",
+          "value": "杀戮",
           "text": "of Slaughter"
         },
         {
-          "value": " 吞火者(火抗+)",
-          "text": " of the Fire-eater"
+          "value": "吞火者",
+          "text": "of the Fire-eater"
         },
         {
-          "value": " 冰诞者(冰抗+)",
-          "text": " of the Frost-born"
+          "value": "冰诞者",
+          "text": "of the Frost-born"
         },
         {
-          "value": " 雷之子(电抗+)",
-          "text": " of the Thunder-child"
+          "value": "雷之子",
+          "text": "of the Thunder-child"
         },
         {
-          "value": " 驭风者(风抗+)",
-          "text": " of the Wind-waker"
+          "value": "驭风者",
+          "text": "of the Wind-waker"
         },
         {
-          "value": " 恩典(圣抗+)",
-          "text": " of the Thrice-blessed"
+          "value": "恩典",
+          "text": "of the Thrice-blessed"
         },
         {
-          "value": " 魂护(暗抗+)",
-          "text": " of the Spirit-ward"
+          "value": "魂护",
+          "text": "of the Spirit-ward"
         },
         {
           "value": "使用次数:",
@@ -12764,8 +12767,8 @@
           "text": "Protection"
         },
         {
-          "value": " 保护(物减伤+)",
-          "text": " of Protection"
+          "value": "保护",
+          "text": "of Protection"
         },
         {
           "value": "急速",
@@ -15404,7 +15407,7 @@
           "text": "0 H"
         },
         {
-          "value": "在这里你可以消耗信用点永久的提升你的各项能力",
+          "value": "在这里你可以消耗 Credits 永久的提升你的各项能力",
           "text": "Here you can exchange your credits for Henjutsu Training in various subjects."
         },
         {
@@ -16463,11 +16466,11 @@
           "text": "Choose Melee Damage Type"
         },
         {
-          "value": "在选择怪物的类型之后，点击属性下方按钮选择你一个你想要的怪物基础攻击类型，",
+          "value": "选好种族和主要攻击类型后，即可创建怪物。",
           "text": "After selecting a class, select the desired primary attack type of the monster to create it. "
         },
         {
-          "value": "然后你就可以通过喂食以及取名的方法激活这只怪物。怪物会定期赠送各种素材以及粘合剂作为礼物回馈玩家。",
+          "value": "给怪物喂食晶石并为它命名后，它就会出现在战斗中。",
           "text": "You will then be able to feed it some crystals and name it to make it active in the game."
         },
         {
@@ -16958,7 +16961,7 @@
           "text": "Cannot equip the same item in two slots."
         },
         {
-          "value": "你没有足够 信用点 训练指定项目",
+          "value": "你没有足够 Credits 训练指定项目",
           "text": "You cannot afford to train that."
         },
         {
@@ -16974,7 +16977,7 @@
           "text": "There is no such skill"
         },
         {
-          "value": "信用点 不足，咕波！",
+          "value": "Credits 不足，咕波！",
           "text": "Insufficient credits, kupo!"
         },
         {
@@ -16994,7 +16997,7 @@
           "text": "The mail moogle cannot carry more than 10 items at a time, kupo!"
         },
         {
-          "value": "货到付款(CoD)至少需要设置 10 信用点，咕波！",
+          "value": "货到付款(CoD)至少需要设置 10 Credits，咕波！",
           "text": "CoD must be at least 10 credits, kupo!"
         },
         {
@@ -17247,12 +17250,12 @@
           "text": "You Got Mail"
         },
         {
-          "value": "装备修理",
+          "value": "修理",
           "pattern": "^Repair$",
           "flags": ""
         },
         {
-          "value": "装备分解",
+          "value": "分解",
           "pattern": "^Salvage$",
           "flags": ""
         },
@@ -17433,7 +17436,7 @@
       "selector": "#train_outer",
       "rules": [
         {
-          "value": "在这里你可以消耗信用点永久的提升你的各项能力",
+          "value": "在这里你可以消耗 Credits 永久的提升你的各项能力",
           "text": "Here you can exchange your credits for Henjutsu 训练名 in various subjects."
         },
         {
@@ -18534,17 +18537,17 @@
       "priority": 20,
       "rules": [
         {
-          "value": "是否确认以 $2 信用点的价格购买 $1 件装备",
+          "value": "是否确认以 $2 Credits 的价格购买 $1 件装备",
           "pattern": "^Are you sure you wish to purchase ([\\d,]+) equipment pieces\\? for ([\\d,]+) credits\\?",
           "flags": ""
         },
         {
-          "value": "是否确认以 $2 信用点的价格出售 $1 件装备",
+          "value": "是否确认以 $2 Credits 的价格出售 $1 件装备",
           "pattern": "^Are you sure you wish to sell ([\\d,]+) equipment pieces\\? for ([\\d,]+) credits\\?",
           "flags": ""
         },
         {
-          "value": "是否确认以 $3 信用点的价格购买 $1 个 $2",
+          "value": "是否确认以 $3 Credits 的价格购买 $1 个 $2",
           "pattern": "^Are you sure you wish to purchase ([\\d,]+) (.+) for ([\\d,]+) credits \\?",
           "flags": "",
           "translateGroups": [
@@ -18552,7 +18555,7 @@
           ]
         },
         {
-          "value": "是否确认以 $3 信用点的价格出售 $1 个 $2",
+          "value": "是否确认以 $3 Credits 的价格出售 $1 个 $2",
           "pattern": "^Are you sure you wish to sell ([\\d,]+) (.+) for ([\\d,]+) credits \\?",
           "flags": "",
           "translateGroups": [
@@ -18565,7 +18568,7 @@
           "flags": ""
         },
         {
-          "value": "你在邮件中附加了 $1 个附件，并且设置了 $2 信用点的货到付款(CoD)，注意！",
+          "value": "你在邮件中附加了 $1 个附件，并且设置了 $2 Credits 的货到付款(CoD)，注意！",
           "pattern": "^You have attached ([\\d,]+) items?, and the CoD is set to ([\\d,]+) credits, kupo!",
           "flags": ""
         },
@@ -18575,12 +18578,12 @@
           "flags": ""
         },
         {
-          "value": "发送本邮件将会收取你 $1 信用点 的费用！注意！",
+          "value": "发送本邮件将会收取你 $1 Credits 的费用！注意！",
           "pattern": "^Sending it will cost you ([\\d,]+) credits, kupo!",
           "flags": ""
         },
         {
-          "value": "发送本邮件将会收取你 $1 信用点 的费用！注意！",
+          "value": "发送本邮件将会收取你 $1 Credits 的费用！注意！",
           "pattern": "Sending it will cost you ([\\d,]+) credits, kupo! Are you sure you wish to send this message, kupo\\?",
           "flags": ""
         },
@@ -18595,7 +18598,7 @@
           "flags": ""
         },
         {
-          "value": "领取本邮件附件将会收取你 $1 信用点 货到付款(CoD)费用，是否确认？注意！",
+          "value": "领取本邮件附件将会收取你 $1 Credits 货到付款(CoD)费用，是否确认？注意！",
           "pattern": "^Removing the attachments will deduct ([\\d,]+) Credits from your account, kupo! Are you sure\\?",
           "flags": ""
         },
@@ -19496,7 +19499,7 @@
         {
           "pattern": "^A traveling salesmoogle gives you \\[([\\d,]+) Credits\\] for it\\.$",
           "flags": "i",
-          "value": "旅行商人莫古力给予了你 [$1 信用点]。",
+          "value": "旅行商人莫古力给予了你 [$1 Credits]。",
           "translateGroups": []
         },
         {
@@ -19552,7 +19555,7 @@
         {
           "pattern": "^You gain ([\\d,]+) Credits!$",
           "flags": "i",
-          "value": "你获得 $1 信用点！",
+          "value": "你获得 $1 Credits！",
           "translateGroups": []
         },
         {
@@ -19590,6 +19593,287 @@
         {
           "pattern": "^(.+) brought you a gift!$",
           "value": "$1 送来了礼物！"
+        }
+      ]
+    },
+    {
+      "id": "native-entry-rb",
+      "priority": 30,
+      "routes": [
+        "Battle/rb"
+      ],
+      "rules": [
+        {
+          "pattern": "^You have ([\\d,]+) tokens? of blood\\.?$",
+          "flags": "i",
+          "value": "你有 $1 枚鲜血令牌。"
+        },
+        {
+          "pattern": "^([\\d,]+) tokens?$",
+          "flags": "i",
+          "value": "$1 枚鲜血令牌"
+        }
+      ]
+    },
+    {
+      "id": "native-entry-tw",
+      "priority": 30,
+      "routes": [
+        "Battle/tw"
+      ],
+      "rules": [
+        {
+          "pattern": "^([\\d,]+)(?:st|nd|rd|th)$",
+          "flags": "i",
+          "value": "第 $1 名"
+        },
+        {
+          "pattern": "^([\\d,]+) \\(([\\d,]+) rounds?\\)$",
+          "flags": "i",
+          "value": "第 $1 层（$2 回合）"
+        }
+      ]
+    },
+    {
+      "id": "native-entry-gr",
+      "priority": 30,
+      "routes": [
+        "Battle/gr"
+      ],
+      "rules": [
+        {
+          "pattern": "^A Grindfest consists of up to ([\\d,]+) rounds? of battle\\.$",
+          "flags": "i",
+          "value": "压榨界最多可挑战 $1 场。"
+        },
+        {
+          "pattern": "^([\\d,]+) rounds?$",
+          "flags": "i",
+          "value": "最多 $1 场"
+        },
+        {
+          "pattern": "^([\\d,]+) Stamina$",
+          "flags": "i",
+          "value": "体力消耗 $1"
+        },
+        {
+          "pattern": "^Starting a Grindfest will consume ([\\d,]+) points? of Stamina\\.$",
+          "flags": "i",
+          "value": "进入压榨界消耗 $1 点体力。"
+        },
+        {
+          "pattern": "^There is a small credit reward at the end, if you make it all the way through\\.$",
+          "flags": "i",
+          "value": "通关可获得少量 Credits。"
+        }
+      ]
+    },
+    {
+      "id": "native-entry-iw",
+      "priority": 30,
+      "routes": [
+        "Battle/iw"
+      ],
+      "rules": [
+        {
+          "pattern": "^([\\d,]+) rounds? · ",
+          "flags": "i",
+          "value": "$1 场 · "
+        }
+      ]
+    },
+    {
+      "id": "native-challenge-cooldown",
+      "priority": 30,
+      "routes": [
+        "Battle/ar",
+        "Battle/rb"
+      ],
+      "rules": [
+        {
+          "pattern": "^Cooldown:\\s*(\\d+)H\\s*(\\d+)M$",
+          "flags": "i",
+          "value": "冷却剩余 $1 小时 $2 分钟"
+        },
+        {
+          "pattern": "^Cooldown:\\s*(\\d+)H$",
+          "flags": "i",
+          "value": "冷却剩余 $1 小时"
+        },
+        {
+          "pattern": "^Cooldown:\\s*(\\d+)M$",
+          "flags": "i",
+          "value": "冷却剩余 $1 分钟"
+        }
+      ]
+    },
+    {
+      "id": "native-armory",
+      "priority": 30,
+      "routes": [
+        "Bazaar/am"
+      ],
+      "rules": [
+        {
+          "text": "CP",
+          "value": "点"
+        },
+        {
+          "text": "Repair Pouch",
+          "value": "修理护符袋"
+        },
+        {
+          "text": "Charm Points 不足",
+          "value": "护符点数不足"
+        },
+        {
+          "text": "Equipment name",
+          "value": "装备名称"
+        },
+        {
+          "text": "Rename",
+          "value": "重命名"
+        },
+        {
+          "text": "Replace Charms & Pouches",
+          "value": "更换护符和护符袋"
+        },
+        {
+          "pattern": "^Missing ([\\d,]+)x (.+)$",
+          "value": "还缺 $1 个$2",
+          "translateGroups": [
+            2
+          ]
+        },
+        {
+          "pattern": "^This charm is already attached in Slot (\\d+)\\.$",
+          "value": "护符栏 $1 已装备该护符"
+        },
+        {
+          "pattern": "^This charm cannot be attached due to the charm in Slot (\\d+)\\.$",
+          "value": "与护符栏 $1 的护符冲突"
+        }
+      ]
+    },
+    {
+      "id": "native-monster-lab",
+      "priority": 30,
+      "routes": [
+        "Bazaar/ml"
+      ],
+      "rules": [
+        {
+          "pattern": "^Next upgrade available at powerlevel\\s+([\\d,]+)\\.?$",
+          "flags": "i",
+          "value": "战力达到 $1 后可继续升级"
+        },
+        {
+          "pattern": "^Upgrade Cost:\\s*([\\d,]+) Chaos Tokens?\\s+Stock:\\s*([\\d,]+)$",
+          "flags": "i",
+          "value": "需要混沌令牌 × $1，库存 $2"
+        },
+        {
+          "pattern": "^Upgrade With:\\s*(Crystal of [A-Za-z]+)\\s+Cost:\\s*([\\d,]+)\\s+Stock:\\s*([\\d,]+)$",
+          "flags": "i",
+          "value": "需要$1 × $2，库存 $3",
+          "translateGroups": [
+            1
+          ]
+        },
+        {
+          "pattern": "\\bPower\\s+(\\d+(?:\\.\\d+)?)\\b",
+          "flags": "i",
+          "value": "威力 $1"
+        },
+        {
+          "pattern": "\\bSpecial\\s+None\\b",
+          "flags": "i",
+          "value": "无特殊效果"
+        },
+        {
+          "pattern": "\\bSpecial\\s+",
+          "flags": "i",
+          "value": "特殊效果 "
+        },
+        {
+          "pattern": "^Needs:\\s*([\\d,]+) (Chows?|Edibles|Cuisines?|Happy Pills?)$",
+          "flags": "i",
+          "value": "需要$2 × $1",
+          "translateGroups": [
+            2
+          ]
+        },
+        {
+          "pattern": "^(?:Requires|Needs):\\s*([\\d,]+)\\s*[x×]\\s*(Monster Chow|Monster Edibles|Monster Cuisine|Happy Pills?)\\b",
+          "flags": "i",
+          "value": "需要$2 × $1",
+          "translateGroups": [
+            2
+          ]
+        },
+        {
+          "pattern": ",\\s*([\\d,]+)\\s*[x×]\\s*(Monster Chow|Monster Edibles|Monster Cuisine|Happy Pills?)\\b",
+          "flags": "i",
+          "value": "、$2 × $1",
+          "translateGroups": [
+            2
+          ]
+        },
+        {
+          "pattern": "^Stock:\\s*([\\d,]+)$",
+          "flags": "i",
+          "value": "库存 $1"
+        },
+        {
+          "text": "Hunger",
+          "value": "饱食度"
+        },
+        {
+          "text": "At full hunger",
+          "value": "已吃饱"
+        },
+        {
+          "text": "At full morale",
+          "value": "士气已满"
+        },
+        {
+          "text": "Skill type",
+          "value": "攻击类型"
+        },
+        {
+          "text": "Chow",
+          "value": "怪物饲料"
+        },
+        {
+          "text": "Chows",
+          "value": "怪物饲料"
+        },
+        {
+          "text": "Edibles",
+          "value": "怪物食品"
+        },
+        {
+          "text": "Cuisine",
+          "value": "怪物料理"
+        },
+        {
+          "text": "Cuisines",
+          "value": "怪物料理"
+        },
+        {
+          "text": "Happy Pill",
+          "value": "快乐药丸"
+        }
+      ]
+    },
+    {
+      "id": "native-level-status",
+      "priority": 30,
+      "rules": [
+        {
+          "pattern": "^At\\s+max(?:imum)?\\s+level[.!]?$",
+          "flags": "i",
+          "value": "已满级"
         }
       ]
     },
@@ -19664,11 +19948,11 @@
         },
         {
           "text": "Credits",
-          "value": "信用点"
+          "value": "Credits"
         },
         {
           "text": "Credit",
-          "value": "信用点"
+          "value": "Credits"
         },
         {
           "text": "Attribute Points",
@@ -19769,6 +20053,760 @@
         {
           "text": "Spark of Life saves you from the brink of defeat!",
           "value": "生命火花将你从败北边缘救回！"
+        }
+      ]
+    },
+    {
+      "id": "native-equipment-bases",
+      "priority": 20,
+      "rules": [
+        {
+          "text": "Oak Staff",
+          "value": "橡木法杖"
+        },
+        {
+          "text": "Redwood Staff",
+          "value": "红木法杖"
+        },
+        {
+          "text": "Willow Staff",
+          "value": "柳木法杖"
+        },
+        {
+          "text": "Katalox Staff",
+          "value": "铁木法杖"
+        },
+        {
+          "text": "Ebony Staff",
+          "value": "乌木法杖"
+        },
+        {
+          "text": "Silk Cap",
+          "value": "丝绸帽"
+        },
+        {
+          "text": "Silk Helmet",
+          "value": "丝绸头盔"
+        },
+        {
+          "text": "Silk Robe",
+          "value": "丝绸长袍"
+        },
+        {
+          "text": "Silk Breastplate",
+          "value": "丝绸护胸"
+        },
+        {
+          "text": "Silk Cuirass",
+          "value": "丝绸胸甲"
+        },
+        {
+          "text": "Silk Armor",
+          "value": "丝绸盔甲"
+        },
+        {
+          "text": "Silk Gloves",
+          "value": "丝绸手套"
+        },
+        {
+          "text": "Silk Gauntlets",
+          "value": "丝绸手甲"
+        },
+        {
+          "text": "Silk Pants",
+          "value": "丝绸裤子"
+        },
+        {
+          "text": "Silk Leggings",
+          "value": "丝绸绑腿"
+        },
+        {
+          "text": "Silk Greaves",
+          "value": "丝绸护胫"
+        },
+        {
+          "text": "Silk Shoes",
+          "value": "丝绸鞋子"
+        },
+        {
+          "text": "Silk Boots",
+          "value": "丝绸靴子"
+        },
+        {
+          "text": "Silk Sabatons",
+          "value": "丝绸马靴"
+        },
+        {
+          "text": "Gossamer Cap",
+          "value": "薄纱帽"
+        },
+        {
+          "text": "Gossamer Helmet",
+          "value": "薄纱头盔"
+        },
+        {
+          "text": "Gossamer Robe",
+          "value": "薄纱长袍"
+        },
+        {
+          "text": "Gossamer Breastplate",
+          "value": "薄纱护胸"
+        },
+        {
+          "text": "Gossamer Cuirass",
+          "value": "薄纱胸甲"
+        },
+        {
+          "text": "Gossamer Armor",
+          "value": "薄纱盔甲"
+        },
+        {
+          "text": "Gossamer Gloves",
+          "value": "薄纱手套"
+        },
+        {
+          "text": "Gossamer Gauntlets",
+          "value": "薄纱手甲"
+        },
+        {
+          "text": "Gossamer Pants",
+          "value": "薄纱裤子"
+        },
+        {
+          "text": "Gossamer Leggings",
+          "value": "薄纱绑腿"
+        },
+        {
+          "text": "Gossamer Greaves",
+          "value": "薄纱护胫"
+        },
+        {
+          "text": "Gossamer Shoes",
+          "value": "薄纱鞋子"
+        },
+        {
+          "text": "Gossamer Boots",
+          "value": "薄纱靴子"
+        },
+        {
+          "text": "Gossamer Sabatons",
+          "value": "薄纱马靴"
+        },
+        {
+          "text": "Cotton Cap",
+          "value": "棉布帽"
+        },
+        {
+          "text": "Cotton Helmet",
+          "value": "棉布头盔"
+        },
+        {
+          "text": "Cotton Robe",
+          "value": "棉布长袍"
+        },
+        {
+          "text": "Cotton Breastplate",
+          "value": "棉布护胸"
+        },
+        {
+          "text": "Cotton Cuirass",
+          "value": "棉布胸甲"
+        },
+        {
+          "text": "Cotton Armor",
+          "value": "棉布盔甲"
+        },
+        {
+          "text": "Cotton Gloves",
+          "value": "棉布手套"
+        },
+        {
+          "text": "Cotton Gauntlets",
+          "value": "棉布手甲"
+        },
+        {
+          "text": "Cotton Pants",
+          "value": "棉布裤子"
+        },
+        {
+          "text": "Cotton Leggings",
+          "value": "棉布绑腿"
+        },
+        {
+          "text": "Cotton Greaves",
+          "value": "棉布护胫"
+        },
+        {
+          "text": "Cotton Shoes",
+          "value": "棉布鞋子"
+        },
+        {
+          "text": "Cotton Boots",
+          "value": "棉布靴子"
+        },
+        {
+          "text": "Cotton Sabatons",
+          "value": "棉布马靴"
+        },
+        {
+          "text": "Ironsilk Cap",
+          "value": "铁丝帽"
+        },
+        {
+          "text": "Ironsilk Helmet",
+          "value": "铁丝头盔"
+        },
+        {
+          "text": "Ironsilk Robe",
+          "value": "铁丝长袍"
+        },
+        {
+          "text": "Ironsilk Breastplate",
+          "value": "铁丝护胸"
+        },
+        {
+          "text": "Ironsilk Cuirass",
+          "value": "铁丝胸甲"
+        },
+        {
+          "text": "Ironsilk Armor",
+          "value": "铁丝盔甲"
+        },
+        {
+          "text": "Ironsilk Gloves",
+          "value": "铁丝手套"
+        },
+        {
+          "text": "Ironsilk Gauntlets",
+          "value": "铁丝手甲"
+        },
+        {
+          "text": "Ironsilk Pants",
+          "value": "铁丝裤子"
+        },
+        {
+          "text": "Ironsilk Leggings",
+          "value": "铁丝绑腿"
+        },
+        {
+          "text": "Ironsilk Greaves",
+          "value": "铁丝护胫"
+        },
+        {
+          "text": "Ironsilk Shoes",
+          "value": "铁丝鞋子"
+        },
+        {
+          "text": "Ironsilk Boots",
+          "value": "铁丝靴子"
+        },
+        {
+          "text": "Ironsilk Sabatons",
+          "value": "铁丝马靴"
+        },
+        {
+          "text": "Drakehide Cap",
+          "value": "龙皮帽"
+        },
+        {
+          "text": "Drakehide Helmet",
+          "value": "龙皮头盔"
+        },
+        {
+          "text": "Drakehide Robe",
+          "value": "龙皮长袍"
+        },
+        {
+          "text": "Drakehide Breastplate",
+          "value": "龙皮护胸"
+        },
+        {
+          "text": "Drakehide Cuirass",
+          "value": "龙皮胸甲"
+        },
+        {
+          "text": "Drakehide Armor",
+          "value": "龙皮盔甲"
+        },
+        {
+          "text": "Drakehide Gloves",
+          "value": "龙皮手套"
+        },
+        {
+          "text": "Drakehide Gauntlets",
+          "value": "龙皮手甲"
+        },
+        {
+          "text": "Drakehide Pants",
+          "value": "龙皮裤子"
+        },
+        {
+          "text": "Drakehide Leggings",
+          "value": "龙皮绑腿"
+        },
+        {
+          "text": "Drakehide Greaves",
+          "value": "龙皮护胫"
+        },
+        {
+          "text": "Drakehide Shoes",
+          "value": "龙皮鞋子"
+        },
+        {
+          "text": "Drakehide Boots",
+          "value": "龙皮靴子"
+        },
+        {
+          "text": "Drakehide Sabatons",
+          "value": "龙皮马靴"
+        },
+        {
+          "text": "Kevlar Cap",
+          "value": "凯夫拉帽"
+        },
+        {
+          "text": "Kevlar Helmet",
+          "value": "凯夫拉头盔"
+        },
+        {
+          "text": "Kevlar Robe",
+          "value": "凯夫拉长袍"
+        },
+        {
+          "text": "Kevlar Breastplate",
+          "value": "凯夫拉护胸"
+        },
+        {
+          "text": "Kevlar Cuirass",
+          "value": "凯夫拉胸甲"
+        },
+        {
+          "text": "Kevlar Armor",
+          "value": "凯夫拉盔甲"
+        },
+        {
+          "text": "Kevlar Gloves",
+          "value": "凯夫拉手套"
+        },
+        {
+          "text": "Kevlar Gauntlets",
+          "value": "凯夫拉手甲"
+        },
+        {
+          "text": "Kevlar Pants",
+          "value": "凯夫拉裤子"
+        },
+        {
+          "text": "Kevlar Leggings",
+          "value": "凯夫拉绑腿"
+        },
+        {
+          "text": "Kevlar Greaves",
+          "value": "凯夫拉护胫"
+        },
+        {
+          "text": "Kevlar Shoes",
+          "value": "凯夫拉鞋子"
+        },
+        {
+          "text": "Kevlar Boots",
+          "value": "凯夫拉靴子"
+        },
+        {
+          "text": "Kevlar Sabatons",
+          "value": "凯夫拉马靴"
+        },
+        {
+          "text": "Leather Cap",
+          "value": "皮革帽"
+        },
+        {
+          "text": "Leather Helmet",
+          "value": "皮革头盔"
+        },
+        {
+          "text": "Leather Robe",
+          "value": "皮革长袍"
+        },
+        {
+          "text": "Leather Breastplate",
+          "value": "皮革护胸"
+        },
+        {
+          "text": "Leather Cuirass",
+          "value": "皮革胸甲"
+        },
+        {
+          "text": "Leather Armor",
+          "value": "皮革盔甲"
+        },
+        {
+          "text": "Leather Gloves",
+          "value": "皮革手套"
+        },
+        {
+          "text": "Leather Gauntlets",
+          "value": "皮革手甲"
+        },
+        {
+          "text": "Leather Pants",
+          "value": "皮革裤子"
+        },
+        {
+          "text": "Leather Leggings",
+          "value": "皮革绑腿"
+        },
+        {
+          "text": "Leather Greaves",
+          "value": "皮革护胫"
+        },
+        {
+          "text": "Leather Shoes",
+          "value": "皮革鞋子"
+        },
+        {
+          "text": "Leather Boots",
+          "value": "皮革靴子"
+        },
+        {
+          "text": "Leather Sabatons",
+          "value": "皮革马靴"
+        },
+        {
+          "text": "Chain Cap",
+          "value": "锁链帽"
+        },
+        {
+          "text": "Chain Helmet",
+          "value": "锁链头盔"
+        },
+        {
+          "text": "Chain Robe",
+          "value": "锁链长袍"
+        },
+        {
+          "text": "Chain Breastplate",
+          "value": "锁链护胸"
+        },
+        {
+          "text": "Chain Cuirass",
+          "value": "锁链胸甲"
+        },
+        {
+          "text": "Chain Armor",
+          "value": "锁链盔甲"
+        },
+        {
+          "text": "Chain Gloves",
+          "value": "锁链手套"
+        },
+        {
+          "text": "Chain Gauntlets",
+          "value": "锁链手甲"
+        },
+        {
+          "text": "Chain Pants",
+          "value": "锁链裤子"
+        },
+        {
+          "text": "Chain Leggings",
+          "value": "锁链绑腿"
+        },
+        {
+          "text": "Chain Greaves",
+          "value": "锁链护胫"
+        },
+        {
+          "text": "Chain Shoes",
+          "value": "锁链鞋子"
+        },
+        {
+          "text": "Chain Boots",
+          "value": "锁链靴子"
+        },
+        {
+          "text": "Chain Sabatons",
+          "value": "锁链马靴"
+        },
+        {
+          "text": "Plate Cap",
+          "value": "板甲帽"
+        },
+        {
+          "text": "Plate Helmet",
+          "value": "板甲头盔"
+        },
+        {
+          "text": "Plate Robe",
+          "value": "板甲长袍"
+        },
+        {
+          "text": "Plate Breastplate",
+          "value": "板甲护胸"
+        },
+        {
+          "text": "Plate Cuirass",
+          "value": "板甲胸甲"
+        },
+        {
+          "text": "Plate Armor",
+          "value": "板甲盔甲"
+        },
+        {
+          "text": "Plate Gloves",
+          "value": "板甲手套"
+        },
+        {
+          "text": "Plate Gauntlets",
+          "value": "板甲手甲"
+        },
+        {
+          "text": "Plate Pants",
+          "value": "板甲裤子"
+        },
+        {
+          "text": "Plate Leggings",
+          "value": "板甲绑腿"
+        },
+        {
+          "text": "Plate Greaves",
+          "value": "板甲护胫"
+        },
+        {
+          "text": "Plate Shoes",
+          "value": "板甲鞋子"
+        },
+        {
+          "text": "Plate Boots",
+          "value": "板甲靴子"
+        },
+        {
+          "text": "Plate Sabatons",
+          "value": "板甲马靴"
+        },
+        {
+          "text": "Phase Cap",
+          "value": "相位帽"
+        },
+        {
+          "text": "Phase Helmet",
+          "value": "相位头盔"
+        },
+        {
+          "text": "Phase Robe",
+          "value": "相位长袍"
+        },
+        {
+          "text": "Phase Breastplate",
+          "value": "相位护胸"
+        },
+        {
+          "text": "Phase Cuirass",
+          "value": "相位胸甲"
+        },
+        {
+          "text": "Phase Armor",
+          "value": "相位盔甲"
+        },
+        {
+          "text": "Phase Gloves",
+          "value": "相位手套"
+        },
+        {
+          "text": "Phase Gauntlets",
+          "value": "相位手甲"
+        },
+        {
+          "text": "Phase Pants",
+          "value": "相位裤子"
+        },
+        {
+          "text": "Phase Leggings",
+          "value": "相位绑腿"
+        },
+        {
+          "text": "Phase Greaves",
+          "value": "相位护胫"
+        },
+        {
+          "text": "Phase Shoes",
+          "value": "相位鞋子"
+        },
+        {
+          "text": "Phase Boots",
+          "value": "相位靴子"
+        },
+        {
+          "text": "Phase Sabatons",
+          "value": "相位马靴"
+        },
+        {
+          "text": "Shade Cap",
+          "value": "暗影帽"
+        },
+        {
+          "text": "Shade Helmet",
+          "value": "暗影头盔"
+        },
+        {
+          "text": "Shade Robe",
+          "value": "暗影长袍"
+        },
+        {
+          "text": "Shade Breastplate",
+          "value": "暗影护胸"
+        },
+        {
+          "text": "Shade Cuirass",
+          "value": "暗影胸甲"
+        },
+        {
+          "text": "Shade Armor",
+          "value": "暗影盔甲"
+        },
+        {
+          "text": "Shade Gloves",
+          "value": "暗影手套"
+        },
+        {
+          "text": "Shade Gauntlets",
+          "value": "暗影手甲"
+        },
+        {
+          "text": "Shade Pants",
+          "value": "暗影裤子"
+        },
+        {
+          "text": "Shade Leggings",
+          "value": "暗影绑腿"
+        },
+        {
+          "text": "Shade Greaves",
+          "value": "暗影护胫"
+        },
+        {
+          "text": "Shade Shoes",
+          "value": "暗影鞋子"
+        },
+        {
+          "text": "Shade Boots",
+          "value": "暗影靴子"
+        },
+        {
+          "text": "Shade Sabatons",
+          "value": "暗影马靴"
+        },
+        {
+          "text": "Power Cap",
+          "value": "动力帽"
+        },
+        {
+          "text": "Power Helmet",
+          "value": "动力头盔"
+        },
+        {
+          "text": "Power Robe",
+          "value": "动力长袍"
+        },
+        {
+          "text": "Power Breastplate",
+          "value": "动力护胸"
+        },
+        {
+          "text": "Power Cuirass",
+          "value": "动力胸甲"
+        },
+        {
+          "text": "Power Armor",
+          "value": "动力盔甲"
+        },
+        {
+          "text": "Power Gloves",
+          "value": "动力手套"
+        },
+        {
+          "text": "Power Gauntlets",
+          "value": "动力手甲"
+        },
+        {
+          "text": "Power Pants",
+          "value": "动力裤子"
+        },
+        {
+          "text": "Power Leggings",
+          "value": "动力绑腿"
+        },
+        {
+          "text": "Power Greaves",
+          "value": "动力护胫"
+        },
+        {
+          "text": "Power Shoes",
+          "value": "动力鞋子"
+        },
+        {
+          "text": "Power Boots",
+          "value": "动力靴子"
+        },
+        {
+          "text": "Power Sabatons",
+          "value": "动力马靴"
+        },
+        {
+          "text": "Reactive Cap",
+          "value": "反应装甲帽"
+        },
+        {
+          "text": "Reactive Helmet",
+          "value": "反应装甲头盔"
+        },
+        {
+          "text": "Reactive Robe",
+          "value": "反应装甲长袍"
+        },
+        {
+          "text": "Reactive Breastplate",
+          "value": "反应装甲护胸"
+        },
+        {
+          "text": "Reactive Cuirass",
+          "value": "反应装甲胸甲"
+        },
+        {
+          "text": "Reactive Armor",
+          "value": "反应装甲盔甲"
+        },
+        {
+          "text": "Reactive Gloves",
+          "value": "反应装甲手套"
+        },
+        {
+          "text": "Reactive Gauntlets",
+          "value": "反应装甲手甲"
+        },
+        {
+          "text": "Reactive Pants",
+          "value": "反应装甲裤子"
+        },
+        {
+          "text": "Reactive Leggings",
+          "value": "反应装甲绑腿"
+        },
+        {
+          "text": "Reactive Greaves",
+          "value": "反应装甲护胫"
+        },
+        {
+          "text": "Reactive Shoes",
+          "value": "反应装甲鞋子"
+        },
+        {
+          "text": "Reactive Boots",
+          "value": "反应装甲靴子"
+        },
+        {
+          "text": "Reactive Sabatons",
+          "value": "反应装甲马靴"
         }
       ]
     }

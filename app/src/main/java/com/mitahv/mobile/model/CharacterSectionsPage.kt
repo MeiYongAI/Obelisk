@@ -10,9 +10,26 @@ data class CharacterSectionsPage(
     val groups: List<CharacterSectionGroup> = emptyList(),
     val forms: List<CharacterSectionForm> = emptyList(),
     val trainingProgress: CharacterTrainingProgress? = null,
-    val battleLoadout: BattleLoadout? = null,
     val equipmentSelection: Boolean = false,
 ) {
+    val activeEquipmentSet: Int? get() = navigation.singleOrNull { it.selected && it.equipmentSet != null }?.equipmentSet
+
+    /** Returns the equipped hands and each observed spell bonus from a complete equipment overview.
+     * Callers: MainActivity.observeEquipment, ObeliskApp.prepareBattleEquipment and activeModifiers.
+     */
+    val battleEquipment: BattleEquipment? get() {
+        if (route != HvRoute.Equipment || equipmentSelection) return null
+        val hands = groups.find { it.title == "Equipment Slots" }?.rows ?: return null
+        val slots = hands.associate { it.title to EquippedHand(it.originalEquipmentName ?: it.detail, it.equipmentId, it.emptyEquipmentSlot) }
+        val rows = groups.find { it.title == "Spell Damage Bonus" }?.rows.orEmpty()
+        val bonuses = rows.filter { it.title in BattleEquipment.schools }.mapNotNull { row ->
+            row.value.removeSuffix("%").toDoubleOrNull()?.takeIf(Double::isFinite)?.let { row.title to it }
+        }.toMap()
+        return BattleEquipment(slots["Main Hand"], slots["Off Hand"], bonuses)
+    }
+
+    val abilityPoints: Int? get() = abilityPointsIn(summary)
+
     /** Settings groups share one HTML form, so edits across groups must be submitted together. */
     fun combinedSettingsForm(): CharacterSectionForm? {
         if (route != HvRoute.Settings) return null
@@ -35,6 +52,27 @@ data class CharacterSectionsPage(
             ?: trees.firstOrNull { it.abilityTreeId == defaultTree }
             ?: trees.firstOrNull()
     }
+}
+
+private val abilityTreeNames = mapOf("general" to "General", "onehanded" to "One-handed", "twohanded" to "Two-handed",
+    "dualwield" to "Dual-wielding", "niten" to "Niten Ichiryu", "staff" to "Staff", "cloth" to "Cloth Armor",
+    "light" to "Light Armor", "heavy" to "Heavy Armor", "deprecating1" to "Deprecating I", "deprecating2" to "Deprecating II",
+    "supportive1" to "Supportive I", "supportive2" to "Supportive II", "elemental" to "Elemental", "forbidden" to "Forbidden", "divine" to "Divine")
+
+internal fun abilityTreeName(id: String): String = abilityTreeNames[id] ?: id.replaceFirstChar { it.uppercase() }
+
+private val abilityPointBalance = Regex("Ability Points:\\s*([\\d,]+)", RegexOption.IGNORE_CASE)
+private val abilityPointPrice = Regex("([\\d,]+)\\s*AP", RegexOption.IGNORE_CASE)
+
+internal fun abilityPointsIn(summary: List<String>): Int? = summary.firstNotNullOfOrNull {
+    abilityPointBalance.matchEntire(it.trim())?.groupValues?.get(1)?.replace(",", "")?.toIntOrNull()
+}
+
+internal fun CharacterAbilityInfo.canAffordNextTier(balance: Int?): Boolean {
+    val points = balance ?: upgradeRequirements?.availableAbilityPoints
+    val cost = abilityPointPrice.matchEntire(upgradeCost.trim())?.groupValues?.get(1)?.replace(",", "")?.toIntOrNull()
+        ?: upgradeRequirements?.requiredAbilityPoints
+    return upgradeRequirements?.levelMet != false && (points == null || points >= (cost ?: 1))
 }
 
 data class CharacterTrainingProgress(
@@ -63,6 +101,7 @@ data class CharacterSectionLink(
     val selected: Boolean = false,
     val abilityTreeId: String? = null,
     val abilityFamilies: Set<String> = emptySet(),
+    val equipmentSet: Int? = null,
 )
 data class CharacterSectionGroup(val title: String, val rows: List<CharacterSectionRow>)
 data class CharacterSectionRow(
@@ -75,9 +114,11 @@ data class CharacterSectionRow(
     val ability: CharacterAbilityInfo? = null,
     val abilitySlot: CharacterAbilitySlotInfo? = null,
     val originalEquipmentName: String? = null,
+    val readout: EquipmentReadout? = null,
     val training: CharacterTrainingInfo? = null,
     val inventory: CharacterInventoryItemInfo? = null,
     val emptyEquipmentSlot: Boolean = false,
+    val equipmentId: String? = null,
 )
 
 enum class CharacterInventoryKind { General, Scroll, Infusion }
@@ -135,12 +176,16 @@ data class CharacterAbilityTier(
     val effects: String = "",
 )
 
+/** A current player modifier from an equipped slot. A proficiency rate applies per ten points. */
+data class AbilityModifier(val target: String, val value: String, val proficiency: String? = null, val niten: Boolean = false)
+
 data class CharacterAbilitySlotInfo(
     val id: String,
     val family: String,
     val unlocked: Boolean,
     val equippedName: String = "",
     val mayUpgrade: Boolean = false,
+    val modifiers: List<AbilityModifier> = emptyList(),
 )
 
 enum class CharacterFieldKind { Text, Choice, Toggle }
@@ -151,6 +196,7 @@ data class CharacterFieldOption(
     val detail: String = "",
     val group: String = "",
     val originalEquipmentName: String? = null,
+    val readout: EquipmentReadout? = null,
 )
 data class CharacterSectionField(
     val name: String,

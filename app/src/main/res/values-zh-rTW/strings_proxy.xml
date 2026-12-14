@@ -1,0 +1,17 @@
+<resources>
+    <string name="proxy_title">代理</string>
+    <string name="proxy_network">網路</string>
+    <string name="proxy_enabled">啟用代理</string>
+    <string name="proxy_off">已關閉</string>
+    <string name="proxy_server">伺服器</string>
+    <string name="proxy_http_auth">HTTP 驗證</string>
+    <string name="proxy_host">主機</string>
+    <string name="proxy_port">埠</string>
+    <string name="proxy_username">使用者名稱（可選）</string>
+    <string name="proxy_password">密碼（可選）</string>
+    <string name="proxy_invalid_host">請輸入主機名或 IP 地址。</string>
+    <string name="proxy_invalid_port">請輸入 1 到 65535 之間的埠。</string>
+    <string name="proxy_missing_username">請輸入與密碼對應的使用者名稱。</string>
+    <string name="proxy_invalid_username">請移除冒號和控制字元。</string>
+    <string name="proxy_invalid_password">請移除控制字元。</string>
+</resources>

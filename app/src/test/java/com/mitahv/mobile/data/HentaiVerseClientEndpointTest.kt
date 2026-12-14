@@ -21,6 +21,46 @@ import org.junit.Test
 
 /** Exercises client request preparation through an in-memory transport; never contacts HV. */
 class HentaiVerseClientEndpointTest {
+    /** Checks that only the requested slot's POST form is exposed by the read-only lookup.
+     * Parameters: none. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun charmLookupRejectsWrongEquipmentSlotAndIncompleteResponses() {
+        val world = HvWorld.Persistent
+        val url = HvRoute.Armory.url(world).newBuilder().addQueryParameter("screen", "modify")
+            .addQueryParameter("filter", "equipped").addQueryParameter("eqids[]", "309083529")
+            .addQueryParameter("charmslot", "2").build()
+        val html = requireNotNull(javaClass.getResource("/armory/charm-slot-empty.html")).readText()
+        val replies = listOf(html,
+            html.replace("name=\"eqids[]\" value=\"309083529\"", "name=\"eqids[]\" value=\"100\""),
+            html.replace("const charmslot = 2;", "const charmslot = 3;"),
+            html.replace("method=\"post\"", "method=\"get\""),
+            html.replace("id=\"setcharm\"", "id=\"missing\""),
+            "<html><body>No equipment selected</body></html>")
+        val requests = mutableListOf<Request>()
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            val body = replies[requests.size]
+            requests += chain.request()
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body(body.toResponseBody()).build()
+        }.build()
+        val client = HentaiVerseClient(CookieJar.NO_COOKIES, httpClient = http)
+        val form = runBlocking { client.fetchArmoryCharm(world, url) }
+        assertEquals(2, form.armoryCharm?.slot)
+        assertEquals("POST", form.actions.single().method)
+        assertEquals(url, form.actions.single().url)
+        assertEquals("309083529", form.actions.single().fields.toMap()["eqids[]"])
+        repeat(replies.size - 1) {
+            assertThrows(PageParseException::class.java) { runBlocking { client.fetchArmoryCharm(world, url) } }
+        }
+        for (key in listOf("screen", "s", "ss", "eqids[]", "charmslot")) {
+            val ambiguous = url.newBuilder().addQueryParameter(key, url.queryParameter(key)).build()
+            assertThrows(PageParseException::class.java) { runBlocking { client.fetchArmoryCharm(world, ambiguous) } }
+        }
+        assertThrows(PageParseException::class.java) { runBlocking { client.fetchArmoryCharm(HvWorld.Isekai, url) } }
+        assertEquals(replies.size, requests.size)
+        assertTrue(requests.all { it.method == "GET" && it.url == url && it.body == null && it.cacheControl.noCache })
+    }
+
     @Test fun compressedBattleRepliesUseTheSameTurnParser() = runBlocking {
         val world = HvWorld.Persistent
         val url = HvRoute.Battle.url(world)

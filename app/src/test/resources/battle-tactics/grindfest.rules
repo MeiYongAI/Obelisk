@@ -1,0 +1,37 @@
+# Grindfest example. The resource is compiled into editable blocks by the host-side replay test.
+guard scene("Battle1000")
+let late = round >= 200
+let awake = effect("Stunned") < 0 and effect("Asleep") < 0
+let exactLife = count(known(targetMax) and targetMax > 0) == alive
+let life = if(exactLife, targetHealth, targetHP)
+wave breaks = uses("Rending Blow")
+wave weakens = uses("Weaken")
+let confirmedBreak = breaks > default(prior("breaks"), breaks) and lastTimed("Rending Blow")
+let confirmedWeaken = weakens > default(prior("weakens"), weakens) and lastTimed("Weaken")
+wave center = if(confirmedBreak, lastSlot, prior("center"))
+slotvar attempted = default(prior("attempted"), false) or (confirmedWeaken and between(slot, max(1,lastSlot-1), max(1,lastSlot-1)+2))
+let armor = effect("Penetrated Armor") >= 0
+let primed = if(known(center), between(slot,max(1,center-2),max(1,center-2)+4), armor)
+let survivors = count(primed and armor)
+let follow = breaks > 0 and uses("Shatter Strike") == 0
+let cleanup = uses("Shatter Strike") > 0 or (breaks > 0 and survivors == 0)
+let enough = alive >= if(late,6,8)
+let opening = enough and breaks == 0 and uses("Shatter Strike") == 0 and not stance and oc >= 40 and ready("Rending Blow") and ready("Shatter Strike")
+let needsWeak = effect("Weakened") < 0 and not attempted
+let hits = area(5, true)
+let cost = if(late,coverOutside(5,3,needsWeak),0)
+let peak = areaMax(5,life)
+let totalLife = areaSum(5,life)
+let topHits = at(best(true,hits),hits)
+let topCost = at(best(hits == topHits,-cost),cost)
+let bestPeak = at(best(hits == topHits and cost == topCost,-peak),peak)
+let plan = best(hits == topHits and cost == topCost and peak == bestPeak,-totalLife)
+let outside = not opening or not between(slot,max(1,plan-2),max(1,plan-2)+4)
+let rage = area(3, awake and effect("Silenced") < 0 and targetSP >= 90)
+let weak = area(3, outside and needsWeak)
+let followHits = area(5,primed and armor)
+true -> Silence | rage > 0 | rage
+late and (cleanup or enough) and (not follow or cleanup) -> Weaken | weak > 0 | weak
+not stance and follow and oc >= 20 -> Shatter Strike | followHits > 0 | followHits | default(slot == center,false)
+opening -> Rending Blow | slot == plan
+true -> Attack | true | near(-3,3,true) | -life | effect("Stunned") >= 0

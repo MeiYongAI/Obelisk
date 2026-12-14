@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="mail_page">Page %1$d</string>
+    <string name="mail_search">Search</string>
+    <string name="mail_jump">Go to page</string>
+    <string name="mail_page_number">Page number</string>
+    <string name="mail_go">Go</string>
+    <string name="mail_invalid_page">Enter a valid page number</string>
+    <string name="mail_missing_page">No messages on this page</string>
+    <string name="mail_load_failed">Couldn’t load this page. Try again.</string>
+    <string name="mail_find_sent">Subject or recipient</string>
+    <string name="mail_find_read">Subject or sender</string>
+    <string name="mail_clear_search">Clear search</string>
+    <string name="mail_partial_search">Couldn’t search every page</string>
+    <string name="mail_no_matches">No matching messages</string>
     <string name="mail_folder_inbox">Inbox</string>
     <string name="mail_folder_read">Read</string>
     <string name="mail_folder_sent">Sent</string>
@@ -14,10 +27,10 @@
     <string name="mail_body">Message</string>
     <string name="mail_unread">Unread</string>
     <string name="mail_read">Read</string>
-    <string name="mail_cod_amount">Payment on delivery · %1$s C</string>
+    <string name="mail_cod_amount">Due on delivery: %1$s C</string>
     <string name="mail_edit">Edit</string>
     <string name="mail_add_attachment">Add attachment</string>
-    <string name="mail_postage">Postage %1$s C</string>
+    <string name="mail_postage">Postage: %1$s C</string>
     <string name="mail_send">Send</string>
     <string name="mail_reply">Reply</string>
     <string name="mail_pay_and_claim">Pay %1$s C and collect</string>

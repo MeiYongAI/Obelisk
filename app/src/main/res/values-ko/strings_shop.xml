@@ -1,0 +1,24 @@
+<resources>
+    <string name="shop_category">분류</string>
+    <string name="shop_balance">잔액: %1$s C</string>
+    <string name="shop_owned">보유: %1$s</string>
+    <string name="shop_owned_label">보유 중</string>
+    <string name="shop_stock">재고 있음</string>
+    <string name="shop_unit_price">개당 가격</string>
+    <string name="shop_maximum">최대: %1$s</string>
+    <string name="shop_max">최대</string>
+    <string name="shop_out_of_stock">품절</string>
+    <string name="shop_insufficient_credits">크레딧 부족</string>
+    <string name="shrine_offering">제물</string>
+    <string name="shrine_count">보유 / 필요</string>
+    <string name="shrine_weapons">무기</string>
+    <string name="shrine_cloth">천 방어구</string>
+    <string name="shrine_light">경갑</string>
+    <string name="shrine_heavy">중갑</string>
+    <string name="shrine_times">제물</string>
+    <string name="shrine_offer">바치기</string>
+    <string name="shrine_offer_cost">%1$d회 바치기 · 소모 %2$d</string>
+    <string name="shrine_stop">중지</string>
+    <string name="shrine_progress">봉헌 %1$d / %2$d회</string>
+    <string name="shrine_stopped">중지 · %2$d회 중 %1$d회 확인</string>
+</resources>

@@ -1,8 +1,16 @@
 package com.mitahv.mobile
 
-import com.mitahv.mobile.data.BattleRules
-import com.mitahv.mobile.data.BattleStrategy
+import com.mitahv.mobile.data.BattleProgram
+import com.mitahv.mobile.data.BattleMonsterDatabase
+import com.mitahv.mobile.data.MonsterRecord
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringArrayResource
+import com.mitahv.mobile.model.BattleEquipment
 import com.mitahv.mobile.i18n.gameText
 import com.mitahv.mobile.i18n.gameActionText
 import com.mitahv.mobile.i18n.battleLogText
@@ -10,6 +18,20 @@ import com.mitahv.mobile.i18n.messageText
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import com.mitahv.mobile.model.BattleVital
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.BackHandler
@@ -26,16 +48,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.key
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inventory2
@@ -47,30 +74,21 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.getValue
@@ -87,8 +105,9 @@ import com.mitahv.mobile.model.ArenaChallenge
 import com.mitahv.mobile.model.ArenaPage
 import com.mitahv.mobile.model.BattleAction
 import com.mitahv.mobile.model.BattleActionOption
-import com.mitahv.mobile.model.BattleLoadout
 import com.mitahv.mobile.model.BattlePage
+import com.mitahv.mobile.data.BattleJournal
+import com.mitahv.mobile.data.BattleReport
 import com.mitahv.mobile.model.BattleContinuation
 import com.mitahv.mobile.model.BattleEnemy
 import com.mitahv.mobile.model.BattleEffect
@@ -96,14 +115,36 @@ import com.mitahv.mobile.model.NativeAction
 import okhttp3.HttpUrl
 import kotlinx.coroutines.delay
 
+/** Renders the current fight, verification challenge and automatic battle controls.
+ *
+ * @param session Provider for the latest battle request and UI state.
+ * @param world World identifier used by battle rules.
+ * @param program Active native rule program for this account and world.
+ * @param onSettings Opens battle settings.
+ * @param onOpenEquipmentLink Opens equipment URL entry from the app menu.
+ * @param settingsEnabled Whether battle settings can be opened.
+ * @param autoNextRound Whether completed rounds should continue automatically.
+ * @param responseRevision Revision of the latest accepted native response.
+ * @param loadImage Loads an image used by the verification challenge.
+ * @param onRetry Reloads the current battle page.
+ * @param onRiddleAction Submits an action from the verification page.
+ * @param onSubmitBattleAction Submits the page, action and automatic run identity (null for manual input).
+ * @param onContinue Continues the selected battle transition.
+ * @param onLeaveBattle Leaves a completed battle.
+ * @param overlayEnabled Whether the foreground floating service permits background execution.
+ * @param onToggleOverlay Starts or stops the floating service.
+ * @param showMonsterData Displays class, attack type and power on enemy cards and in details.
+ * @param monsterDatabase Local monster cache shared with the rule runner.
+ * @param journal BattleJournal? containing the account’s confirmed results.
+ * @return Unit. Draws the current battle or verification interface.
+ * Callers: MainActivity.kt:ObeliskApp and BattleProgramScreenTest session scenarios.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun BattleSessionScreen(
-    playerLevel: Int?,
     session: () -> BattleSessionState,
-    loadout: BattleLoadout?,
     world: String,
-    strategy: BattleStrategy,
+    program: BattleProgram?,
     onSettings: () -> Unit,
     settingsEnabled: Boolean,
     autoNextRound: Boolean,
@@ -111,15 +152,20 @@ internal fun BattleSessionScreen(
     loadImage: suspend (HttpUrl) -> ByteArray,
     onRetry: () -> Unit,
     onRiddleAction: (NativeAction) -> Unit,
-    onSubmitBattleAction: (BattlePage, BattleAction) -> Unit,
+    onSubmitBattleAction: (BattlePage, BattleAction, Any?) -> Unit,
     onContinue: (BattleContinuation) -> Unit,
     onLeaveBattle: () -> Unit,
+    overlayEnabled: Boolean = false,
+    onToggleOverlay: () -> Unit = {},
+    onOpenEquipmentLink: () -> Unit = {},
+    showMonsterData: Boolean = false,
+    monsterDatabase: BattleMonsterDatabase = BattleMonsterDatabase.shared(LocalContext.current),
+    journal: BattleJournal? = null,
 ) {
     val snapshot = session()
     val (state, loading, nativeBusy, error, needsRefresh) = snapshot
     val page = snapshot.page
-    val runner = remember(page?.encounterKey, page?.isComplete,
-        strategy.match?.entry?.id, strategy.published, world) { RuleRunner() }
+    val runner = remember(program, world) { RuleRunner() }
     val waiting = loading || nativeBusy || state is RequestState.BattleBusy
     var showProgress by remember(waiting, page?.turnKey) { mutableStateOf(waiting && page == null) }
     if (waiting && page != null) LaunchedEffect(page.turnKey) {
@@ -131,19 +177,26 @@ internal fun BattleSessionScreen(
     val refreshEnabled = !loading && !nativeBusy && state !is RequestState.BattleBusy
     val refresh = { runner.pause(); onRetry() }
     val ready = snapshot.ready
+    val settingsButton: @Composable () -> Unit = {
+        androidx.compose.material3.IconButton(onClick = { runner.pause(); onSettings() }, enabled = settingsEnabled) {
+            Icon(Icons.Default.Settings, stringResource(R.string.app_settings))
+        }
+    }
     val playable = ready && page?.isComplete == false
     val betweenRounds = page?.isComplete == true && page.continuation?.isNextRound == true
     val advancing = betweenRounds && !nativeBusy && error == null && !needsRefresh &&
         ((autoNextRound && ready) || state is RequestState.BattleBusy)
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
-    val latestContinue by rememberUpdatedState(onContinue)
-    LaunchedEffect(page?.turnKey, advancing, ready, lifecycleState) {
-        if (advancing && ready && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
-            latestContinue(requireNotNull(page?.continuation))
-    }
-    val rules = remember(strategy.published) { strategy.published?.let(::BattleRules) }
-    RunBattleTurns(runner, rules, world, strategy.scene, loadout, playerLevel, session, onSubmitBattleAction)
+    val needsMonsterData = program?.readsMonsterData == true
+    val monsterData = if (showMonsterData || needsMonsterData) {
+        val data = remember(monsterDatabase) { BattleMonsterData(monsterDatabase) }
+        val currentSession by rememberUpdatedState(session)
+        LaunchedEffect(data) { data.observe { currentSession().page } }
+        data
+    } else null
+    RunBattleTurns(runner, program, {
+        val current = session()
+        if (needsMonsterData) current.copy(monsterRecords = monsterData?.lookupFor(current.page)?.takeIf { it.settled }?.records) else current
+    }, { current, action -> onSubmitBattleAction(current, action, runner.intervalRunKey) }, autoNextRound, onContinue)
     BackHandler {
         val page = (state as? RequestState.BattleReady)?.page
         if (!loading && page?.isComplete == true) {
@@ -155,10 +208,15 @@ internal fun BattleSessionScreen(
         }
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        PageWithActions(modifier = Modifier.fillMaxSize().windowInsetsPadding(pageFrameInsets),
+            showActions = state !is RequestState.BattleReady && state !is RequestState.BattleBusy, actions = {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { settingsButton() }
+        }) {
             BattleTopBar(onRefresh = refresh, refreshEnabled = refreshEnabled,
-                onSettings = { runner.pause(); onSettings() }, settingsEnabled = settingsEnabled,
-                keepIconColors = shortTurnRequest)
+                onOpenEquipmentLink = onOpenEquipmentLink,
+                overlayEnabled = overlayEnabled,
+                onToggleOverlay = onToggleOverlay,
+                journal = journal)
             if (error != null) Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -168,7 +226,11 @@ internal fun BattleSessionScreen(
                     Text(stringResource(R.string.app_retry))
                 }
             }
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            val phase = when (state) {
+                is RequestState.BattleReady, is RequestState.BattleBusy -> RequestState.BattleReady::class
+                else -> state::class
+            }
+            Box(Modifier.fillMaxWidth().weight(1f).pageArrival(phase), contentAlignment = Alignment.Center) {
                 when (state) {
                     is RequestState.BattleReady, is RequestState.BattleBusy -> {
                         val page = when (state) {
@@ -177,16 +239,18 @@ internal fun BattleSessionScreen(
                             else -> error("Expected battle state")
                         }
                         BattleScreen(
+                            report = journal?.current,
+                            settingsButton = settingsButton,
                             page = page,
                             busy = loading || nativeBusy || needsRefresh || state is RequestState.BattleBusy ||
                                 (!page.isComplete && runner.running && !runner.waitingOn(page)),
                             onSubmitAction = { action ->
                                 val current = session()
                                 if (current.ready && current.page?.turnKey === page.turnKey &&
-                                    (!runner.running || runner.waitingOn(page))) onSubmitBattleAction(page, action)
+                                    (!runner.running || runner.waitingOn(page))) onSubmitBattleAction(page, action, null)
                             },
                             advancing = advancing,
-                            autoAvailable = rules != null,
+                            autoAvailable = program != null,
                             running = runner.running,
                             canStart = playable,
                             onToggleAuto = {
@@ -196,19 +260,25 @@ internal fun BattleSessionScreen(
                                     val latest = current.page
                                     if (current.ready && latest != null && !latest.isComplete &&
                                         latest.encounterKey === page.encounterKey &&
-                                        latest.round.current == page.round.current && latest.round.floor == page.round.floor) runner.start(latest)
+                                        latest.round.current == page.round.current && latest.round.floor == page.round.floor) {
+                                        runner.start(latest)
+                                    }
                                 }
                             },
                             notice = runner.notice,
                             onContinue = onContinue,
                             onLeaveBattle = onLeaveBattle,
                             keepActionColors = shortTurnRequest && !runner.running,
+                            monsterLookup = if (showMonsterData) monsterData?.lookupFor(page) else null,
                         )
                     }
                     is RequestState.RiddleReady -> RiddleScreen(
                         page = state.page,
                         busy = loading || nativeBusy || needsRefresh,
-                        onAction = onRiddleAction,
+                        onAction = { answer ->
+                            runner.markAnswerSubmitted()
+                            onRiddleAction(answer)
+                        },
                         loadImage = loadImage,
                         responseRevision = responseRevision,
                         needsRefresh = needsRefresh,
@@ -231,6 +301,12 @@ internal fun BattleSessionScreen(
     }
 }
 
+/** 显示当前竞技场列表。
+ * @param page 服务器提供的竞技场挑战。
+ * @param busy 是否禁用开战操作。
+ * @param onStartChallenge 提交所选挑战。
+ * @return Unit。Callers: MainActivity.kt:GameShell、设备界面测试。
+ */
 @Composable
 internal fun ArenaScreen(
     page: ArenaPage,
@@ -238,50 +314,28 @@ internal fun ArenaScreen(
     onStartChallenge: (ArenaChallenge) -> Unit,
 ) {
     var pending by remember(page) { mutableStateOf<ArenaChallenge?>(null) }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    BattleEntryGrid(challengeColumns) {
         if (page.challenges.isEmpty()) {
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(if (page.emptyMessage.isBlank()) stringResource(R.string.game_ui_no_challenges) else messageText(page.emptyMessage),
                     style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         itemsIndexed(page.challenges, key = { index, challenge -> "${challenge.id ?: index}:${challenge.name}" }) { _, challenge ->
-            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(gameText(challenge.name), style = MaterialTheme.typography.titleMedium)
-                        val details = listOf(challenge.highestClear, challenge.minimumLevel,
-                            challenge.rounds.takeIf(String::isNotBlank)?.let { stringResource(R.string.game_ui_round_count, it) }, challenge.experienceMultiplier)
-                            .filterNotNull().filter(String::isNotBlank).joinToString(" · ")
-                        if (details.isNotBlank()) Text(messageText(details), style = MaterialTheme.typography.bodySmall)
-                        if (challenge.entryCost.isNotBlank() || challenge.clearBonus.isNotBlank()) {
-                            Text(
-                                messageText(listOf(challenge.entryCost, challenge.clearBonus)
-                                    .filter(String::isNotBlank).joinToString(" · ")),
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
-                        if (challenge.availabilityInfo.isNotBlank()) {
-                            Text(messageText(challenge.availabilityInfo), style = MaterialTheme.typography.labelSmall)
-                        }
+            BattleChallengeEntry(
+                title = gameText(challenge.name), minimumLevel = challenge.minimumLevel, rounds = challenge.rounds,
+                highestClear = challenge.highestClear, experienceMultiplier = challenge.experienceMultiplier,
+                entryCost = challenge.entryCost, clearBonus = challenge.clearBonus,
+                status = if (challenge.available) challenge.availabilityInfo else "",
+            ) {
+                if (challenge.available) {
+                    FilledTonalButton(onClick = { pending = challenge }, enabled = !busy,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+                        Text(stringResource(R.string.game_ui_start))
                     }
-                    if (challenge.available && !busy) {
-                        Button(onClick = { pending = challenge }) { Text(stringResource(R.string.game_ui_start)) }
-                    } else {
-                        OutlinedButton(onClick = {}, enabled = false) {
-                            Text(stringResource(if (busy) R.string.game_ui_start else if (challenge.availabilityInfo.startsWith("Cooldown")) R.string.game_ui_cooldown else R.string.game_ui_unavailable))
-                        }
-                    }
+                } else {
+                    ChallengeUnavailable(challenge.availabilityInfo)
                 }
-                HorizontalDivider(Modifier.padding(top = 8.dp))
             }
         }
     }
@@ -290,7 +344,7 @@ internal fun ArenaScreen(
             onDismissRequest = { pending = null },
             title = { Text(gameText(challenge.name)) },
             text = {
-                val cost = challenge.entryCost.takeIf(String::isNotBlank)
+                val cost = challenge.entryCost.takeIf { it.hasEntryValue() }
                 Text(if (cost == null) stringResource(R.string.game_ui_start_challenge) else stringResource(R.string.game_ui_entry_cost, messageText(cost)))
             },
             confirmButton = {
@@ -306,6 +360,17 @@ internal fun ArenaScreen(
     }
 }
 
+/** 呈现战场，按回合管理手动选定的动作和目标。
+ * @param page BattlePage 已确认的战斗快照。@param busy Boolean 是否正在提交。
+ * @param onSubmitAction (BattleAction) -> Unit 提交动作。@param advancing Boolean 是否正在进入下一轮。
+ * @param autoAvailable Boolean 是否存在自动配置。@param running Boolean 自动执行状态。
+ * @param canStart Boolean 能否开始。@param onToggleAuto () -> Unit 切换自动执行。
+ * @param notice RuleTurn? 规则提示。@param onContinue (BattleContinuation) -> Unit 继续结算。
+ * @param onLeaveBattle () -> Unit 离开战斗。@param keepActionColors Boolean 短请求期间保持控件色彩。
+ * @param monsterLookup BattleMonsterLookup? 怪物资料。@param settingsButton 可组合的设置入口。
+ * @param report BattleReport? 当前战斗的统计。
+ * @return Unit。Callers: BattleSessionScreen、BattleProgramScreenTest。
+ */
 @Composable
 internal fun BattleScreen(
     page: BattlePage,
@@ -320,6 +385,9 @@ internal fun BattleScreen(
     onContinue: (BattleContinuation) -> Unit,
     onLeaveBattle: () -> Unit,
     keepActionColors: Boolean = false,
+    monsterLookup: BattleMonsterLookup? = null,
+    settingsButton: @Composable () -> Unit = {},
+    report: BattleReport? = null,
 ) {
     var panel by remember(page.encounterKey, page.round.current, page.round.floor) { mutableStateOf(BattlePanel.Attack) }
     var pendingOption by remember(page.turnKey) { mutableStateOf<BattleActionOption?>(null) }
@@ -359,18 +427,52 @@ internal fun BattleScreen(
         }
     }
 
+    BackHandler(enabled = !isComplete && (pendingOption != null || panel != BattlePanel.Attack)) {
+        pendingOption = null
+        panel = BattlePanel.Attack
+    }
+    val enemyScroll = key(field.encounterKey, field.round.current, field.round.floor, field.isComplete) { rememberLazyListState() }
+    val finishControls: @Composable () -> Unit = {
+        val continuation = page.continuation
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = { if (continuation != null) onContinue(continuation) else onLeaveBattle() },
+                enabled = !busy && !advancing,
+                modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp),
+            ) {
+                val label = continuation?.let { messageText(it.label) }
+                    ?: stringResource(R.string.game_ui_return_to_challenge)
+                Text(label)
+            }
+            settingsButton()
+        }
+    }
+    if (page.isFinalResult && report != null) {
+        Column(Modifier.fillMaxSize().padding(bottom = pageBottom).pageArrival(report.id)) {
+            BattleReportContent(report, Modifier.fillMaxWidth().weight(1f), page.completionLines) { showLog = true }
+            finishControls()
+        }
+        if (showLog) BattleLogSheet(page.log) { showLog = false }
+        return
+    }
+    val playerStatus: @Composable () -> Unit = { BattlePlayerStatus(field, onOpenEffects = { showEffects = true }) }
     BattleLayout(
-        battlefield = { modifier ->
+        player = playerStatus,
+        battlefield = { modifier, stacked ->
             Column(modifier) {
-                BattleHud(field, onOpenEffects = { showEffects = true }, onOpenLog = { showLog = true })
-                HorizontalDivider()
-                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                BattleHud(field, pendingOption, busy, onCancelPending = { pendingOption = null }, onOpenLog = { showLog = true })
+                if (stacked) playerStatus()
+                val activePanel = if (field.isComplete) BattlePanel.Attack else panel
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().pageArrival(activePanel, position = activePanel.ordinal)) {
                     val enemyColumns = when {
                         maxWidth >= 840.dp -> 3
-                        maxWidth >= 600.dp || (maxWidth >= 352.dp && field.enemies.size >= 5) -> 2
+                        maxWidth >= 600.dp || (maxWidth >= 320.dp && field.enemies.size >= 5) -> 2
                         else -> 1
                     }
-                    val effectLimit = if (maxWidth / enemyColumns < 230.dp) 1 else 2
+                    val effectLimit = if (maxWidth / enemyColumns < 200.dp) 2 else 3
+                    val showEffectsRow = field.enemies.any { it.effects.isNotEmpty() }
+                    val showRecords = !monsterLookup?.records.isNullOrEmpty()
+                    val compactRows = !stacked && field.enemies.size > 4 && maxHeight < 430.dp && maxWidth / enemyColumns >= 210.dp
                     if (!field.isComplete && panel != BattlePanel.Attack) {
                         val choices = when (panel) {
                             BattlePanel.Skill -> field.skills
@@ -389,9 +491,9 @@ internal fun BattleScreen(
                             onDetail = { option, cost -> detail = BattleDetail(option.name, option.description, cost, option) },
                         )
                     } else LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        state = enemyScroll, modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = if (compactRows) 4.dp else 10.dp).withPageBottom(),
+                        verticalArrangement = Arrangement.spacedBy(if (compactRows) 4.dp else 8.dp),
                     ) {
                         if (field.isComplete) {
                             item(key = "completion") {
@@ -418,16 +520,21 @@ internal fun BattleScreen(
                             ) { row ->
                                 Row(
                                     Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     row.forEach { enemy ->
                                         BattleEnemyCard(
                                             enemy = enemy,
+                                            record = monsterLookup?.records?.get(enemy.target),
                                             onClick = { onTarget(enemy) },
                                             enabled = actionEnabled && enemy.targetable && (pendingOption != null || attackEnabled),
                                             onDetail = { enemyTarget = enemy.target },
                                             showDetail = !advancing,
                                             effectLimit = effectLimit,
+                                            targeting = pendingOption != null && enemy.targetable,
+                                            showEffectsRow = showEffectsRow,
+                                            showRecord = showRecords,
+                                            compact = compactRows,
                                             modifier = Modifier.weight(1f),
                                         )
                                     }
@@ -441,23 +548,14 @@ internal fun BattleScreen(
         },
         controls = {
             if (field.isComplete) {
-                val continuation = page.continuation
-                Button(
-                    onClick = { if (continuation != null) onContinue(continuation) else onLeaveBattle() },
-                    enabled = !busy && !advancing,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp),
-                ) {
-                    val label = continuation?.let { messageText(it.label) }
-                        ?: stringResource(R.string.game_ui_return_to_challenge)
-                    Text(label)
-                }
+                finishControls()
             } else {
                 notice?.let { RuleRunNotice(it) }
                 BattleControls(field, panel.takeIf { pendingOption == null }, pendingOption, busy || isComplete,
                     keepActionColors = keepActionColors,
+                    settingsButton = settingsButton,
                     canBrowse = !isComplete,
                     autoAvailable = autoAvailable, running = running, canStart = canStart, onToggleAuto = onToggleAuto,
-                    onCancelPending = { pendingOption = null },
                     onPanelSelected = {
                         pendingOption = null
                         panel = it
@@ -483,6 +581,10 @@ internal fun BattleScreen(
             },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val record = monsterLookup?.records?.get(enemy.target)
+                    if (record != null) Text(stringResource(R.string.battle_monster_details,
+                        namedLabel("family", record.monsterClass), namedLabel("attackType", record.attack), record.plvl))
+                    else if (monsterLookup?.settled == true) Text(stringResource(R.string.battle_monster_unknown))
                     if (enemy.healthMeasured) BattleEnemyBar(stringResource(R.string.game_ui_hp), enemy.healthFraction, MaterialTheme.colorScheme.error)
                     enemy.magicFraction?.let {
                         BattleEnemyBar(stringResource(R.string.game_ui_mp), it, MaterialTheme.colorScheme.primary)
@@ -519,75 +621,133 @@ internal fun BattleScreen(
     }
 }
 
+/** 竖屏在战场上方显示玩家状态，横屏将其放入操作栏。
+ * @param player @Composable () -> Unit 玩家状态。
+ * @param battlefield @Composable (Modifier, Boolean) -> Unit 战场及是否在其上方显示玩家状态。
+ * @param controls @Composable () -> Unit 战斗操作。
+ * @return Unit。Callers: BattleScreen。
+ */
 @Composable
-private fun BattleLayout(battlefield: @Composable (Modifier) -> Unit, controls: @Composable () -> Unit) {
+private fun BattleLayout(
+    player: @Composable () -> Unit,
+    battlefield: @Composable (Modifier, Boolean) -> Unit,
+    controls: @Composable () -> Unit,
+) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth >= 540.dp && maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize()) {
-                battlefield(Modifier.weight(1.25f).fillMaxHeight())
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { controls() }
+                battlefield(Modifier.weight(1.25f).fillMaxHeight(), false)
+                Column(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = pageBottom),
+                    verticalArrangement = Arrangement.SpaceBetween) {
+                    player()
+                    controls()
+                }
             }
         } else {
             val controlsMaxHeight = maxHeight * .48f
-            Column(Modifier.fillMaxSize()) {
-                battlefield(Modifier.weight(1f).fillMaxWidth())
+            PageWithActions(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, actions = {
                 Column(Modifier.heightIn(max = controlsMaxHeight).verticalScroll(rememberScrollState())) { controls() }
-            }
+            }) { battlefield(Modifier.fillMaxSize(), true) }
         }
     }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** 显示 [page]（BattlePage）的轮次、回合间隔、可选目标数与装备。选择目标期间在同一行提供取消操作。
+ * [pendingOption] 为 BattleActionOption? 待选动作，[busy] 为 Boolean 提交锁。
+ * [onCancelPending] 为 () -> Unit 取消选择，[onOpenLog] 为 () -> Unit 日志入口。
+ * 返回 Unit。Callers: BattleScreen。
+ */
 @Composable
-private fun BattleHud(page: BattlePage, onOpenEffects: () -> Unit, onOpenLog: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        FlowRow(
-            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+private fun BattleHud(page: BattlePage, pendingOption: BattleActionOption?, busy: Boolean, onCancelPending: () -> Unit, onOpenLog: () -> Unit) {
+    var showEquipment by remember(page.encounterKey) { mutableStateOf(false) }
+    val equipment = page.currentEquipment
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(horizontal = 14.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             val round = page.round
-            Text(
-                if (round.floor != null && round.current == null && round.total == null)
-                    stringResource(R.string.game_ui_battle_floor, round.floor)
-                else stringResource(R.string.game_ui_battle_round, round.current?.toString() ?: "—", round.total?.toString() ?: "—"),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                if (page.isComplete) stringResource(R.string.game_ui_enemy_count, page.enemies.size)
-                else stringResource(R.string.game_ui_enemy_targets, page.enemies.size, page.enemies.count { it.targetable }),
-                style = MaterialTheme.typography.titleSmall,
-            )
-        }
-        if (page.playerVitals.isNotEmpty()) Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            page.playerVitals.forEach { vital -> BattleVitalCell(vital, Modifier.weight(1f)) }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (page.playerEffects.isNotEmpty()) {
-                val label = stringResource(R.string.game_ui_player_effect_count, page.playerEffects.size)
-                BoxWithConstraints(Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpenEffects)
-                    .semantics { contentDescription = label }.heightIn(min = 48.dp).padding(start = 4.dp),
-                    contentAlignment = Alignment.CenterStart) {
-                    BattleEffectStrip(page.playerEffects, limit = ((maxWidth.value - 28) / 34).toInt().coerceIn(1, 8))
+            if (pendingOption != null) {
+                Column(Modifier.weight(1f)) {
+                    Row(Modifier.fillMaxWidth().background(colors.secondaryContainer, MaterialTheme.shapes.medium)
+                        .padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BattleActionArtwork(pendingOption, Modifier.size(30.dp))
+                        Text(stringResource(R.string.game_ui_choose_target, pendingOption.displayName()), Modifier.weight(1f),
+                            style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        androidx.compose.material3.IconButton(onClick = onCancelPending, enabled = !busy) {
+                            Icon(Icons.Filled.Close, stringResource(R.string.game_ui_cancel_selection))
+                        }
+                    }
+                    Text(stringResource(R.string.battle_turn_interval, page.turnIntervalMs?.toString() ?: "—"),
+                        Modifier.align(Alignment.End).padding(top = 2.dp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = colors.onSurfaceVariant)
                 }
-            } else {
-                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            } else Column(Modifier.weight(1f)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(if (round.floor != null && round.current == null && round.total == null)
+                        stringResource(R.string.game_ui_battle_floor, round.floor)
+                    else stringResource(R.string.game_ui_battle_round, round.current?.toString() ?: "—", round.total?.toString() ?: "—"),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.primary)
+                    Text(stringResource(R.string.battle_turn_interval, page.turnIntervalMs?.toString() ?: "—"),
+                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), color = colors.onSurface)
+                }
+                Text(if (page.isComplete) stringResource(R.string.game_ui_enemy_count, page.enemies.size)
+                    else stringResource(R.string.game_ui_enemy_targets, page.enemies.size, page.enemies.count { it.targetable }),
+                    style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            }
+            if (equipment != null) TextButton(onClick = { showEquipment = true }, contentPadding = PaddingValues(horizontal = 6.dp)) {
+                Text(stringResource(R.string.tactic_equipment))
             }
             androidx.compose.material3.IconButton(onClick = onOpenLog) {
-                Icon(Icons.Filled.History, contentDescription = stringResource(R.string.game_ui_battle_log))
+                Icon(Icons.Filled.History, stringResource(R.string.game_ui_battle_log))
             }
         }
-        val expLabel = stringResource(R.string.game_ui_exp)
-        LinearProgressIndicator(progress = { (page.experienceBarWidth / 1234f).coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = expLabel },
-            color = MaterialTheme.colorScheme.secondary)
     }
+    if (showEquipment && equipment != null) AlertDialog(onDismissRequest = { showEquipment = false },
+        title = { Text(stringResource(R.string.tactic_equipment)) }, text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val build = BattleEquipment.builds.indexOf(page.battleBuild)
+                if (build >= 0) Text(stringArrayResource(R.array.tactic_builds)[build + 1], style = MaterialTheme.typography.titleSmall)
+                listOf("Main Hand" to equipment.main, "Off Hand" to equipment.off).forEach { (label, hand) ->
+                    Text(gameText(label), style = MaterialTheme.typography.labelMedium)
+                    when {
+                        hand == null -> Text("—")
+                        hand.empty -> Text(stringResource(R.string.tactic_empty_hand))
+                        else -> EquipmentNameText(hand.name)
+                    }
+                }
+                for (school in BattleEquipment.schools) equipment.bonuses[school]?.let { value ->
+                    Text(gameText(school) + "  " + value + "%")
+                }
+            }
+        }, confirmButton = { TextButton(onClick = { showEquipment = false }) { Text(stringResource(R.string.game_ui_close)) } })
+}
+
+/** 展示 [page]（BattlePage）中的生命、魔力、灵力、斗气、状态和经验进度。
+ * [onOpenEffects] 为 () -> Unit 状态详情入口。返回 Unit。Callers: BattleScreen。
+ */
+@Composable
+private fun BattlePlayerStatus(page: BattlePage, onOpenEffects: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(horizontal = 14.dp)) {
+        if (page.playerVitals.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            page.playerVitals.forEach { vital -> BattleVitalCell(vital, Modifier.weight(1f)) }
+        }
+        if (page.playerEffects.isNotEmpty()) {
+            val label = stringResource(R.string.game_ui_player_effect_count, page.playerEffects.size)
+            BoxWithConstraints(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
+                .clickable(role = Role.Button, onClick = onOpenEffects).semantics { contentDescription = label }
+                .heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                val slots = ((maxWidth.value + 4) / 34).toInt().coerceAtLeast(1)
+                BattleEffectStrip(page.playerEffects, limit = if (slots >= page.playerEffects.size) slots else (slots - 1).coerceAtLeast(1))
+            }
+        }
+    }
+    val expLabel = stringResource(R.string.game_ui_exp)
+    BattleMeter((page.experienceBarWidth / 1234f).coerceIn(0f, 1f), colors.primary,
+        Modifier.fillMaxWidth().height(2.dp).semantics { contentDescription = expLabel })
 }
 
 @Composable
@@ -615,81 +775,92 @@ private fun BattleEffectsDialog(effects: List<BattleEffect>, onDismiss: () -> Un
     )
 }
 
+/** [value] 是 Float 比例，[color] 为 Color 填充色，[modifier] 为 Modifier 尺寸与语义。返回 Unit。
+ * Callers: BattlePlayerStatus、BattleVitalCell、BattleEnemyCard、BattleEnemyBar。
+ */
 @Composable
-private fun BattleVitalCell(vital: com.mitahv.mobile.model.BattleVital, modifier: Modifier = Modifier) {
-    val label = when (vital.name) {
-        "Health" -> R.string.game_ui_hp
-        "Mana" -> R.string.game_ui_mp
-        "Spirit" -> R.string.game_ui_sp
-        "Overcharge" -> R.string.game_ui_overcharge
-        else -> null
-    }
-    val color = when (vital.name) {
-        "Health" -> MaterialTheme.colorScheme.error
-        "Mana" -> MaterialTheme.colorScheme.primary
-        "Spirit" -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.secondary
-    }
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surface,
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 3.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(label?.let { stringResource(it) } ?: gameText(vital.name),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(vital.value, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1)
-            }
-            LinearProgressIndicator(
-                progress = { vital.fraction },
-                color = color,
-                modifier = Modifier.fillMaxWidth().height(4.dp),
-            )
-        }
+private fun BattleMeter(value: Float, color: Color, modifier: Modifier) {
+    Box(modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f) }
+        .clip(CircleShape).background(color.copy(alpha = .16f))) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(value).background(color, CircleShape))
     }
 }
 
+/** 显示 [vital]（BattleVital）的数值和已测进度。[modifier] 为 Modifier 等宽约束。返回 Unit。Callers: BattlePlayerStatus。 */
+@Composable
+private fun BattleVitalCell(vital: BattleVital, modifier: Modifier) {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
+    val (label, color) = when (vital.name) {
+        "Health" -> R.string.game_ui_hp to if (dark) Color(0xff68d6a1) else Color(0xff178055)
+        "Mana" -> R.string.game_ui_mp to if (dark) Color(0xff8abaff) else Color(0xff2866bf)
+        "Spirit" -> R.string.game_ui_sp to if (dark) Color(0xffff959e) else Color(0xffbf3c53)
+        "Overcharge" -> R.string.game_ui_overcharge to if (dark) Color(0xffffc165) else Color(0xffab6200)
+        else -> null to MaterialTheme.colorScheme.primary
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label?.let { stringResource(it) } ?: gameText(vital.name), color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(vital.value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 21.sp, stepSize = 1.sp))
+        if (vital.measured) BattleMeter(vital.fraction, color, Modifier.fillMaxWidth().height(6.dp))
+    }
+}
+
+/** 显示等宽敌人条目，将查看资料与提交目标分开。
+ * @param enemy BattleEnemy 当前目标。@param record MonsterRecord? 已知资料。
+ * @param enabled Boolean 允许提交。@param onClick () -> Unit 提交目标。@param onDetail () -> Unit 打开资料。
+ * @param showDetail Boolean 允许查看。@param effectLimit Int 状态上限。@param targeting Boolean 技能选中提示。
+ * @param showEffectsRow Boolean 预留状态行。@param showRecord Boolean 预留资料行。
+ * @param compact Boolean 横屏合并血条与状态行。@param modifier Modifier 布局约束。
+ * @return Unit。Callers: BattleScreen。
+ */
 @Composable
 private fun BattleEnemyCard(
-    enemy: BattleEnemy, enabled: Boolean, onClick: () -> Unit, onDetail: () -> Unit,
-    showDetail: Boolean, effectLimit: Int, modifier: Modifier = Modifier,
+    enemy: BattleEnemy, record: MonsterRecord?, enabled: Boolean, onClick: () -> Unit, onDetail: () -> Unit,
+    showDetail: Boolean, effectLimit: Int, targeting: Boolean, showEffectsRow: Boolean, showRecord: Boolean, compact: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(
-                Modifier.weight(1f).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-                    .heightIn(min = 56.dp).padding(start = 10.dp, top = 4.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("#${enemy.target}", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false,
-                        color = MaterialTheme.colorScheme.primary)
-                    Text(enemy.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                        color = if (enemy.targetable) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+    val colors = MaterialTheme.colorScheme
+    val active = enemy.targetable
+    Surface(modifier, shape = MaterialTheme.shapes.large,
+        color = if (active) colors.surfaceContainer else colors.surfaceContainerLow,
+        border = if (targeting) BorderStroke(1.5.dp, colors.primary) else null) {
+        Box(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = if (compact) 4.dp else 10.dp).padding(end = if (compact) 36.dp else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 5.dp, Alignment.CenterVertically)) {
+                Row(Modifier.padding(end = if (compact) 0.dp else 32.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("${enemy.target}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                        color = if (active) colors.primary else colors.onSurfaceVariant, maxLines = 1)
+                    Text(enemy.name, style = if (compact) MaterialTheme.typography.labelLarge.copy(lineHeight = 16.sp) else MaterialTheme.typography.titleSmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 14.sp, stepSize = 1.sp),
+                        color = if (active) colors.onSurface else colors.onSurfaceVariant)
                 }
-                Row(Modifier.fillMaxWidth().heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (enemy.healthMeasured) {
-                        LinearProgressIndicator(progress = { enemy.healthFraction }, color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.weight(1f).height(4.dp))
-                        Text(stringResource(R.string.game_ui_percent, (enemy.healthFraction * 100).toInt()),
-                            style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
-                    }
+                if (showRecord) Text(if (record == null) "" else stringResource(R.string.battle_monster_summary,
+                    namedLabel("family", record.monsterClass), namedLabel("attackType", record.attack), record.plvl),
+                    style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val healthColor = if (active) colors.error else colors.outline
+                if (!compact) {
+                    if (enemy.healthMeasured) BattleMeter(enemy.healthFraction, healthColor, Modifier.fillMaxWidth().height(5.dp))
+                    else Spacer(Modifier.height(5.dp))
+                }
+                Row(Modifier.fillMaxWidth().heightIn(min = if (showEffectsRow) 22.dp else 18.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    if (enemy.healthMeasured) Text(stringResource(R.string.game_ui_percent, (enemy.healthFraction * 100).toInt()),
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                        color = if (active) colors.onSurface else colors.onSurfaceVariant, maxLines = 1)
+                    if (compact && enemy.healthMeasured) BattleMeter(enemy.healthFraction, healthColor,
+                        Modifier.weight(1f).padding(horizontal = 6.dp).height(5.dp))
+                    else Spacer(Modifier.weight(1f))
                     if (enemy.effects.isNotEmpty()) BattleEffectStrip(enemy.effects, limit = effectLimit, compact = true)
                 }
             }
-            androidx.compose.material3.IconButton(onClick = onDetail, enabled = showDetail) {
+            androidx.compose.material3.IconButton(onClick = onDetail, enabled = showDetail,
+                modifier = Modifier.align(Alignment.TopEnd).size(48.dp)) {
                 Icon(Icons.Filled.Info, stringResource(R.string.game_ui_named_details, enemy.name),
-                    modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    modifier = Modifier.size(17.dp), tint = colors.onSurfaceVariant)
             }
         }
     }
@@ -702,7 +873,7 @@ private fun BattleLogSheet(log: List<String>, onDismiss: () -> Unit) {
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    ModalBottomSheet(
+    PageBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -719,7 +890,7 @@ private fun BattleLogSheet(log: List<String>, onDismiss: () -> Unit) {
             }
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp).withPageBottom(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (log.isEmpty()) {
@@ -732,160 +903,131 @@ private fun BattleLogSheet(log: List<String>, onDismiss: () -> Unit) {
     }
 }
 
+/** 排列快捷栏、架势、操作分类和自动执行入口。
+ * @param page BattlePage 当前战场。@param panel BattlePanel? 当前分类。@param pendingOption BattleActionOption? 待选目标的动作。
+ * @param busy Boolean 禁用提交。@param settingsButton 可组合的设置入口。@param keepActionColors Boolean 短请求保持颜色。
+ * @param canBrowse Boolean 能否切换分类。@param autoAvailable Boolean 有自动配置。@param running Boolean 正在自动执行。
+ * @param canStart Boolean 允许启动。@param onToggleAuto () -> Unit 启停自动执行。
+ * @param onPanelSelected (BattlePanel) -> Unit 选择分类。@param onChooseOption (BattleActionOption) -> Unit 选择快捷动作。
+ * @param onSubmitAction (BattleAction) -> Unit 提交架势。@return Unit。Callers: BattleScreen。
+ */
 @Composable
 private fun BattleControls(
     page: BattlePage,
     panel: BattlePanel?,
     pendingOption: BattleActionOption?,
     busy: Boolean,
+    settingsButton: @Composable () -> Unit,
     keepActionColors: Boolean,
     canBrowse: Boolean,
     autoAvailable: Boolean,
     running: Boolean,
     canStart: Boolean,
     onToggleAuto: () -> Unit,
-    onCancelPending: () -> Unit,
     onPanelSelected: (BattlePanel) -> Unit,
     onChooseOption: (BattleActionOption) -> Unit,
     onSubmitAction: (BattleAction) -> Unit,
 ) {
-    val tonal = ButtonDefaults.filledTonalButtonColors()
-    val actionColors = if (keepActionColors) tonal.copy(
-        disabledContainerColor = tonal.containerColor, disabledContentColor = tonal.contentColor,
-    ) else tonal
-    Surface(tonalElevation = 3.dp, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            pendingOption?.let { option ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.game_ui_choose_target, option.displayName()),
-                        Modifier.weight(1f).padding(start = 8.dp),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    androidx.compose.material3.IconButton(onClick = onCancelPending, enabled = !busy) {
-                        Icon(Icons.Filled.Close, stringResource(R.string.game_ui_cancel_selection))
+    val colors = MaterialTheme.colorScheme
+    val commands = page.controls.filter { it.mode == "spirit" || it.mode == "defend" || it.mode == "focus" }
+    Surface(color = colors.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (page.quickActions.isNotEmpty()) {
+                val shortcutWidth = 60.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(page.quickActions, key = { "quick-${it.id}" }) { option ->
+                        val remaining = page.remainingCooldowns[option.name]?.takeUnless { option.enabled }
+                        val chosen = pendingOption?.id == option.id
+                        val name = option.displayName()
+                        val label = if (remaining == null) name else name + " · " + pluralStringResource(R.plurals.game_ui_cd_left, remaining, remaining)
+                        Column(Modifier.width(shortcutWidth).clip(MaterialTheme.shapes.medium)
+                            .background(if (chosen) colors.secondaryContainer else Color.Transparent)
+                            .clickable(enabled = !busy && option.enabled, role = Role.Button) { onChooseOption(option) }
+                            .clearAndSetSemantics { selected = chosen; contentDescription = label }.padding(vertical = 4.dp)
+                            .alpha(if (option.enabled && (!busy || keepActionColors)) 1f else .56f),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                BattleActionArtwork(option, Modifier.size(32.dp))
+                                if (remaining != null) Text(remaining.toString(), Modifier.background(Color.Black.copy(alpha = .85f), CircleShape)
+                                    .padding(horizontal = 5.dp), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                            }
+                            Text(name, style = MaterialTheme.typography.labelMedium, letterSpacing = 0.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 1.sp))
+                        }
                     }
                 }
             }
-            val commands = page.controls.filter { it.mode in setOf("spirit", "defend", "focus") }
-            // Stances belong to the action pane. Quickbar skills are a separate
-            // official quickbar and must not be allowed to clip as a fourth stance.
             if (commands.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     commands.forEach { control ->
                         val label = when (control.mode) {
                             "spirit" -> R.string.game_ui_spirit_stance
                             "defend" -> R.string.game_ui_defend
                             else -> R.string.game_ui_focus
                         }
-                        FilledTonalButton(
-                            onClick = { onSubmitAction(BattleAction(control.mode)) },
-                            enabled = !busy && control.enabled,
-                            colors = if (control.enabled) actionColors else tonal,
-                            contentPadding = PaddingValues(horizontal = 6.dp),
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                        ) {
-                            if (control.selected) Icon(Icons.Filled.Check, null, Modifier.size(20.dp))
-                            else {
-                                val (glyph, palette) = stanceGlyph(control.mode)
-                                GameArt(glyph, palette, Modifier.size(20.dp).alpha(if (control.enabled) 1f else .55f))
-                            }
-                            Text(
-                                stringResource(label),
-                                Modifier.padding(start = 6.dp),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        val tonal = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = if (control.selected) colors.secondaryContainer else colors.surfaceContainerHigh,
+                            contentColor = if (control.selected) colors.onSecondaryContainer else colors.onSurface)
+                        FilledTonalButton(onClick = { onSubmitAction(BattleAction(control.mode)) }, enabled = !busy && control.enabled,
+                            colors = if (keepActionColors && control.enabled) tonal.copy(disabledContentColor = tonal.contentColor,
+                                disabledContainerColor = tonal.containerColor) else tonal,
+                            contentPadding = PaddingValues(horizontal = 4.dp),
+                            modifier = Modifier.weight(if (control.mode == "spirit") 1.3f else 1f).heightIn(min = 48.dp)) {
+                            if (control.selected) Icon(Icons.Filled.Check, null, Modifier.size(16.dp))
+                            Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp, stepSize = 1.sp))
                         }
                     }
+                    settingsButton()
                 }
             }
-            if (page.quickActions.isNotEmpty()) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    contentPadding = PaddingValues(end = 10.dp),
-                ) {
-                    items(page.quickActions, key = { "quick-${it.id}" }) { option ->
-                        val remaining = page.remainingCooldowns[option.name]?.takeUnless { option.enabled }
-                        val selected = pendingOption?.id == option.id
-                        val colors = FilterChipDefaults.filterChipColors()
-                        val keepColors = keepActionColors && option.enabled
-                        androidx.compose.material3.FilterChip(
-                            selected = selected,
-                            onClick = { onChooseOption(option) },
-                            enabled = !busy && option.enabled,
-                            colors = if (keepColors) colors.copy(disabledContainerColor = colors.containerColor,
-                                disabledSelectedContainerColor = colors.selectedContainerColor,
-                                disabledLabelColor = if (selected) colors.selectedLabelColor else colors.labelColor) else colors,
-                            border = FilterChipDefaults.filterChipBorder(enabled = option.enabled && (!busy || keepColors), selected = selected),
-                            leadingIcon = {
-                                BattleActionArtwork(option, Modifier.size(22.dp).alpha(if (option.enabled) 1f else .55f))
-                            },
-                            label = {
-                                val name = option.displayName()
-                                Text(
-                                    if (remaining != null) name + " · " + stringResource(R.string.game_ui_cd_left, remaining)
-                                    else name,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            },
-                            modifier = Modifier.heightIn(min = 44.dp),
-                        )
-                    }
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 BattlePanel.entries.forEach { item ->
                     val control = page.controls.firstOrNull { it.mode == item.control }
                     if (control != null) Surface(
-                        selected = panel == item,
-                        onClick = { onPanelSelected(item) },
-                        enabled = canBrowse && control.enabled,
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (panel == item) MaterialTheme.colorScheme.secondaryContainer
-                            else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        selected = panel == item, onClick = { onPanelSelected(item) }, enabled = canBrowse && control.enabled,
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp), shape = MaterialTheme.shapes.large,
+                        color = if (panel == item) colors.secondaryContainer else Color.Transparent,
+                        contentColor = if (panel == item) colors.onSecondaryContainer else colors.onSurfaceVariant,
                     ) {
                         Column(Modifier.padding(horizontal = 2.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
-                            Icon(item.icon, null, modifier = Modifier.size(20.dp))
+                            Icon(item.icon, null, modifier = Modifier.size(21.dp))
                             Text(stringResource(item.labelRes), style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
+                if (autoAvailable) BattleAutoButton(running, canStart, onToggleAuto, keepActionColors, Modifier.weight(1.12f))
+                if (commands.isEmpty()) settingsButton()
             }
-            if (autoAvailable) BattleAutoButton(running, canStart, onToggleAuto, colors = actionColors)
         }
     }
 }
 
+/** 显示自动执行开关。[running]、[canStart]、[keepColors] 是 Boolean 执行、可启动及保持颜色标记。
+ * [onToggleAuto] 为 () -> Unit 启停回调，[modifier] 是 Modifier 布局约束。返回 Unit。Callers: BattleControls。
+ */
 @Composable
-private fun BattleAutoButton(
-    running: Boolean,
-    canStart: Boolean,
-    onToggleAuto: () -> Unit,
-    colors: androidx.compose.material3.ButtonColors,
-    modifier: Modifier = Modifier,
-) {
-    FilledTonalButton(
-        onClick = onToggleAuto,
-        enabled = running || canStart,
-        colors = colors,
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
-    ) {
-        Icon(if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow, null)
-        Text(stringResource(if (running) R.string.jpx_pause else R.string.jpx_auto_run),
-            Modifier.padding(start = 8.dp))
+private fun BattleAutoButton(running: Boolean, canStart: Boolean, onToggleAuto: () -> Unit, keepColors: Boolean, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val visible = running || canStart || keepColors
+    Surface(onClick = onToggleAuto, enabled = running || canStart, modifier = modifier.heightIn(min = 56.dp),
+        color = when { running -> colors.errorContainer; visible -> colors.primary; else -> colors.surfaceContainerHighest },
+        contentColor = when { running -> colors.onErrorContainer; visible -> colors.onPrimary; else -> colors.onSurfaceVariant },
+        shape = MaterialTheme.shapes.large) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
+            Icon(if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, Modifier.size(22.dp))
+            Text(stringResource(if (running) R.string.block_pause else R.string.block_auto_run),
+                style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** 显示 [title]（String）下的 [options]（List<BattleActionOption>）及 [remainingCooldowns]（Map<String, Int>）。
+ * [busy] 是 Boolean 提交锁，[modifier] 是 Modifier 容器，[onSelect] 为 (BattleActionOption) -> Unit 选择动作，
+ * [onDismiss] 为 () -> Unit 关闭面板，[onDetail] 为 (BattleActionOption, String) -> Unit 打开说明。返回 Unit。Callers: BattleScreen。
+ */
 @Composable
 private fun BattleOptionPanel(
     title: String,
@@ -898,23 +1040,22 @@ private fun BattleOptionPanel(
     onDetail: (BattleActionOption, String) -> Unit,
 ) {
     Column(modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             androidx.compose.material3.IconButton(onClick = onDismiss) {
                 Icon(Icons.Filled.Close, stringResource(R.string.game_ui_close))
             }
         }
-        HorizontalDivider()
-        LazyColumn(Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), state = key(title) { rememberLazyListState() },
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp).withPageBottom(),
+            verticalArrangement = Arrangement.spacedBy(5.dp)) {
             if (options.isEmpty()) item {
                 Text(stringResource(R.string.game_ui_no_actions), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             options.groupBy { it.group }.forEach { (group, entries) ->
                 if (group.isNotBlank() && group != "Items") item(key = "group-$group") {
-                    Text(battleActionGroupText(group), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
+                    Text(battleActionGroupText(group), Modifier.padding(start = 4.dp, top = 4.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                 }
                 items(entries, key = { "option-${it.id}" }) { option ->
                     val detailCost = option.costText(includeCooldown = true)
@@ -937,11 +1078,12 @@ private fun battleActionGroupText(group: String): String = when (group) {
     else -> gameText(group)
 }
 
+/** 展示 [label]（String）对应的 [value]（Float 比例）和 [color]（Color 进度色）。返回 Unit。Callers: BattleScreen。 */
 @Composable
 private fun BattleEnemyBar(label: String, value: Float, color: androidx.compose.ui.graphics.Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = MaterialTheme.typography.labelSmall)
-        LinearProgressIndicator(progress = { value }, color = color, modifier = Modifier.weight(1f))
+        BattleMeter(value, color, Modifier.weight(1f).height(6.dp))
         Text(stringResource(R.string.game_ui_percent, (value * 100).toInt()), style = MaterialTheme.typography.labelSmall)
     }
 }
@@ -961,12 +1103,14 @@ private fun BattleEffectChips(effects: List<com.mitahv.mobile.model.BattleEffect
     }
 }
 
+/** 显示 [option]（BattleActionOption）的原图、名称和消耗。[busy] 是 Boolean 提交锁，[remaining] 为 Int? 剩余冷却。
+ * [onSelect]、[onDetail] 为 () -> Unit 选择与查看回调。返回 Unit。Callers: BattleOptionPanel。
+ */
 @Composable
 private fun BattleOptionRow(option: BattleActionOption, busy: Boolean, remaining: Int?, onSelect: () -> Unit, onDetail: () -> Unit) {
     val displayName = option.displayName()
     val cost = option.costText()
-    val cooldown = remaining?.let { stringResource(R.string.game_ui_cd_left, it) }
-    val meta = listOfNotNull(cost.takeIf(String::isNotBlank), cooldown).joinToString(" · ")
+    val cooldown = remaining?.let { pluralStringResource(R.plurals.game_ui_cd_left, it, it) }
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -980,7 +1124,12 @@ private fun BattleOptionRow(option: BattleActionOption, busy: Boolean, remaining
                     Text(displayName, style = MaterialTheme.typography.titleSmall,
                         color = if (option.enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelSmall,
+                    if (cost.isNotEmpty()) Text(cost, style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (cooldown != null) {
+                    Text(cooldown, Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
+                        .padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -995,13 +1144,13 @@ private fun BattleOptionRow(option: BattleActionOption, busy: Boolean, remaining
 }
 
 @Composable
-private fun BattleActionOption.displayName(): String = if (mode == "items") gameText(name) else gameActionText(name)
+private fun BattleActionOption.displayName(): String = gameActionText(name)
 
 @Composable
 private fun BattleActionOption.costText(includeCooldown: Boolean = false): String = listOfNotNull(
     manaCost?.takeIf { it > 0 }?.let { stringResource(R.string.game_ui_mp_cost, it) },
     chargeCost?.takeIf { it > 0 }?.let { stringResource(R.string.game_ui_charge_cost, it) },
-    if (includeCooldown) cooldown?.takeIf { it > 0 }?.let { stringResource(R.string.game_ui_cooldown_turns, it) } else null,
+    if (includeCooldown) cooldown?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.game_ui_cooldown_turns, it, it) } else null,
 ).joinToString(" · ")
 
 private data class BattleDetail(val title: String, val description: String, val meta: String, val action: BattleActionOption? = null)
@@ -1011,7 +1160,7 @@ private fun com.mitahv.mobile.model.BattleEffect.detail() = BattleDetail(name, d
     "autocast" -> stringResource(R.string.game_ui_autocast_duration)
     "permanent" -> stringResource(R.string.game_ui_permanent_duration)
     "decaying" -> stringResource(R.string.game_ui_decaying_duration)
-    else -> duration.toIntOrNull()?.let { stringResource(R.string.game_ui_effect_duration, it) } ?: duration
+    else -> duration.toIntOrNull()?.let { pluralStringResource(R.plurals.game_ui_effect_duration, it, it) } ?: duration
 })
 
 private enum class BattlePanel(val labelRes: Int, val icon: ImageVector, val control: String) {

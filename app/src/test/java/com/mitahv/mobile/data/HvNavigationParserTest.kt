@@ -19,6 +19,9 @@ class HvNavigationParserTest {
         assertEquals("https://alt.hentaiverse.org/", navigation.stamina!!.recovery!!.actionUrl.toString())
     }
 
+    /** Verifies that the readout title keeps its label and the tooltip begins with the status.
+     * No parameters. @return Unit. Callers: JUnit.
+     */
     @Test
     fun persistentMenusAndRecoveryComeFromSuppliedPage() {
         val navigation = requireNotNull(parse(fixture("persistent.html")))
@@ -31,9 +34,28 @@ class HvNavigationParserTest {
             navigation.routes.filter { it.section == "Battle" }.map { it.subsection })
         val stamina = requireNotNull(navigation.stamina)
         assertEquals("Stamina: 67", stamina.value)
-        assertEquals("Stamina: Great. You receive a 100% EXP Bonus but stamina drains 50% faster.", stamina.description)
+        assertEquals("Great. You receive a 100% EXP Bonus but stamina drains 50% faster.", stamina.description)
         assertEquals(HvWorld.Persistent.baseUrl, stamina.recovery?.actionUrl)
         assertEquals(listOf("recover" to "stamina"), stamina.recovery?.fields)
+    }
+
+    /** Checks localized stamina labels without discarding other prefixes or colons inside the status.
+     * No parameters. @return Unit. Callers: JUnit.
+     */
+    @Test
+    fun staminaDescriptionStripsOnlyTheLeadingLabel() {
+        val document = Jsoup.parse(fixture("persistent.html"))
+        val icon = requireNotNull(document.selectFirst("#stamina_readout img[title]"))
+        for ((tooltip, expected) in listOf(
+            "体力：正常，消耗：0.02" to "正常，消耗：0.02",
+            " Stamina :  Normal. Bonus: none" to "Normal. Bonus: none",
+            "Bonus: none" to "Bonus: none",
+            "体力充沛" to "体力充沛",
+            "Stamina:" to "",
+        )) {
+            icon.attr("title", tooltip)
+            assertEquals(tooltip, expected, parse(document.outerHtml())?.stamina?.description)
+        }
     }
 
     @Test

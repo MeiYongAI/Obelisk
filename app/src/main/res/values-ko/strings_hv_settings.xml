@@ -1,0 +1,35 @@
+<resources>
+    <string name="hv_preferences">게임 설정</string>
+    <string name="hv_settings_general">일반</string>
+    <string name="hv_settings_battle">전투</string>
+    <string name="hv_settings_loot">장비와 제단</string>
+    <string name="hv_settings_web">웹 화면</string>
+    <string name="hv_settings_font">웹 글꼴</string>
+    <string name="hv_settings_sets">장비 세트별 설정</string>
+    <string name="hv_settings_armor">방어구</string>
+    <string name="hv_settings_weapons">무기</string>
+    <string name="hv_settings_shields">방패</string>
+    <string name="hv_settings_equipment">장비</string>
+    <string name="hv_settings_sell">판매</string>
+    <string name="hv_settings_salvage">분해</string>
+    <string name="hv_settings_off">끄기</string>
+    <string name="hv_settings_default">기본값</string>
+    <string name="hv_settings_no_upgrade">강화 안 함</string>
+    <string name="hv_settings_level_default">캐릭터 레벨에 맞춤</string>
+    <string name="hv_settings_save">설정 저장</string>
+    <string name="hv_settings_undo">변경 취소</string>
+    <string name="hv_settings_custom_font">사용자 지정 글꼴</string>
+    <string name="hv_settings_font_family">글꼴 이름</string>
+    <string name="hv_settings_font_size">크기(pt)</string>
+    <string name="hv_settings_font_weight">굵기</string>
+    <string name="hv_settings_font_style">스타일</string>
+    <string name="hv_settings_font_offset">세로 위치(px)</string>
+    <string name="hv_settings_set_abilities">능력</string>
+    <string name="hv_settings_set_skills">단축 바와 자동 시전</string>
+    <string name="hv_font_regular">기본</string>
+    <string name="hv_font_bold">굵게</string>
+    <string name="hv_font_bolder">더 굵게</string>
+    <string name="hv_font_lighter">더 가늘게</string>
+    <string name="hv_font_italic">이탤릭체</string>
+    <string name="hv_font_oblique">기울임꼴</string>
+</resources>

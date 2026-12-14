@@ -1,0 +1,4 @@
+<resources>
+    <string name="forum_proxy_auth_required">此代理需要認證，請使用帳戶或 Cookie 登入。</string>
+    <string name="forum_proxy_unavailable">當前 WebView 和網絡設定無法使用網頁登入，請使用帳戶或 Cookie 登入。</string>
+</resources>

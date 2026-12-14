@@ -1,0 +1,23 @@
+<resources>
+    <string name="armory_operation">軍械庫操作</string>
+    <string name="armory_inventory">揹包</string>
+    <string name="armory_storage">倉庫</string>
+    <string name="armory_fusion_target">融合至</string>
+    <string name="armory_pinning">收藏</string>
+    <string name="armory_location">存放位置</string>
+    <string name="armory_protection">保護</string>
+    <string name="armory_pin">收藏</string>
+    <string name="armory_unpin">取消收藏</string>
+    <string name="armory_protect">保護</string>
+    <string name="armory_lock">鎖定</string>
+    <string name="armory_unprotect">解除</string>
+    <string name="armory_unchanged">不變</string>
+    <string name="armory_cp_available">可用 %1$d 點</string>
+    <string name="armory_fusion_donor">犧牲裝備</string>
+    <string name="armory_fusion_boost">基礎屬性 +%1$d</string>
+    <string name="armory_fusion_cost">需要 %1$s · 持有 %2$s</string>
+    <string name="armory_fusion_missing">尚欠 %1$s</string>
+    <string name="armory_fusion_preview">融合預覽</string>
+    <string name="armory_fusion_destroy">這件裝備將永久銷毀，無法還原。</string>
+    <string name="armory_fusion_protected">已保護</string>
+</resources>

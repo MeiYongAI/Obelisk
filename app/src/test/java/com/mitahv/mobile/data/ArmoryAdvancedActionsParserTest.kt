@@ -43,6 +43,48 @@ class ArmoryAdvancedActionsParserTest {
         assertTrue(checkNotNull(action.confirmation).contains("永久销毁"))
     }
 
+    /** Checks every binding against the supplied confirmation window, including concurrent shortages.
+     * Parameters: none. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun fusionWindowMatchesEachRollAndBothResourceShortages() {
+        val doc = document("stat-fusion-confirm.html")
+        val url = "https://alt.hentaiverse.org/?s=Bazaar&ss=am&screen=statfuse&upgrade_eqid=303429104".toHttpUrl()
+        val page = BazaarSectionsParser.parse(doc, HvRoute.Armory, HvWorld.Persistent, url)
+        val form = page.forms.single()
+        val config = requireNotNull(form.armoryStatFusion)
+        assertEquals(ArmoryViewMode.Fusion, page.armory?.mode)
+        assertEquals("303429104", page.armory?.backAction?.url?.queryParameter("eqids[]"))
+        assertEquals(listOf(26, 18, 23, 17), config.candidates.map { it.totalBoost })
+        val donor = config.candidates.single { it.id == "318392104" }
+        val rows = doc.select("#fuseinfo tr")
+        assertEquals(13, rows.size)
+        assertEquals(rows.size, donor.stats.size)
+        donor.stats.zip(rows).forEach { (stat, row) ->
+            val material = donor.bindings.getValue(stat.bindingId)
+            assertEquals(listOf(stat.label, stat.value.toString(), "+${stat.boost}",
+                "${material.required}x ${material.name} (${material.owned})"), row.select("td").eachText())
+            assertEquals(material.owned < material.required, row.select("td").last()!!.hasClass("eqred"))
+        }
+        assertEquals(944_516L, donor.credits - requireNotNull(config.balance))
+        assertEquals("Binding of Negation", donor.shortages.single().name)
+        assertEquals(5L, donor.shortages.single().let { it.required - it.owned })
+        val values = mapOf("eqids[]:${donor.id}" to donor.id)
+        assertNotNull(config.validationError(values))
+        val ready = donor.copy(materials = donor.materials.map { it.copy(owned = it.required) })
+        val funded = config.copy(balance = donor.credits, candidates = listOf(ready))
+        assertNull(funded.validationError(values))
+        val extra = com.mitahv.mobile.model.ArmoryStatFusionMaterial("90000", "Extra", 2, 1)
+        val withExtra = ready.copy(materials = ready.materials + extra)
+        assertEquals(listOf(extra), withExtra.additionalCosts)
+        assertTrue(requireNotNull(funded.copy(candidates = listOf(withExtra)).validationError(values)).contains("Extra"))
+        val action = form.submit(form.actions.single(), values)
+        assertEquals(listOf("postoken" to "test-armory-token", "eqids[]" to donor.id), action.fields)
+        assertEquals(2, action.confirmationChecks.size)
+        assertEquals(1, requireNotNull(action.confirmation).lines().count { it.contains(donor.name) })
+        assertTrue(requireNotNull(action.confirmation).contains(config.targetName))
+        assertTrue(requireNotNull(action.confirmation).contains("Credits：4,780,000"))
+    }
+
     @Test fun actualUpgradeAndItemWorldKeepHiddenControlsAndDifferentSubmitSemantics() {
         val document = document("upgrade-available.html")
         val url = "https://hentaiverse.org/?s=Bazaar&ss=am&screen=modify&filter=equipped&eqids%5B%5D=309083529".toHttpUrl()

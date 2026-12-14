@@ -1,5 +1,6 @@
 package com.mitahv.mobile.data
 
+import com.mitahv.mobile.model.BattleAction
 import com.mitahv.mobile.model.BattleScene
 import com.mitahv.mobile.model.HvRoute
 import com.mitahv.mobile.model.HvSite
@@ -14,13 +15,37 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BattlePageParserTest {
+    /**
+     * Verifies that full and incremental monster panes use names from the matching round and slot.
+     * Parameters: none.
+     * @return Unit. Checks sprite-only and literal names with conflicting case.
+     * Callers: JUnit test runner.
+     */
+    @Test fun monsterSpellingUsesCurrentSpawnForBitmapNamesOnly() {
+        val document = Jsoup.parse(activeFixture("ring-of-blood"))
+        document.selectFirst("#mkey_1 .btm3")!!.html("konata".map { "<div class='c3$it'></div>" }.joinToString(""))
+        document.selectFirst("#mkey_2 .btm3")!!.text("MANBEARPIG")
+        val log = document.selectFirst("#textlog tbody")!!
+        log.html("<tr><td>Spawned Monster A: MID=20 (KoNaTa) LV=493 HP=900</td></tr>")
+        val initial = BattlePageParser.parseBattle(document)
+        assertEquals(listOf("KoNaTa", "MANBEARPIG"), initial.enemies.map { it.name })
+        assertEquals(20L, initial.round.monsterIdsByTarget[initial.enemies.first().target])
+        val reset = applyTurn(initial, JSONObject().put("textlog", org.json.JSONArray()
+            .put(JSONObject().put("t", "Initializing Arena (Round 2 / 3) ..."))))
+        assertEquals("Konata", reset.enemies.first().name)
+        val updated = applyTurn(reset, JSONObject().put("pane_monster", document.selectFirst("#pane_monster")!!.html())
+            .put("textlog", org.json.JSONArray().put(JSONObject().put("t", "Spawned Monster A: MID=21 (koNATA) LV=493 HP=800"))
+                .put(JSONObject().put("t", "Spawned Monster B: MID=22 (ManBearPig) LV=493 HP=900"))))
+        assertEquals(listOf("koNATA", "MANBEARPIG"), updated.enemies.map { it.name })
+    }
+
     @Test fun actionLogHandlesPlainTextMarkupEntitiesAndBitmapGlyphsLikeTheBattlePage() {
         val page = BattlePageParser.parseBattle(activeFixture("ring-of-blood"))
         val messages = listOf("  You\t hit   for\u00a0100.\n", "Lost &amp; found", "One<br>two",
             "<span class='c3a'></span><span class='c3b'></span>", "Plain \u200Btext.")
         val batch = org.json.JSONArray().apply { messages.forEach { put(JSONObject().put("t", it)) } }
         val updated = applyTurn(page, JSONObject().put("textlog", batch))
-        assertEquals(listOf("Plain text.", "AB", "One two", "Lost & found", "You hit for 100."),
+        assertEquals(listOf("Plain text.", "Ab", "One two", "Lost & found", "You hit for 100."),
             updated.log.take(messages.size))
     }
 
@@ -198,6 +223,28 @@ class BattlePageParserTest {
         assertTrue(page.items.any { it.group == "Scrolls" })
     }
 
+    /** 验证快捷栏优先使用合法的图片文件名，动作提示与道具互不干扰。无参数，返回 Unit。Callers: JUnit。 */
+    @Test fun battleIconNamesFollowQuickbarImagesAndIgnoreInvalidKeys() {
+        val doc = Jsoup.parse(activeFixture("encounter"))
+        val quickbar = requireNotNull(doc.selectFirst("#quickbar"))
+        val images = quickbar.select("img.btqi")
+        images[0].attr("src", "https://example.invalid/y/a/New-Cure_2.png?v=2#cache")
+        images[1].attr("src", "/y/a/bad%20key.png")
+        images[2].attr("src", "/y/a/incorrect.jpg")
+        requireNotNull(doc.selectFirst("#pane_item [id^=ikey_]"))
+            .append("<img class='btqi' src='/y/a/item.png'>")
+        requireNotNull(doc.selectFirst(".btm6 img[onmouseover]")).attr("src", "/y/e/bad.name.png")
+        val page = BattlePageParser.parseBattle(doc)
+        assertEquals("New-Cure_2", page.quickActions[0].iconKey)
+        assertEquals("0530", page.quickActions[1].iconKey)
+        assertEquals("1030", page.quickActions[2].iconKey)
+        assertTrue(page.items.all { it.iconKey == null })
+        assertEquals(null, page.enemies.first().effects.first().iconKey)
+        images[0].attr("src", "/y/a/new_icon.png#v2")
+        val refreshed = applyTurn(page, JSONObject().put("pane_quickbar", quickbar.outerHtml()))
+        assertEquals("new_icon", refreshed.quickActions.first().iconKey)
+    }
+
     @Test fun cooldownCountsOnlyObservedTurnsAndZeroTurnItemsKeepTheCount() {
         val doc = Jsoup.parse(activeFixture("encounter"))
         doc.selectFirst("#textlog tbody")!!.html("""
@@ -213,6 +260,30 @@ class BattlePageParserTest {
         assertTrue(applyTurn(next, log("Cooldown expired for Cure")).remainingCooldowns.isEmpty())
         assertTrue(applyTurn(next, log("Initializing Item World (Round 2 / 5) ...")).remainingCooldowns.isEmpty())
         assertTrue(BattlePageParser.parseBattle(activeFixture("encounter")).remainingCooldowns.isEmpty())
+    }
+
+    /** Verifies lookup priority, quickbar-only attacks and item cooldowns across successive turns.
+     * No parameters. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun combatLookupsUseTheSubmittedPageAndPreserveGroupPriority() {
+        val document = Jsoup.parse(battleHtml)
+        requireNotNull(document.getElementById("mkey_1")).attr("onclick", "battle.commit_target(1)")
+        val initial = BattlePageParser.parseBattle(document)
+        val spell = initial.spells.single().copy(cooldown = 3)
+        val shortcut = spell.copy(skill = 918, cooldown = 9)
+        val item = spell.copy(name = "Health Potion", mode = "items", cooldown = null)
+        val page = initial.copy(spells = listOf(spell), quickActions = listOf(shortcut), items = listOf(item))
+        val target = page.enemies.single().target
+        val reply = JSONObject().put("pane_quickbar", "").put("table_magic", "")
+            .put("textlog", org.json.JSONArray().put(JSONObject().put("t", "You cast Fire.")))
+        val next = requireNotNull(BattlePageParser.parseActionResponse(page, reply, HvWorld.Persistent,
+            HvRoute.Battle.url(HvWorld.Persistent), BattleAction("magic", target, shortcut.skill)))
+        assertEquals(target, next.lastTarget)
+        assertEquals(3, next.remainingCooldowns["Fire"])
+        assertTrue(next.quickActions.isEmpty() && next.spells.isEmpty())
+        val potion = applyTurn(next, JSONObject().put("textlog",
+            org.json.JSONArray().put(JSONObject().put("t", "You use Health Potion."))))
+        assertEquals(40, potion.remainingCooldowns["Health Potion"])
     }
 
     @Test fun newMonsterEffectRetainsItsIconKeyAndExpiresWhenThePaneClears() {
@@ -347,9 +418,9 @@ class BattlePageParserTest {
         val page = BattlePageParser.parseArena(fixture("ar-low-level"))
         val challenge = page.challenges.single()
 
-        assertEquals("FIRST BLOOD", challenge.name)
+        assertEquals("First Blood", challenge.name)
         assertEquals("-", challenge.highestClear)
-        assertEquals("LV. 1", challenge.minimumLevel)
+        assertEquals("Lv. 1", challenge.minimumLevel)
         assertEquals("2", challenge.rounds)
         assertEquals("X1.0", challenge.experienceMultiplier)
         assertEquals("100 C", challenge.clearBonus)

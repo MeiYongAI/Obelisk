@@ -1,0 +1,47 @@
+<resources>
+    <string name="gallery_credit_log">クレジット履歴</string>
+    <string name="gallery_karma_log">カルマ履歴</string>
+    <string name="gallery_gp_exchange">GP取引所</string>
+    <string name="gallery_hath_exchange">Hath取引所</string>
+    <string name="gallery_perks">Hath特典</string>
+    <string name="gallery_previous">前へ</string>
+    <string name="gallery_next">次へ</string>
+    <string name="gallery_page">%1$dページ</string>
+    <string name="gallery_empty">履歴なし</string>
+    <string name="gallery_bids">買い注文</string>
+    <string name="gallery_asks">売り注文</string>
+    <string name="gallery_market">注文板</string>
+    <string name="gallery_trades">最近の取引</string>
+    <string name="gallery_buy">購入</string>
+    <string name="gallery_sell">売却</string>
+    <string name="gallery_buy_asset">%1$sを購入</string>
+    <string name="gallery_sell_asset">%1$sを売却</string>
+    <string name="gallery_quantity">数量（%1$s）</string>
+    <string name="gallery_price">単価（クレジット）</string>
+    <string name="gallery_review">注文を確認</string>
+    <string name="gallery_bid_confirm">%1$s %2$sを単価%3$sクレジットで購入しますか？</string>
+    <string name="gallery_ask_confirm">%1$s %2$sを単価%3$sクレジットで売却しますか？</string>
+    <string name="gallery_cancel_bid">買い注文を取り消す</string>
+    <string name="gallery_cancel_ask">売り注文を取り消す</string>
+    <string name="gallery_cancel_confirm">%1$s（%2$s）？</string>
+    <string name="gallery_total">合計：%1$sクレジット</string>
+    <string name="gallery_parties">%1$s → %2$s</string>
+    <string name="gallery_purchase_confirm">%1$sを%2$sで購入しますか？</string>
+    <string name="gallery_owned">購入済み</string>
+    <string name="gallery_available">購入可能</string>
+    <string name="gallery_all">すべて</string>
+    <string name="gallery_author">%1$sから</string>
+    <string name="gallery_hath_balance">Hath残高</string>
+    <string name="gallery_karma_total">合計カルマ</string>
+    <string name="gallery_hath">%1$s Hath</string>
+    <string name="gallery_purchase_price">%1$sで購入</string>
+    <string name="gallery_remaining_hath">購入後：%1$s Hath</string>
+    <plurals name="gallery_minimum">
+        <item quantity="one">最低%1$dクレジット</item>
+        <item quantity="other">最低%1$dクレジット</item>
+    </plurals>
+    <plurals name="gallery_period">
+        <item quantity="one">過去%1$d時間</item>
+        <item quantity="other">過去%1$d時間</item>
+    </plurals>
+</resources>

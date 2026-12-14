@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block main %}
+<section class="hero wrap">
+  <div class="intro">
+    <h1>Obelisk</h1>
+    <p class="tagline">HentaiVerse 安卓客户端</p>
+    <ul>
+      <li><svg aria-hidden="true"><use href="#orbit"/></svg>永久区与异世界自由切换</li>
+      <li><svg aria-hidden="true"><use href="#user"/></svg>管理角色、装备与市场订单</li>
+      <li><svg aria-hidden="true"><use href="#graph"/></svg>用节点画布编排自动战斗规则</li>
+      <li><svg aria-hidden="true"><use href="#spark"/></svg><a href="docs/skill/">用 AI Skill 生成战斗配置</a></li>
+    </ul>
+    <div class="actions">
+      <a class="button primary" href="{{ apk }}"><svg aria-hidden="true"><use href="#download"/></svg>下载 Android 版</a>
+      <a class="button" href="docs/"><svg aria-hidden="true"><use href="#book"/></svg>快速开始</a>
+    </div>
+  </div>
+  <a class="visual" href="screenshots/" aria-label="查看 Obelisk 全部功能截图">
+    <svg class="sky" viewBox="0 0 740 660" aria-hidden="true">
+      <defs>
+        <linearGradient id="arc"><stop stop-color="#9f95ff"/><stop offset=".48" stop-color="#787df8" stop-opacity=".05"/><stop offset="1" stop-color="#bbbeff"/></linearGradient>
+        <path id="star" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12Z"/>
+      </defs>
+      <g stroke="url(#arc)" stroke-width="1" opacity=".55" transform="rotate(-22 370 330)">
+        <ellipse cx="370" cy="330" rx="389" ry="164"/><ellipse cx="370" cy="330" rx="408" ry="205" stroke-dasharray="3 10"/>
+      </g>
+      <g fill="currentColor" stroke="none"><use href="#star" x="87" y="108"/><use href="#star" transform="translate(630 545) scale(.8)"/>
+        <use href="#star" transform="translate(63 135) scale(.5)"/><use href="#star" transform="translate(580 67) scale(.6)"/>
+        <circle cx="183" cy="87" r="2"/><circle cx="20" cy="280" r="2"/><circle cx="683" cy="474" r="2.5"/>
+        <circle cx="552" cy="602" r="2"/><circle cx="136" cy="562" r="2.5"/><circle cx="692" cy="112" r="2"/>
+      </g>
+    </svg>
+    {% for pos, filename in [('left','character.webp'), ('right','rule-canvas-zh.png'), ('center','battle.webp')] %}
+    <div class="device {{ pos }}"><img src="{{ images[filename] }}" width="864" height="1920" alt="" fetchpriority="high"></div>
+    {% endfor %}
+  </a>
+  <a href="#highlights" class="icon-btn more" aria-label="浏览主要功能"><svg aria-hidden="true"><use href="#down"/></svg></a>
+</section>
+<section class="highlights wrap" id="highlights">
+  <h2>从角色养成到战斗结算</h2>
+  <div class="features">
+    {% for img, label, copy, href in [
+      ('character.webp','角色与装备','分配属性点、装入技能，改装前先核对材料和费用。','docs/'),
+      ('rule-canvas-zh.png','战斗配置','把条件连到动作，按人格、套装和场景选择规则。','docs/battle/'),
+      ('report.webp','战斗统计','查看每场战斗的回合、伤害和收支，调整下一场的策略。','screenshots/') ] %}
+    <a href="{{ href }}"><div><img src="{{ images[img] }}" alt="" loading="lazy"></div><h3>{{ label }}</h3><p>{{ copy }}</p></a>
+    {% endfor %}
+  </div>
+  <a class="button" href="screenshots/">查看全部功能截图</a>
+</section>
+<section class="faq wrap">
+  <h2>常见问题</h2>
+  <details><summary>支持哪些设备？</summary><p>支持 Android 8.0 及以上版本的手机和平板。安装与构建步骤见<a href="docs/">快速开始</a>。</p></details>
+  <details><summary>怎么创建第一份战斗配置？</summary><p>从<a href="docs/battle/">低血喝药示例</a>开始，在节点画布中添加条件和动作。也可以<a href="docs/skill/">下载 AI Skill</a>，用文字描述你的战斗策略。</p></details>
+  <details><summary>自动进入下一轮会继续执行规则吗？</summary><p>每一轮都需要手动启动。开启自动进入下一轮后，应用会加载新一轮，等你点「自动」再执行规则。</p></details>
+</section>
+{% endblock %}

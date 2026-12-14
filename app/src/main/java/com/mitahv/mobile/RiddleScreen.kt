@@ -1,8 +1,8 @@
 package com.mitahv.mobile
 
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import com.mitahv.mobile.i18n.gameText
-import com.mitahv.mobile.i18n.messageText
 
 import android.graphics.BitmapFactory
 import android.os.SystemClock
@@ -51,6 +51,24 @@ private val RiddleSelectionSaver = listSaver<List<String>, String>(
     restore = { it.toList() },
 )
 
+private val ponyPortraits = mapOf(
+    "ts" to R.drawable.riddle_pony_ts, "ra" to R.drawable.riddle_pony_ra,
+    "fs" to R.drawable.riddle_pony_fs, "rd" to R.drawable.riddle_pony_rd,
+    "pp" to R.drawable.riddle_pony_pp, "aj" to R.drawable.riddle_pony_aj,
+)
+
+/**
+ * Displays the current verification image and selectable character references.
+ * @param page Server form containing the image and answer choices.
+ * @param busy Whether a form submission is in progress.
+ * @param onAction Callback receiving the manually submitted answer.
+ * @param loadImage Loader for server images.
+ * @param responseRevision Identifies the current version of the form.
+ * @param imageBytes Preloaded challenge image, if available.
+ * @param needsRefresh Whether a fresh form is required before submission.
+ * @return Unit.
+ * Callers: BattleScreens.kt:BattleSessionScreen.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun RiddleScreen(
@@ -79,10 +97,23 @@ internal fun RiddleScreen(
     val choiceColumns = if (contentWidthPx >= minimumColumnWidthPx * 2 + columnGapPx) 2 else 1
     LaunchedEffect(page.image.source, responseRevision) { scroll.scrollTo(0) }
 
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+    PageWithActions(tonalElevation = 2.dp, actions = {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Button(
+                onClick = { onAction(page.submit(selection)) },
+                enabled = !busy && !needsRefresh && page.validationError(selection) == null,
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(16.dp).heightIn(min = 56.dp),
+            ) { Text(stringResource(when {
+                needsRefresh -> R.string.game_ui_refresh_first
+                busy -> R.string.game_ui_submitting
+                else -> R.string.game_ui_submit_answer
+            })) }
+        }
+    }) {
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         Column(
-            Modifier.weight(1f).widthIn(max = 640.dp).fillMaxWidth().verticalScroll(scroll)
+            Modifier.weight(1f).align(Alignment.CenterHorizontally).widthIn(max = 640.dp).fillMaxWidth().verticalScroll(scroll)
+                .padding(bottom = pageBottom)
                 .padding(horizontal = 16.dp, vertical = 12.dp).onSizeChanged { contentWidthPx = it.width },
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -129,24 +160,18 @@ internal fun RiddleScreen(
                                     }.padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
-                                Text(gameText(choice.label), Modifier.weight(1f).padding(start = 6.dp),
+                                ponyPortraits[choice.value]?.let { portrait ->
+                                    Image(painterResource(portrait), contentDescription = null, modifier = Modifier.size(46.dp))
+                                }
+                                Text(gameText(choice.label), Modifier.weight(1f).padding(horizontal = 8.dp),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = if (enabled || checked) LocalContentColor.current else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f))
+                                Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
                             }
                         }
                     }
                     if (choiceColumns == 2 && pair.size == 1) Spacer(Modifier.weight(1f))
                 }
-            }
-        }
-        Surface(tonalElevation = 2.dp) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Button(
-                    onClick = { onAction(page.submit(selection)) },
-                    enabled = !busy && !needsRefresh && page.validationError(selection) == null,
-                    modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(16.dp).heightIn(min = 56.dp),
-                ) { Text(when { busy -> stringResource(R.string.game_ui_submitting); needsRefresh -> stringResource(R.string.game_ui_refresh_first); else -> page.submitAction?.label?.let { messageText(it) } ?: stringResource(R.string.game_ui_submit_answer) }) }
             }
         }
     }

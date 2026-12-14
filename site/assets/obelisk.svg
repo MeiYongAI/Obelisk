@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 14 80 80">
+  <title>Obelisk</title>
+  <defs>
+    <clipPath id="shape"><rect x="14" y="14" width="80" height="80" rx="22"/></clipPath>
+    <radialGradient id="g0" cx="43" cy="40" r="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#453991"/><stop offset=".5" stop-color="#24225C"/><stop offset="1" stop-color="#0D1031"/></radialGradient>
+    <linearGradient id="g1" x1="48" y1="38" x2="56" y2="81" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#95FCFF"/><stop offset="1" stop-color="#359EFF"/></linearGradient>
+    <linearGradient id="g2" x1="54" y1="38" x2="66" y2="78" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C8BBFF"/><stop offset=".5" stop-color="#886BFF"/><stop offset="1" stop-color="#4738D3"/></linearGradient>
+    <linearGradient id="g3" x1="25" y1="66" x2="82" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFAD61"/><stop offset=".5" stop-color="#FFF8BC"/><stop offset="1" stop-color="#FFBE76"/></linearGradient>
+  </defs>
+  <g clip-path="url(#shape)">
+    <path fill="url(#g0)" d="M0,0H108V108H0Z"/>
+    <path fill="#A97DC8" d="M26,65C22,56 59,37 77,38C84,38 85,44 76,52C81,45 81,40 73,41C54,43 29,57 26,65Z"/>
+    <path fill="#FFDC95" d="M36,32Q37,38.5 42,39.5Q37,40.5 36,47Q35,40.5 30,39.5Q35,38.5 36,32Z"/>
+    <path fill="#A5F9FF" d="M75,59Q76,64.5 80,65Q76,65.5 75,71Q74,65.5 70,65Q74,64.5 75,59Z"/>
+    <path fill="#FFFFFF" d="M54,23L44,40L54,35L64,40Z"/>
+    <path fill="#A19AFF" d="M54,23L54,35L64,40Z"/>
+    <path fill="url(#g1)" d="M54,38L44,43L40,72L54,81Z"/>
+    <path fill="url(#g2)" d="M54,38L64,43L68,72L54,81Z"/>
+    <path fill="#D4FFFF" d="M44,43L47,41.5L40,72Z"/>
+    <path fill="#B0EFFF" d="M40,72L54,67V81Z"/>
+    <path fill="#7665FD" d="M54,67L68,72L54,81Z"/>
+    <path fill="#241D58" d="M39,65Q51,63 68,53L69,58Q54,67 38,70Z"/>
+    <path fill="url(#g3)" d="M37,52C20,65 31,70 58,58Q77,49 82,41C84,50 55,67 33,68C19,69 22,60 37,52Z"/>
+  </g>
+</svg>

@@ -11,7 +11,10 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 
 internal object ArmoryCharmParser {
-    /** Preserve the official struck-through pouch state when rendering the slot as native text. */
+    /** Reads the charm and condition separately from the pouch and its damage marker.
+     * @param node Element for one server slot. @return List of name/value pairs for the slot.
+     * Callers: BazaarSectionsParser.Page.equipmentDetail and ArmoryAdvancedActionsParserTest.
+     */
     fun slotDetails(node: Element): List<Pair<String, String>> {
         val table = node.selectFirst("table") ?: return listOfNotNull(
             node.selectFirst(".eqce").hvText().takeIf(String::isNotBlank)?.let { "" to it })
@@ -23,11 +26,15 @@ internal object ArmoryCharmParser {
             cell.hvText().takeIf(String::isNotBlank)?.plus(if (cell.hasClass("chdmg")) "（损毁）" else "")
         }
         return listOfNotNull(
-            listOf(name, condition).filter(String::isNotBlank).joinToString(" · ").takeIf(String::isNotBlank)?.let { "" to it },
+            name to condition,
             pouchText?.let { "护符袋" to it },
         )
     }
 
+    /** Decodes a complete slot editor with a valid initial option in each field.
+     * @param document Document of the selected slot. @param action NativeAction with the server form controls.
+     * @return BazaarSectionsForm for the slot or null if unavailable. Callers: BazaarSectionsParser.Page.equipmentDetail.
+     */
     fun parse(document: Document, action: NativeAction): BazaarSectionsForm? {
         if (document.selectFirst("#eqselcharm") == null) return null
         val button = document.selectFirst("#setcharm") ?: return null
@@ -53,8 +60,11 @@ internal object ArmoryCharmParser {
                 } ?: if (id == "0") emptyList() else null
                 val preview = if (name == "charmtype") previews?.optString(id).orEmpty() else ""
                 val details = Jsoup.parseBodyFragment(preview).select(".eq > div").flatMap { row ->
-                    if (row.hasClass("ex") || row.hasClass("ep")) row.children().map { "" to it.hvText() }
-                    else listOf("" to row.hvText())
+                    if (row.hasClass("ex") || row.hasClass("ep")) row.children().map { stat ->
+                        val cells = stat.children()
+                        if (cells.size < 2) "" to stat.hvText()
+                        else cells.first().hvText().removeSuffix(":") to cells.drop(1).joinToString("") { it.hvText() }
+                    } else listOf("" to row.hvText())
                 }.filter { it.second.isNotBlank() }
                 ArmoryCharmOption(id, input.closest("label").hvText().ifBlank { input.attr("data-name") }, points,
                     input.attr("data-disabled").takeIf(String::isNotBlank)
@@ -73,12 +83,19 @@ internal object ArmoryCharmParser {
             charms = options("charmtype", charmMaterials),
             pouches = options("pouchtype", pouchMaterials),
         )
-        if (config.charms.isEmpty() || config.pouches.isEmpty()) return null
-        fun field(name: String, title: String, options: List<ArmoryCharmOption>, current: String) = BazaarSectionsField(
-            name, title, document.selectFirst("#equipform input[name=$name][checked]")?.attr("value") ?: current,
-            "select", options.map { it.id to "${it.name} · ${it.points} CP" }, required = true)
+        /** Verifies the initial option against the choices submitted by this form.
+         * @param name String control name. @param title String display label.
+         * @param options List of ArmoryCharmOption. @param current String installed option ID.
+         * @return BazaarSectionsField or null for unknown or duplicate option IDs. Callers: ArmoryCharmParser.parse.
+         */
+        fun field(name: String, title: String, options: List<ArmoryCharmOption>, current: String): BazaarSectionsField? {
+            val selected = document.selectFirst("#equipform input[name=$name][checked]")?.attr("value") ?: current
+            val ids = options.map { it.id }.toSet()
+            if (selected !in ids || ids.size != options.size) return null
+            return BazaarSectionsField(name, title, selected, "select", options.map { it.id to it.name }, required = true)
+        }
         return BazaarSectionsForm("armory-charm", "Charm Slot ${config.slot}", listOf(
-            field("charmtype", "护符", config.charms, config.currentCharm),
-            field("pouchtype", "护符袋", config.pouches, config.currentPouch)), listOf(action), armoryCharm = config)
+            field("charmtype", "护符", config.charms, config.currentCharm) ?: return null,
+            field("pouchtype", "护符袋", config.pouches, config.currentPouch) ?: return null), listOf(action), armoryCharm = config)
     }
 }

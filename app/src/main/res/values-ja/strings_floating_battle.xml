@@ -1,0 +1,26 @@
+<resources>
+    <string name="battle_notification_setting">戦闘通知</string>
+    <string name="battle_notification_riddle">ポニー認証</string>
+    <string name="battle_notification_start">ラウンド開始</string>
+    <string name="battle_notification_solve">回答する</string>
+    <string name="battle_notification_waiting">開始できます</string>
+    <string name="battle_notification_active">戦闘中</string>
+    <string name="battle_notification_round_total">ラウンド %1$d / %2$d</string>
+    <string name="battle_notification_round">ラウンド %1$d</string>
+    <string name="battle_turn_interval">間隔 %1$s ms</string>
+    <string name="battle_overlay_setting">フローティング戦闘パネル</string>
+    <string name="battle_overlay_enable">戦闘パネルを表示</string>
+    <string name="battle_overlay_disable">戦闘パネルを隠す</string>
+    <string name="floating_battle_start">オート戦闘</string>
+    <string name="floating_battle_pause">一時停止</string>
+    <string name="floating_battle_pause_auto">オート戦闘を一時停止</string>
+    <string name="floating_battle_verify">回答</string>
+    <string name="floating_battle_open">タップで戦闘に戻ります。ドラッグで移動できます。</string>
+    <string name="floating_battle_permission_needed">戦闘パネルを使うには、他のアプリの上に表示する権限を許可してください。</string>
+    <string name="floating_battle_close">戦闘パネルを閉じる</string>
+    <string name="floating_battle_notification_channel">戦闘操作</string>
+    <string name="floating_battle_notification_title">Obelisk 戦闘</string>
+    <string name="floating_battle_notification_text">戦闘パネルを表示中</string>
+    <string name="floating_battle_notification_running">オート戦闘中</string>
+    <string name="floating_battle_notification_verify">回答して戦闘を続けてください</string>
+</resources>

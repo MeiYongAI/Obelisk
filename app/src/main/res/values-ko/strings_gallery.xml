@@ -1,0 +1,47 @@
+<resources>
+    <string name="gallery_credit_log">크레딧 내역</string>
+    <string name="gallery_karma_log">카르마 내역</string>
+    <string name="gallery_gp_exchange">GP 거래소</string>
+    <string name="gallery_hath_exchange">Hath 거래소</string>
+    <string name="gallery_perks">Hath 혜택</string>
+    <string name="gallery_previous">이전</string>
+    <string name="gallery_next">다음</string>
+    <string name="gallery_page">%1$d페이지</string>
+    <string name="gallery_empty">내역 없음</string>
+    <string name="gallery_bids">매수 주문</string>
+    <string name="gallery_asks">매도 주문</string>
+    <string name="gallery_market">호가창</string>
+    <string name="gallery_trades">최근 거래</string>
+    <string name="gallery_buy">구매</string>
+    <string name="gallery_sell">판매</string>
+    <string name="gallery_buy_asset">%1$s 구매</string>
+    <string name="gallery_sell_asset">%1$s 판매</string>
+    <string name="gallery_quantity">수량(%1$s)</string>
+    <string name="gallery_price">개당 가격(크레딧)</string>
+    <string name="gallery_review">주문 확인</string>
+    <string name="gallery_bid_confirm">%1$s %2$s을(를) 개당 %3$s크레딧에 구매할까요?</string>
+    <string name="gallery_ask_confirm">%1$s %2$s을(를) 개당 %3$s크레딧에 판매할까요?</string>
+    <string name="gallery_cancel_bid">매수 주문 취소</string>
+    <string name="gallery_cancel_ask">매도 주문 취소</string>
+    <string name="gallery_cancel_confirm">%1$s(%2$s)?</string>
+    <string name="gallery_total">합계: %1$s크레딧</string>
+    <string name="gallery_parties">%1$s → %2$s</string>
+    <string name="gallery_purchase_confirm">%1$s 구매 가격은 %2$s입니다. 구매할까요?</string>
+    <string name="gallery_owned">보유 중</string>
+    <string name="gallery_available">구매 가능</string>
+    <string name="gallery_all">전체</string>
+    <string name="gallery_author">%1$s부터</string>
+    <string name="gallery_hath_balance">Hath 잔액</string>
+    <string name="gallery_karma_total">총 카르마</string>
+    <string name="gallery_hath">%1$s Hath</string>
+    <string name="gallery_purchase_price">%1$s에 구매</string>
+    <string name="gallery_remaining_hath">구매 후: %1$s Hath</string>
+    <plurals name="gallery_minimum">
+        <item quantity="one">최소 %1$d크레딧</item>
+        <item quantity="other">최소 %1$d크레딧</item>
+    </plurals>
+    <plurals name="gallery_period">
+        <item quantity="one">최근 %1$d시간</item>
+        <item quantity="other">최근 %1$d시간</item>
+    </plurals>
+</resources>

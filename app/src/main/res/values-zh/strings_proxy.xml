@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="proxy_title">代理</string>
+    <string name="proxy_network">网络</string>
+    <string name="proxy_enabled">启用代理</string>
+    <string name="proxy_off">已关闭</string>
+    <string name="proxy_server">服务器</string>
+    <string name="proxy_http_auth">HTTP 认证</string>
+    <string name="proxy_host">主机</string>
+    <string name="proxy_port">端口</string>
+    <string name="proxy_username">用户名（可选）</string>
+    <string name="proxy_password">密码（可选）</string>
+    <string name="proxy_invalid_host">请输入主机名或 IP 地址。</string>
+    <string name="proxy_invalid_port">请输入 1 到 65535 之间的端口。</string>
+    <string name="proxy_missing_username">请输入与密码对应的用户名。</string>
+    <string name="proxy_invalid_username">请移除冒号和控制字符。</string>
+    <string name="proxy_invalid_password">请移除控制字符。</string>
+</resources>

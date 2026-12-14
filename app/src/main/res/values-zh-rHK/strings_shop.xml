@@ -1,0 +1,24 @@
+<resources>
+    <string name="shop_category">分類</string>
+    <string name="shop_balance">餘額 %1$s C</string>
+    <string name="shop_owned">持有 %1$s</string>
+    <string name="shop_owned_label">持有</string>
+    <string name="shop_stock">庫存</string>
+    <string name="shop_unit_price">單價</string>
+    <string name="shop_maximum">最多 %1$s</string>
+    <string name="shop_max">最大</string>
+    <string name="shop_out_of_stock">缺貨</string>
+    <string name="shop_insufficient_credits">餘額不足</string>
+    <string name="shrine_offering">祭品</string>
+    <string name="shrine_count">持有 / 所需</string>
+    <string name="shrine_weapons">武器</string>
+    <string name="shrine_cloth">布甲</string>
+    <string name="shrine_light">輕甲</string>
+    <string name="shrine_heavy">重甲</string>
+    <string name="shrine_times">獻祭次數</string>
+    <string name="shrine_offer">獻祭</string>
+    <string name="shrine_offer_cost">獻祭 %1$d 次 · 消耗 %2$d 件</string>
+    <string name="shrine_stop">停止</string>
+    <string name="shrine_progress">已獻祭 %1$d / %2$d 次</string>
+    <string name="shrine_stopped">已停止 · 已確認 %1$d / %2$d 次</string>
+</resources>

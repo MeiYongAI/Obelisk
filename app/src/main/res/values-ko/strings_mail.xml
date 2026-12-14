@@ -1,0 +1,37 @@
+<resources>
+    <string name="mail_page">%1$d페이지</string>
+    <string name="mail_search">검색</string>
+    <string name="mail_jump">페이지 이동</string>
+    <string name="mail_page_number">페이지 번호</string>
+    <string name="mail_go">이동</string>
+    <string name="mail_invalid_page">올바른 페이지 번호를 입력해 주세요</string>
+    <string name="mail_missing_page">이 페이지에는 메시지가 없어요</string>
+    <string name="mail_load_failed">페이지를 불러오지 못했어요. 다시 시도해 주세요.</string>
+    <string name="mail_find_sent">제목 또는 받는 사람</string>
+    <string name="mail_find_read">제목 또는 보낸 사람</string>
+    <string name="mail_clear_search">검색어 지우기</string>
+    <string name="mail_partial_search">일부 페이지를 검색하지 못했어요</string>
+    <string name="mail_no_matches">일치하는 메시지 없음</string>
+    <string name="mail_folder_inbox">받은편지함</string>
+    <string name="mail_folder_read">읽음</string>
+    <string name="mail_folder_sent">보낸편지함</string>
+    <string name="mail_compose">새 메일</string>
+    <string name="mail_empty">메일 없음</string>
+    <string name="mail_previous">이전</string>
+    <string name="mail_next">다음</string>
+    <string name="mail_no_subject">제목 없음</string>
+    <string name="mail_from">보낸 사람</string>
+    <string name="mail_to">받는 사람</string>
+    <string name="mail_subject">제목</string>
+    <string name="mail_body">내용</string>
+    <string name="mail_unread">읽지 않음</string>
+    <string name="mail_read">읽음</string>
+    <string name="mail_cod_amount">청구 금액: %1$s C</string>
+    <string name="mail_edit">편집</string>
+    <string name="mail_add_attachment">첨부물 추가</string>
+    <string name="mail_postage">우편 요금: %1$s C</string>
+    <string name="mail_send">보내기</string>
+    <string name="mail_reply">답장</string>
+    <string name="mail_pay_and_claim">%1$s C 지불 후 받기</string>
+    <string name="mail_claim_all">모두 받기</string>
+</resources>

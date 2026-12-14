@@ -70,7 +70,7 @@ class BattleModesParserTest {
     fun ringOfBloodPreservesLowLevelServerEmptyMessageWithoutAChallenge() {
         val page = parse("rb-low-level", HvRoute.RingOfBlood) as BattleModesPage.RingOfBlood
 
-        assertEquals("YOU HAVE 0 TOKENS OF BLOOD.", page.tokenBalance)
+        assertEquals("You have 0 tokens of blood.", page.tokenBalance)
         assertEquals("There are no challenges available at your level. Check back later!", page.emptyMessage)
         assertTrue(page.challenges.isEmpty())
     }
@@ -92,9 +92,19 @@ class BattleModesParserTest {
         assertEquals("1", page.staminaCost)
         assertEquals("1", page.start!!.fields.toMap()["initid"])
         assertEquals(HvRoute.GrindFest.url(HvWorld.Persistent), page.start!!.url)
-        assertTrue(page.rules.any { it.contains("small credit reward") })
+        assertTrue(page.rules.single().contains("small credit reward"))
+        val extra = "Starting a Grindfest will consume 1 point of Stamina. Additional conditions apply."
+        val extended = fixture("gr").replace("Starting a Grindfest will consume 1 point of Stamina.", extra)
+        val updated = BattleModesParser.parse(extended, HvRoute.GrindFest, HvWorld.Persistent) as BattleModesPage.GrindFest
+        assertTrue(extra in updated.rules)
     }
 
+    /**
+     * Verifies the floor and both daily counters on a disabled Tower response.
+     * Parameters: None.
+     * @return [Unit]. Fails if the parsed figures or entry state differ from the fixture.
+     * Callers: JUnit via [Test].
+     */
     @Test
     fun towerDisplaysDailyLimitsWithoutInventingAStartForDisabledSample() {
         val page = BattleModesParser.parse(fixture("tw"), HvRoute.Tower, HvWorld.Isekai) as BattleModesPage.Tower
@@ -104,7 +114,55 @@ class BattleModesParserTest {
         assertEquals("IWBTH, Monster Level 360", page.difficulty)
         assertEquals("1 / 3", page.attempts)
         assertEquals("1 / 1", page.clears)
+        assertEquals(36, page.floorNumber)
+        assertEquals("45", page.rounds)
+        assertEquals("IWBTH", page.difficultyName)
+        assertEquals("360", page.monsterLevel)
+        assertEquals(1f / 3, page.attemptProgress)
+        assertEquals(1f, page.clearProgress)
+        assertEquals(2, page.rules.size)
         assertNull(page.start)
+    }
+
+    /**
+     * Checks a single round, empty daily progress and the action supplied by the form.
+     * Parameters: None.
+     * @return [Unit]. Fails if the displayed figures change the submitted identifier.
+     * Callers: JUnit via [Test].
+     */
+    @Test fun towerUsesTheFormIdAndKeepsSingleRoundFiguresSeparate() {
+        val document = Jsoup.parse(fixture("tw").replace("36 (45 Rounds)", "2 (1 Round)")
+            .replace("1 / 3", "0/3").replace("1 / 1", "0/1"))
+        document.selectFirst("#towerstart img")!!.attr("src", "startchallenge.png").attr("onclick", "init_battle(73)")
+        val page = BattleModesParser.parse(document, HvRoute.Tower, HvWorld.Isekai) as BattleModesPage.Tower
+        assertEquals(2, page.floorNumber)
+        assertEquals("1", page.rounds)
+        assertEquals(0f, page.attemptProgress)
+        assertEquals(0f, page.clearProgress)
+        val action = requireNotNull(page.start)
+        assertEquals("73", action.fields.toMap()["initid"])
+        assertEquals("The Tower\n2 (1 Round)\nIWBTH, Monster Level 360", action.confirmation)
+    }
+
+    /**
+     * Keeps extended server notices visible and avoids inventing limits from unusable counters.
+     * Parameters: None.
+     * @return [Unit]. Fails if extra text is discarded or a percentage is inferred.
+     * Callers: JUnit via [Test].
+     */
+    @Test fun towerPreservesExtendedFiguresWithoutGuessingProgress() {
+        val html = fixture("tw").replace("36 (45 Rounds)", "36 (45 Rounds) - special")
+            .replace("Monster Level 360", "Monster Level 360 + bonus").replace("1 / 3", "0 / 0")
+            .replace("1 / 1", "unlimited")
+        val page = BattleModesParser.parse(html, HvRoute.Tower, HvWorld.Isekai) as BattleModesPage.Tower
+        assertNull(page.floorNumber)
+        assertEquals("36 (45 Rounds) - special", page.floor)
+        assertTrue(page.rounds.isEmpty())
+        assertEquals("IWBTH, Monster Level 360 + bonus", page.difficultyName)
+        assertTrue(page.monsterLevel.isEmpty())
+        assertNull(page.attemptProgress)
+        assertNull(page.clearProgress)
+        assertEquals("unlimited", page.clears)
     }
 
     @Test

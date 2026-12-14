@@ -1,0 +1,1082 @@
+{
+  "format": "obelisk-battle-program",
+  "version": 5,
+  "program": {
+    "name": "永久区杖法通用·进阶",
+    "worldTags": [
+      "Persistent"
+    ],
+    "buildTags": [
+      "Staff"
+    ],
+    "sceneTags": [
+      "General"
+    ],
+    "variables": {
+      "": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "竞技场",
+            "value": "scene(\"Arena\")"
+          },
+          {
+            "scope": "let",
+            "name": "遭遇战",
+            "value": "scene(\"Encounter\")"
+          },
+          {
+            "scope": "let",
+            "name": "擂台",
+            "value": "scene(\"Colosseum\")"
+          },
+          {
+            "scope": "let",
+            "name": "压榨界",
+            "value": "scene(\"Battle1000\")"
+          },
+          {
+            "scope": "let",
+            "name": "长线场景",
+            "value": "压榨界 or scene(\"Item\") or scene(\"Tower\")"
+          },
+          {
+            "scope": "let",
+            "name": "卷轴场景",
+            "value": "长线场景 or 竞技场"
+          },
+          {
+            "scope": "let",
+            "name": "饮剂场景",
+            "value": "卷轴场景 or 擂台"
+          },
+          {
+            "scope": "let",
+            "name": "练熟练度场景",
+            "value": "竞技场 or 擂台 or 遭遇战"
+          },
+          {
+            "scope": "let",
+            "name": "高难度",
+            "value": "difficulty(\"PFUDOR\") or difficulty(\"IWBTH\")"
+          },
+          {
+            "scope": "let",
+            "name": "引导中",
+            "value": "default(between(buff(\"Channeling\"), 0, 999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "少量存活",
+            "value": "between(alive, 1, 3)"
+          },
+          {
+            "scope": "let",
+            "name": "大量存活",
+            "value": "between(alive, 8, 10)"
+          },
+          {
+            "scope": "let",
+            "name": "需要治疗",
+            "value": "hp <= 40"
+          },
+          {
+            "scope": "let",
+            "name": "长竞技场轮数",
+            "value": "between(rounds, 95, 100)"
+          },
+          {
+            "scope": "let",
+            "name": "活化失效",
+            "value": "default(between(buff(\"Regen\"), -1, 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "集中失效",
+            "value": "default(between(buff(\"Arcane Focus\"), -1, 0), true)"
+          },
+          {
+            "scope": "let",
+            "name": "可练熟练度",
+            "value": "练熟练度场景 and 少量存活 and between(level, 100, 1000) and world(\"Persistent\") and between(mp, 20, 100)"
+          },
+          {
+            "scope": "let",
+            "name": "高级竞技场首领",
+            "value": "category(\"Arena500\") or category(\"Arena400\")"
+          },
+          {
+            "scope": "let",
+            "name": "控制目标",
+            "value": "高级竞技场首领 or category(\"Arena300\") or category(\"Ultimate\")"
+          },
+          {
+            "scope": "let",
+            "name": "重点首领",
+            "value": "控制目标 or category(\"Legendary\")"
+          },
+          {
+            "scope": "let",
+            "name": "沉默中心",
+            "value": "spread(3, 0, false, 控制目标 and (not default(between(effect(\"Silenced\"), 5, 999), true)))"
+          },
+          {
+            "scope": "let",
+            "name": "虚弱中心",
+            "value": "spread(3, 0, false, 高级竞技场首领 and (not default(between(effect(\"Weakened\"), 1, 9999), true)))"
+          },
+          {
+            "scope": "let",
+            "name": "定身中心",
+            "value": "spread(3, 0, false, 控制目标 and (not default(between(effect(\"Immobilized\"), 5, 999), true)))"
+          },
+          {
+            "scope": "let",
+            "name": "尚未陷危",
+            "value": "not default(between(effect(\"Imperiled\"), 0, 999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "可补陷危",
+            "value": "not default(between(effect(\"Imperiled\"), 1, 999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "开局",
+            "value": "defeated <= 1"
+          },
+          {
+            "scope": "let",
+            "name": "陷危未满额",
+            "value": "default(uses(\"Imperil\"), 0) < 5"
+          },
+          {
+            "scope": "let",
+            "name": "可用陷危",
+            "value": "if(开局, 陷危未满额, alive <= 6)"
+          },
+          {
+            "scope": "let",
+            "name": "百轮陷危中心",
+            "value": "spread(3, 0, false, 尚未陷危)"
+          },
+          {
+            "scope": "let",
+            "name": "三首领中心",
+            "value": "spread(3, 0, false, 尚未陷危 and near(-1, 1, 重点首领) == 3)"
+          },
+          {
+            "scope": "let",
+            "name": "前邻首领中心",
+            "value": "spread(3, 0, false, 尚未陷危 and near(-1, 0, 重点首领) == 2)"
+          },
+          {
+            "scope": "let",
+            "name": "后邻首领中心",
+            "value": "spread(3, 0, false, 尚未陷危 and near(0, 1, 重点首领) == 2)"
+          },
+          {
+            "scope": "let",
+            "name": "单首领中心",
+            "value": "spread(3, 0, false, 尚未陷危 and 重点首领)"
+          },
+          {
+            "scope": "let",
+            "name": "附近首领数",
+            "value": "near(-10, 10, 重点首领)"
+          },
+          {
+            "scope": "let",
+            "name": "无首领可补陷危",
+            "value": "可补陷危 and 附近首领数 == 0"
+          },
+          {
+            "scope": "let",
+            "name": "九十五轮中心",
+            "value": "spread(3, 0, false, 无首领可补陷危 and between(targetHP, 20, 100))"
+          },
+          {
+            "scope": "let",
+            "name": "普通陷危中心",
+            "value": "spread(3, 0, false, 无首领可补陷危 and between(targetHP, 30, 100))"
+          },
+          {
+            "scope": "let",
+            "name": "魔力达标",
+            "value": "between(mp, 10, 100)"
+          },
+          {
+            "scope": "let",
+            "name": "三阶就绪",
+            "value": "cooldown(\"Elemental tier 3\") == 0"
+          },
+          {
+            "scope": "let",
+            "name": "二阶就绪",
+            "value": "cooldown(\"Elemental tier 2\") == 0"
+          },
+          {
+            "scope": "let",
+            "name": "三阶合流",
+            "value": "default(between(effect(\"Coalesced Mana\"), 0, 999), true)"
+          },
+          {
+            "scope": "let",
+            "name": "三阶目标",
+            "value": "default(best(三阶合流, -slot), best(true, -slot))"
+          },
+          {
+            "scope": "let",
+            "name": "全场低血",
+            "value": "near(-10, 10, default(between(targetHP, 40, 100), false)) == 0"
+          },
+          {
+            "scope": "let",
+            "name": "有高血目标",
+            "value": "between(near(-10, 10, default(between(targetHP, 60, 100), false)), 1, 10)"
+          },
+          {
+            "scope": "let",
+            "name": "雷法收尾",
+            "value": "魔力达标 and activeBosses == 0 and 三阶就绪"
+          },
+          {
+            "scope": "let",
+            "name": "可放三阶",
+            "value": "魔力达标 and 三阶就绪"
+          },
+          {
+            "scope": "let",
+            "name": "合流",
+            "value": "default(between(effect(\"Coalesced Mana\"), 0, 99), true)"
+          },
+          {
+            "scope": "let",
+            "name": "合流末回合",
+            "value": "default(effect(\"Coalesced Mana\") == 0, true)"
+          },
+          {
+            "scope": "let",
+            "name": "世界树",
+            "value": "contains(\"Yggdrasil\")"
+          },
+          {
+            "scope": "let",
+            "name": "已中陷危",
+            "value": "not 尚未陷危"
+          },
+          {
+            "scope": "let",
+            "name": "首位",
+            "value": "slot == 1"
+          },
+          {
+            "scope": "let",
+            "name": "普通或稀有",
+            "value": "category(\"Normal\") or category(\"Rare\")"
+          },
+          {
+            "scope": "let",
+            "name": "二阶覆盖世界树",
+            "value": "near(-3, 3, 世界树) == 1"
+          },
+          {
+            "scope": "let",
+            "name": "二阶覆盖陷危",
+            "value": "between(near(-3, 3, 已中陷危), 1, 10)"
+          },
+          {
+            "scope": "let",
+            "name": "二阶覆盖首领数",
+            "value": "near(-3, 3, 重点首领)"
+          },
+          {
+            "scope": "let",
+            "name": "二阶三首领",
+            "value": "二阶覆盖陷危 and 二阶覆盖首领数 == 3"
+          },
+          {
+            "scope": "let",
+            "name": "二阶双首领",
+            "value": "二阶覆盖陷危 and 二阶覆盖首领数 == 2"
+          },
+          {
+            "scope": "let",
+            "name": "二阶三首领站位",
+            "value": "default(best(二阶三首领 and 首位, -slot), best(二阶三首领, targetHealth))"
+          },
+          {
+            "scope": "let",
+            "name": "二阶双首领站位",
+            "value": "default(best(二阶双首领 and between(defeated, 0, 3), -slot), best(二阶双首领 and between(defeated, 4, 6), slot))"
+          },
+          {
+            "scope": "let",
+            "name": "二阶首领站位",
+            "value": "default(二阶三首领站位, default(二阶双首领站位, best(已中陷危 and 重点首领, targetHealth)))"
+          },
+          {
+            "scope": "let",
+            "name": "二阶普通站位",
+            "value": "default(best(首位, -slot), default(best(合流, targetHealth), best(true, targetHealth)))"
+          },
+          {
+            "scope": "let",
+            "name": "二阶目标",
+            "value": "default(best(二阶覆盖世界树, -slot), default(二阶首领站位, 二阶普通站位))"
+          },
+          {
+            "scope": "let",
+            "name": "一阶覆盖世界树",
+            "value": "near(-2, 2, 世界树) == 1"
+          },
+          {
+            "scope": "let",
+            "name": "一阶三首领",
+            "value": "between(near(-2, 2, 已中陷危), 1, 5) and near(-2, 2, 重点首领) == 3"
+          },
+          {
+            "scope": "let",
+            "name": "一阶首领站位",
+            "value": "default(best(一阶三首领 and 首位, -slot), default(best(一阶三首领, targetHealth), best(已中陷危 and 重点首领, targetHealth)))"
+          },
+          {
+            "scope": "let",
+            "name": "一阶普通数量",
+            "value": "near(-2, 2, 普通或稀有)"
+          },
+          {
+            "scope": "let",
+            "name": "中段密集",
+            "value": "between(一阶普通数量, 3, 5) and between(slot, 3, 7)"
+          },
+          {
+            "scope": "let",
+            "name": "开场中段",
+            "value": "中段密集 and between(defeated, 0, 3)"
+          },
+          {
+            "scope": "let",
+            "name": "收尾中段",
+            "value": "中段密集 and between(defeatedBosses, 4, 9)"
+          },
+          {
+            "scope": "let",
+            "name": "一阶中段靠前",
+            "value": "default(best(开场中段 and 合流末回合, -slot), best(开场中段, -slot))"
+          },
+          {
+            "scope": "let",
+            "name": "一阶中段靠后",
+            "value": "default(best(收尾中段 and 合流末回合, slot), best(收尾中段, slot))"
+          },
+          {
+            "scope": "let",
+            "name": "一阶中段站位",
+            "value": "default(best(首位 and 合流末回合, -slot), default(一阶中段靠前, 一阶中段靠后))"
+          },
+          {
+            "scope": "let",
+            "name": "一阶成群",
+            "value": "between(一阶普通数量, 2, 5)"
+          },
+          {
+            "scope": "let",
+            "name": "一阶成群站位",
+            "value": "default(best(合流 and 一阶成群, targetHealth), best(一阶成群, targetHealth))"
+          },
+          {
+            "scope": "let",
+            "name": "一阶普通站位",
+            "value": "default(一阶成群站位, default(best(合流, targetHealth), best(true, targetHealth)))"
+          },
+          {
+            "scope": "let",
+            "name": "一阶目标",
+            "value": "default(best(一阶覆盖世界树, -slot), default(一阶首领站位, default(一阶中段站位, 一阶普通站位)))"
+          }
+        ],
+        "guards": []
+      }
+    },
+    "blocks": [
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "",
+        "when": "擂台 or 遭遇战",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "",
+        "when": "竞技场 and between(rounds, 0, 94)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Gem",
+        "aim": "First",
+        "group": "",
+        "when": "mp <= 78",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Potion",
+        "aim": "First",
+        "group": "",
+        "when": "mp <= 25 and between(left, 4, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Gem",
+        "aim": "First",
+        "group": "",
+        "when": "between(sp, 0, 100) and 练熟练度场景",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Potion",
+        "aim": "First",
+        "group": "",
+        "when": "sp <= 60",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "sp <= 40",
+        "scores": [],
+        "reason": "灵力过低，请手动补充灵力。"
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Potion",
+        "aim": "First",
+        "group": "",
+        "when": "mp <= 15",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Absorption",
+        "aim": "First",
+        "group": "",
+        "when": "difficulty(\"PFUDOR\") and 长线场景 and between(buff(\"Shadow Veil\"), 0, 999) and default(between(buff(\"Absorbing Ward\"), -1, 2), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Shadows",
+        "aim": "First",
+        "group": "",
+        "when": "高难度 and between(buff(\"Shadow Veil\"), 0, 2)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Protection",
+        "aim": "First",
+        "group": "",
+        "when": "高难度 and 卷轴场景 and between(buff(\"Protection\"), 0, 2)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Swiftness",
+        "aim": "First",
+        "group": "",
+        "when": "高难度 and 卷轴场景 and between(buff(\"Hastened\"), 0, 2)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Draught",
+        "aim": "First",
+        "group": "",
+        "when": "饮剂场景 and default(between(buff(\"Regeneration\"), -1, 0), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Draught",
+        "aim": "First",
+        "group": "",
+        "when": "饮剂场景 and mp <= 95 and default(between(buff(\"Replenishment\"), -1, 0), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Draught",
+        "aim": "First",
+        "group": "",
+        "when": "饮剂场景 and sp <= 85 and default(between(buff(\"Refreshment\"), -1, 0), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "",
+        "when": "少量存活 and (not 引导中) and (not default(between(buff(\"Arcane Focus\"), 500, 2000), true))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "",
+        "when": "少量存活 and (not 引导中) and (not default(between(buff(\"Regen\"), 300, 2000), true))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Arcane Focus",
+        "aim": "First",
+        "group": "",
+        "when": "少量存活 and 引导中 and default(between(buff(\"Arcane Focus\"), -1, 500), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "",
+        "when": "少量存活 and 引导中 and default(between(buff(\"Regen\"), -1, 300), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "",
+        "when": "少量存活 and default(between(buff(\"Regen\"), -1, 50), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Arcane Focus",
+        "aim": "First",
+        "group": "",
+        "when": "少量存活 and default(between(buff(\"Arcane Focus\"), -1, 50), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "",
+        "when": "hp <= 70 and 练熟练度场景 and enemies <= 6",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗 and 练熟练度场景",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗 and 大量存活",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Potion",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗 and 大量存活 and 饮剂场景",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Cure",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗 and default(between(buff(\"Channeling\"), 0, 1000), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Full-Cure",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗 and 大量存活",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Cure",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Full-Cure",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Potion",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "需要治疗",
+        "scores": [],
+        "reason": "生命告急，当前没有可用的治疗手段。"
+      },
+      {
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "mp <= 10",
+        "scores": [],
+        "reason": "魔力不足，请手动补充魔力。"
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "",
+        "when": "长竞技场轮数 and hp <= 60 and enemies <= 3 and (竞技场 or 遭遇战)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Cure",
+        "aim": "First",
+        "group": "",
+        "when": "长竞技场轮数 and hp <= 60 and 少量存活 and 竞技场",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "",
+        "when": "default(between(buff(\"Regen\"), 301, 9999), true) and default(between(buff(\"Arcane Focus\"), 501, 9999), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "",
+        "when": "(遭遇战 or round <= 1) and 活化失效",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Arcane Focus",
+        "aim": "First",
+        "group": "",
+        "when": "(遭遇战 or round <= 1) and 集中失效",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Infusion of Flames",
+        "aim": "First",
+        "group": "",
+        "when": "default(between(buff(\"Infused Flames\"), 0, 2), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Infusion of Frost",
+        "aim": "First",
+        "group": "",
+        "when": "default(between(buff(\"Infused Frost\"), 0, 2), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Infusion of Storms",
+        "aim": "First",
+        "group": "",
+        "when": "default(between(buff(\"Infused Storm\"), 0, 2), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Infusion of Lightning",
+        "aim": "First",
+        "group": "",
+        "when": "default(between(buff(\"Infused Lightning\"), 0, 2), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Infusion of Divinity",
+        "aim": "First",
+        "group": "",
+        "when": "default(between(buff(\"Infused Divinity\"), 0, 2), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Item",
+        "choice": "Infusion of Darkness",
+        "aim": "First",
+        "group": "",
+        "when": "default(between(buff(\"Infused Darkness\"), 0, 2), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Corruption",
+        "aim": "First",
+        "group": "",
+        "when": "可练熟练度 and default(uses(\"Corruption\"), 0) == 0",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Smite",
+        "aim": "First",
+        "group": "",
+        "when": "可练熟练度 and default(uses(\"Smite\"), 0) == 0",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Skill",
+        "choice": "FUS RO DAH",
+        "aim": "First",
+        "group": "",
+        "when": "压榨界 and difficulty(\"PFUDOR\") and 大量存活 and between(oc, 80, 100) and between(round, 600, 1000) and cooldown(\"FUS RO DAH\") == 0",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Silence",
+        "aim": "First",
+        "group": "",
+        "when": "if(开局, default(uses(\"Silence\"), 0) < 10, alive <= 10)",
+        "target": "slot == 沉默中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Weaken",
+        "aim": "First",
+        "group": "",
+        "when": "if(开局, default(uses(\"Weaken\"), 0) < 10, alive <= 10)",
+        "target": "slot == 虚弱中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Immobilize",
+        "aim": "First",
+        "group": "",
+        "when": "between(level, 340, 1000) and if(开局, default(uses(\"Immobilize\"), 0) < 10, alive <= 10)",
+        "target": "slot == 定身中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "",
+        "when": "竞技场 and rounds == 100 and if(开局, 陷危未满额, alive <= 10)",
+        "target": "slot == 百轮陷危中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "",
+        "when": "可用陷危",
+        "target": "slot == 三首领中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "",
+        "when": "可用陷危",
+        "target": "slot == 前邻首领中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "",
+        "when": "可用陷危",
+        "target": "slot == 后邻首领中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "",
+        "when": "可用陷危",
+        "target": "slot == 单首领中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "",
+        "when": "可用陷危 and rounds == 95",
+        "target": "slot == 九十五轮中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "",
+        "when": "可用陷危",
+        "target": "slot == 普通陷危中心",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "not known(bonus)",
+        "scores": [],
+        "reason": "无法确定最高法伤元素，请检查入战时的法伤加成。"
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Wrath of Thor",
+        "aim": "First",
+        "group": "",
+        "when": "雷法收尾 and 二阶就绪 and between(enemies, 8, 10)",
+        "target": "slot == 三阶目标 and 全场低血",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Wrath of Thor",
+        "aim": "First",
+        "group": "",
+        "when": "雷法收尾 and between(cooldown(\"Elemental tier 2\"), 1, 10) and between(enemies, 6, 10)",
+        "target": "slot == 三阶目标 and 全场低血",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Elemental tier 3",
+        "aim": "First",
+        "group": "",
+        "when": "可放三阶 and (竞技场 or 遭遇战 or 压榨界)",
+        "target": "slot == 三阶目标 and 有高血目标",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Elemental tier 3",
+        "aim": "First",
+        "group": "",
+        "when": "可放三阶",
+        "target": "slot == 三阶目标 and between(附近首领数, 1, 10)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Elemental tier 3",
+        "aim": "First",
+        "group": "",
+        "when": "可放三阶 and (擂台 or scene(\"Item\") or scene(\"Tower\"))",
+        "target": "slot == 三阶目标",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Elemental tier 2",
+        "aim": "First",
+        "group": "",
+        "when": "魔力达标 and 二阶就绪",
+        "target": "slot == 二阶目标",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Elemental tier 1",
+        "aim": "First",
+        "group": "",
+        "when": "魔力达标",
+        "target": "slot == 一阶目标",
+        "scores": [],
+        "reason": ""
+      }
+    ]
+  }
+}

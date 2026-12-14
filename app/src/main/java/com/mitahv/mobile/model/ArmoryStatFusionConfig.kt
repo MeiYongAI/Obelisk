@@ -10,6 +10,10 @@ data class ArmoryStatFusionConfig(
         values["eqids[]:${it.id}"] == it.id
     }
 
+    /** Checks the chosen donor, the binding for each roll, and all additional costs.
+     * @param values Map of equipment keys to selected IDs. @return String? blocking reason.
+     * Callers: BazaarSectionsForm.validationError and ArmoryAdvancedActionsParserTest.
+     */
     fun validationError(values: Map<String, String>): String? {
         val chosen = selected(values)
         if (chosen.isEmpty()) return "请选择要牺牲的装备"
@@ -18,27 +22,20 @@ data class ArmoryStatFusionConfig(
         if (balance == null) return "未取得 Credits 余额，请重新加载"
         if (candidate.credits > balance) return "Credits 不足（需要 ${candidate.credits} C，持有 $balance C）"
         for (stat in candidate.stats) {
-            val material = candidate.materials.firstOrNull { it.id == stat.bindingId }
-                ?: return "未取得 ${stat.label} 的融合材料，请重新加载"
-            if (material.owned < material.required) {
-                return "${material.name} 不足（需要 ${material.required}，持有 ${material.owned}）"
-            }
+            if (stat.bindingId !in candidate.bindings) return "未取得 ${stat.label} 的融合材料，请重新加载"
         }
+        candidate.shortages.firstOrNull()?.let { return "${it.name} 不足（需要 ${it.required}，持有 ${it.owned}）" }
         return null
     }
 
-    fun summary(values: Map<String, String>): List<Pair<String, String>> {
-        val candidate = selected(values).singleOrNull() ?: return emptyList()
-        return listOf("融合至" to targetName, "Base Stat Rolls" to "+${candidate.stats.sumOf { it.boost }}") +
-            candidate.stats.map { it.label to "${it.value} → ${it.value + it.boost} (+${it.boost})" } +
-            candidate.materials.map { it.name to "${it.required}x · 持有 ${it.owned}" } +
-            listOf("Credits" to "${candidate.credits} C · 持有 ${balance ?: "—"}")
-    }
-
+    /** Summarizes the irreversible operation after reviewing all stat and material rows.
+     * @param values Map of equipment keys to selected IDs. @return String identifying the exact source and target.
+     * Callers: BazaarSectionsForm.submit.
+     */
     fun confirmation(values: Map<String, String>): String {
         val candidate = selected(values).singleOrNull() ?: return ""
-        return (listOf("牺牲装备：${candidate.name}", "该装备将永久销毁，无法恢复。") +
-            summary(values).map { (label, value) -> "$label：$value" }).joinToString("\n")
+        return listOf("牺牲装备：${candidate.name}", "该装备将永久销毁，无法恢复。", "融合至：$targetName",
+            "Base Stat Rolls：+${candidate.totalBoost}", "Credits：%,d".format(java.util.Locale.US, candidate.credits)).joinToString("\n")
     }
 }
 
@@ -48,7 +45,13 @@ data class ArmoryStatFusionCandidate(
     val credits: Long,
     val stats: List<ArmoryStatFusionStat>,
     val materials: List<ArmoryStatFusionMaterial>,
-)
+) {
+    val totalBoost: Int = stats.sumOf { it.boost }
+    val bindings = materials.associateBy { it.id }
+    val additionalCosts = materials.filter { material -> stats.none { it.bindingId == material.id } }
+    val shortages = (stats.mapNotNull { bindings[it.bindingId] } + additionalCosts).distinctBy { it.id }
+        .filter { it.owned < it.required }
+}
 
 data class ArmoryStatFusionStat(val label: String, val value: Int, val boost: Int, val bindingId: String)
 data class ArmoryStatFusionMaterial(val id: String, val name: String, val required: Long, val owned: Long)

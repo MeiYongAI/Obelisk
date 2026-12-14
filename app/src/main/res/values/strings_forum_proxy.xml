@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forum_proxy_auth_required">Your proxy needs a username and password. Sign in with your account or cookies.</string>
+    <string name="forum_proxy_unavailable">Web sign-in isn’t available with these settings. Sign in with your account or cookies.</string>
+</resources>

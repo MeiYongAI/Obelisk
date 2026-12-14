@@ -1,0 +1,39 @@
+# Two-handed attack decisions from the reference application's default mode.
+let lowLevel = level < 300
+let bossHP = at(best(boss, targetHP), targetHP)
+let highestPercent = best(true, targetHP)
+let highestHealth = best(true, targetHealth)
+let healthiest = at(highestPercent, targetHP)
+let priorityBoss = boss and not category("Rare")
+let worthy = targetHP >= if(priorityBoss, 10, 20)
+let eligible = near(-2, 2, worthy)
+let bossesHit = near(-2, 2, priorityBoss and worthy)
+let sturdyNormals = near(-2, 2, targetHP >= if(priorityBoss, 10, 40))
+let sturdy = near(-2, 2, targetHP >= if(priorityBoss, 40, 20))
+let sturdyBosses = near(-2, 2, priorityBoss and targetHP >= 40)
+let unarmoredBosses = near(-2, 2, priorityBoss and targetHP >= 40 and effect("Penetrated Armor") < 0)
+let canCleave = not lowLevel or cooldown("Rending Blow") <= 1
+let common = category("Normal")
+let pool = not lowLevel or count(common) == 0 or common
+let firstSlot = best(pool, -slot)
+let secondSlot = best(pool and slot > firstSlot, -slot)
+let preferSecond = secondSlot == firstSlot + 1 and at(secondSlot, targetHP) - at(firstSlot, targetHP) > 20 and at(secondSlot, targetHealth) > at(firstSlot, targetHealth)
+oc >= 25 -> Great Cleave | name("Yggdrasil")
+true -> Attack | name("Yggdrasil")
+lowLevel and uses("Rending Blow") == 0 and enemies >= 3 and oc >= 25 -> Rending Blow | eligible >= 3 | eligible | bossesHit
+lowLevel and uses("Rending Blow") > 0 and ((alive >= 4 and oc >= 30 and healthiest > 90) or (alive >= 6 and oc >= 25 and healthiest > 70)) -> Rending Blow | bossesHit > 0 or eligible >= 3 | bossesHit | eligible
+not lowLevel and alive >= 3 and oc >= 25 -> Rending Blow | unarmoredBosses >= 1 | unarmoredBosses | sturdyBosses | sturdy
+not lowLevel and alive >= 3 and oc >= 25 and not stance and activeBosses == 0 -> Rending Blow | sturdyNormals >= 3 | sturdyNormals
+not lowLevel and alive >= 3 and oc >= 45 and not stance and bossHP > 30 -> Great Cleave | slot == highestHealth
+not lowLevel and alive >= 3 and oc >= 60 and not stance and bossHP < 30 -> Rending Blow | bossesHit > 0 or sturdyNormals >= 3 | bossesHit | sturdyNormals
+not lowLevel and alive >= 3 and oc >= 90 and not stance and healthiest > 70 -> Great Cleave | slot == highestHealth
+round == rounds and not stance and oc >= 25 -> Great Cleave | slot == highestHealth
+round == rounds and not stance and oc >= 40 -> Rending Blow | eligible >= 1 | bossesHit | eligible
+canCleave and alive <= 2 and oc >= if(lowLevel, 80, if(stance, 100, 60)) and bossHP > 40 -> Great Cleave | slot == highestHealth
+not lowLevel and oc >= 100 and healthiest > 70 -> Rending Blow | bossesHit > 0 or eligible >= 2 | bossesHit | eligible
+not lowLevel and oc >= 100 and not stance -> Spirit
+canCleave and oc >= 100 -> Great Cleave | slot == highestPercent
+not lowLevel and oc >= 100 -> Rending Blow | eligible >= 1 | bossesHit | eligible
+canCleave and oc >= 100 -> Shatter Strike | eligible >= 1 | bossesHit | eligible
+not lowLevel and bossHP > 10 -> Attack | slot == highestHealth
+true -> Attack | slot == if(default(preferSecond, false), secondSlot, firstSlot)

@@ -10,7 +10,7 @@ import org.jsoup.Jsoup
 internal object ForumLoginProtocol {
     const val LOGIN_URL = "https://forums.e-hentai.org/index.php?act=Login&CODE=00"
     private const val SUBMIT_URL = "https://forums.e-hentai.org/index.php?act=Login&CODE=01"
-    private const val ORIGIN = "https://forums.e-hentai.org"
+    const val ORIGIN = "https://forums.e-hentai.org"
 
     fun request(username: String, password: String): Request {
         require(username.isNotBlank()) { "请输入账号" }

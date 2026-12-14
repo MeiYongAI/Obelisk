@@ -12,9 +12,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        val releaseDate = "2026.12.14"
+        versionName = releaseDate
+        versionCode = releaseDate.replace(".", "").toInt()
     }
+
+    sourceSets["androidTest"].assets.srcDir("src/test/resources/armory")
 
     buildFeatures {
         compose = true
@@ -28,12 +31,13 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 
-    implementation("androidx.javascriptengine:javascriptengine:1.1.1")
-    implementation("androidx.concurrent:concurrent-futures-ktx:1.1.0")
+    implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.lifecycle:lifecycle-process:2.10.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3:1.5.0")
+    implementation("com.materialkolor:material-kolor:3.0.1")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")

@@ -3,11 +3,15 @@ package com.mitahv.mobile.data
 import com.mitahv.mobile.model.*
 import okhttp3.HttpUrl
 import org.json.JSONObject
-import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 
 /** The real statfuse form posts a single donor equipment id to its current URL. */
 internal object ArmoryStatFusionParser {
+    /** Reads a single-donor fusion form, its target, rolls and material balances.
+     * @param document Document of the armory. @param world HvWorld selected by the player.
+     * @param currentUrl HttpUrl of the target. @param supplementalScripts List of equipment data scripts.
+     * @return BazaarSectionsPage with the donor list. Callers: BazaarSectionsParser.Page.armory and ArmoryAdvancedActionsParserTest.
+     */
     fun parse(document: Document, world: HvWorld, currentUrl: HttpUrl, supplementalScripts: List<String> = emptyList()): BazaarSectionsPage {
         require(world.containsUrl(currentUrl) && currentUrl.queryParameter("s") == "Bazaar" &&
             currentUrl.queryParameter("ss") == "am" && currentUrl.queryParameter("screen") == "statfuse")
@@ -32,6 +36,7 @@ internal object ArmoryStatFusionParser {
         val targetName = document.selectFirst("#itemlist a").hvText().ifBlank {
             Regex("""\bfusename\s*=\s*"([^"]+)"""").find(script)?.groupValues?.get(1).orEmpty()
         }
+        require(targetName.isNotBlank()) { "未取得当前 Stat Fusion 表单" }
         val fields = mutableListOf<BazaarSectionsField>()
         val candidates = mutableListOf<ArmoryStatFusionCandidate>()
         form.select("#equiplist input[type=checkbox][name='eqids[]']").forEach { input ->
@@ -44,7 +49,7 @@ internal object ArmoryStatFusionParser {
             val costs = data.optJSONObject("m") ?: return@forEach
             val stats = data.optJSONObject("s") ?: return@forEach
             val credits = data.opt("c")?.toString()?.toLongOrNull() ?: return@forEach
-            val statRows = stats.keys().asSequence().mapNotNull { key ->
+            val statRows = stats.keys().asSequence().sorted().mapNotNull { key ->
                 val stat = stats.optJSONObject(key) ?: return@mapNotNull null
                 val label = stat.optString("label").takeIf(String::isNotBlank) ?: return@mapNotNull null
                 val value = stat.opt("value")?.toString()?.toIntOrNull() ?: return@mapNotNull null
@@ -52,7 +57,7 @@ internal object ArmoryStatFusionParser {
                 val binding = stat.opt("bndid")?.toString()?.takeIf { it.toLongOrNull() != null } ?: return@mapNotNull null
                 ArmoryStatFusionStat(label, value, boost, binding)
             }.toList()
-            val materialRows = costs.keys().asSequence().mapNotNull { key ->
+            val materialRows = costs.keys().asSequence().sorted().mapNotNull { key ->
                 val material = materials.optJSONObject(key) ?: return@mapNotNull null
                 val name = material.optString("n").takeIf(String::isNotBlank) ?: return@mapNotNull null
                 val needed = costs.opt(key)?.toString()?.toLongOrNull() ?: return@mapNotNull null
@@ -61,14 +66,12 @@ internal object ArmoryStatFusionParser {
             }.toList()
             if (statRows.size != stats.length() || statRows.isEmpty() || materialRows.size != costs.length()) return@forEach
             val name = data.optString("t").ifBlank { input.closest("label").hvText() }
-            val details = equipment.optJSONObject(id)?.optString("d")?.let { html ->
-                Jsoup.parseBodyFragment(html).select(".eq > div").flatMap { row ->
-                    if (row.hasClass("ex") || row.hasClass("ep")) row.children().map { "" to it.hvText() }
-                    else listOf("" to row.hvText())
-                }.filter { it.second.isNotBlank() }
-            }.orEmpty()
+            val record = equipment.optJSONObject(id)
+            val originalName = record?.optString("n")?.takeIf(String::isNotBlank)
+            val readout = EquipmentReadoutParser.parse(record?.optString("d").orEmpty(), originalName ?: name)?.copy(equipmentId = id)
             candidates += ArmoryStatFusionCandidate(id, name, credits, statRows, materialRows)
-            fields += BazaarSectionsField("eqids[]", name, id, "checkbox", key = "eqids[]:$id", details = details,
+            fields += BazaarSectionsField("eqids[]", name, id, "checkbox", key = "eqids[]:$id", details = readout?.facts.orEmpty(),
+                readout = readout, originalEquipmentName = originalName,
                 selectionConfirmation = protection?.let {
                     listOf("将受保护装备设为本次可选：", it.groupValues[2], "获得时间：${it.groupValues[3]}").joinToString("\n")
                 })
@@ -89,7 +92,7 @@ internal object ArmoryStatFusionParser {
             facts = listOf("融合至" to targetName), singleEquipment = true, armoryStatFusion = config)
         return BazaarSectionsPage(HvRoute.Armory, links = links,
             sections = if (emptyText.isBlank()) emptyList() else listOf(BazaarSectionsGroup("Stat Fusion", emptyText = emptyText)),
-            forms = if (fields.isEmpty()) emptyList() else listOf(fusionForm),
+            forms = listOf(fusionForm),
             actions = listOfNotNull(backUrl?.let { NativeAction(it, "GET", label = "返回装备改装") }))
     }
 }

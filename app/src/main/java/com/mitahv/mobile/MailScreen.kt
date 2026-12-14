@@ -10,8 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AttachFile
@@ -34,11 +32,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mitahv.mobile.i18n.messageText
 import com.mitahv.mobile.model.*
+import okhttp3.HttpUrl
 import java.text.NumberFormat
 import java.util.Locale
 
+/** Displays the selected mail folder, message or draft.
+ * @param page BazaarSectionsPage containing mail. @param access PageInteraction permissions. @param responseRevision Int page revision.
+ * @param loadList suspend (HttpUrl) -> MailPageInfo reading an archive page. @param onAction (NativeAction) -> Unit applying an action.
+ * @param onBack (NativeAction) -> Unit returning to the list. @param onDraftChanged (Boolean) -> Unit reporting unsaved edits.
+ * @return Unit. Callers: GameShell.
+ */
 @Composable
 internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, responseRevision: Int,
+    loadList: suspend (HttpUrl) -> MailPageInfo,
     onAction: (NativeAction) -> Unit, onBack: (NativeAction) -> Unit, onDraftChanged: (Boolean) -> Unit) {
     val busy = !access.canSubmit
     val mail = page.mail ?: return
@@ -74,47 +80,75 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
         if (access.canNavigate) onBack(mail.listAction!!)
     }
 
-    Column(Modifier.fillMaxSize()) {
-        if (mail.mode == MailViewMode.List) {
-            if (folders.isNotEmpty()) PrimaryTabRow(selectedTabIndex = folders.indexOfFirst {
-                it.action.url.queryParameter("filter") == mail.folder
-            }.coerceAtLeast(0)) {
-                folders.forEach { folder ->
-                    val selected = folder.action.url.queryParameter("filter") == mail.folder
-                    Tab(selected = selected, enabled = access.allows(folder.action), onClick = { if (!selected) onAction(folder.action) },
-                        text = { Text(mailFolderLabel(folder.action.url.queryParameter("filter").orEmpty())) })
+    val composeActions = mail.mode == MailViewMode.Compose && form != null
+    val hasActions = mail.mode != MailViewMode.List && (composeActions || claimAll != null || mail.replyAction != null)
+    PageWithActions(showActions = hasActions, tonalElevation = 3.dp, actions = {
+        if (composeActions) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (form.attachments.any { it.quantity?.action?.mailOperation == "attach_add" }) IconButton(
+                    onClick = { attachmentsOpen = true }, enabled = !busy) {
+                    Icon(Icons.Default.AttachFile, stringResource(R.string.mail_add_attachment))
                 }
+                if (mail.postage != null) Text(stringResource(R.string.mail_postage, mailNumber(mail.postage)),
+                    Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else Spacer(Modifier.weight(1f))
+                send?.let { action -> Button(onClick = { submit(action) }, enabled = !busy && form.validationError(action, values) == null,
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.mail_send))
+                } }
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                listStates.SaveableStateProvider("${mail.folder}:${mail.rows.firstOrNull()?.action?.url}") {
-                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = if (mail.composeAction != null) 96.dp else 16.dp)) {
-                        if (page.messages.isNotEmpty()) item { MailNotices(page.messages) }
-                        if (mail.rows.isEmpty()) item {
-                            Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 64.dp), contentAlignment = Alignment.Center) {
-                                Text(stringResource(R.string.mail_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                        items(mail.rows, key = { it.id }) { row ->
-                            MailListItem(row, mail.folder == "sent", !access.allows(row.action)) { onAction(row.action) }
-                        }
-                        if (mail.previousPage != null || mail.nextPage != null) item {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                TextButton(onClick = { mail.previousPage?.let(onAction) }, enabled = access.allows(mail.previousPage)) {
-                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null)
-                                    Text(stringResource(R.string.mail_previous))
-                                }
-                                TextButton(onClick = { mail.nextPage?.let(onAction) }, enabled = access.allows(mail.nextPage)) {
-                                    Text(stringResource(R.string.mail_next))
-                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
-                                }
-                            }
-                        }
+        } else {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                mail.replyAction?.let { action ->
+                    OutlinedButton(onClick = { onAction(action) }, enabled = access.allows(action),
+                        modifier = if (claimAll == null) Modifier.weight(1f).heightIn(min = 48.dp) else Modifier.heightIn(min = 48.dp)) {
+                        Icon(Icons.AutoMirrored.Filled.Reply, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.mail_reply))
                     }
                 }
-                mail.composeAction?.let { action ->
-                    ExtendedFloatingActionButton(onClick = { if (access.allows(action)) onAction(action) },
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-                        icon = { Icon(Icons.Default.Edit, null) }, text = { Text(stringResource(R.string.mail_compose)) })
+                claimAll?.let { action -> Button(onClick = { onAction(action) }, enabled = !busy,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                    Text(if ((mail.cod ?: 0) > 0) stringResource(R.string.mail_pay_and_claim, mailNumber(mail.cod!!))
+                        else stringResource(R.string.mail_claim_all))
+                } }
+            }
+        }
+    }) {
+        if (mail.mode == MailViewMode.List) {
+            if (folders.isNotEmpty()) {
+                val filters = folders.map { it.action.url.queryParameter("filter").orEmpty() }
+                MotionSegments(filters.map { mailFolderLabel(it) }, filters.indexOf(mail.folder),
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                    enabled = { access.allows(folders[it].action) }) {
+                    if (filters[it] != mail.folder) onAction(folders[it].action)
+                }
+            }
+            listStates.SaveableStateProvider("mail-folder:${mail.folder}") {
+                MailFolderBrowser(mail, access, loadList, onAction) {
+                    Box(Modifier.fillMaxSize()) {
+                        listStates.SaveableStateProvider("${mail.folder}:${mail.rows.firstOrNull()?.action?.url}") {
+                            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = if (mail.composeAction != null) 96.dp else 16.dp).withPageBottom()) {
+                                if (page.messages.isNotEmpty()) item { MailNotices(page.messages) }
+                                if (mail.rows.isEmpty()) item {
+                                    Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 64.dp), contentAlignment = Alignment.Center) {
+                                        Text(stringResource(R.string.mail_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                items(mail.rows, key = { it.id }) { row ->
+                                    MailListItem(row, mail.folder == "sent", !access.allows(row.action)) { onAction(row.action) }
+                                }
+                            }
+                        }
+                        mail.composeAction?.let { action ->
+                            ExtendedFloatingActionButton(onClick = { if (access.allows(action)) onAction(action) },
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = pageBottom).padding(16.dp),
+                                icon = { Icon(Icons.Default.Edit, null) }, text = { Text(stringResource(R.string.mail_compose)) })
+                        }
+                    }
                 }
             }
         } else {
@@ -139,7 +173,7 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
                 }
             }
             listStates.SaveableStateProvider("${mail.mode}:${mail.listAction?.url}:${mail.detail?.subject}") {
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp).withPageBottom(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (page.messages.isNotEmpty()) item { MailNotices(page.messages) }
                     if (mail.mode == MailViewMode.Compose && form != null) {
@@ -187,40 +221,6 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
                     }
                 }
             }
-            if (mail.mode == MailViewMode.Compose && form != null) Surface(tonalElevation = 3.dp) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (form.attachments.any { it.quantity?.action?.mailOperation == "attach_add" }) IconButton(
-                        onClick = { attachmentsOpen = true }, enabled = !busy) {
-                        Icon(Icons.Default.AttachFile, stringResource(R.string.mail_add_attachment))
-                    }
-                    if (mail.postage != null) Text(stringResource(R.string.mail_postage, mailNumber(mail.postage)),
-                        Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else Spacer(Modifier.weight(1f))
-                    send?.let { action -> Button(onClick = { submit(action) }, enabled = !busy && form.validationError(action, values) == null,
-                        modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.mail_send))
-                    } }
-                }
-            } else if (claimAll != null || mail.replyAction != null) Surface(tonalElevation = 3.dp) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    mail.replyAction?.let { action ->
-                        OutlinedButton(onClick = { onAction(action) }, enabled = access.allows(action),
-                            modifier = if (claimAll == null) Modifier.weight(1f).heightIn(min = 48.dp) else Modifier.heightIn(min = 48.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.Reply, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.mail_reply))
-                        }
-                    }
-                    claimAll?.let { action -> Button(onClick = { onAction(action) }, enabled = !busy,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Text(if ((mail.cod ?: 0) > 0) stringResource(R.string.mail_pay_and_claim, mailNumber(mail.cod!!))
-                            else stringResource(R.string.mail_claim_all))
-                    } }
-                }
-            }
         }
     }
     if (attachmentsOpen && form != null) MailAttachmentPicker(form, busy, onDismiss = { attachmentsOpen = false },
@@ -249,7 +249,7 @@ private fun MailNotices(messages: List<String>) {
 }
 
 @Composable
-private fun MailListItem(row: MailListRow, sent: Boolean, busy: Boolean, onClick: () -> Unit) {
+internal fun MailListItem(row: MailListRow, sent: Boolean, busy: Boolean, onClick: () -> Unit) {
     Surface(onClick = onClick, enabled = !busy, color = MaterialTheme.colorScheme.surface) {
         Column {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

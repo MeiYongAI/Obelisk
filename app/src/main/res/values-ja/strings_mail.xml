@@ -1,0 +1,37 @@
+<resources>
+    <string name="mail_page">%1$dページ</string>
+    <string name="mail_search">検索</string>
+    <string name="mail_jump">ページを指定</string>
+    <string name="mail_page_number">ページ番号</string>
+    <string name="mail_go">移動</string>
+    <string name="mail_invalid_page">正しいページ番号を入力してください</string>
+    <string name="mail_missing_page">このページにメッセージはありません</string>
+    <string name="mail_load_failed">ページを読み込めませんでした。もう一度お試しください。</string>
+    <string name="mail_find_sent">件名または宛先</string>
+    <string name="mail_find_read">件名または差出人</string>
+    <string name="mail_clear_search">検索をクリア</string>
+    <string name="mail_partial_search">一部のページを検索できませんでした</string>
+    <string name="mail_no_matches">該当するメッセージなし</string>
+    <string name="mail_folder_inbox">受信箱</string>
+    <string name="mail_folder_read">既読</string>
+    <string name="mail_folder_sent">送信済み</string>
+    <string name="mail_compose">新規作成</string>
+    <string name="mail_empty">メールなし</string>
+    <string name="mail_previous">前へ</string>
+    <string name="mail_next">次へ</string>
+    <string name="mail_no_subject">件名なし</string>
+    <string name="mail_from">差出人</string>
+    <string name="mail_to">宛先</string>
+    <string name="mail_subject">件名</string>
+    <string name="mail_body">本文</string>
+    <string name="mail_unread">未読</string>
+    <string name="mail_read">既読</string>
+    <string name="mail_cod_amount">代引き：%1$s C</string>
+    <string name="mail_edit">編集</string>
+    <string name="mail_add_attachment">添付を追加</string>
+    <string name="mail_postage">送料：%1$s C</string>
+    <string name="mail_send">送信</string>
+    <string name="mail_reply">返信</string>
+    <string name="mail_pay_and_claim">%1$s Cを支払って受け取る</string>
+    <string name="mail_claim_all">すべて受け取る</string>
+</resources>

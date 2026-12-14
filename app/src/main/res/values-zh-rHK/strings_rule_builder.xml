@@ -1,0 +1,174 @@
+<resources>
+    <string name="rule_variable_used">使用中的變量</string>
+    <string name="rule_choose_metric">選擇排序指標</string>
+    <string name="rule_reading">讀數</string>
+    <string name="rule_if_yes">滿足時</string>
+    <string name="rule_if_no">未滿足時</string>
+    <string name="rule_structure_limit">這個組合已達到嵌套或長度上限。可將部分計算儲存為變量。</string>
+    <string name="rule_variables">記錄與變量 · %1$d</string>
+    <string name="rule_add_variable">添加變量</string>
+    <string name="rule_var_name">變量名稱</string>
+    <string name="rule_scope_let">計算值</string>
+    <string name="rule_scope_wave">本輪記錄</string>
+    <string name="rule_scope_fight">整場記錄</string>
+    <string name="rule_scope_slotvar">每個目標的本輪記錄</string>
+    <string name="rule_filter">篩選目標</string>
+    <string name="rule_sort">目標優先級</string>
+    <string name="rule_custom_order">自訂排序</string>
+    <string name="rule_highest">從高到低</string>
+    <string name="rule_low">從低到高</string>
+    <string name="rule_more_score">添加次優先級</string>
+    <string name="rule_builder">選擇積木</string>
+    <string name="rule_replace">更換積木</string>
+    <string name="rule_compare">比較數值</string>
+    <string name="rule_combine">組合條件</string>
+    <string name="rule_value">數值</string>
+    <string name="rule_argument">第 %1$d 項</string>
+    <string name="rule_parameter">選擇或填寫名稱</string>
+    <string name="rule_custom">自訂名稱</string>
+    <string name="rule_group_guard">適用條件</string>
+    <string name="rule_group">規則組 %1$d</string>
+    <string name="rule_name_error">可用漢字、字母、數字和下劃線，限 64 個字符。開頭不能用數字，請避開已有名稱和積木名。</string>
+    <string name="rule_set_value">設定取值</string>
+    <string name="rule_shared">所有規則共用</string>
+    <string name="rule_add_guard">添加適用條件</string>
+    <string name="rule_game_fields">戰鬥條件</string>
+    <string name="rule_simple">數值條件</string>
+    <string name="rule_all_targets">全部可選目標</string>
+    <string-array name="rule_categories">
+        <item>角色與狀態</item>
+        <item>怪物與目標</item>
+        <item>戰場與輪次</item>
+        <item>動作與冷卻</item>
+        <item>入戰裝備</item>
+        <item>判斷與組合</item>
+        <item>計算與範圍</item>
+        <item>記錄與變量</item>
+    </string-array>
+    <string-array name="rule_term_labels">
+        <item>生命比例</item>
+        <item>魔力比例</item>
+        <item>靈力比例</item>
+        <item>鬥氣比例</item>
+        <item>生命點數</item>
+        <item>魔力點數</item>
+        <item>靈力點數</item>
+        <item>最大生命</item>
+        <item>最大魔力</item>
+        <item>最大靈力</item>
+        <item>角色等級</item>
+        <item>靈動架勢已開啓</item>
+        <item>自身狀態剩餘回合</item>
+        <item>自身狀態計時</item>
+        <item>自身狀態層數</item>
+        <item>自身狀態圖示</item>
+        <item>怪物類別</item>
+        <item>攻擊類型</item>
+        <item>戰鬥力</item>
+        <item>目標生命比例</item>
+        <item>目標魔力比例</item>
+        <item>目標靈力比例</item>
+        <item>目標狀態剩餘回合</item>
+        <item>目標狀態層數</item>
+        <item>目標等級</item>
+        <item>目標生命點數</item>
+        <item>目標最大生命</item>
+        <item>目標站位</item>
+        <item>怪物數據天數</item>
+        <item>是首領</item>
+        <item>首領類別</item>
+        <item>名稱等於</item>
+        <item>名稱包含</item>
+        <item>名稱匹配模式</item>
+        <item>存活敵人數</item>
+        <item>出場敵人數</item>
+        <item>已擊敗敵人數</item>
+        <item>當前輪次</item>
+        <item>總輪數</item>
+        <item>剩餘輪數</item>
+        <item>層數</item>
+        <item>首位怪物等級</item>
+        <item>首領數量</item>
+        <item>存活首領數</item>
+        <item>擊敗首領數</item>
+        <item>世界</item>
+        <item>場景</item>
+        <item>難度</item>
+        <item>上次目標站位</item>
+        <item>動作出現在戰鬥欄</item>
+        <item>動作可用</item>
+        <item>冷卻回合</item>
+        <item>本輪使用次數</item>
+        <item>本場使用次數</item>
+        <item>距上次動作</item>
+        <item>上次計時動作</item>
+        <item>上次戰鬥動作</item>
+        <item>計時動作次數</item>
+        <item>元素法傷加成 (%)</item>
+        <item>主手武器</item>
+        <item>副手裝備</item>
+        <item>最高元素法傷 (%)</item>
+        <item>最高加成元素</item>
+        <item>武器類型</item>
+        <item>入戰流派</item>
+        <item>總是</item>
+        <item>從不</item>
+        <item>數值</item>
+        <item>同時滿足</item>
+        <item>滿足其一</item>
+        <item>不滿足</item>
+        <item>至少</item>
+        <item>至多</item>
+        <item>低於</item>
+        <item>高於</item>
+        <item>等於</item>
+        <item>不等於</item>
+        <item>讀數已知</item>
+        <item>按條件取值</item>
+        <item>缺少讀數時取值</item>
+        <item>加</item>
+        <item>減</item>
+        <item>乘</item>
+        <item>除</item>
+        <item>取餘數</item>
+        <item>取相反數</item>
+        <item>較小值</item>
+        <item>較大值</item>
+        <item>絕對值</item>
+        <item>向上取整</item>
+        <item>向下取整</item>
+        <item>在範圍內</item>
+        <item>符合條件的敵人數</item>
+        <item>對敵人求和</item>
+        <item>指定站位的值</item>
+        <item>最優目標站位</item>
+        <item>範圍內符合數量</item>
+        <item>相鄰站位符合數量</item>
+        <item>羣體施法中心站位</item>
+        <item>範圍內數值總和</item>
+        <item>範圍內最高值</item>
+        <item>覆蓋外圍目標所需施法次數</item>
+        <item>上次記錄值</item>
+        <item>歷史百分位數</item>
+        <item>歷史動作檢查</item>
+    </string-array>
+    <string name="rule_persona_number">人格 %1$d</string>
+    <string name="rule_set_number">套裝 %1$d</string>
+    <string name="rule_resume_auto">恢復自動匹配</string>
+    <string name="rule_width">作用目標數（1–3）</string>
+    <string name="rule_tail">跳過末尾站位數（負數表示只查看開頭幾個站位）</string>
+    <string name="rule_reverse">從下向上搜索</string>
+    <string name="rule_eligible">目標需滿足的條件</string>
+    <string name="rule_exclude_width">不計入的中心範圍（0 表示全部計入）</string>
+    <string name="rule_group_width">施法寬度</string>
+    <string name="binding_title">自動匹配</string>
+    <string name="binding_select_persona">選擇人格</string>
+    <string name="binding_select_set">選擇套裝</string>
+    <string name="binding_program">%1$s配置</string>
+    <string name="binding_scenes">場景配置</string>
+    <string name="binding_no_personas">暫無可選人格</string>
+    <string name="binding_no_sets">暫無可選套裝</string>
+    <string name="binding_unset">未設定</string>
+    <string name="binding_need_program">暫無可用配置</string>
+    <string name="binding_manual">手動應用 · %1$s</string>
+</resources>

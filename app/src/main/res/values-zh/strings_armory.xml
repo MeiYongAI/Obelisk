@@ -13,4 +13,12 @@
     <string name="armory_lock">锁定</string>
     <string name="armory_unprotect">解除</string>
     <string name="armory_unchanged">不变</string>
+    <string name="armory_cp_available">可用 %1$d 点</string>
+    <string name="armory_fusion_donor">牺牲装备</string>
+    <string name="armory_fusion_boost">基础属性 +%1$d</string>
+    <string name="armory_fusion_cost">需要 %1$s · 持有 %2$s</string>
+    <string name="armory_fusion_missing">还缺 %1$s</string>
+    <string name="armory_fusion_preview">融合预览</string>
+    <string name="armory_fusion_destroy">这件装备将永久销毁，无法恢复。</string>
+    <string name="armory_fusion_protected">已保护</string>
 </resources>

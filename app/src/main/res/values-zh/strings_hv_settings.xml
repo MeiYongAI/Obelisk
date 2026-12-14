@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="hv_preferences">游戏偏好</string>
     <string name="hv_settings_general">常用</string>
     <string name="hv_settings_battle">战斗</string>
     <string name="hv_settings_loot">装备与祭坛</string>
@@ -26,4 +27,10 @@
     <string name="hv_settings_font_offset">垂直偏移（px）</string>
     <string name="hv_settings_set_abilities">技能配置</string>
     <string name="hv_settings_set_skills">快捷栏与自动施法</string>
+    <string name="hv_font_regular">常规</string>
+    <string name="hv_font_bold">粗体</string>
+    <string name="hv_font_bolder">更粗</string>
+    <string name="hv_font_lighter">更细</string>
+    <string name="hv_font_italic">斜体</string>
+    <string name="hv_font_oblique">倾斜</string>
 </resources>

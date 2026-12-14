@@ -88,6 +88,17 @@ class MonsterLabParserTest {
         assertEquals("new", empty.action!!.url.queryParameter("create"))
     }
 
+    @Test fun createMenuUsesAnEmptySlotWhenTheToolbarHasNoCreationLink() {
+        val doc = Jsoup.parse(fixture("list"))
+        doc.select("#monster_actions img[src$=createmonster.png]").remove()
+        fun actions() = MonsterLabParser.parse(doc, HvWorld.Persistent).actions
+        val create = actions().single { it.label == "Create Monster" }
+        assertEquals("GET", create.method)
+        assertEquals("new", create.url.queryParameter("create"))
+        doc.select("#slot_pane [onclick*=create=new]").remove()
+        assertTrue(actions().none { it.label == "Create Monster" })
+    }
+
     @Test fun monsterListAndDetailsRetainActualHungerAndMoraleBarLevels() {
         val list = parse("unnamed-list").sections.single().entries.first().details.toMap()
         assertEquals("72.5%", list["Hunger"])
@@ -236,8 +247,12 @@ class MonsterLabParserTest {
         assertEquals(listOf("skill_name_0"), form.fields.map { it.name })
         assertEquals("", form.fields.single().value)
         assertEquals(30, form.fields.single().maxLength)
-        assertTrue(form.facts.any { it.first == "Judgement Strike" && it.second.contains("Physical") &&
-            it.second.contains("Slashing") && it.second.contains("50% MP") })
+        val skill = form.monsterSkills.single()
+        assertEquals("Judgement Strike", skill.defaultName)
+        assertEquals("Physical", skill.attackType)
+        assertEquals("Slashing", skill.damageType)
+        assertEquals("50% MP", skill.cost)
+        assertNull(skill.attackChoice)
         val action = form.submit(form.actions.single(), mapOf("skill_name_0" to "Test Strike"))
         assertEquals("POST", action.method)
         assertEquals("59", action.url.queryParameter("slot"))
@@ -299,7 +314,21 @@ class MonsterLabParserTest {
         assertEquals("Test Skill", action.fields.toMap()["skill_name_400"])
         assertEquals("m", action.fields.toMap()["skill_type_400"])
         assertEquals("phys", action.fields.toMap()["skill_elem_400"])
-        assertTrue(form.facts.any { it.first == "Shadow Blade" && it.second.contains("120") && it.second.contains("100% SP") })
+        val shadow = form.monsterSkills.single { it.defaultName == "Shadow Blade" }
+        assertEquals("120", shadow.power)
+        assertEquals("100% SP", shadow.cost)
+        assertEquals("skill_elem_400", shadow.damageChoice?.name)
+    }
+
+    @Test fun customNamesAreIndependentOfDefaultSkillLabels() {
+        val document = Jsoup.parse(fixture("skills"))
+        val names = mapOf("skill_name_0" to "Dusk Talon", "skill_name_200" to "Divine Strike", "skill_name_400" to "Midnight Inferno")
+        names.forEach { (key, value) -> document.selectFirst("input[name=$key]")!!.attr("value", value) }
+        val form = MonsterLabParser.parse(document.outerHtml(), HvWorld.Persistent, url("&slot=1&pane=skills")).forms.single()
+        assertEquals(names, form.monsterSkills.associate { it.name.key to it.name.value })
+        assertEquals("Impaling Strike", form.monsterSkills.single { it.name.key == "skill_name_200" }.defaultName)
+        val submitted = form.submit(form.actions.single(), form.fields.associate { it.key to it.value }).fields.toMap()
+        assertEquals(names, submitted.filterKeys { it in names })
     }
 
     @Test fun onlyRenderedPropertySelectorsCanEditTheirOwnHiddenField() {

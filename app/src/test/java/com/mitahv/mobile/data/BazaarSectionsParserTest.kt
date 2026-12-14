@@ -7,6 +7,29 @@ import org.junit.Test
 
 /** Minimal, token-sanitized excerpts of the user HTML and read-only research snapshots. */
 class BazaarSectionsParserTest {
+    /** 确认隐藏字段不会跨行、跨响应复用错误的值或失去顺序。
+     * 参数：无。返回：Unit。Callers: JUnit 4。
+     */
+    @Test fun shopActionsKeepDuplicatesAndUseOnlyTheirResponseFields() {
+        val html = """<div id=itshop_outer><form id=shopform method=post>
+            <input type=hidden name=storetoken value=first><input type=hidden name=note value=one>
+            <input type=hidden name=select_item value=old><input type=hidden disabled name=hidden value=no>
+            <input type=hidden name=note value=two><input type=hidden name=select_item value=old></form>
+            <div id=item_pane><div onclick="itemshop.set_item('item_pane',12,5,1)">A</div></div>
+            <div id=shop_pane><div onclick="itemshop.set_item('shop_pane',34,7,2)">B</div></div></div>"""
+        val page = parse(html, HvRoute.Bazaar)
+        val next = parse(html.replace("value=first", "value=second"), HvRoute.Bazaar)
+        val (sell, buy) = page.sections.flatMap { it.entries }.map { it.quantity!!.action }
+        val shared = listOf("storetoken" to "first", "note" to "one", "note" to "two")
+        assertEquals(shared + listOf("select_mode" to "item_pane", "select_item" to "12"), sell.fields)
+        assertEquals(shared + listOf("select_mode" to "shop_pane", "select_item" to "34"), buy.fields)
+        assertEquals(listOf("second", "second"), next.sections.flatMap { it.entries }.map {
+            it.quantity!!.action.fields.toMap().getValue("storetoken")
+        })
+        val external = parse(html.replace("method=post", "method=post action='https://example.invalid/'"), HvRoute.Bazaar)
+        assertTrue(external.sections.flatMap { it.entries }.all { it.quantity == null })
+    }
+
     @Test fun renamedArmoryEquipmentKeepsOriginalMetadataInListsAndDetails() {
         val alias = "My Legendary Blade"
         val original = "Legendary Ethereal Rapier of Slaughter"
@@ -254,8 +277,8 @@ Second line</textarea></form><div id=mmail_showbuttons><img src=/y/mmail/returnm
         assertEquals("返回列表", page.marketLinks.backToList!!.label)
         assertEquals("ar", page.marketLinks.backToList.action.url.queryParameter("filter"))
         assertNull(page.marketLinks.backToList.action.url.queryParameter("itemid"))
-        assertEquals(listOf("Show Full Trade Log", "2"), page.marketLinks.pages.map { it.label })
-        assertEquals("item-20001", page.marketLinks.pages.first().action.url.queryParameter("tradelog"))
+        assertEquals(listOf("2"), page.marketLinks.pages.map { it.label })
+        assertEquals("item-20001", page.marketLinks.fullTradeLog!!.action.url.queryParameter("tradelog"))
         assertEquals(7, page.links.size)
     }
 
@@ -460,7 +483,7 @@ Second line</textarea></form><div id=mmail_showbuttons><img src=/y/mmail/returnm
                 <div id=rightpane><div>You currently have 5,000 GP.</div><div>Each ticket costs 1,000 GP.</div>
                     <div>You hold 10 of 60,000 sold tickets.</div><img onclick='submit_buy()'>
                     <div><img onclick='submit_glt()'></div><div>Stock: 2</div>
-                    <div><p>Each lottery period lasts 24 hours.</p><p>Today's drawing is in 4 hours.</p></div>
+                    <div><p>Each lottery period lasts 24 hours.</p><p>Today's drawing is in 4 hours. Ticket sales will close up to ten minutes before this time.</p></div>
                 </div></form>""", route)
             assertTrue(page.sections.first().facts.contains("" to "Grand Prize for November 20th:"))
             assertTrue(page.sections.first().facts.contains("Golden Lottery Tickets" to "2"))
@@ -470,7 +493,8 @@ Second line</textarea></form><div id=mmail_showbuttons><img src=/y/mmail/returnm
             assertTrue(prize.details.isEmpty())
             assertTrue(prize.moreDetails.contains("" to "Parry +345.3"))
             val rules = page.sections.flatMap { it.entries }.single { it.key == "lottery-rules" }
-            assertEquals(listOf("" to "Each lottery period lasts 24 hours."), rules.moreDetails)
+            assertTrue(page.sections.first().facts.contains("" to "Today's drawing is in 4 hours."))
+            assertEquals(listOf("" to "Each lottery period lasts 24 hours.", "" to "Ticket sales will close up to ten minutes before this time."), rules.moreDetails)
             assertTrue(page.actions.any { it.fields.toMap()["golden_tickets"] == "1" })
             val purchase = page.sections.first().entries.single { it.key == "tickets" }.quantity!!.submit(3)
             assertEquals("3", purchase.fields.toMap()["ticket_count"])
@@ -489,6 +513,13 @@ Second line</textarea></form><div id=mmail_showbuttons><img src=/y/mmail/returnm
             val weapon = route == HvRoute.WeaponLottery
             val entries = page.sections.flatMap { it.entries }
             val grand = entries.single { it.key == "lottery-prize" }
+            val draw = requireNotNull(page.lottery)
+            assertEquals(period, draw.number)
+            assertEquals(period - 1, draw.previous)
+            assertEquals(current, draw.url(period))
+            assertTrue(draw.historic)
+            assertEquals(grand.title, draw.prize)
+            assertEquals(6, draw.winners.size)
             assertEquals(if (weapon) "Peerless Mithril Kite Shield of the Barrier" else "Peerless Zircon Kevlar Boots of the Thrice-blessed", grand.title)
             assertEquals(listOf("Equip Winner" to if (weapon) "WillemJansen32" else "koohi74",
                 "Core Winner" to if (weapon) "Chaos Dragon Apostle" else "yetsun"), grand.details)

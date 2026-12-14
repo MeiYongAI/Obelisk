@@ -4,15 +4,21 @@ import com.mitahv.mobile.model.CharacterAttribute
 import com.mitahv.mobile.model.CharacterPage
 import com.mitahv.mobile.model.CharacterStat
 import com.mitahv.mobile.model.CharacterStatGroup
+import com.mitahv.mobile.model.LevelExperience
 import com.mitahv.mobile.model.PersonaOption
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import kotlin.math.pow
 
 internal object CharacterPageParser {
     fun parse(html: String): CharacterPage = parse(Jsoup.parse(html))
 
+    /** Reads persona, attributes, bonuses and player experience from the same server response.
+     * @param document Document containing the character form and optional navigation header.
+     * @return CharacterPage for this snapshot. Callers: parse(String), parseLoadedPage, HentaiVerseClient.fetchBattlePersonas and tests.
+     */
     fun parse(document: Document): CharacterPage {
         require(document.selectFirst("#mainpane #attr_table") != null) {
             "Character page structure was not found"
@@ -67,16 +73,19 @@ internal object CharacterPageParser {
                 key = key,
                 name = cells.firstOrNull().hvText(),
                 value = value ?: 0,
-                equipmentBonus = cells.getOrNull(2).hvText(),
-                secondaryBonus = cells.getOrNull(3).hvText(),
+                artifactBonus = cells.getOrNull(2).hvText(),
+                equipmentBonus = cells.getOrNull(3).hvText(),
                 pendingDelta = pendingDelta ?: 0,
                 nextExperience = nextExperience ?: 0L,
             )
         }
 
+        val level = document.selectFirst("#level_readout").hvText()
         return CharacterPage(
             worldName = document.selectFirst("#world_readout").hvText(),
-            level = document.selectFirst("#level_readout").hvText(),
+            level = level,
+            levelExperience = levelExperience(level.hvPlayerLevel(), document.selectFirst("#level_details").hvText()),
+            isekaiBonus = document.selectFirst("#pabonus")?.hvText()?.substringAfter(':')?.trim()?.takeIf { it.isNotEmpty() },
             stamina = document.selectFirst("#stamina_readout").hvText(),
             personaId = selectedPersona?.attr("value").orEmpty(),
             personaName = selectedPersona.hvText(),
@@ -120,6 +129,22 @@ internal object CharacterPageParser {
         )
     }
 
+    /** Validates cumulative EXP and the server's remaining amount before calculating progress.
+     * @param level Int? from the player readout. @param details String from the level tooltip.
+     * @return LevelExperience? absent at the cap or without a consistent reading. Callers: parse(Document).
+     */
+    private fun levelExperience(level: Int?, details: String): LevelExperience? {
+        if (level == null || level !in 1 until 500) return null
+        val fields = LEVEL_DETAILS.matchEntire(details)?.groupValues ?: return null
+        val total = fields[1].gameLong() ?: return null
+        val target = fields[2].gameLong() ?: return null
+        val remaining = fields[3].gameLong() ?: return null
+        // HVUT's cumulative EXP curve starts at zero for a new character.
+        val start = if (level == 1) 0L else Math.round((level + 3.0).pow(2.850263212287058.pow(1.0 + level / 1000.0)))
+        if (total < start || target <= total || remaining != target - total) return null
+        return LevelExperience(level, total, start, target)
+    }
+
     private fun Element.toStatGroup(): CharacterStatGroup? {
         val title = children().firstOrNull { it.tagName() == "div" }.hvText()
         val table = children().firstOrNull { it.tagName() == "table" } ?: return null
@@ -154,6 +179,7 @@ internal object CharacterPageParser {
         gameLong()?.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
 
     private val ATTRIBUTE_KEYS = setOf("str", "dex", "agi", "end", "int", "wis")
+    private val LEVEL_DETAILS = Regex("""([\d,]+)\s*/\s*([\d,]+)\s*Next:\s*([\d,]+)""", RegexOption.IGNORE_CASE)
     private val SLOT_COUNTS = Regex("""(\d+)\s*/\s*(\d+)""")
     private val CLONE_ACTION = Regex("""\bdo_persona_create_clone\s*\(""")
     private val BLANK_ACTION = Regex("""\bdo_persona_create_blank\s*\(""")

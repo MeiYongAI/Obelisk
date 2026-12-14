@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battle_notification_setting">战斗通知</string>
+    <string name="battle_notification_riddle">小马验证</string>
+    <string name="battle_notification_start">开始本轮</string>
+    <string name="battle_notification_solve">去答题</string>
+    <string name="battle_notification_waiting">等待开始</string>
+    <string name="battle_notification_active">战斗进行中</string>
+    <string name="battle_notification_round_total">第 %1$d / %2$d 轮</string>
+    <string name="battle_notification_round">第 %1$d 轮</string>
+    <string name="battle_turn_interval">间隔 %1$s ms</string>
+    <string name="battle_overlay_setting">战斗悬浮窗</string>
+    <string name="battle_overlay_enable">开启战斗悬浮窗</string>
+    <string name="battle_overlay_disable">关闭战斗悬浮窗</string>
+    <string name="floating_battle_start">自动战斗</string>
+    <string name="floating_battle_pause">暂停</string>
+    <string name="floating_battle_pause_auto">暂停自动战斗</string>
+    <string name="floating_battle_verify">答题</string>
+    <string name="floating_battle_open">返回战斗，拖动可移动悬浮窗</string>
+    <string name="floating_battle_permission_needed">请允许在其他应用上层显示战斗悬浮窗。</string>
+    <string name="floating_battle_close">关闭悬浮窗</string>
+    <string name="floating_battle_notification_channel">战斗控制</string>
+    <string name="floating_battle_notification_title">Obelisk 战斗</string>
+    <string name="floating_battle_notification_text">悬浮战斗控制已启用</string>
+    <string name="floating_battle_notification_running">自动战斗进行中</string>
+    <string name="floating_battle_notification_verify">战斗验证需要答题</string>
+</resources>

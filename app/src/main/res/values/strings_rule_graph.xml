@@ -1,0 +1,28 @@
+<resources>
+    <string name="flow_order">Rule order</string>
+    <string name="flow_toggle">Enable rule %1$d</string>
+    <string name="flow_disabled">Disabled</string>
+    <string name="flow_enabled_count">%1$d of %2$d enabled</string>
+    <string name="flow_order_help">Each turn, Obelisk checks enabled rules from top to bottom and runs the first match with an available action.</string>
+    <string name="flow_first">Choose an action to start</string>
+    <string name="flow_add_logic">Logic</string>
+    <string name="flow_shared">Shared settings</string>
+    <string name="flow_add_input">Add input to %1$s</string>
+    <string name="flow_output">Connect from %1$s</string>
+    <string name="flow_input">Connect to %1$s</string>
+    <string name="flow_connect">Tap the top dot on the block you want to connect to.</string>
+    <string name="flow_hint">Drag blocks to move them. Drag between dots to connect them.</string>
+    <string name="flow_disconnect">Disconnect</string>
+    <string name="flow_rejected">Choose a free input on a logic or action block. Connections can’t form a loop.</string>
+    <string name="flow_detached">A block is missing a connection. Connect it or delete it.</string>
+    <string name="flow_missing">Tap the top dot to add the missing condition.</string>
+    <string name="flow_arrange">Arrange blocks</string>
+    <string name="flow_not">Not</string>
+    <string name="flow_node_options">Options for %1$s</string>
+    <string name="flow_edit">Edit block</string>
+    <string name="flow_more">More battle conditions</string>
+    <string name="flow_all_inputs">When all conditions match</string>
+    <string name="flow_back_canvas">Back to canvas</string>
+    <string name="flow_wired">Connected inputs: %1$d</string>
+    <string name="flow_action_hint">Tap the action to change it. Tap the top dot to add a condition.</string>
+</resources>

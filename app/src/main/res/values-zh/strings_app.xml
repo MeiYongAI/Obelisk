@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_back">返回</string>
-    <string name="app_settings">应用设置</string>
+    <string name="app_settings">设置</string>
     <string name="app_dismiss_error">关闭错误提示</string>
     <string name="app_site">访问站点</string>
     <string name="app_appearance">外观</string>
@@ -13,7 +13,7 @@
     <string name="app_cancel">取消</string>
     <string name="app_sign_out_question">退出当前账号？</string>
     <string name="app_sign_out">退出</string>
-    <string name="app_current_account">当前账号</string>
+    <string name="app_account">账号</string>
     <string name="app_logout">退出登录</string>
     <string name="app_system">跟随系统</string>
     <string name="app_light">浅色</string>

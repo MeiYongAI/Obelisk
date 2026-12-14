@@ -2,8 +2,8 @@ package com.mitahv.mobile
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
+import com.mitahv.mobile.data.BattleJournal
+import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,21 +14,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
+/** Displays the battle title and its compact action controls.
+ *
+ * @param onRefresh Reloads the current battle page.
+ * @param refreshEnabled Whether refreshing is currently safe.
+ * @param onOpenEquipmentLink Opens equipment URL entry.
+ * @param overlayEnabled Whether floating battle controls are enabled.
+ * @param onToggleOverlay Starts or stops the floating battle service.
+ * @param journal BattleJournal? providing the current world’s battle history.
+ * @return Unit. Renders the battle toolbar.
+ * Callers: BattleScreens.kt:BattleSessionScreen, BattleProgramScreenTest.battleFieldKeepsCommandsAndUsesLocalizedGameArt.
+ */
 @Composable
-internal fun BattleTopBar(onRefresh: () -> Unit, refreshEnabled: Boolean, onSettings: () -> Unit,
-    settingsEnabled: Boolean, keepIconColors: Boolean) {
-    val colors = IconButtonDefaults.iconButtonColors()
-    val iconColors = if (keepIconColors) colors.copy(disabledContentColor = colors.contentColor) else colors
+internal fun BattleTopBar(onRefresh: () -> Unit, refreshEnabled: Boolean,
+    overlayEnabled: Boolean, onToggleOverlay: () -> Unit,
+    onOpenEquipmentLink: () -> Unit, journal: BattleJournal? = null) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 16.dp, end = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.hv_settings_battle), Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        IconButton(onClick = onRefresh, enabled = refreshEnabled, colors = iconColors, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Filled.Refresh, stringResource(R.string.app_refresh_page))
+        IconToggleButton(checked = overlayEnabled, onCheckedChange = { onToggleOverlay() }, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.Filled.PictureInPictureAlt,
+                stringResource(if (overlayEnabled) R.string.battle_overlay_disable else R.string.battle_overlay_enable))
         }
-        IconButton(onClick = onSettings, enabled = settingsEnabled, colors = iconColors, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Filled.Settings, stringResource(R.string.strategy_app_settings))
-        }
+        GameActionMenu(journal, onOpenEquipmentLink, refreshEnabled, onRefresh)
     }
     HorizontalDivider()
 }

@@ -1,6 +1,10 @@
 package com.mitahv.mobile.i18n
 
 import java.io.File
+import com.mitahv.mobile.data.BattleModesParser
+import com.mitahv.mobile.model.BattleModesPage
+import com.mitahv.mobile.model.HvRoute
+import com.mitahv.mobile.model.HvWorld
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals
@@ -10,6 +14,54 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HvTextTranslatorTest {
+    /** Verifies armory labels, composite options, conflict messages and untouched player names.
+     * Parameters: none. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun armoryTranslations() {
+        for (url in listOf("https://hentaiverse.org/?s=Bazaar&ss=am&screen=modify",
+            "https://alt.hentaiverse.org/isekai/?screen=modify&ss=am&s=Bazaar&charmslot=2")) {
+            val messages = AppMessageTranslator(true, translator.translatorFor(url))
+            mapOf("Rename Equipment" to "重命名装备", "Rename My alias" to "重命名 My alias",
+                "装备名称：Legendary Cotton Robe of the Elementalist" to "装备名称：Legendary Cotton Robe of the Elementalist",
+                "装备名称：Silk Pouch" to "装备名称：Silk Pouch", "Charm Slot 2" to "护符栏 2",
+                "Featherweight (Greater) · 100%" to "轻羽 (大型) · 100%",
+                "Charm Points: 17 / 56" to "护符点数：17 / 56", "Fire-proof (Lesser) · 10 CP" to "火焰抗性 (小型) · 10 点",
+                "No Charm · 0 CP" to "无护符 · 0 点", "Mithril Pouch" to "秘银护符袋(T3)",
+                "This charm cannot be attached due to the charm in Slot 1." to "与护符栏 1 的护符冲突",
+                "This charm is already attached in Slot 1." to "护符栏 1 已装备该护符",
+                "Missing 1x Mithril Charm Pouch" to "还缺 1 个秘银护符袋(T3)",
+                "Replace Pouch" to "替换护符袋", "Repair Pouch" to "修理护符袋",
+                "Lesser Fire-proof Charm：1x" to "小型火抗护符：1x", "Infusion of Flames：11x" to "火焰魔药：11x",
+                "Kevlar Charm Pouch：1x" to "凯夫拉护符袋(T2)：1x",
+                "Attach Charm · Charm Slot 2" to "安装护符 · 护符栏 2").forEach { (source, expected) ->
+                assertEquals(source, expected, messages.translate(source))
+            }
+        }
+    }
+
+    /** Verifies the armory-specific dictionaries and regional Chinese overrides.
+     * Parameters: none. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun localizedArmoryActionsAndCharmChoices() {
+        val dir = listOf(File("src/main/assets"), File("app/src/main/assets")).first(File::isDirectory)
+        val url = "https://hentaiverse.org/?s=Bazaar&ss=am&screen=modify"
+        for (locale in listOf("tw", "hk")) {
+            val data = JSONObject(File(dir, "terms_$locale.json").readText())
+            val region = data.keys().asSequence().associateWith(data::getString)
+            val messages = AppMessageTranslator(true, HvTextTranslator(asset, region = region).translatorFor(url), region)
+            assertEquals("重新命名裝備", messages.translate("Rename Equipment"))
+            assertEquals("護符欄 2", messages.translate("Charm Slot 2"))
+            assertEquals("修理護符袋", messages.translate("Repair Pouch"))
+        }
+        for ((language, label, fire) in listOf(Triple("ja", "装備名を変更", "火耐性 (小)"), Triple("ko", "장비 이름 변경", "화염 저항 (소형)"))) {
+            val game = HvTextTranslator(File(dir, "hv_$language.json").readText()).translatorFor(url)
+            val messages = AppMessageTranslator(false, game, useLocalizedLabels = true)
+            assertEquals(label, messages.translate("Rename Equipment"))
+            assertEquals(fire, messages.translate("Fire-proof (Lesser)"))
+            assertFalse(messages.translate("Missing 1x Mithril Charm Pouch").contains("Mithril"))
+        }
+    }
+
     private val asset by lazy {
         sequenceOf(File("src/main/assets/hv_zh.json"), File("app/src/main/assets/hv_zh.json"))
             .first { it.isFile }.readText()
@@ -18,25 +70,100 @@ class HvTextTranslatorTest {
     private fun page(section: String, subsection: String) =
         translator.translatorFor("https://hentaiverse.org/?s=$section&ss=$subsection")
 
-    @Test fun selectedUserscriptIsTheOnlyImportedCatalog() {
+    /**
+     * Exercises battle entry messages through the same parser and message translator as the screen.
+     * Parameters: none.
+     * @return Unit. Checks both fonts, token counts, cooldowns, tower values and rewards.
+     * Callers: JUnit test runner.
+     */
+    @Test fun battleEntryMessagesTranslateAsCompleteFields() {
+        val rb = AppMessageTranslator(true, page("Battle", "rb"))
+        for ((fixture, count) in listOf("rb" to "188", "rb-low-level" to "0")) {
+            val html = requireNotNull(javaClass.getResource("/battle-modes/$fixture.html")).readText()
+            val data = BattleModesParser.parse(html, HvRoute.RingOfBlood, HvWorld.Persistent) as BattleModesPage.RingOfBlood
+            assertEquals("你有 $count 枚鲜血令牌。", rb.translate(data.tokenBalance))
+            if (data.challenges.isNotEmpty()) {
+                assertEquals("1 枚鲜血令牌", rb.translate(data.challenges.first().entryCost))
+                assertEquals("冷却剩余 4 小时 25 分钟", rb.translate(data.challenges.single { it.status.startsWith("Cooldown") }.status))
+            }
+        }
+        assertEquals("你有 5 枚鲜血令牌。", rb.translate("YOU HAVE 5 TOKENS OF BLOOD."))
+        assertEquals("你有 1 枚鲜血令牌。", rb.translate("You have 1 token of blood."))
+        assertEquals("你有 1,234 枚鲜血令牌。", rb.translate("You have 1,234 tokens of blood."))
+        val tower = page("Battle", "tw")
+        assertEquals("第 21 名", tower("21st"))
+        assertEquals("第 36 层（45 回合）", tower("36 (45 Rounds)"))
+        val grindfest = page("Battle", "gr")
+        val rules = requireNotNull(javaClass.getResource("/battle-modes/gr.html")).readText()
+        val data = BattleModesParser.parse(rules, HvRoute.GrindFest, HvWorld.Persistent) as BattleModesPage.GrindFest
+        assertEquals("通关可获得少量 Credits。", grindfest(data.rules.last()))
+        assertEquals("最多 1000 场", grindfest("1000 rounds"))
+        assertEquals("体力消耗 1", grindfest("1 Stamina"))
+        val itemWorld = page("Battle", "iw")
+        assertEquals("道具界等级 7", itemWorld("World Level 7"))
+        assertEquals("11 场 · 彩虹小马", itemWorld("11 rounds · PFUDOR"))
+    }
+
+    @Test fun selectedUserscriptIsTheOnlyImportedGameCatalog() {
         val metadata = JSONObject(asset)
-        assertEquals("JPX-PLUS/HentaiVerse-Chinese.user.js", metadata.getString("source"))
-        assertEquals("2026.11.20.3", metadata.getString("version"))
+        assertEquals("HentaiVerse-Chinese.user.js", metadata.getString("source"))
+        assertEquals("2026.12.09.4", metadata.getString("version"))
         assertEquals("MIT", metadata.getString("license"))
         assertEquals(0, metadata.getJSONObject("extraction").getJSONArray("skippedDynamicExpressions").length())
         assertEquals("永久区", translator.translate("Persistent"))
         assertEquals("生命饮剂", translator.translate("Health Draught"))
         assertEquals("已完全升级", translator.translate("Fully Upgraded"))
+        assertEquals("Credits", translator.translate("credits"))
+        assertEquals("Credits", translator.translate("Credit"))
+        assertEquals("你获得 1,234 Credits！", translator.battleLogTranslatorFor()("You gain 1,234 Credits!"))
+    }
+
+    /** 验证图库服务端原文的翻译、适用页面及游戏道具词条。
+     * 无参数。@return Unit。Callers: JUnit。
+     */
+    @Test fun galleryCatalogTranslatesPerksExchangeAndLedgerFields() {
+        val json = sequenceOf(File("src/main/assets/gallery_zh.json"), File("app/src/main/assets/gallery_zh.json"))
+            .first { it.isFile }.readText()
+        val gallery = HvTextTranslator(json, translator::translate)
+        val perks = gallery.translatorFor("https://e-hentai.org/hathperks.php")
+        assertEquals("双重守护精灵 IX", perks("Dæmon Duality IX"))
+        assertEquals("让广告消失。 捐赠 $20 免费解锁", perks("Makes ads be gone. Free with a $20 donation."))
+        assertTrue(perks("Unlocks the Multi-Page Viewer function on E-Hentai Galleries. This allows you to view all images from a gallery on one page. (demo)").endsWith("（演示）"))
+        val exchange = gallery.translatorFor("https://e-hentai.org/exchange.php?t=hath")
+        assertEquals("可用：4,500 Credits", exchange("Available: 4,500 Credits"))
+        assertEquals("Credits 不足", exchange("Insufficient credits"))
+        val ledger = gallery.translatorFor("https://e-hentai.org/logs.php?t=credits&page=1")
+        assertEquals("取消训练「囤积者」退款", ledger("Training Refund: Cancelled Pack Rat"))
+        assertEquals("购买了 3 份「废布料」", ledger("""Purchased 3 "Scrap Cloth"""".trim()))
+        assertEquals("支付邮件 #42 的货到付款金额", ledger("CoD paid for message #42"))
+        assertEquals("从邮件 #43 取出 Credits", ledger("Removed credits from message 43"))
+        assertEquals("Ads-Be-Gone", ledger("Ads-Be-Gone"))
     }
 
     @Test fun phrasesAndCompoundAffixesUseSourceTermsWithoutRewritingLongerWords() {
         val character = page("Character", "ch")
-        assertEquals("火焰 fireball fireproof", character("Fire fireball fireproof"))
+        assertEquals("Fire fireball fireproof", character("Fire fireball fireproof"))
         assertEquals("攻击暴击伤害", character("Attack Crit Damage"))
         val equipment = page("Character", "eq")
         assertTrue(equipment("Legendary Ethereal Rapier of Slaughter").contains("西洋剑"))
         assertFalse(equipment("Legendary Leather Boots of the Wind-waker").contains("-waker"))
         assertFalse(equipment("Legendary Ethereal Rapier of Slaughter").contains("<span"))
+    }
+
+    /**
+     * Checks the skill destination label before and after entering a tree in either world.
+     * Parameters: none.
+     * @return Unit. Asserts the observed Chinese labels and skill point terminology.
+     * Callers: JUnit test runner.
+     */
+    @Test fun abilitiesKeepTheirNameAcrossPagesAndWorlds() {
+        for (base in listOf("https://hentaiverse.org/", "https://alt.hentaiverse.org/isekai/")) {
+            val fromCharacter = translator.translatorFor("${base}?s=Character&ss=ch")
+            val inTree = translator.translatorFor("${base}?s=Character&ss=ab&tree=general")
+            assertEquals("技能", fromCharacter("Abilities"))
+            assertEquals("技能", inTree("Abilities"))
+            assertEquals("技能点", inTree("Ability Points"))
+        }
     }
 
     @Test fun sameTermRespectsPageScopeAndCompiledDictionariesAreReused() {
@@ -54,9 +181,40 @@ class HvTextTranslatorTest {
             {"text":"Anti-","value":"A"},{"text":"Anti-Block","value":"AB"}
         ]}]}""")
         assertEquals("FS+I / IC", local.translate("FIRE\tShield   of Ice / [Ice]"))
-        assertEquals("fire-proof _fire fire2 F", local.translate("fire-proof _fire fire2 Fire"))
+        assertEquals("fire-proof _fire fire2 Fire", local.translate("fire-proof _fire fire2 Fire"))
         assertEquals("XL7", local.translate("❌ the Level   7"))
-        assertEquals("AB ABlock-ext", local.translate("Anti-Block Anti-Block-ext"))
+        assertEquals("Anti-Block Anti-Block-ext", local.translate("Anti-Block Anti-Block-ext"))
+    }
+
+    @Test fun unknownProseRollsBackPartialPhrasesAndPartialPatternsAcrossPages() {
+        for ((section, tab) in listOf("Bazaar" to "ml", "Bazaar" to "am", "Character" to "ab", "Battle" to "ar")) {
+            val translate = page(section, tab)
+            assertEquals("已满级", translate("At max level"))
+            assertEquals("已满级", translate("At Maximum Level."))
+            for (source in listOf("Uncatalogued max threshold", "An uncatalogued Power 80 modifier")) {
+                assertEquals(source, translate(source))
+            }
+        }
+    }
+
+    @Test fun everyCapturedMonsterUpgradeTooltipHasACompleteChineseTranslation() {
+        val messages = AppMessageTranslator(true, page("Bazaar", "ml"))
+        val tooltips = listOf("slot", "unnamed-slot", "unnamed-nameable").flatMap { fixture ->
+            val html = requireNotNull(javaClass.getResource("/monster-lab/$fixture.html")).readText()
+            Jsoup.parse(html).select("img[onmouseover]").mapNotNull { image ->
+                val handler = image.attr("onmouseover")
+                if (!handler.startsWith("show_upgrade_text('")) null
+                else Jsoup.parseBodyFragment(handler.substringAfter("show_upgrade_text('").substringBeforeLast("')")).text()
+            }
+        }.distinct()
+        assertTrue("Missing max-level fixture", "At max level" in tooltips)
+        assertTrue(tooltips.any { it.startsWith("Next upgrade") })
+        tooltips.forEach { source ->
+            val display = messages.translate(source)
+            assertFalse("$source -> $display", Regex("[A-Za-z]").containsMatchIn(display))
+            val numbers = Regex("[0-9,]+")
+            assertEquals(source, numbers.findAll(source).map { it.value }.toList(), numbers.findAll(display).map { it.value }.toList())
+        }
     }
 
     @Test fun equipmentUsesPlainSourceTermsWhileOriginalNamesKeepTheirSymbols() {
@@ -65,7 +223,7 @@ class HvTextTranslatorTest {
             "Main Hand" to "主手", "Off Hand" to "副手", "Body" to "身体",
             "Hands" to "手部", "Legs" to "腿部", "Feet" to "足部",
             "Legendary" to "传奇", "Peerless" to "无双",
-            "Shortsword" to "短剑(单)", "Staff" to "法杖(双)",
+            "Shortsword" to "短剑", "Staff" to "法杖",
             "Helmet" to "头盔", "Gloves" to "手套", "Boots" to "靴子",
         )
         cases.forEach { (source, expected) -> assertEquals(source, expected, equipment(source)) }
@@ -89,6 +247,18 @@ class HvTextTranslatorTest {
         assertEquals("不适用", equipment("N/A"))
         assertEquals("能量: 104%", equipment("Energy: 104%"))
         assertEquals("N/ABC 0xA 0xD 1.0E-3 20 s", equipment("N/ABC 0xA 0xD 1.0E-3 20 s"))
+    }
+
+    @Test fun equipmentUsesOneTranslationAcrossPagesAndLootMessages() {
+        val name = "Peerless Arctic Willow Staff of Destruction"
+        val expected = "无双 极寒 柳木法杖 毁灭"
+        for ((section, tab) in listOf("Character" to "eq", "Bazaar" to "am", "Battle" to "iw", "Bazaar" to "lt")) {
+            assertEquals("$section/$tab", expected, page(section, tab)(name))
+            assertEquals("传奇 皮革靴子 驭风者", page(section, tab)("Legendary Leather Boots of the Wind-waker"))
+        }
+        assertTrue(translator.battleLogTranslatorFor()("You received a [$name]").contains("[$expected]"))
+        val confirmation = AppMessageTranslator(true, page("Bazaar", "am"))
+        assertEquals("牺牲装备：$expected\n正文：$name", confirmation.translate("牺牲装备：$name\n正文：$name"))
     }
 
     @Test fun attributeInitialsOnlyTranslateWholeEquipmentLabels() {
@@ -194,7 +364,7 @@ class HvTextTranslatorTest {
         val bazaar = page("Bazaar", "is")
         val purchase = bazaar("Are you sure you wish to purchase 2 Health Potion for 300 credits ?")
         assertTrue(purchase, purchase.contains("生命药水"))
-        assertTrue(purchase, purchase.contains("300 信用点"))
+        assertTrue(purchase, purchase.contains("300 Credits"))
         assertFalse(purchase, purchase.contains("Health Potion"))
         val persona = "Fire and Power"
         val original = "Are you sure you wish to create a new persona with the same attribute, slot, equipment and ability assignments as \"$persona\"? This action is irreversible, and created personas cannot be deleted."

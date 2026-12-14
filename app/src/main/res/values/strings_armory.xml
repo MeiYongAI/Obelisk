@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="armory_operation">Armory operations</string>
+    <string name="armory_operation">Armory actions</string>
     <string name="armory_inventory">Inventory</string>
     <string name="armory_storage">Storage</string>
     <string name="armory_fusion_target">Fuse into</string>
@@ -11,6 +11,14 @@
     <string name="armory_unpin">Unpin</string>
     <string name="armory_protect">Protect</string>
     <string name="armory_lock">Lock</string>
-    <string name="armory_unprotect">Remove</string>
+    <string name="armory_unprotect">Unprotect</string>
     <string name="armory_unchanged">Unchanged</string>
+    <string name="armory_cp_available">Available: %1$d CP</string>
+    <string name="armory_fusion_donor">Equipment to sacrifice</string>
+    <string name="armory_fusion_boost">Base rolls +%1$d</string>
+    <string name="armory_fusion_cost">Need %1$s · Have %2$s</string>
+    <string name="armory_fusion_missing">Short by %1$s</string>
+    <string name="armory_fusion_preview">Review fusion</string>
+    <string name="armory_fusion_destroy">This item will be destroyed permanently.</string>
+    <string name="armory_fusion_protected">Protected</string>
 </resources>

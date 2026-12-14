@@ -10,4 +10,16 @@
     <string name="shop_max">最大</string>
     <string name="shop_out_of_stock">缺货</string>
     <string name="shop_insufficient_credits">余额不足</string>
+    <string name="shrine_offering">祭品</string>
+    <string name="shrine_count">持有 / 所需</string>
+    <string name="shrine_weapons">武器</string>
+    <string name="shrine_cloth">布甲</string>
+    <string name="shrine_light">轻甲</string>
+    <string name="shrine_heavy">重甲</string>
+    <string name="shrine_times">献祭次数</string>
+    <string name="shrine_offer">献祭</string>
+    <string name="shrine_offer_cost">献祭 %1$d 次 · 消耗 %2$d 件</string>
+    <string name="shrine_stop">停止</string>
+    <string name="shrine_progress">已献祭 %1$d / %2$d 次</string>
+    <string name="shrine_stopped">已停止 · 已确认 %1$d / %2$d 次</string>
 </resources>

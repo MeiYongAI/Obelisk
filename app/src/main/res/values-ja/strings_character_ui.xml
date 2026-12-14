@@ -1,0 +1,11 @@
+<resources>
+    <string name="character_ui_slot">スロット%1$s</string>
+    <string name="character_ui_set">セット%1$s</string>
+    <string name="character_ui_major_slot">メイン枠%1$s</string>
+    <string name="character_ui_supportive_slot">サポート枠%1$s</string>
+    <string name="character_ui_protection_slot">防御強化枠%1$s</string>
+    <string name="character_ui_drain_slot">吸収強化枠%1$s</string>
+    <string name="character_ui_empty">空き</string>
+    <string name="character_ui_battle_item">戦闘アイテム</string>
+    <string name="character_ui_next_tier">次のランク：%1$s</string>
+</resources>

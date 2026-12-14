@@ -1,0 +1,26 @@
+<resources>
+    <string name="battle_notification_setting">전투 알림</string>
+    <string name="battle_notification_riddle">포니 인증</string>
+    <string name="battle_notification_start">라운드 시작</string>
+    <string name="battle_notification_solve">정답 입력</string>
+    <string name="battle_notification_waiting">시작 가능</string>
+    <string name="battle_notification_active">전투 중</string>
+    <string name="battle_notification_round_total">라운드 %1$d / %2$d</string>
+    <string name="battle_notification_round">라운드 %1$d</string>
+    <string name="battle_turn_interval">간격 %1$s ms</string>
+    <string name="battle_overlay_setting">플로팅 전투 패널</string>
+    <string name="battle_overlay_enable">전투 패널 표시</string>
+    <string name="battle_overlay_disable">전투 패널 숨기기</string>
+    <string name="floating_battle_start">자동 전투</string>
+    <string name="floating_battle_pause">일시정지</string>
+    <string name="floating_battle_pause_auto">자동 전투 일시정지</string>
+    <string name="floating_battle_verify">답하기</string>
+    <string name="floating_battle_open">탭하면 전투로 돌아가고 드래그하면 패널이 이동해요.</string>
+    <string name="floating_battle_permission_needed">전투 패널을 사용하려면 다른 앱 위에 표시하도록 허용해 주세요.</string>
+    <string name="floating_battle_close">전투 패널 닫기</string>
+    <string name="floating_battle_notification_channel">전투 제어</string>
+    <string name="floating_battle_notification_title">Obelisk 전투</string>
+    <string name="floating_battle_notification_text">전투 패널 표시 중</string>
+    <string name="floating_battle_notification_running">자동 전투 중</string>
+    <string name="floating_battle_notification_verify">정답을 입력하면 전투를 계속할 수 있어요</string>
+</resources>

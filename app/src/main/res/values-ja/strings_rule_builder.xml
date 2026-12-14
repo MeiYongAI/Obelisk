@@ -1,0 +1,174 @@
+<resources>
+    <string name="rule_variable_used">使用中の変数</string>
+    <string name="rule_choose_metric">並べ替えの基準</string>
+    <string name="rule_reading">読み取り値</string>
+    <string name="rule_if_yes">真の場合</string>
+    <string name="rule_if_no">偽の場合</string>
+    <string name="rule_structure_limit">ブロックが長すぎるか、階層が深すぎます。計算の一部を変数に保存してください。</string>
+    <string name="rule_variables">記憶と変数 · %1$d</string>
+    <string name="rule_add_variable">変数を追加</string>
+    <string name="rule_var_name">変数名</string>
+    <string name="rule_scope_let">計算結果</string>
+    <string name="rule_scope_wave">このラウンド中保持</string>
+    <string name="rule_scope_fight">この戦闘中保持</string>
+    <string name="rule_scope_slotvar">このラウンド中、対象別に保持</string>
+    <string name="rule_filter">対象を絞り込む</string>
+    <string name="rule_sort">対象の優先順位</string>
+    <string name="rule_custom_order">カスタム順</string>
+    <string name="rule_highest">降順</string>
+    <string name="rule_low">昇順</string>
+    <string name="rule_more_score">同順位の条件を追加</string>
+    <string name="rule_builder">ブロックを選択</string>
+    <string name="rule_replace">ブロックを変更</string>
+    <string name="rule_compare">値を比較</string>
+    <string name="rule_combine">条件を組み合わせる</string>
+    <string name="rule_value">値</string>
+    <string name="rule_argument">入力%1$d</string>
+    <string name="rule_parameter">名前を選択または入力</string>
+    <string name="rule_custom">任意の名前</string>
+    <string name="rule_group_guard">グループ条件</string>
+    <string name="rule_group">ルールグループ%1$d</string>
+    <string name="rule_name_error">英数字と下線で64文字以内。数字で始まる名前や使用中の変数名、ブロック名は使えません。</string>
+    <string name="rule_set_value">値を設定</string>
+    <string name="rule_shared">全ルール共通</string>
+    <string name="rule_add_guard">グループ条件を追加</string>
+    <string name="rule_game_fields">戦闘条件</string>
+    <string name="rule_simple">しきい値</string>
+    <string name="rule_all_targets">条件を満たすすべての対象</string>
+    <string-array name="rule_categories">
+        <item>プレイヤーと効果</item>
+        <item>モンスターと対象</item>
+        <item>戦闘とラウンド</item>
+        <item>行動とクールタイム</item>
+        <item>戦闘開始時の装備</item>
+        <item>条件とロジック</item>
+        <item>計算と範囲</item>
+        <item>記憶と変数</item>
+    </string-array>
+    <string-array name="rule_term_labels">
+        <item>HP割合</item>
+        <item>MP割合</item>
+        <item>SP割合</item>
+        <item>オーバーチャージ率</item>
+        <item>現在HP</item>
+        <item>現在MP</item>
+        <item>現在SP</item>
+        <item>最大HP</item>
+        <item>最大MP</item>
+        <item>最大SP</item>
+        <item>プレイヤーレベル</item>
+        <item>スピリットスタンス中</item>
+        <item>効果の残りターン</item>
+        <item>状態タイマー</item>
+        <item>効果の重複数</item>
+        <item>状態アイコン</item>
+        <item>モンスターの種族</item>
+        <item>攻撃タイプ</item>
+        <item>パワーレベル</item>
+        <item>対象のHP割合</item>
+        <item>対象のMP割合</item>
+        <item>対象のSP割合</item>
+        <item>対象の効果の残りターン</item>
+        <item>対象の効果の重複数</item>
+        <item>対象のレベル</item>
+        <item>対象のHP</item>
+        <item>対象の最大HP</item>
+        <item>対象の位置</item>
+        <item>更新からの日数</item>
+        <item>対象がボス</item>
+        <item>ボスの種類</item>
+        <item>名前が一致</item>
+        <item>名前に含む</item>
+        <item>名前のパターン</item>
+        <item>生存中の敵</item>
+        <item>出現した敵</item>
+        <item>倒した敵</item>
+        <item>現在のラウンド</item>
+        <item>総ラウンド数</item>
+        <item>残りラウンド数</item>
+        <item>階層</item>
+        <item>先頭の敵のレベル</item>
+        <item>ボスの数</item>
+        <item>生存中のボス</item>
+        <item>倒したボス</item>
+        <item>世界</item>
+        <item>戦闘モード</item>
+        <item>難易度</item>
+        <item>前回の対象位置</item>
+        <item>行動が一覧にある</item>
+        <item>行動可能</item>
+        <item>再使用までのターン数</item>
+        <item>このラウンドでの使用回数</item>
+        <item>この戦闘での使用回数</item>
+        <item>前回使用後の行動数</item>
+        <item>直近の時間消費行動</item>
+        <item>直近の戦闘行動</item>
+        <item>時間を消費する行動</item>
+        <item>属性ダメージ（%）</item>
+        <item>メインハンド</item>
+        <item>オフハンド</item>
+        <item>最大魔法ボーナス（%）</item>
+        <item>最強属性</item>
+        <item>武器スタイル</item>
+        <item>戦闘開始時のビルド</item>
+        <item>常に</item>
+        <item>実行しない</item>
+        <item>数値</item>
+        <item>すべて満たす</item>
+        <item>いずれか満たす</item>
+        <item>否定</item>
+        <item>以上</item>
+        <item>以下</item>
+        <item>未満</item>
+        <item>より大きい</item>
+        <item>等しい</item>
+        <item>等しくない</item>
+        <item>値が既知</item>
+        <item>条件で選択</item>
+        <item>不明時の値</item>
+        <item>加算</item>
+        <item>減算</item>
+        <item>乗算</item>
+        <item>除算</item>
+        <item>余り</item>
+        <item>符号を反転</item>
+        <item>最小値</item>
+        <item>最大値</item>
+        <item>絶対値</item>
+        <item>切り上げ</item>
+        <item>切り捨て</item>
+        <item>範囲内</item>
+        <item>条件を満たす敵の数</item>
+        <item>敵全体の合計</item>
+        <item>指定位置の値</item>
+        <item>最適な対象位置</item>
+        <item>範囲内の敵の数</item>
+        <item>周囲の敵の数</item>
+        <item>範囲魔法の中心</item>
+        <item>効果範囲内の合計</item>
+        <item>効果範囲内の最大値</item>
+        <item>範囲外の対象に必要な詠唱回数</item>
+        <item>前回の値</item>
+        <item>履歴のパーセンタイル</item>
+        <item>行動履歴を確認</item>
+    </string-array>
+    <string name="rule_persona_number">ペルソナ%1$d</string>
+    <string name="rule_set_number">セット%1$d</string>
+    <string name="rule_resume_auto">自動切り替えを再開</string>
+    <string name="rule_width">対象数（1～3）</string>
+    <string name="rule_tail">末尾から除外する枠数（−3なら先頭3枠のみ）</string>
+    <string name="rule_reverse">下から開始</string>
+    <string name="rule_eligible">対象候補</string>
+    <string name="rule_exclude_width">中央の除外枠数（0ですべて対象）</string>
+    <string name="rule_group_width">詠唱範囲の幅</string>
+    <string name="binding_title">自動切り替え</string>
+    <string name="binding_select_persona">ペルソナを選択</string>
+    <string name="binding_select_set">セットを選択</string>
+    <string name="binding_program">%1$sの設定</string>
+    <string name="binding_scenes">戦闘モード別の設定</string>
+    <string name="binding_no_personas">ペルソナがありません</string>
+    <string name="binding_no_sets">装備セットがありません</string>
+    <string name="binding_unset">未設定</string>
+    <string name="binding_need_program">使用できる設定がありません</string>
+    <string name="binding_manual">手動設定 · %1$s</string>
+</resources>

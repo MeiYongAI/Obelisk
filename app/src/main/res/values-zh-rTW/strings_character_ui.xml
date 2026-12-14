@@ -1,0 +1,11 @@
+<resources>
+    <string name="character_ui_slot">槽位 %1$s</string>
+    <string name="character_ui_set">套裝 %1$s</string>
+    <string name="character_ui_major_slot">主要技能槽 %1$s</string>
+    <string name="character_ui_supportive_slot">輔助技能槽 %1$s</string>
+    <string name="character_ui_protection_slot">守護強化槽 %1$s</string>
+    <string name="character_ui_drain_slot">枯竭強化槽 %1$s</string>
+    <string name="character_ui_empty">空</string>
+    <string name="character_ui_battle_item">戰鬥道具</string>
+    <string name="character_ui_next_tier">下一等級：%1$s</string>
+</resources>

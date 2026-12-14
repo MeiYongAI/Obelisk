@@ -28,6 +28,9 @@ class CharacterPageParserTest {
         assertEquals(before, document.outerHtml())
     }
 
+    /** Checks persona availability and both attribute columns in the persistent world.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
     @Test
     fun parsesPersistentCharacterFixtureAndFullPersonaSlots() {
         val page = CharacterPageParser.parse(fixture("persistent.html"))
@@ -44,13 +47,18 @@ class CharacterPageParserTest {
         assertTrue(page.canEditAttributes)
         assertEquals(61_496_539_988L, page.availableExperience)
         assertEquals(listOf(405, 455, 568, 567, 568, 568), page.attributes.map { it.value })
-        assertEquals("+45", page.attributes.first().equipmentBonus)
-        assertEquals("+503", page.attributes[2].secondaryBonus)
+        assertEquals("+45", page.attributes.first().artifactBonus)
+        assertEquals("+42", page.attributes[2].artifactBonus)
+        assertEquals("+503", page.attributes[2].equipmentBonus)
+        assertEquals("+6", page.isekaiBonus)
         assertEquals(256_912_513L, page.attributes.first().nextExperience)
         assertEquals("Equipment proficiency", page.proficiencyGroups.first().name)
         assertEquals("517.244", page.proficiencyGroups.first().values.first().value)
     }
 
+    /** Checks that the Isekai character does not gain the persistent world's all-stat bonus.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
     @Test
     fun parsesIsekaiCharacterFixtureAndAvailablePersonaSlot() {
         val page = CharacterPageParser.parse(fixture("isekai.html"))
@@ -64,6 +72,9 @@ class CharacterPageParserTest {
         assertEquals(10_322_973L, page.availableExperience)
         assertEquals(listOf(355, 354, 354, 354, 354, 354), page.attributes.map { it.value })
         assertEquals(52_190_842L, page.attributes.first().nextExperience)
+        assertEquals(null, page.isekaiBonus)
+        assertEquals("+0", page.attributes.first().artifactBonus)
+        assertEquals("+299", page.attributes.first().equipmentBonus)
     }
 
     @Test
@@ -188,6 +199,50 @@ class CharacterPageParserTest {
         assertEquals("Crushing Damage", page.statGroups.single().values.single().label)
         assertEquals("4629", page.statGroups.single().values.single().value)
         assertFalse(page.canEditAttributes)
+    }
+
+    /** Verifies the cumulative and current-level readings independently of the unallocated experience.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun readsLevelTooltipSeparatelyFromAllocationBudget() {
+        val page = CharacterPageParser.parse("""
+            <div id=level_readout>PFUDOR Lv.495</div>
+            <div id=level_details><div><p>8,362,010,814,530 / 8,492,448,401,928</p><p>Next: 130,437,587,398</p></div></div>
+            <div id=mainpane><table id=attr_table></table><div id=remaining_exp>53,233,095,738</div></div>
+        """)
+        val exp = requireNotNull(page.levelExperience)
+        assertEquals(495, exp.level)
+        assertEquals(8_362_010_814_530L, exp.total)
+        assertEquals(8_153_191_488_907L, exp.start)
+        assertEquals(8_492_448_401_928L, exp.target)
+        assertEquals(208_819_325_623L, exp.earned)
+        assertEquals(339_256_913_021L, exp.required)
+        assertEquals(130_437_587_398L, exp.remaining)
+        assertEquals(61.55, exp.progress * 100, 0.005)
+        assertEquals(53_233_095_738L, page.availableExperience)
+    }
+
+    /** Exercises the two world samples, level boundaries and incomplete or stale tooltip data.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun levelProgressRequiresConsistentThresholds() {
+        val samples = listOf(
+            Triple(493, "7,607,691,046,990 / 7,827,749,064,427 Next: 220,058,017,437", 92_143_296_602L),
+            Triple(319, "9,686,807,357 / 9,991,453,198 Next: 304,645,841", 52_968_284L),
+            Triple(1, "0 / 99 Next: 99", 0L),
+            Triple(2, "99 / 168 Next: 69", 0L),
+            Triple(500, "10,000,000,000,000 / 10,000,000,000,005 Next: 5", null),
+            Triple(2, "98 / 168 Next: 70", null),
+            Triple(2, "150 / 168 Next: 19", null),
+            Triple(2, "168 / 168 Next: 0", null),
+            Triple(2, "", null),
+        )
+        for ((level, text, expected) in samples) {
+            val page = CharacterPageParser.parse("""<div id=level_readout>Lv. $level</div><div id=level_details>$text</div>
+                <div id=mainpane><table id=attr_table></table></div>""")
+            assertEquals(text, expected, page.levelExperience?.earned)
+        }
+        assertEquals(null, CharacterPageParser.parse(fixture("persistent.html")).levelExperience)
     }
 
     private fun fixture(name: String): String =

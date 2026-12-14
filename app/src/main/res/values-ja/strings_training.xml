@@ -1,0 +1,10 @@
+<resources>
+    <string name="training_ui_at_cap">レベル上限に到達</string>
+    <string name="training_ui_unavailable">訓練できません</string>
+    <string name="training_ui_in_progress">訓練</string>
+    <string name="training_ui_start">訓練する</string>
+    <string name="training_ui_start_cost">%1$sを訓練 · %2$s</string>
+    <string name="training_ui_level">レベル%1$s</string>
+    <string name="training_ui_remaining">残り%1$s</string>
+    <string name="training_ui_cancel">訓練を中止</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="inventory_ui_general">共通</string>
+    <string name="inventory_ui_scrolls">巻物</string>
+    <string name="inventory_ui_infusions">属性付与</string>
+    <string name="inventory_ui_equip">装着</string>
+    <string name="inventory_ui_remove">外す</string>
+    <string name="inventory_ui_quantity">数量：%1$s</string>
+    <string name="inventory_ui_equipped">装着中</string>
+    <string name="inventory_ui_back_to_slots">戦闘アイテムに戻る</string>
+    <string name="inventory_ui_categories">カテゴリに戻る</string>
+    <string name="inventory_ui_kind_count">種類：%1$d</string>
+</resources>

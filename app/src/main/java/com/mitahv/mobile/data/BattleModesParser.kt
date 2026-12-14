@@ -39,7 +39,7 @@ internal object BattleModesParser {
         val challenges = table.select("tbody > tr").mapNotNull { row ->
             val cells = row.children().filter { it.tagName() == "td" }
             if (cells.size < 6 || cells.take(5).any { (it.attr("colspan").toIntOrNull() ?: 1) > 1 }) return@mapNotNull null
-            val name = cells[0].hvText().takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val name = cells[0].hvText(title = true).takeIf(String::isNotBlank) ?: return@mapNotNull null
             val combined = cells.getOrNull(5)?.takeIf { (it.attr("colspan").toIntOrNull() ?: 1) > 1 }
             val control = row.select("img[onclick]").firstOrNull { enabled(it) && INIT_BATTLE.matches(it.attr("onclick")) }
             val args = control?.let { INIT_BATTLE.matchEntire(it.attr("onclick")) }
@@ -69,7 +69,16 @@ internal object BattleModesParser {
         val action = startAction(content, initForm(document, world, route, currentUrl), "开始 GrindFest",
             listOf("GrindFest", rounds.takeIf(String::isNotBlank)?.let { "$it rounds" },
                 cost.takeIf(String::isNotBlank)?.let { "$it Stamina" }).filterNotNull().joinToString("\n"))
-        return BattleModesPage.GrindFest(rounds, cost, paragraphs, action, messages)
+        // These two complete notices are already represented by the entry figures.
+        // Keep extended or unfamiliar rules intact, including any extra conditions.
+        val rules = paragraphs.filterNot { rule ->
+            rule.equals("Welcome to the Grindfest.", ignoreCase = true) ||
+                (rounds.isNotBlank() && rule.equals("A Grindfest consists of up to $rounds rounds of battle.", ignoreCase = true)) ||
+                (cost.isNotBlank() && rule.equals(
+                    "Starting a Grindfest will consume $cost ${if (cost == "1") "point" else "points"} of Stamina.",
+                    ignoreCase = true))
+        }
+        return BattleModesPage.GrindFest(rounds, cost, rules, action, messages)
     }
 
     private fun tower(document: Document, world: HvWorld, route: HvRoute, currentUrl: HttpUrl, messages: List<String>): BattleModesPage {
@@ -146,6 +155,7 @@ internal object BattleModesParser {
                     confirmation = listOf(name, "World Level ${details?.opt("iwlvl")}",
                         "${details?.opt("rounds")} rounds · $difficulty", materialSummary).filter(String::isNotBlank).joinToString("\n"))
             } else null
+            val readout = EquipmentReadoutParser.parse(equipmentData?.optString("d").orEmpty(), originalName ?: name)?.copy(equipmentId = id)
             BattleModesEquipment(
                 id = id, name = name, group = group, tier = row.select("td").getOrNull(1).hvText(),
                 worldLevel = details?.opt("iwlvl")?.toString().orEmpty(), rounds = details?.opt("rounds")?.toString().orEmpty(),
@@ -153,19 +163,11 @@ internal object BattleModesParser {
                 materials = materials, selectable = selectable,
                 unavailableReason = when { !selectable -> "此装备不可选择"; materialsKnown && !enough -> "材料不足";
                     start == null -> "挑战数据不完整"; else -> null }, start = start,
-                equipmentDetails = equipmentDetails(equipmentData?.optString("d").orEmpty()),
+                equipmentDetails = readout?.text.orEmpty(), readout = readout,
                 originalEquipmentName = originalName,
             )
         }
         return BattleModesPage.ItemWorld(filters, equipment, messages)
-    }
-
-    private fun equipmentDetails(html: String): String {
-        if (html.isBlank()) return ""
-        return Jsoup.parseBodyFragment(html).select(".eq > div").flatMap { block ->
-            if (block.hasClass("ex") || block.hasClass("ep")) block.children().map { it.hvText() }
-            else listOf(block.hvText())
-        }.filter(String::isNotBlank).joinToString("\n")
     }
 
     private data class InitForm(val url: HttpUrl, val fields: List<Pair<String, String>>) {
