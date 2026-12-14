@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'app/src/main/res/xml/locales_config.xml'
+      - 'README*.md'
       - 'docs/**'
       - 'skills/obelisk-battle-config/**'
       - 'CHANGELOG.md'

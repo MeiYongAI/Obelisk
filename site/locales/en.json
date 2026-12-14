@@ -1,0 +1,121 @@
+{
+  "nav": [
+    "Home",
+    "Screenshots",
+    "Changelog",
+    "Docs"
+  ],
+  "chapters": [
+    "Quick start",
+    "Create a battle setup",
+    "Staff builds",
+    "AI setup assistant",
+    "File format"
+  ],
+  "language": "Language",
+  "skip": "Skip to content",
+  "navigation": "Main navigation",
+  "theme": "Switch theme",
+  "issue": "Report an issue",
+  "disclaimer": "Obelisk is an unofficial HentaiVerse client.",
+  "preview": "Preview screenshot",
+  "close": "Close preview",
+  "prev": "Previous",
+  "next": "Next",
+  "copy": "Copy",
+  "copied": "Copied",
+  "manual": "Copy manually",
+  "toc": "On this page",
+  "skill": "Download AI Skill",
+  "download": "Download APK",
+  "all": "All screenshots",
+  "highlights": "From character builds to battle results",
+  "faq": "Frequently asked questions",
+  "tagline": "HentaiVerse for Android",
+  "features": [
+    "Switch between Persistent and Isekai",
+    "Manage gear, attributes and market orders",
+    "Connect conditions to actions on a canvas",
+    "Turn a strategy into a setup with the AI Skill"
+  ],
+  "cards": [
+    [
+      "Character and gear",
+      "Allocate points, equip abilities and check material costs before an upgrade."
+    ],
+    [
+      "Battle setups",
+      "Combine conditions and actions. Match each setup to a persona, equipment set and battle mode."
+    ],
+    [
+      "Battle reports",
+      "Review turns, damage and net earnings before your next fight."
+    ]
+  ],
+  "questions": [
+    [
+      "Which devices are supported?",
+      "Phones and tablets running Android 8.0 or later."
+    ],
+    [
+      "How do I create my first setup?",
+      "Try the low-health potion example in the visual editor or describe your strategy to an AI assistant."
+    ],
+    [
+      "Does auto-advance run the next round?",
+      "It loads the next round. Tap Auto to start your rules each time."
+    ]
+  ],
+  "shots": [
+    [
+      "Battle screen",
+      "Check the round, action interval and enemy status. Play manually or start Auto for this round."
+    ],
+    [
+      "Spells",
+      "Browse spells by category and check mana costs and remaining cooldowns."
+    ],
+    [
+      "Rule canvas",
+      "Connect an HP threshold to a potion and toggle individual rules."
+    ],
+    [
+      "Auto-match",
+      "Assign a setup to each battle mode for a persona and equipment set."
+    ],
+    [
+      "Battle results",
+      "Review duration, turns, damage dealt, earnings and expenses."
+    ],
+    [
+      "Character overview",
+      "Switch gear sets, allocate attribute points and check setup assignments."
+    ],
+    [
+      "Equipment upgrades",
+      "Compare the materials required with your inventory and check the cost."
+    ],
+    [
+      "Charms",
+      "Choose a charm and pouch, then check points and materials."
+    ],
+    [
+      "Market orders",
+      "Compare quantities, prices and totals for buy and sell orders side by side."
+    ],
+    [
+      "Appearance",
+      "Choose a color, light or dark mode and a navigation layout."
+    ]
+  ],
+  "examples": {
+    "永久区杖法通用.obelisk.json": "Staff · Standard",
+    "永久区杖法进阶.obelisk.json": "Staff · Advanced",
+    "starter.obelisk.json": "Potion at low HP",
+    "arena.obelisk.json": "Arena · One-handed"
+  },
+  "wait": [
+    "HP unavailable. Check manually.",
+    "HP below 40% and no potion available. Take over this turn."
+  ]
+}

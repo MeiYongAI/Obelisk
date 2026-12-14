@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+MESSAGES = json.loads(Path(__file__).with_name('messages.json').read_text(encoding='utf-8'))
 ACTIONS = json.loads((Path(__file__).resolve().parents[1] / 'references/actions.json').read_text(encoding='utf-8'))
 WORLDS = {'Persistent', 'Isekai'}
 BUILDS = {'OneHanded', 'OneHandedMage', 'TwoHanded', 'TwoHandedMage', 'DualWield',
@@ -39,7 +40,7 @@ def unique_object(pairs: list) -> dict:
     """
     result = {}
     for key, value in pairs:
-        require(key not in result, f'重复字段 {key!r}')
+        require(key not in result, MESSAGES['duplicate'].format(key=key))
         result[key] = value
     return result
 
@@ -70,28 +71,28 @@ def check_block(row: dict, index: int, version: int, groups: dict) -> None:
     Callers:
         check.py:validate。
     """
-    label = f'规则 {index} '
-    require(isinstance(row, dict), label + '应为对象')
+    label = MESSAGES['rule'].format(index=index) + ' '
+    require(isinstance(row, dict), label + MESSAGES['object'])
     for key in ('move', 'choice', 'aim', 'group', 'when', 'reason'):
-        require(isinstance(row.get(key), str), label + key + ' 必须是字符串')
-    require(row['choice'] in ACTIONS.get(row['move'], []), label + 'move 与 choice 不匹配，请查阅 actions.json')
-    require(row['aim'] in ('First', 'Last', 'Lowest'), label + 'aim 无效')
-    require(row['group'] == '' or row['group'] in groups, label + 'group 未定义')
-    require(row['when'].strip() != '' and expressions(row.get('scores')), label + 'when 或 scores 无效')
-    require('target' not in row or expressions([row['target']]), label + 'target 必须是非空表达式')
+        require(isinstance(row.get(key), str), label + key + ' ' + MESSAGES['string'])
+    require(row['choice'] in ACTIONS.get(row['move'], []), label + MESSAGES['action'])
+    require(row['aim'] in ('First', 'Last', 'Lowest'), label + MESSAGES['aim'])
+    require(row['group'] == '' or row['group'] in groups, label + MESSAGES['group'])
+    require(row['when'].strip() != '' and expressions(row.get('scores')), label + MESSAGES['expression'])
+    require('target' not in row or expressions([row['target']]), label + MESSAGES['target'])
     for key, allowed in [('scope', BUILDS), ('scene', SCENES)]:
-        require(key not in row or isinstance(row[key], str) and row[key] in allowed, label + key + ' 无效')
+        require(key not in row or isinstance(row[key], str) and row[key] in allowed, label + key + ' ' + MESSAGES['invalid'])
     if version == 6:
-        require(type(row.get('enabled')) is bool, label + '版本 6 要求每条规则都有布尔值 enabled')
+        require(type(row.get('enabled')) is bool, label + MESSAGES['enabled'])
     else:
-        require(row.get('enabled', True) is True, label + '停用规则需使用版本 6')
-    require(isinstance(row.get('conditions'), list), label + 'conditions 必须是数组')
+        require(row.get('enabled', True) is True, label + MESSAGES['disabled'])
+    require(isinstance(row.get('conditions'), list), label + MESSAGES['array'])
     for test in row['conditions']:
-        require(isinstance(test, list) and len(test) == 3, label + '条件必须是三元组')
+        require(isinstance(test, list) and len(test) == 3, label + MESSAGES['triple'])
         reading, op, n = test
-        require(isinstance(reading, str) and reading in PERCENT | {'Enemies', 'Round'}, label + '读数名称无效')
-        require(op in ('Below', 'AtLeast'), label + '比较符无效')
-        require(type(n) is int and 0 <= n <= (100 if reading in PERCENT else 2147483647), label + '阈值无效')
+        require(isinstance(reading, str) and reading in PERCENT | {'Enemies', 'Round'}, label + MESSAGES['reading'])
+        require(op in ('Below', 'AtLeast'), label + MESSAGES['operator'])
+        require(type(n) is int and 0 <= n <= (100 if reading in PERCENT else 2147483647), label + MESSAGES['threshold'])
 
 
 def validate(path: Path) -> int:
@@ -104,42 +105,42 @@ def validate(path: Path) -> int:
     Callers:
         check.py 命令行入口。
     """
-    require(path.stat().st_size <= 1048576, '文件超过 1 MiB')
+    require(path.stat().st_size <= 1048576, MESSAGES['size'])
     root = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_object)
-    require(isinstance(root, dict) and root.get('format') == 'obelisk-battle-program', 'format 无效')
+    require(isinstance(root, dict) and root.get('format') == 'obelisk-battle-program', MESSAGES['format'])
     version = root.get('version')
-    require(type(version) is int and version in (5, 6), 'version 必须是整数 5 或 6')
+    require(type(version) is int and version in (5, 6), MESSAGES['version'])
     data = root.get('program')
-    require(isinstance(data, dict) and expressions([data.get('name')]), 'program.name 不能为空')
+    require(isinstance(data, dict) and expressions([data.get('name')]), MESSAGES['name'])
     for key, allowed in [('worldTags', WORLDS), ('buildTags', BUILDS), ('sceneTags', SCENES)]:
         tags = data.get(key)
         require(expressions(tags) and len(tags) > 0 and len(set(tags)) == len(tags) and set(tags) <= allowed,
-                key + ' 未填写、重复或含未知值')
-    require('General' not in data['sceneTags'] or len(data['sceneTags']) == 1, 'General 只能单独使用')
+                key + ' ' + MESSAGES['tags'])
+    require('General' not in data['sceneTags'] or len(data['sceneTags']) == 1, MESSAGES['general'])
     groups = data.get('variables')
-    require(isinstance(groups, dict), 'variables 必须是对象')
+    require(isinstance(groups, dict), MESSAGES['variables'])
     for group, obj in groups.items():
         require(isinstance(obj, dict) and expressions(obj.get('guards')) and isinstance(obj.get('values'), list),
-                f'变量组 {group!r} 的 guards 或 values 无效')
+                MESSAGES['values'].format(group=group))
         names = set()
         for entry in obj['values']:
             require(isinstance(entry, dict) and entry.get('scope') in ('let', 'wave', 'fight', 'slotvar')
-                    and expressions([entry.get('name'), entry.get('value')]), f'变量组 {group!r} 的声明无效')
-            require(entry['name'] not in names, f'变量组 {group!r} 有重名变量')
+                    and expressions([entry.get('name'), entry.get('value')]), MESSAGES['declaration'].format(group=group))
+            require(entry['name'] not in names, MESSAGES['repeated'].format(group=group))
             names.add(entry['name'])
     rows = data.get('blocks')
-    require(isinstance(rows, list) and len(rows) > 0, '可应用的配置必须有至少一条规则')
+    require(isinstance(rows, list) and len(rows) > 0, MESSAGES['empty'])
     for index, row in enumerate(rows, 1):
         check_block(row, index, version, groups)
     return len(rows)
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=MESSAGES['help'])
     parser.add_argument('files', type=Path, nargs='+')
     for filename in parser.parse_args().files:
         try:
             count = validate(filename)
         except (OSError, ValueError) as error:
             parser.error(f'{filename} — {error}')
-        print(f'{filename} 结构检查通过，共 {count} 条规则。表达式请用 Obelisk 验证。')
+        print(MESSAGES['passed'].format(filename=filename, count=count))

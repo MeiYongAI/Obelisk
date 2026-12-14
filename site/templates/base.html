@@ -1,38 +1,48 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Obelisk 是 HentaiVerse 非官方 Android 客户端。查看功能截图、更新日志，学习创建战斗配置或下载 AI Skill。">
+  <meta name="description" content="Obelisk · {{ t.tagline }} · {{ t.features[2] }}">
   <title>{% if route %}{{ title }} · Obelisk{% else %}Obelisk · {{ title }}{% endif %}</title>
-  <link rel="icon" href="{{ base }}assets/obelisk.svg" type="image/svg+xml">
+  {% for code, prefix in prefixes.items() %}<link rel="alternate" hreflang="{{ code }}" href="{{ root }}{{ prefix }}{{ route }}">
+  {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ root }}{{ route }}">
+  <link rel="icon" href="{{ root }}assets/obelisk.svg" type="image/svg+xml">
   <script>if (localStorage.getItem('obelisk-theme') === 'light') document.documentElement.dataset.theme = 'light'</script>
-  <link rel="stylesheet" href="{{ base }}assets/site.css">
-  <script defer src="{{ base }}assets/site.js"></script>
+  <link rel="stylesheet" href="{{ root }}assets/site.css">
+  <script defer src="{{ root }}assets/site.js"></script>
 </head>
-<body>
+<body data-copy="{{ t['copy'] }}" data-copied="{{ t.copied }}" data-manual="{{ t.manual }}">
   {% include 'icons.html' %}
-  <a class="skip" href="#content">跳至正文</a>
+  <a class="skip" href="#content">{{ t.skip }}</a>
   <header>
     <div class="wrap bar">
-      <a class="logo" href="{{ base }}" aria-label="Obelisk 主页"><img src="{{ base }}assets/obelisk.svg" alt="" width="40" height="40"></a>
-      <nav aria-label="主要导航">
+      <a class="logo" href="{{ base }}" aria-label="Obelisk · {{ nav[''] }}"><img src="{{ root }}assets/obelisk.svg" alt="" width="40" height="40"></a>
+      <nav aria-label="{{ t.navigation }}">
         {% for path, label in nav.items() %}
         <a href="{{ base }}{{ path }}" {% if section == path %}aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
       </nav>
       <div class="tools">
-        <button class="icon-btn theme-switch" aria-label="切换浅色与深色主题" title="切换主题">
+        <details class="languages">
+          <summary aria-label="{{ t.language }} · {{ languages[lang] }}" title="{{ t.language }}"><svg aria-hidden="true"><use href="#globe"/></svg><span>{{ languages[lang] }}</span><svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div>
+            {% for code, label in languages.items() %}
+            <a href="{{ root }}{{ prefixes[code] }}{{ route }}" lang="{{ code }}" hreflang="{{ code }}" {% if code == lang %}aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+          </div>
+        </details>
+        <button class="icon-btn theme-switch" aria-label="{{ t.theme }}" title="{{ t.theme }}">
           <svg class="sun" aria-hidden="true"><use href="#sun"/></svg><svg class="moon" aria-hidden="true"><use href="#moon"/></svg>
         </button>
-        <a href="{{ repo }}" class="icon-btn source" aria-label="Obelisk GitHub 仓库" title="GitHub"><svg aria-hidden="true"><use href="#github"/></svg></a>
+        <a href="{{ repo }}" class="icon-btn source" aria-label="Obelisk · GitHub" title="GitHub"><svg aria-hidden="true"><use href="#github"/></svg></a>
       </div>
     </div>
   </header>
   <main id="content">{% block main %}{% endblock %}</main>
   <footer class="wrap">
-    <span>Obelisk 是 HentaiVerse 的非官方客户端。</span>
-    <div><a href="{{ base }}docs/skill/">AI Skill</a><a href="{{ repo }}/issues">反馈问题</a><a href="{{ repo }}">GitHub</a></div>
+    <span>{{ t.disclaimer }}</span>
+    <div><a href="{{ base }}docs/skill/">AI Skill</a><a href="{{ repo }}/issues">{{ t.issue }}</a><a href="{{ repo }}">GitHub</a></div>
   </footer>
 </body>
 </html>

@@ -80,14 +80,14 @@ async function copyExample(event) {
   button.disabled = true;
   try {
     await navigator.clipboard.writeText(code.textContent.trimEnd());
-    button.textContent = '已复制';
+    button.textContent = document.body.dataset.copied;
   } catch (error) {
     if (error.name !== 'NotAllowedError') throw error;
     const range = document.createRange();
     range.selectNodeContents(code);
     document.getSelection().removeAllRanges();
     document.getSelection().addRange(range);
-    button.textContent = '请复制';
+    button.textContent = document.body.dataset.manual;
   }
   button.dataset.done = 'true';
   await new Promise(restoreDelay);
@@ -108,10 +108,29 @@ if (navigator.clipboard) {
   for (const code of document.querySelectorAll('pre > code')) {
     const button = document.createElement('button');
     button.className = 'icon-btn copy';
-    button.title = '复制内容';
-    button.setAttribute('aria-label', '复制内容');
+    button.title = document.body.dataset.copy;
+    button.setAttribute('aria-label', document.body.dataset.copy);
     button.innerHTML = '<svg aria-hidden="true"><use href="#copy"/></svg>';
     button.addEventListener('click', copyExample);
     code.after(button);
   }
 }
+
+const languages = document.querySelector('.languages');
+
+/** 关闭语言列表，选中语言后由对应页面的静态链接完成跳转。
+ * @param {Event} event 文档点击、焦点移动或键盘事件。
+ * @returns {void} Esc 关闭时将焦点移回语言按钮。
+ * Callers: document 的 click、focusin 和 keydown 事件。
+ */
+function dismissLanguages(event) {
+  if (!languages.open) return;
+  if (event.type === 'keydown') {
+    if (event.key !== 'Escape') return;
+    languages.open = false;
+    languages.querySelector('summary').focus();
+  } else if (!languages.contains(event.target)) {
+    languages.open = false;
+  }
+}
+for (const type of ['click', 'focusin', 'keydown']) document.addEventListener(type, dismissLanguages);

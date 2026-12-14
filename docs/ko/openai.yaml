@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obelisk 전투 설정"
+  short_description: "전투 스타일과 우선순위에 맞는 전투 설정을 만들고 검사합니다"
+  default_prompt: "$obelisk-battle-config로 일반 세계 한손 설정을 만들어 주세요. HP가 40% 미만이면 체력 물약을 시도하고 불가능하면 기다립니다. 그 외에는 첫 번째 적을 공격합니다."

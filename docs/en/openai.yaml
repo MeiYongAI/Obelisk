@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obelisk battle setups"
+  short_description: "Create and check importable Obelisk battle rules"
+  default_prompt: "Use $obelisk-battle-config for a one-handed Persistent setup. Below 40% HP try a Health Potion and wait if unavailable. Otherwise attack the first enemy."

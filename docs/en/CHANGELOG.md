@@ -1,0 +1,27 @@
+# Changelog
+
+Version numbers use the release date `YYYY.MM.DD`. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
+
+## 2026.12.14 · First stable release
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.14/Obelisk-2026.12.14.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.14)
+
+- Switch between Persistent and Isekai, manage attributes, abilities and equipment, and review market orders.
+- Connect conditions, logic and actions on the canvas. Reorder or disable individual rules and match setups by persona, gear set and mode.
+- Control this round from notifications or the floating panel. Review damage, turns, income and expenses after battle.
+- Customize theme colors, navigation and dark mode. Choose English, Simplified Chinese, Traditional Chinese (Taiwan or Hong Kong), Japanese or Korean.
+- **Guides** · [Create a setup](battle.md) · [Staff builds](staff.md) · [Generate a setup with AI](ai-guide.md)
+
+## November 26, 2026
+
+- Switch pages faster and keep navigating while a refresh is running or after it fails. [Commit](https://github.com/MeiYongAI/Obelisk/commit/94752b8)
+
+## November 24, 2026
+
+- Refined spell targeting and shortened the wait between automatic actions. [Commit](https://github.com/MeiYongAI/Obelisk/commit/074244d)
+- Rounds can update on the current page with fewer reloads. [Commit](https://github.com/MeiYongAI/Obelisk/commit/d702aed)
+
+## November 23, 2026
+
+- Simplified browsing ability categories, unlocking and upgrading on phones. [Commit](https://github.com/MeiYongAI/Obelisk/commit/d728824)
+- Open the page picker directly from bottom navigation. [Commit](https://github.com/MeiYongAI/Obelisk/commit/07f2024)

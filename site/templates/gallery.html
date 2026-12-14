@@ -1,22 +1,22 @@
 {% extends 'base.html' %}
 {% block main %}
 <section class="wrap gallery">
-  <h1>功能截图</h1>
+  <h1>{{ title }}</h1>
   <div class="shot-grid">
     {% for filename, name, description in shots %}
     <figure>
-      <a class="shot" href="{{ base }}{{ images[filename] }}" aria-label="放大查看{{ name }}">
-        <img src="{{ base }}{{ images[filename] }}" alt="{{ name }}" width="864" height="1920" {% if loop.index > 4 %}loading="lazy"{% endif %}>
+      <a class="shot" href="{{ root }}{{ images[filename] }}" aria-label="{{ t.preview }} · {{ name }}">
+        <img src="{{ root }}{{ images[filename] }}" alt="{{ name }}" width="864" height="1920" {% if loop.index > 4 %}loading="lazy"{% endif %}>
       </a>
       <figcaption><h2>{{ name }}</h2><p>{{ description }}</p></figcaption>
     </figure>
     {% endfor %}
   </div>
 </section>
-<dialog aria-label="功能截图预览">
-  <button class="icon-btn close" aria-label="关闭预览"><svg aria-hidden="true"><use href="#close"/></svg></button>
-  <button class="icon-btn prev" aria-label="上一张"><svg aria-hidden="true"><use href="#down"/></svg></button>
+<dialog aria-label="{{ t.preview }}">
+  <button class="icon-btn close" aria-label="{{ t.close }}"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  <button class="icon-btn prev" aria-label="{{ t.prev }}"><svg aria-hidden="true"><use href="#down"/></svg></button>
   <div><img alt=""><p aria-live="polite"></p></div>
-  <button class="icon-btn next" aria-label="下一张"><svg aria-hidden="true"><use href="#down"/></svg></button>
+  <button class="icon-btn next" aria-label="{{ t.next }}"><svg aria-hidden="true"><use href="#down"/></svg></button>
 </dialog>
 {% endblock %}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obelisk 戰鬥設定檔"
+  short_description: "根據流派、可用資源與回合優先順序生成和檢查可匯入的戰鬥設定檔"
+  default_prompt: "請用 $obelisk-battle-config 為我建立一份永久區單手設定檔，生命低於 40% 時喝生命藥水，藥水不可用時等我操作，其他時候攻擊首個敵人。"

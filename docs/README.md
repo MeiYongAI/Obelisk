@@ -1,5 +1,7 @@
 # Obelisk 文档
 
+[简体中文](README.md) · [繁體中文（台灣）](zh-TW/README.md) · [繁體中文（香港）](zh-HK/README.md) · [English](en/README.md) · [日本語](ja/README.md) · [한국어](ko/README.md)
+
 第一次使用时，先读[快速开始](快速开始.md)，再按[节点画布教程](战斗配置入门.md)完成一次配置。需要生成文件时，可以查看 [AI 配置助手](AI配置助手.md)和[配置文件格式](../skills/obelisk-battle-config/references/format.md)。
 
 ## 示例配置

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obelisk 戦闘設定"
+  short_description: "戦い方と優先順位に合わせてインポート用の戦闘設定を作成・検査する"
+  default_prompt: "通常世界の片手用に $obelisk-battle-config で設定を作成してください。HP が 40% 未満なら回復薬を試し、使えない場合は待機。それ以外は先頭の敵を攻撃します。"

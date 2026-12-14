@@ -1,0 +1,40 @@
+# Build and publish Obelisk Pages
+
+[简体中文](README.md) · [繁體中文（台灣）](README.zh-TW.md) · [繁體中文（香港）](README.zh-HK.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+## Preview on Windows
+
+Use a project virtual environment with Python 3.10 or later. Run from the repository root. Open [the preview](http://127.0.0.1:4367/) after building. Rebuild and refresh after changes. Stop the server with Ctrl+C.
+
+```powershell
+uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt
+.\.venv\Scripts\python.exe site/build.py
+.\.venv\Scripts\python.exe -m http.server 4367 --bind 127.0.0.1 --directory build/pages
+```
+
+## Keep translations in sync
+
+Match [Android locales](../app/src/main/res/xml/locales_config.xml), `LANGUAGES` in [build.py](build.py) and the [catalogs](locales/). Simplified Chinese uses the root. Other languages use their locale tags. Each language has eight pages and a README at the repository root and in `site/`.
+
+Update `docs/<locale>/` with the index, five guides, changelog, `SKILL.md`, `openai.yaml` and `messages.json`. Keep action names, fields and placeholders unchanged. Each changelog must link to the same signed APK. Edit [templates](templates/) and [assets](assets/) for shared navigation and layouts.
+
+## Screenshots
+
+Use a dedicated, signed-out Android SDK emulator at 1080 × 2400, 420 dpi, default font and light theme. The [capture tool](capture.py) installs the debug and test APKs and captures Simplified Chinese using offline data.
+
+```powershell
+uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pillow
+.\.venv\Scripts\python.exe site/capture.py emulator-5554
+```
+
+Review the 11 images in `build/docs…/images/` before copying them to `docs/images/`. For each other locale, capture the corresponding UI and place the reviewed set under `docs/images/<locale>/` with the same filenames. Check for personal information and incomplete dialogs. Images are shared between the README, gallery, homepage and guides.
+
+## Verify and publish
+
+The build extracts each Skill ZIP and checks all four examples with its own script. Use the Android tests to verify parsing, round trips and decisions. To test an additional file, set `OBELISK_CONFIG_FILE` to its absolute path for this run.
+
+```powershell
+.\gradlew.bat testDebugUnitTest --tests "*.DocumentedProgramsTest"
+```
+
+For a new app release, update `releaseDate` in `app/build.gradle.kts`, use `vYYYY.MM.DD` and publish the signed APK with its SHA-256 file. Push the site sources and reviewed assets to `main`. The [Pages workflow](../.github/workflows/pages.yml) publishes only `build/pages/`. Check language switching, screenshots and downloads after deployment.

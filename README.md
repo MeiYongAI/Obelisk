@@ -3,24 +3,24 @@
 </p>
 <h1 align="center">Obelisk</h1>
 <p align="center">HentaiVerse 非官方 Android 客户端</p>
+<p align="center"><strong>简体中文</strong> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.zh-HK.md">繁體中文（香港）</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></p>
 <p align="center">
   <a href="https://meiyongai.github.io/Obelisk/">主页</a> ·
-  <a href="https://github.com/MeiYongAI/Obelisk/releases/latest">下载 APK</a> ·
+  <a href="https://github.com/MeiYongAI/Obelisk/releases/latest">下载 Android 版</a> ·
   <a href="https://meiyongai.github.io/Obelisk/screenshots/">功能截图</a> ·
   <a href="docs/快速开始.md">快速开始</a> ·
   <a href="docs/战斗配置入门.md">创建战斗配置</a> ·
   <a href="docs/AI配置助手.md">AI Skill</a> ·
-  <a href="CHANGELOG.md">更新日志</a> ·
-  <a href="README.en.md">English</a>
+  <a href="CHANGELOG.md">更新日志</a>
 </p>
 
 Obelisk 用 Kotlin 和 Jetpack Compose 为手机和平板提供原生界面。你可以在永久区和异世界之间切换，管理角色、装备与物品，在战斗中手动选择动作，或按自己编排的规则执行当前轮次。
 
 <p align="center">
-  <img src="docs/images/character.webp" alt="角色概况与属性分配" width="23%">
-  <img src="docs/images/battle.webp" alt="战斗界面与快捷操作" width="23%">
-  <img src="docs/images/rule-canvas-zh.png" alt="自动战斗节点画布" width="23%">
-  <img src="docs/images/report.webp" alt="战斗结算与统计" width="23%">
+  <img src="docs/images/character.webp" alt="角色概况" width="23%">
+  <img src="docs/images/battle.webp" alt="战斗全景" width="23%">
+  <img src="docs/images/rule-canvas-zh.png" alt="节点画布" width="23%">
+  <img src="docs/images/report.webp" alt="战斗结算" width="23%">
 </p>
 
 ## 开始使用
@@ -38,7 +38,7 @@ Obelisk 用 Kotlin 和 Jetpack Compose 为手机和平板提供原生界面。�
 | 安装、登录、设置网络和后台控制 | [快速开始](docs/快速开始.md) |
 | 在手机上搭建条件和动作，按人格、套装与场景匹配 | [战斗配置入门](docs/战斗配置入门.md) |
 | 参考实际配置，调整常用法术与目标优先级 | [永久区杖法示例](docs/永久区杖法通用.md) |
-| 让 AI 生成或修改可导入的文件 | [使用 AI Skill](docs/AI配置助手.md) · [Skill 目录](skills/obelisk-battle-config/) |
+| 让 AI 生成或修改可导入的文件 | [使用 AI Skill](docs/AI配置助手.md) · [下载 Skill](https://meiyongai.github.io/Obelisk/downloads/obelisk-battle-config.zip) · [Skill 源码](skills/obelisk-battle-config/) |
 | 查阅 JSON 字段、表达式和动作名称 | [文件格式](skills/obelisk-battle-config/references/format.md) · [动作表](skills/obelisk-battle-config/references/actions.json) |
 
 ## 本地开发
