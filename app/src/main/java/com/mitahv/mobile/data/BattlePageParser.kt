@@ -188,7 +188,9 @@ internal object BattlePageParser {
     private fun enemies(root: Element): List<BattleEnemy> {
         val statBars = Selector.evaluatorOf(".chbd img[alt]")
         return root.select("#pane_monster > [id^=mkey_]").mapNotNull { enemy ->
-            val target = enemy.id().substringAfter("mkey_").toIntOrNull() ?: return@mapNotNull null
+            // The tenth monster uses shortcut 0, but its action and spawn log both use target 10.
+            val shortcut = enemy.id().substringAfter("mkey_").toIntOrNull() ?: return@mapNotNull null
+            val target = if (shortcut == 0) 10 else shortcut
             val level = enemy.selectFirst(ENEMY_LEVEL).hvText()
             val bars = enemy.select(statBars)
             /** Reads the first matching stat bar, preserving absent and unmeasured values.

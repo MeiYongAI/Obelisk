@@ -203,6 +203,42 @@ class BattlePageParserTest {
         assertFalse(page.canContinue)
     }
 
+    /** Checks the last surviving monster after both a turn update and a full refresh.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun tenthEnemyRemainsPlayableAfterTurnAndRefresh() {
+        val document = Jsoup.parse(activeFixture("encounter"))
+        val initial = BattlePageParser.parseBattle(document)
+        val pane = requireNotNull(document.getElementById("pane_monster"))
+        pane.select("[id^=mkey_]:not(#mkey_0)").removeAttr("onclick")
+        val updated = applyTurn(initial, JSONObject().put("pane_monster", pane.html()))
+        val refreshed = BattlePageParser.parseBattle(document.outerHtml())
+        val attack = BattleProgram("attack", "Attack", listOf(RuleBlock()))
+        for (page in listOf(updated, refreshed)) {
+            assertFalse(page.isComplete)
+            assertEquals(listOf(10), page.enemies.filter { it.targetable }.map { it.target })
+            assertEquals(RuleTurn.Submit(BattleAction("attack", 10)), attack.next(page))
+        }
+        assertEquals((1..10).toList(), initial.enemies.filter { it.targetable }.map { it.target })
+    }
+
+    /** Checks that the zero shortcut cannot activate an unavailable or mismatched target.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun tenthEnemyRequiresAnEnabledMatchingHandler() {
+        val document = Jsoup.parse(activeFixture("encounter"))
+        val tenth = requireNotNull(document.getElementById("mkey_0"))
+        tenth.attr("aria-disabled", "true")
+        assertFalse(BattlePageParser.parseBattle(document).enemies.last().targetable)
+        tenth.removeAttr("aria-disabled")
+        for (handler in listOf("", "battle.commit_target(0)", "battle.commit_target(1)")) {
+            tenth.attr("onclick", handler)
+            val enemy = BattlePageParser.parseBattle(document).enemies.last()
+            assertEquals(10, enemy.target)
+            assertFalse(enemy.targetable)
+        }
+    }
+
     @Test fun suppliedEncounterRetainsUnavailableCureAndUsedPotion() {
         val page = BattlePageParser.parseBattle(activeFixture("encounter"))
         assertEquals(10, page.enemies.size)

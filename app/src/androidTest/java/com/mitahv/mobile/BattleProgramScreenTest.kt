@@ -1673,6 +1673,43 @@ class BattleProgramScreenTest {
         }
     }
 
+    /** Checks manual targeting and automatic play after refreshing with only slot ten available.
+     * No parameters. Returns Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun tenthEnemyCanBeAttackedManuallyAndAutomaticallyAcrossRefresh() {
+        val html = """
+            <div id="battle_main">
+              <div id="pane_action"><img id="ckey_attack" onclick="battle.lock_action(this,0,'attack')"></div>
+              <div id="pane_monster">
+                <div id="mkey_1"><div class="btm3">Inactive foe</div></div>
+                <div id="mkey_0" onclick="battle.hover_target(this); battle.commit_target(10)">
+                  <div class="btm3">Tenth foe</div><div class="chbd"><img alt="health" style="width:60px"></div>
+                </div>
+              </div>
+            </div><script>var battle_token='fixture';</script>
+        """.trimIndent()
+        val state = mutableStateOf(RequestState.BattleReady(BattlePageParser.parseBattle(html)))
+        val program = BattleProgram("attack", "Attack", listOf(RuleBlock()))
+        val calls = java.util.concurrent.CopyOnWriteArrayList<Pair<BattlePage, BattleAction>>()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
+                BattleSessionScreen({ BattleSessionState(state.value) }, "Persistent", program, {}, true, false, 0,
+                    { byteArrayOf() }, { state.value = RequestState.BattleReady(BattlePageParser.parseBattle(html)) }, {},
+                    { page, action, _ -> calls.add(page to action) }, {}, {})
+            } } } }
+            click("Tenth foe")
+            await { calls.size == 1 }
+            assertEquals(BattleAction("attack", 10), calls.single().second)
+            click(context.getString(R.string.stats_menu))
+            click(context.getString(R.string.app_refresh_page))
+            await { state.value.page !== calls.first().first }
+            click(context.getString(R.string.block_auto_run))
+            await { calls.size == 2 }
+            assertSame(state.value.page, calls.last().first)
+            assertEquals(BattleAction("attack", 10), calls.last().second)
+        }
+    }
+
     @Test fun manualSpellTargetsTheChosenEnemyAndResetsOnANewTurn() {
         val spell = BattleActionOption("111", "Fixture bolt", "magic", 111, true)
         val shortcut = spell.copy(id = "qb11", name = "Quick bolt")
