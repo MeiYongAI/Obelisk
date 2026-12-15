@@ -18,6 +18,8 @@ import com.mitahv.mobile.model.CharacterSectionRow
 import com.mitahv.mobile.model.CharacterSectionsPage
 import com.mitahv.mobile.model.NativeAction
 import java.io.IOException
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okhttp3.HttpUrl
 
 internal data class CachedAbilityTree(val page: CharacterSectionsPage, val staleSlotForms: Boolean = false, val needsSkillRead: Boolean = false)
@@ -39,6 +41,7 @@ internal class AbilityCatalog(private val page: CharacterSectionsPage, private v
     }
     val currentId = links.firstOrNull { it.selected }?.abilityTreeId.orEmpty()
     val failures = mutableStateMapOf<String, Boolean>()
+    private val categoryReads = Semaphore(3)
 
     fun tree(id: String?): CharacterSectionsPage? = if (id == currentId) page else cached[id]?.page
 
@@ -91,10 +94,23 @@ internal class AbilityCatalog(private val page: CharacterSectionsPage, private v
         cached[currentId] = CachedAbilityTree(page)
     }
 
-    suspend fun read(url: HttpUrl, load: suspend (HttpUrl) -> CharacterSectionsPage): CharacterSectionsPage {
-        val id = requireNotNull(links.firstOrNull { it.action?.url == url }?.abilityTreeId)
-        if (!needsSkillRead(id)) return requireNotNull(tree(id))
-        return fetch(id, url, load)
+    /** Reads a missing category when capacity is available, leaving failed categories open for retry.
+     * @param link CharacterSectionLink for a readable skill category.
+     * @param load Suspends to fetch a CharacterSectionsPage for the supplied HttpUrl.
+     * @return Unit. Callers: AbilityResearchList.
+     */
+    suspend fun read(link: CharacterSectionLink, load: suspend (HttpUrl) -> CharacterSectionsPage) {
+        val id = requireNotNull(link.abilityTreeId)
+        categoryReads.withPermit {
+            if (!needsSkillRead(id)) return@withPermit
+            try {
+                fetch(id, requireNotNull(link.action).url, load)
+            } catch (_: IOException) {
+                failures[id] = true
+            } catch (_: IllegalArgumentException) {
+                failures[id] = true
+            }
+        }
     }
 
     suspend fun refreshSlots(id: String, load: suspend (HttpUrl) -> CharacterSectionsPage) {
@@ -111,6 +127,14 @@ internal class AbilityCatalog(private val page: CharacterSectionsPage, private v
     }
 }
 
+/** Displays skill categories in game order while independent reads complete in the background.
+ * @param page CharacterSectionsPage containing the active category and notices.
+ * @param catalog AbilityCatalog retaining the category snapshots for this screen.
+ * @param canRead Boolean permitting category reads while no page update is pending.
+ * @param load Suspends to fetch a CharacterSectionsPage for the supplied HttpUrl.
+ * @param skill Composable rendering a category ID and its CharacterSectionRow.
+ * @return Unit. Callers: AbilitiesScreen.kt:AbilitiesScreen.
+ */
 @Composable
 internal fun AbilityResearchList(
     page: CharacterSectionsPage,
@@ -119,21 +143,16 @@ internal fun AbilityResearchList(
     load: suspend (HttpUrl) -> CharacterSectionsPage,
     skill: @Composable (String, CharacterSectionRow) -> Unit,
 ) {
-    // Read in game order so the first category appears immediately and the rest fill in as you browse.
-    val next = catalog.links.firstOrNull {
+    val pending = catalog.links.filter {
         it.action?.method == "GET" && catalog.needsSkillRead(it.abilityTreeId) && it.abilityTreeId !in catalog.failures
     }
-    LaunchedEffect(catalog, next, canRead) {
-        if (!canRead || next == null) return@LaunchedEffect
-        val id = requireNotNull(next.abilityTreeId)
-        try {
-            catalog.read(requireNotNull(next.action).url, load)
-        } catch (_: IOException) {
-            catalog.failures[id] = true
-        } catch (_: IllegalArgumentException) {
-            catalog.failures[id] = true
+    // Keep other reads alive when a category finishes and leaves the queue.
+    if (canRead) pending.forEach { link ->
+        key(link.abilityTreeId) {
+            LaunchedEffect(catalog) { catalog.read(link, load) }
         }
     }
+    val next = pending.firstOrNull()
     LazyColumn(Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp).withPageBottom()) {
         if (page.notices.isNotEmpty()) item(key = "notices") { AbilityNotices(page) }

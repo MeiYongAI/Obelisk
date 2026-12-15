@@ -18,6 +18,7 @@ import com.mitahv.mobile.i18n.ProvideLocalizedText
 import com.mitahv.mobile.i18n.ProvideGameTextScope
 import com.mitahv.mobile.model.*
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -205,6 +206,72 @@ class AbilitiesScreenTest {
             assertFalse(control(unlockLabel).isEnabled)
             assertEquals(listOf(secondUnlock), calls.toList())
             assertEquals(listOf("onehanded"), reads.toList())
+        }
+    }
+
+    /** Checks overlapping reads, ordered display and reuse of completed categories when the first read is slow.
+     * No parameters. Returns Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun slowCategoryDoesNotBlockOtherReadsOrRestartThem() {
+        val reads = CopyOnWriteArrayList<String>()
+        val gates = trees.associateWith { CompletableDeferred<Unit>() }
+        val initial = page().copy(groups = listOf(CharacterSectionGroup("", listOf(row("1", 0, unlock)))))
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.showSkills {
+                AbilitiesScreen(initial, false, { fail("Browsing must not submit actions") }, loadTree = { url ->
+                    val id = requireNotNull(url.queryParameter("tree"))
+                    reads += id
+                    gates.getValue(id).await()
+                    val index = trees.indexOf(id)
+                    page(index).copy(groups = listOf(CharacterSectionGroup("", listOf(row((index + 1).toString(), 0)))))
+                })
+            }
+            find("Ability 1")
+            await("three concurrent category reads") { reads.size >= 3 }
+            assertEquals(trees.slice(1..3), reads.toList())
+            gates.getValue("dualwield").complete(Unit)
+            find("Ability 3")
+            await("next queued category") { reads.size >= 4 }
+            assertEquals(trees.slice(1..4), reads.toList())
+            gates.values.forEach { it.complete(Unit) }
+            await("all categories started") { reads.size >= trees.size - 1 }
+            val first = android.graphics.Rect().also { find("Ability 2").getBoundsInScreen(it) }
+            val second = android.graphics.Rect().also { find("Ability 3").getBoundsInScreen(it) }
+            assertTrue(first.top < second.top)
+            assertEquals(trees.drop(1), reads.toList())
+        }
+    }
+
+    /** Verifies that submitting a change cancels both active and queued reads for the old page.
+     * No parameters. Returns Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun submittingStopsCategoryReadsUntilTheNewPageIsReady() {
+        val busy = mutableStateOf(false)
+        val current = mutableStateOf(page())
+        val reads = CopyOnWriteArrayList<String>()
+        val stopped = CopyOnWriteArrayList<String>()
+        val gate = CompletableDeferred<Unit>()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val resources = scenario.showSkills {
+                AbilitiesScreen(current.value, busy.value, { busy.value = true }, loadTree = { url ->
+                    val id = requireNotNull(url.queryParameter("tree"))
+                    reads += id
+                    try { gate.await() } finally { stopped += id }
+                    page(trees.indexOf(id)).copy(groups = listOf(CharacterSectionGroup("", listOf(row("5", 0)))))
+                })
+            }
+            await("initial category reads") { reads.size >= 3 }
+            val cost = resources.getString(R.string.ability_ui_point_cost, "1")
+            click("Ability 1, ${if (resources.chinese) "解锁" else "Unlock"} · $cost")
+            await("cancellation of active reads") { stopped.size >= 3 }
+            assertEquals(trees.slice(1..3), reads.toList())
+            scenario.onActivity {
+                current.value = page(learned = 1).let { it.copy(navigation = it.navigation.take(2)) }
+                gate.complete(Unit)
+                busy.value = false
+            }
+            find("Ability 5")
+            assertEquals(trees.slice(1..3) + "onehanded", reads.toList())
         }
     }
 
