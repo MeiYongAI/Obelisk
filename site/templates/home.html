@@ -30,7 +30,7 @@
       </g>
     </svg>
     {% for pos, filename in [('left','character.webp'), ('right','rule-canvas-zh.png'), ('center','battle.webp')] %}
-    <div class="device {{ pos }}"><img src="{{ root }}{{ images[filename] }}" width="864" height="1920" alt="" fetchpriority="high"></div>
+    <div class="device {{ pos }}"><img src="{{ root }}{{ images[filename] }}" width="864" height="1920" alt="" {% if pos == 'center' %}fetchpriority="high"{% else %}loading="lazy"{% endif %}></div>
     {% endfor %}
   </a>
   <a href="#highlights" class="icon-btn more" aria-label="{{ t.highlights }}"><svg aria-hidden="true"><use href="#down"/></svg></a>

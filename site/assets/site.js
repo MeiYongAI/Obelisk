@@ -15,11 +15,12 @@ document.querySelector('.theme-switch').addEventListener('click', switchTheme);
 const gallery = document.querySelector('dialog');
 const shots = Array.from(document.querySelectorAll('.shot'));
 let current = 0;
+let swipeStart;
 
 /** 在弹窗中显示截图，首尾循环。
  * @param {number} index 从 0 开始的截图序号。
  * @returns {void} 同时更新无障碍描述与进度。
- * Callers: site.js 的 openShot、controlGallery、navigateGallery。
+ * Callers: site.js 的 openShot、controlGallery、navigateGallery、swipeShot。
  */
 function showShot(index) {
   current = (index + shots.length) % shots.length;
@@ -62,10 +63,41 @@ function navigateGallery(event) {
   if (event.key === 'ArrowLeft') showShot(current - 1);
   if (event.key === 'ArrowRight') showShot(current + 1);
 }
+
+/** 识别预览图上的单指横滑，双指缩放和放大后的平移交给浏览器。
+ * @param {TouchEvent} event 预览图的触摸事件。
+ * @returns {void} 仅当横向位移达到阈值时切换截图。
+ * Callers: gallery.html 预览图片的 touchstart、touchmove、touchend 和 touchcancel 事件。
+ */
+function swipeShot(event) {
+  if (event.type === 'touchcancel' || event.touches.length > 1 || window.visualViewport.scale > 1) {
+    swipeStart = null;
+    return;
+  }
+  if (event.type === 'touchstart') {
+    swipeStart = event.touches[0];
+    return;
+  }
+  if (!swipeStart) return;
+  if (event.type === 'touchmove') {
+    // 避免预览图上的快速滑动触发惯性滚动，影响紧随其后的按钮点击。
+    if (event.cancelable) event.preventDefault();
+    return;
+  }
+  const end = event.changedTouches[0];
+  const dx = end.clientX - swipeStart.clientX;
+  const dy = end.clientY - swipeStart.clientY;
+  swipeStart = null;
+  if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) showShot(current + (dx < 0 ? 1 : -1));
+}
 if (gallery) {
   for (const shot of shots) shot.addEventListener('click', openShot);
   gallery.addEventListener('click', controlGallery);
   gallery.addEventListener('keydown', navigateGallery);
+  const photo = gallery.querySelector('img');
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+    photo.addEventListener(type, swipeShot, { passive: type !== 'touchmove' });
+  }
 }
 
 /** 复制代码或提示词，剪贴板权限受限时选中文本以便手动复制。
@@ -116,21 +148,38 @@ if (navigator.clipboard) {
   }
 }
 
+const compact = window.matchMedia('(max-width: 830px)');
+const siteMenu = document.querySelector('.site-menu');
 const languages = document.querySelector('.languages');
+const chapters = document.querySelector('.chapters details');
 
-/** 关闭语言列表，选中语言后由对应页面的静态链接完成跳转。
+/** 宽屏常驻导航和章节列表，进入窄屏时由用户按需展开。
+ * @param 无。
+ * @returns {void} 同步原生折叠控件的展开状态。
+ * Callers: site.js 初始化及 compact 的 change 事件。
+ */
+function layoutMenus() {
+  siteMenu.open = !compact.matches;
+  if (chapters) chapters.open = !compact.matches;
+  languages.open = false;
+}
+layoutMenus();
+compact.addEventListener('change', layoutMenus);
+
+/** 点击或聚焦弹出菜单以外的区域时关闭菜单，Esc 关闭并还原焦点。
  * @param {Event} event 文档点击、焦点移动或键盘事件。
- * @returns {void} Esc 关闭时将焦点移回语言按钮。
+ * @returns {void} 宽屏导航始终可见。
  * Callers: document 的 click、focusin 和 keydown 事件。
  */
-function dismissLanguages(event) {
-  if (!languages.open) return;
+function dismissMenu(event) {
+  const menu = languages.open ? languages : siteMenu;
+  if (!menu.open || (menu === siteMenu && !compact.matches)) return;
   if (event.type === 'keydown') {
     if (event.key !== 'Escape') return;
-    languages.open = false;
-    languages.querySelector('summary').focus();
-  } else if (!languages.contains(event.target)) {
-    languages.open = false;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  } else if (!menu.contains(event.target) || (event.type === 'click' && event.target.closest('a'))) {
+    menu.open = false;
   }
 }
-for (const type of ['click', 'focusin', 'keydown']) document.addEventListener(type, dismissLanguages);
+for (const type of ['click', 'focusin', 'keydown']) document.addEventListener(type, dismissMenu);

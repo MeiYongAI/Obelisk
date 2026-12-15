@@ -7,22 +7,27 @@
   <title>{% if route %}{{ title }} · Obelisk{% else %}Obelisk · {{ title }}{% endif %}</title>
   {% for code, prefix in prefixes.items() %}<link rel="alternate" hreflang="{{ code }}" href="{{ root }}{{ prefix }}{{ route }}">
   {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ root }}{{ route }}">
-  <link rel="icon" href="{{ root }}assets/obelisk.svg" type="image/svg+xml">
+  <link rel="icon" href="{{ root }}{{ assets['obelisk.svg'] }}" type="image/svg+xml">
   <script>if (localStorage.getItem('obelisk-theme') === 'light') document.documentElement.dataset.theme = 'light'</script>
-  <link rel="stylesheet" href="{{ root }}assets/site.css">
-  <script defer src="{{ root }}assets/site.js"></script>
+  <link rel="stylesheet" href="{{ root }}{{ assets['site.css'] }}">
+  <script defer src="{{ root }}{{ assets['site.js'] }}"></script>
 </head>
 <body data-copy="{{ t['copy'] }}" data-copied="{{ t.copied }}" data-manual="{{ t.manual }}">
   {% include 'icons.html' %}
   <a class="skip" href="#content">{{ t.skip }}</a>
   <header>
     <div class="wrap bar">
-      <a class="logo" href="{{ base }}" aria-label="Obelisk · {{ nav[''] }}"><img src="{{ root }}assets/obelisk.svg" alt="" width="40" height="40"></a>
-      <nav aria-label="{{ t.navigation }}">
-        {% for path, label in nav.items() %}
-        <a href="{{ base }}{{ path }}" {% if section == path %}aria-current="page"{% endif %}>{{ label }}</a>
-        {% endfor %}
-      </nav>
+      <a class="logo" href="{{ base }}" aria-label="Obelisk · {{ nav[''] }}"><img src="{{ root }}{{ assets['obelisk.svg'] }}" alt="" width="40" height="40"></a>
+      <details class="site-menu">
+        <summary class="icon-btn" aria-label="{{ t.navigation }}"><svg aria-hidden="true"><use href="#menu"/></svg><svg aria-hidden="true"><use href="#close"/></svg></summary>
+        <nav aria-label="{{ t.navigation }}">
+          {% for path, label in nav.items() %}
+          <a href="{{ base }}{{ path }}" {% if section == path %}aria-current="page"{% endif %}>{{ label }}</a>
+          {% if loop.first %}<a class="mobile-link" href="{{ apk }}">{{ t.download }}</a>{% endif %}
+          {% endfor %}
+          <a class="mobile-link" href="{{ repo }}">GitHub <svg aria-hidden="true"><use href="#github"/></svg></a>
+        </nav>
+      </details>
       <div class="tools">
         <details class="languages">
           <summary aria-label="{{ t.language }} · {{ languages[lang] }}" title="{{ t.language }}"><svg aria-hidden="true"><use href="#globe"/></svg><span>{{ languages[lang] }}</span><svg aria-hidden="true"><use href="#down"/></svg></summary>

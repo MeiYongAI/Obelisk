@@ -51,23 +51,24 @@ BUNDLE = ('SKILL.md', 'agents/openai.yaml', 'assets/starter.obelisk.json', 'asse
           'references/format.md', 'references/actions.json', 'scripts/check.py', 'scripts/messages.json')
 
 
-def publish_image(source: Path, output: Path) -> str:
-    """复制文档图片并按内容生成浏览器缓存版本。
+def publish_asset(source: Path, root: Path, output: Path) -> str:
+    """复制静态资源并按内容生成浏览器缓存版本。
 
     Args:
-        source (Path): docs/images 内的原图。
+        source (Path): 待发布的图片、样式或脚本。
+        root (Path): 源文件所在的 site 或 docs 目录。
         output (Path): 本次站点构建目录。
     Returns:
-        str: 站点根目录下带有内容摘要的图片相对地址。
+        str: 站点根目录下带有内容摘要的资源相对地址。
     Callers:
         build.py:build、render_article。
     """
-    name = source.relative_to(ROOT / 'docs/images').as_posix()
+    name = source.relative_to(root).as_posix()
     data = source.read_bytes()
-    destination = output / 'images' / name
+    destination = output / name
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(data)
-    return f'images/{name}?v={hashlib.sha256(data).hexdigest()[:12]}'
+    return f'{name}?v={hashlib.sha256(data).hexdigest()[:12]}'
 
 
 def render_article(source: Path, base: str, output: Path, routes: dict[Path, str],
@@ -108,7 +109,7 @@ def render_article(source: Path, base: str, output: Path, routes: dict[Path, str
         link.set('class', 'download')
     for image in body.iter('img'):
         target = (source.parent / image.attrib['src']).resolve()
-        image.set('src', root + publish_image(target, output))
+        image.set('src', root + publish_asset(target, ROOT / 'docs', output))
         image.set('loading', 'lazy')
     return ET.tostring(body, encoding='unicode', method='html'), md.toc
 
@@ -218,16 +219,14 @@ def build(output: Path) -> tuple[str, str]:
         raise ValueError(f'语言资源与客户端不一致：{catalogs ^ supported}')
     if set(LANGUAGES) != supported:
         raise ValueError(f'客户端与文档的语言不一致：{supported ^ set(LANGUAGES)}')
-    for name in ('assets', 'images'):
-        (output / name).mkdir(parents=True)
-    for name in ('obelisk.svg', 'site.css', 'site.js'):
-        shutil.copyfile(SITE / 'assets' / name, output / 'assets' / name)
+    assets = {name: publish_asset(SITE / 'assets' / name, SITE, output)
+              for name in ('obelisk.svg', 'site.css', 'site.js')}
     env = Environment(loader=FileSystemLoader(SITE / 'templates'), autoescape=True, undefined=StrictUndefined)
     changelog = ROOT / 'CHANGELOG.md'
     version, apk, notes = latest_release(changelog)
     tag = f'v{version}'
     anchors = {}
-    env.globals.update(repo=REPO, apk=apk, languages=LANGUAGES, prefixes=PREFIX)
+    env.globals.update(repo=REPO, apk=apk, assets=assets, languages=LANGUAGES, prefixes=PREFIX)
     for lang, prefix in PREFIX.items():
         t = json.loads((SITE / 'locales' / f'{lang}.json').read_text(encoding='utf-8'))
         directory = ROOT / 'docs' / prefix
@@ -244,7 +243,8 @@ def build(output: Path) -> tuple[str, str]:
                 for (route, (source, filename)), label in zip(DOCS.items(), t['chapters'], strict=True)}
         routes = {file: route for route, (_, file) in docs.items()}
         shots = [(name, *caption) for name, caption in zip(SHOTS, t['shots'], strict=True)]
-        images = {name: publish_image(ROOT / 'docs/images' / prefix / name, output) for name in SHOTS}
+        images = {name: publish_asset(ROOT / 'docs/images' / prefix / name, ROOT / 'docs', output)
+                  for name in SHOTS}
         pages = {'': (t['tagline'], None), 'screenshots/': (nav['screenshots/'], None),
                  'changelog/': (nav['changelog/'], changes), **docs}
         for route, (title, source) in pages.items():

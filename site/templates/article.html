@@ -4,12 +4,15 @@
 <div class="wrap reader">
   <aside class="chapters">
     <h2>{{ nav['docs/'] }}</h2>
-    <nav aria-label="{{ t.navigation }}">
-      {% for path, (label, _) in docs.items() %}
-      <a href="{{ base }}{{ path }}" {% if route == path %}aria-current="page"{% endif %}>{{ label }}</a>
-      {% endfor %}
-    </nav>
-    <a class="skill-link" href="{{ base }}downloads/obelisk-battle-config.zip" download><svg aria-hidden="true"><use href="#download"/></svg>{{ t.skill }}</a>
+    <details>
+      <summary><svg aria-hidden="true"><use href="#book"/></svg>{{ t.guideMenu }}<svg aria-hidden="true"><use href="#down"/></svg></summary>
+      <nav aria-label="{{ t.guideMenu }}">
+        {% for path, (label, _) in docs.items() %}
+        <a href="{{ base }}{{ path }}" {% if route == path %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <a class="skill-link" href="{{ base }}downloads/obelisk-battle-config.zip" download><svg aria-hidden="true"><use href="#download"/></svg>{{ t.skill }}</a>
+    </details>
   </aside>
   <div class="paper">{{ body|safe }}</div>
   <aside class="outline"><h2>{{ t.toc }}</h2>{{ toc|safe }}</aside>
