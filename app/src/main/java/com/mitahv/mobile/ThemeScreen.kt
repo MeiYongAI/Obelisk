@@ -124,8 +124,8 @@ private fun ThemeGroup(title: Int, content: @Composable ColumnScope.() -> Unit) 
  */
 @Composable
 private fun ThemeModePreviews(value: AppAppearance, change: (AppAppearance) -> Unit) {
-    val light = rememberAppColors(value, false)
-    val dark = rememberAppColors(value, true)
+    val light = rememberAppColors(value, false, prepareStyles = true)
+    val dark = rememberAppColors(value, true, prepareStyles = true)
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().selectableGroup().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         AppThemeMode.entries.forEach { mode ->

@@ -16,6 +16,9 @@ import com.materialkolor.ktx.animateColorScheme
 import com.mitahv.mobile.model.AppAppearance
 import com.mitahv.mobile.model.AppFont
 import com.mitahv.mobile.model.ColorStyle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 internal val LocalFloatingBar = compositionLocalOf { false }
 internal val LocalNavigationIconsOnly = compositionLocalOf { false }
@@ -26,7 +29,7 @@ internal val LocalFadeTabs = compositionLocalOf { false }
  * @param dark Boolean selecting dark roles. @param pureBlack Boolean requesting a black dark canvas.
  * @param system ColorScheme? supplied by Android for wallpaper colors only.
  * @return ColorScheme for the UI, previews and floating battle controls.
- * Callers: rememberAppColors, ThemeColorTest.
+ * Callers: StylePalettes, ThemeColorTest.
  */
 internal fun appColors(seed: Int, style: ColorStyle, dark: Boolean, pureBlack: Boolean, system: ColorScheme?): ColorScheme {
     val colors = if (system != null && style == ColorStyle.Standard) system else dynamicColorScheme(
@@ -40,12 +43,32 @@ internal fun appColors(seed: Int, style: ColorStyle, dark: Boolean, pureBlack: B
         surfaceDim = Color.Black, surfaceContainerLowest = Color.Black) else colors
 }
 
-/** Caches the palette independently of navigation, font and tab preferences.
+/** Lazily shares the three styles for a single brightness without blocking on background preparation.
+ * @param seed Int opaque ARGB used when the system palette is absent.
+ * @param dark Boolean selecting dark roles. @param pureBlack Boolean selecting black dark surfaces.
+ * @param system ColorScheme? from Android wallpaper colors.
+ * Callers: rememberStylePalettes.
+ */
+internal class StylePalettes(seed: Int, val dark: Boolean, pureBlack: Boolean, system: ColorScheme?) {
+    private val styles = ColorStyle.entries.associateWith { style ->
+        lazy(LazyThreadSafetyMode.PUBLICATION) { appColors(seed, style, dark, pureBlack, system) }
+    }
+
+    /** Resolves one style and shares its generated roles with the app and preview.
+     * @param style ColorStyle to display or prepare.
+     * @return ColorScheme for this brightness. Callers: ObeliskApp, ObeliskTheme, rememberAppColors and PageNavigationTest.themeStyleUsesSharedPaletteWithoutReplacingContent.
+     */
+    operator fun get(style: ColorStyle): ColorScheme = styles.getValue(style).value
+}
+
+private val LocalActivePalettes = compositionLocalOf<StylePalettes?> { null }
+
+/** Keeps the palettes scoped to one seed, brightness and wallpaper configuration.
  * @param settings AppAppearance containing the seed and generation options. @param dark Boolean brightness.
- * @return ColorScheme matching this configuration. Callers: ObeliskApp and ThemeModePreviews.
+ * @return StylePalettes for this configuration. Callers: ObeliskApp, rememberAppColors, BattleProgramScreenTest and PageNavigationTest.
  */
 @Composable
-internal fun rememberAppColors(settings: AppAppearance, dark: Boolean): ColorScheme {
+internal fun rememberStylePalettes(settings: AppAppearance, dark: Boolean): StylePalettes {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val system = remember(context, configuration, settings.dynamic, dark) {
@@ -53,19 +76,39 @@ internal fun rememberAppColors(settings: AppAppearance, dark: Boolean): ColorSch
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         } else null
     }
-    return remember(settings.seed, settings.style, settings.pureBlack, dark, system) {
-        appColors(settings.seed, settings.style, dark, settings.pureBlack, system)
+    val pureBlack = dark && settings.pureBlack
+    return remember(settings.seed, pureBlack, dark, system) {
+        StylePalettes(settings.seed, dark, pureBlack, system)
     }
 }
 
+/** Shares the active scheme with the matching preview and prepares the remaining styles on demand.
+ * @param settings AppAppearance being previewed. @param dark Boolean brightness.
+ * @param prepareStyles Boolean enabling background generation for theme previews.
+ * @return ColorScheme for this brightness. Callers: ThemeModePreviews, PageNavigationTest and ProxySettingsScreenTest.
+ */
+@Composable
+internal fun rememberAppColors(settings: AppAppearance, dark: Boolean, prepareStyles: Boolean = false): ColorScheme {
+    val palettes = LocalActivePalettes.current?.takeIf { it.dark == dark } ?: rememberStylePalettes(settings, dark)
+    if (prepareStyles) LaunchedEffect(palettes) {
+        withContext(Dispatchers.Default) {
+            for (style in ColorStyle.entries) {
+                ensureActive()
+                palettes[style]
+            }
+        }
+    }
+    return palettes[settings.style]
+}
+
 /** Applies appearance changes without creating another game composition or changing display density.
- * @param settings AppAppearance selected on this device. @param colors ColorScheme for the current brightness.
+ * @param settings AppAppearance selected on this device. @param palettes StylePalettes for the current brightness.
  * @param icons BattleIcons image loader for the active world. @param content Composable () -> Unit live UI.
- * @return Unit. Callers: ObeliskApp.
+ * @return Unit. Callers: ObeliskApp, PageNavigationTest and BattleProgramScreenTest.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun ObeliskTheme(settings: AppAppearance, colors: ColorScheme, icons: BattleIcons, content: @Composable () -> Unit) {
+internal fun ObeliskTheme(settings: AppAppearance, palettes: StylePalettes, icons: BattleIcons, content: @Composable () -> Unit) {
     val base = LocalDensity.current
     val density = remember(base, settings.textPercent) {
         if (settings.textPercent == 100) base else Density(base.density, base.fontScale * settings.textPercent / 100f)
@@ -78,10 +121,12 @@ internal fun ObeliskTheme(settings: AppAppearance, colors: ColorScheme, icons: B
         }
     }
     val motion = remember { MotionScheme.expressive() }
-    CompositionLocalProvider(LocalBattleIcons provides icons, LocalDensity provides density,
+    CompositionLocalProvider(LocalActivePalettes provides palettes, LocalBattleIcons provides icons, LocalDensity provides density,
         LocalFloatingBar provides settings.floatingBar, LocalNavigationIconsOnly provides settings.iconsOnly,
         LocalFadeTabs provides settings.fadeTabs) {
-        MaterialExpressiveTheme(colorScheme = animateColorScheme(colors, { tween(240) }),
+        // Only reset the color transition for a style change. Keep the live screen and selection motion.
+        val scheme = key(settings.style) { animateColorScheme(palettes[settings.style], { tween(240) }) }
+        MaterialExpressiveTheme(colorScheme = scheme,
             motionScheme = motion, typography = typography) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
         }

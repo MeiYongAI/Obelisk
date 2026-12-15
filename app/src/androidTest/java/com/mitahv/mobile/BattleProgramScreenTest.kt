@@ -2120,7 +2120,7 @@ class BattleProgramScreenTest {
                                 AppThemeMode.Dark -> true
                                 AppThemeMode.System -> androidx.compose.foundation.isSystemInDarkTheme()
                             }
-                            ObeliskTheme(appearance, rememberAppColors(appearance, dark), icons) {
+                            ObeliskTheme(appearance, rememberStylePalettes(appearance, dark), icons) {
                                 androidx.compose.material3.Surface(Modifier.windowInsetsPadding(pageFrameInsets)) {
                                     androidx.compose.foundation.layout.Column {
                                         BattleTopBar({}, true, false, {}, {})

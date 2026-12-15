@@ -1222,7 +1222,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         settingsPage = null
     }
 
-    val colorScheme = rememberAppColors(theme, dark)
+    val palettes = rememberStylePalettes(theme, dark)
+    val colorScheme = palettes[theme.style]
 
     LaunchedEffect(encounters, lifecycleState) {
         if (encounters?.alerts == true && lifecycleState == Lifecycle.State.RESUMED) {
@@ -1576,7 +1577,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             }
         }
     }
-    ObeliskTheme(theme, colorScheme, battleIcons) {
+    ObeliskTheme(theme, palettes, battleIcons) {
         ProvideLocalizedText(loading = {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
                 androidx.compose.material3.LoadingIndicator(Modifier.size(44.dp))

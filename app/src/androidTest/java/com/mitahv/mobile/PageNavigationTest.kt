@@ -13,6 +13,10 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.test.core.app.ActivityScenario
@@ -44,6 +48,7 @@ import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertSame
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -244,6 +249,39 @@ class PageNavigationTest {
             repeat(node.childCount) { node.getChild(it)?.let(queue::add) }
         }
         throw AssertionError("Missing slider $label")
+    }
+
+    /** Verifies the first composition for each style uses the selected palette and keeps the live screen.
+     * No parameters. Returns Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun themeStyleUsesSharedPaletteWithoutReplacingContent() {
+        val choice = mutableStateOf(AppAppearance(dynamic = true, mode = AppThemeMode.Light))
+        val icons = BattleIcons { error("Theme preview should not load battle images") }
+        val updates = java.util.concurrent.LinkedBlockingQueue<Triple<Any, StylePalettes, Boolean>>()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity -> activity.setContent {
+                val current = choice.value
+                val palettes = rememberStylePalettes(current, dark = false)
+                ObeliskTheme(current, palettes, icons) {
+                    val screen = remember { Any() }
+                    val preview = rememberAppColors(current, dark = false, prepareStyles = true)
+                    val matches = preview === palettes[current.style] && MaterialTheme.colorScheme.primary == preview.primary
+                    SideEffect { updates.add(Triple(screen, palettes, matches)) }
+                }
+            } }
+            val initial = requireNotNull(updates.poll(5, TimeUnit.SECONDS))
+            assertTrue(initial.third)
+            for (style in listOf(ColorStyle.Vivid, ColorStyle.Muted, ColorStyle.Standard)) {
+                scenario.onActivity {
+                    updates.clear()
+                    choice.value = choice.value.copy(style = style)
+                }
+                val update = requireNotNull(updates.poll(5, TimeUnit.SECONDS))
+                assertSame(initial.first, update.first)
+                assertSame(initial.second, update.second)
+                assertTrue("Style $style was not applied on the first composition", update.third)
+            }
+        }
     }
 
     /** Checks grouped row spacing, navigation, theme persistence, custom color drafts and the overview return.
