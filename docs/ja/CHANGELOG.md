@@ -2,6 +2,17 @@
 
 `1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.0 · 装備の強化シミュレーターと戦闘画面の改善
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.0/Obelisk-1.0.0.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.0)
+
+**日付形式のバージョンをお使いの場合は、APK を手動でダウンロードして上書きインストールしてください。アンインストールは不要です。**
+
+- 装備画面で強化やチャームの付け替えを試し、能力値の変化、必要な素材、費用、予想ダメージをまとめて確認できます。
+- 装備名を部分ごとに色分けしました。通常のリンクと HVUT 形式のフォーラム用リンクをコピーできます。
+- モンスターの枠と番号にゲームのウェブ版と同じ色を使いました。リドルマスターでは画像の回転・拡大縮小や、コントラストとシャープネスの調整ができます。
+- 一部のランダムエンカウントを検出できない問題と、キャラクターや装備の能力値が一部欠ける問題を修正しました。
+
 ## 2026.12.16 · 戦闘の不具合修正と動作の改善
 
 [Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.16/Obelisk-2026.12.16.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.16)

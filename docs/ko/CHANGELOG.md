@@ -2,6 +2,17 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.0 · 장비 강화 시뮬레이션과 전투 화면 개선
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.0/Obelisk-1.0.0.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.0)
+
+**날짜 형식의 버전을 사용 중이라면 APK를 직접 다운로드해 기존 앱 위에 설치하세요. 앱을 삭제할 필요가 없습니다.**
+
+- 장비 화면에서 강화와 부적 교체를 미리 시도하고 능력치 변화, 필요 재료, 비용, 예상 피해량을 한눈에 확인할 수 있습니다.
+- 장비 이름을 부분별로 색상으로 구분했습니다. 일반 링크나 HVUT 형식의 포럼용 링크를 복사할 수 있습니다.
+- 몬스터 테두리와 번호에 게임 웹페이지와 같은 색상을 적용했습니다. 리들 마스터에서 이미지를 회전하거나 확대·축소하고 대비와 선명도를 조절할 수 있습니다.
+- 일부 무작위 전투를 감지하지 못하거나 캐릭터 및 장비 능력치가 일부 누락되는 문제를 수정했습니다.
+
 ## 2026.12.16 · 전투 오류 수정 및 성능 개선
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.16/Obelisk-2026.12.16.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.16)

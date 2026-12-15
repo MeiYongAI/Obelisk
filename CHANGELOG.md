@@ -2,6 +2,17 @@
 
 从 `1.0.0` 起，版本号依次表示主版本、次版本和修订号。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.0 · 装备升级模拟与战斗改进
+
+[下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.0/Obelisk-1.0.0.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.0)
+
+**使用日期版的用户请手动下载 APK，直接覆盖安装，无需卸载。**
+
+- 在装备页模拟升级和更换护符，直接查看属性变化、材料用量、费用和预计伤害。
+- 装备名称按词段着色，支持复制普通链接或 HVUT 格式的论坛链接。
+- 战斗页用边框和编号显示网页上的怪物标记色。小马验证图片可旋转、缩放和调节对比度与锐化程度。
+- 修复部分遭遇战无法识别、角色和装备属性读取不完整的问题。
+
 ## 2026.12.16 · 战斗修复与性能优化
 
 [下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.16/Obelisk-2026.12.16.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.16)
