@@ -1,0 +1,13 @@
+{{ changes|safe }}
+
+<p align="center">
+  <a href="{{ repo }}/releases/tag/{{ tag }}"><img alt="{{ tag }} APK 下载次数" src="https://img.shields.io/github/downloads/{{ project }}/{{ tag }}/{{ apk.split('/')[-1] }}?style=flat-square&amp;logo=github&amp;label=Downloads&amp;displayAssetName=false&amp;color=3568A8"></a>
+</p>
+
+| 平台 | 下载安装包 | 校验文件 |
+| :--- | :---: | :---: |
+| Android 8.0+ | [![下载通用 APK](https://img.shields.io/badge/APK-Universal-168039.svg?logo=android&logoColor=white)]({{ apk }}) | [![下载 SHA-256 校验文件](https://img.shields.io/badge/SHA--256-3B67A5.svg?logo=files&logoColor=white)]({{ apk }}.sha256) |
+
+**更新日志** {% for code, name in languages.items() %}[{{ name }}]({{ public }}{{ prefixes[code] }}changelog/#{{ anchors[code] }}){% if not loop.last %} · {% endif %}{% endfor %}
+
+[使用文档]({{ public }}docs/) · [反馈问题]({{ repo }}/issues/new/choose)

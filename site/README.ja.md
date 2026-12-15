@@ -38,3 +38,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 ```
 
 `app/build.gradle.kts` の `releaseVersion` を `メジャー.マイナー.パッチ` 形式で指定します。各項目は 0～999 の整数で、先頭にゼロを付けません。`versionCode` は Gradle が自動生成します。例えば `1.0.0` では、タグ `v1.0.0` で署名済みの `Obelisk-1.0.0.apk` と SHA-256 ファイルを公開し、6 言語の更新履歴の先頭に APK のリンクを追加します。ソースと画像を `main` にプッシュすると [Pages ワークフロー](../.github/workflows/pages.yml)が `build/pages/` のみを公開します。公開後に言語切り替え、画像、ダウンロードを確認します。
+
+## GitHub Release
+
+6 言語の更新履歴で、最新の見出しの下に同じバージョンの APK とタグへのリンクを 1 行で記載します。改善と修正を分け、各項目の先頭に機能名を太字で記載します。サイトのビルド時に[テンプレート](templates/release.md.j2)から簡体字中国語の本文、ダウンロード表、各言語の更新履歴へのリンクを含む `build/release-v1.0.0.md` が生成されます。公開時は `v1.0.0` をタイトルにし、`--notes-file` でこのファイルを指定します。

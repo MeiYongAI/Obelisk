@@ -38,3 +38,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 ```
 
 `app/build.gradle.kts`의 `releaseVersion`을 `주 버전.부 버전.패치` 형식으로 지정합니다. 각 숫자는 0에서 999 사이의 정수이며 앞에 0을 붙이지 않습니다. Gradle이 `versionCode`를 자동으로 생성합니다. 예를 들어 `1.0.0`을 출시할 때는 `v1.0.0` 태그로 서명한 `Obelisk-1.0.0.apk`와 SHA-256 파일을 게시하고 6개 언어의 변경 기록 맨 위에 APK 링크를 추가합니다. 소스와 이미지를 `main`에 푸시하면 [Pages 워크플로](../.github/workflows/pages.yml)가 `build/pages/`만 배포합니다. 배포 후 언어 전환과 이미지, 다운로드를 확인하세요.
+
+## GitHub Release
+
+6개 언어의 변경 기록에서 최신 버전 제목 아래에 해당 APK와 태그 링크를 한 줄로 작성합니다. 개선 사항과 오류 수정을 구분하고 각 항목의 기능 이름을 굵게 표시합니다. 사이트를 빌드하면 [템플릿](templates/release.md.j2)에 중국어 간체 본문, 다운로드 표, 각 언어의 변경 기록 링크를 넣어 `build/release-v1.0.0.md`를 생성합니다. 출시할 때 `v1.0.0`을 제목으로 쓰고 `--notes-file`로 이 파일을 지정합니다.

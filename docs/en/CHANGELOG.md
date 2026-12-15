@@ -6,12 +6,19 @@ Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All re
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.0/Obelisk-1.0.0.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.0)
 
-**If your version number is a date, download the APK manually and install it over your current app. You do not need to uninstall it.**
+> **Upgrading from a date-based version?** Download the APK manually and install it over the existing app. No uninstall is needed.
 
-- Preview upgrades and charm changes on the Equipment screen. See stat changes, material requirements, costs and estimated damage together.
-- Equipment names are color-coded by part. Copy a plain link or a forum link in HVUT format.
-- Monster borders and numbers match the colors on the game website. In RiddleMaster, rotate or zoom the image and adjust contrast and sharpness.
-- Fixed missed random encounters and incomplete character and equipment stats.
+### Features and improvements
+
+- **Equipment** Preview upgrades and charm changes alongside stat changes, material requirements, costs and estimated damage.
+- **Sharing** Equipment names are color-coded by part. Copy a plain link or an HVUT forum link.
+- **Battle** Monster borders and numbers now match the colors on the game website.
+- **RiddleMaster** Rotate or zoom the image and adjust contrast and sharpness.
+
+### Bug fixes
+
+- **Random encounters** Fixed missed encounters when the entry link opens a pop-up window.
+- **Stats** Fixed missing values in the character attribute form and equipment stats.
 
 ## 2026.12.16 · Battle fix and performance improvements
 

@@ -1,4 +1,4 @@
-"""构建 Obelisk GitHub Pages，站内地址均相对于当前页面。"""
+"""构建 Obelisk GitHub Pages 和当前版本的 GitHub Release 说明。"""
 
 import hashlib
 import json
@@ -174,13 +174,40 @@ def publish_downloads(downloads: Path, directory: Path, t: dict, lang: str) -> N
         subprocess.run([sys.executable, check, *sorted(downloads.glob('*.obelisk.json'))], check=True)
 
 
-def build(output: Path) -> None:
-    """检查样例并生成站点及可解压使用的 Skill，发布清单不包含其他项目文件。
+def latest_release(source: Path) -> tuple[str, str, str]:
+    """读取更新日志首个版本，核对标题、安装包与标签，并分离下载行和发布正文。
+
+    Args:
+        source (Path): 当前语言的 Markdown 更新日志。
+    Returns:
+        tuple[str, str, str]: 版本号、正式 APK 地址和本版 Markdown 正文。
+    Callers:
+        build.py:build。
+    """
+    sections = re.split(r'^## +', source.read_text(encoding='utf-8'), maxsplit=2, flags=re.MULTILINE)
+    if len(sections) < 2:
+        raise ValueError(f'{source} 缺少版本标题')
+    title, _, entry = sections[1].partition('\n')
+    version = title.split(' ', 1)[0]
+    number = r'(?:0|[1-9][0-9]{0,2})'
+    if not re.fullmatch(rf'{number}\.{number}\.{number}', version):
+        raise ValueError(f'{source} 的首个版本号无效：{version}')
+    links, _, notes = entry.strip().partition('\n')
+    apk = f'{REPO}/releases/download/v{version}/Obelisk-{version}.apk'
+    if f']({apk})' not in links or f']({REPO}/releases/tag/v{version})' not in links:
+        raise ValueError(f'{source} 的下载链接或标签与 {version} 不一致')
+    if not notes.strip():
+        raise ValueError(f'{source} 缺少 {version} 的更新说明')
+    return version, apk, notes.strip()
+
+
+def build(output: Path) -> tuple[str, str]:
+    """检查样例，生成站点、离线 Skill 和独立的发布说明。
 
     Args:
         output (Path): 保存站点文件的空目录。
     Returns:
-        None: 输出写入指定目录。
+        tuple[str, str]: GitHub Release 的标签和 Markdown 正文，不写入公开站点目录。
     Callers:
         build.py 命令行入口，本地预览及 GitHub Actions。
     """
@@ -197,11 +224,10 @@ def build(output: Path) -> None:
         shutil.copyfile(SITE / 'assets' / name, output / 'assets' / name)
     env = Environment(loader=FileSystemLoader(SITE / 'templates'), autoescape=True, undefined=StrictUndefined)
     changelog = ROOT / 'CHANGELOG.md'
-    apk = re.search(r'\((' + re.escape(REPO) + r'/releases/download/v[0-9.]+/Obelisk-[0-9.]+\.apk)\)',
-                    changelog.read_text(encoding='utf-8'))
-    if not apk:
-        raise ValueError('请在 CHANGELOG.md 中提供正式版 APK 的下载链接')
-    env.globals.update(repo=REPO, apk=apk[1], languages=LANGUAGES, prefixes=PREFIX)
+    version, apk, notes = latest_release(changelog)
+    tag = f'v{version}'
+    anchors = {}
+    env.globals.update(repo=REPO, apk=apk, languages=LANGUAGES, prefixes=PREFIX)
     for lang, prefix in PREFIX.items():
         t = json.loads((SITE / 'locales' / f'{lang}.json').read_text(encoding='utf-8'))
         directory = ROOT / 'docs' / prefix
@@ -210,8 +236,8 @@ def build(output: Path) -> None:
             if not index.is_file():
                 raise FileNotFoundError(index)
         changes = directory / 'CHANGELOG.md' if prefix else changelog
-        if apk[1] not in changes.read_text(encoding='utf-8'):
-            raise ValueError(f'{lang} 的更新日志缺少当前正式版安装包')
+        if prefix and latest_release(changes)[0] != version:
+            raise ValueError(f'{lang} 的更新日志首个版本应为 {version}')
         publish_downloads(output / prefix / 'downloads', directory, t, lang)
         nav = dict(zip(NAV, t['nav'], strict=True))
         docs = {route: (label, directory / filename if prefix else source)
@@ -227,18 +253,26 @@ def build(output: Path) -> None:
             section = 'docs/' if route in DOCS else route
             template = env.get_template('article.html' if source else 'gallery.html' if route else 'home.html')
             body, toc = render_article(source, base, output, routes, root, prefix) if source else ('', '')
+            if route == 'changelog/':
+                anchor = re.search(r'<h2 id="([^"]+)"', body)
+                if not anchor:
+                    raise ValueError(f'{changes} 未生成版本标题锚点')
+                anchors[lang] = anchor[1]
             html = template.render(title=title, route=route, base=base, section=section, body=body, toc=toc,
                                    lang=lang, t=t, root=root, nav=nav, docs=docs, images=images, shots=shots)
             destination = output / prefix / route / 'index.html'
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(html, encoding='utf-8')
+    release = env.get_template('release.md.j2').render(
+        tag=tag, changes=notes, public=PUBLIC, project=REPO.removeprefix('https://github.com/'), anchors=anchors)
+    return tag, release
 
 
 if __name__ == '__main__':
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUTPUT.parent) as temp:
         staging = Path(temp)
-        build(staging)
+        tag, release = build(staging)
         if OUTPUT.exists():
             if OUTPUT.resolve() != OUTPUT or not (OUTPUT / 'index.html').is_file():
                 raise ValueError(f'请先核实输出目录 {OUTPUT}')
@@ -246,4 +280,7 @@ if __name__ == '__main__':
             shutil.copytree(staging, OUTPUT, dirs_exist_ok=True)
         else:
             staging.rename(OUTPUT)
+    notes_path = OUTPUT.parent / f'release-{tag}.md'
+    notes_path.write_text(release + '\n', encoding='utf-8', newline='\n')
     print(f'Pages: {OUTPUT}')
+    print(f'Release: {tag} / {notes_path}')

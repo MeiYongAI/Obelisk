@@ -38,3 +38,7 @@ The build extracts each Skill ZIP and checks all downloadable setups with its ow
 ```
 
 Set `releaseVersion` in `app/build.gradle.kts` to `major.minor.patch`. Each number ranges from 0 to 999 with no leading zeros. Gradle generates `versionCode`. For `1.0.0`, publish the signed `Obelisk-1.0.0.apk` and its SHA-256 file under `v1.0.0`. Add the APK link at the top of all six changelogs. Push the site sources and reviewed assets to `main`. The [Pages workflow](../.github/workflows/pages.yml) publishes only `build/pages/`. Check language switching, screenshots and downloads after deployment.
+
+## GitHub Release
+
+Put the matching APK and tag links on one line under the first version heading in each changelog. Group improvements and fixes separately, starting each bullet with the component in bold. The site build uses the [release template](templates/release.md.j2) to combine the Simplified Chinese entry, download table and six localized links in `build/release-v1.0.0.md`. Use `v1.0.0` as the title and pass the file to the GitHub CLI with `--notes-file`.

@@ -64,3 +64,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 2. 将站点、工作流、文档及其依赖的图片和配置文件一起提交到 `main`。发布前确认对应客户端功能也已提交。
 3. 在 **Actions → Obelisk Pages** 查看[工作流](../.github/workflows/pages.yml)。它在干净的运行环境中构建，只上传 `build/pages/`。也可以通过 **Run workflow** 手动运行。
 4. 在 GitHub Releases 发布对应的正式签名 APK 和 SHA-256 校验文件。打开 `github-pages` 部署任务返回的地址，检查首页下载、截图、文档和 Skill 压缩包。
+
+## GitHub Release
+
+在六份更新日志的首个版本标题下，将同版本的 APK 和标签链接写在一行。按「新增与改进」「问题修复」分组，每条以粗体模块名开头。构建站点时，[发布模板](templates/release.md.j2) 会将简体中文正文、下载表格和六种语言的日志链接写入 `build/release-v1.0.0.md`。以 `v1.0.0` 为标题，发布时用 `--notes-file` 指定该文件。
