@@ -262,9 +262,10 @@ internal fun UpgradeControls(item: PlannedItem, online: Boolean, level: Int?, up
     if (charms) CharmEditor(item, online, level, update) { charms = false }
 }
 
-/** Verifies one armory read before exposing editable charm choices for that item.
+/** Loads charm choices for one item and displays the editor in the active locale.
  * @param item PlannedItem to edit. @param online Boolean permits the request. @param level Int? player level.
- * @param update Callback for verified changes. @param dismiss Closes the dialog. @return Unit. Callers: UpgradeControls.
+ * @param update (PlannedItem) -> Unit receives the verified item or a new selection.
+ * @param dismiss () -> Unit closes the dialog. @return Unit. Callers: EquipmentAssistant.kt:UpgradeControls.
  */
 @Composable
 private fun CharmEditor(item: PlannedItem, online: Boolean, level: Int?, update: (PlannedItem) -> Unit, dismiss: () -> Unit) {
@@ -287,6 +288,12 @@ private fun CharmEditor(item: PlannedItem, online: Boolean, level: Int?, update:
     }
     val labels = stringArrayResource(R.array.assist_charms)
     val options = stringArrayResource(R.array.assist_sizes).toList()
+    // Resolve labels in the equipment screen's locale before the dialog creates its own window.
+    val equippedSizes = options.map { stringResource(R.string.assist_equipped_charm, it) }
+    val unavailable = stringResource(R.string.game_ui_unavailable)
+    val retryLabel = stringResource(R.string.app_retry)
+    val close = stringResource(R.string.game_ui_close)
+    val restore = stringResource(R.string.assist_restore)
     val title = "${equipmentSlotLabel(item.slot.title)} · ${stringResource(R.string.assist_simulate_charms)}"
     AlertDialog(onDismissRequest = dismiss, title = { Text(title) },
         text = {
@@ -296,7 +303,7 @@ private fun CharmEditor(item: PlannedItem, online: Boolean, level: Int?, update:
                         val equipped = item.readout.installedCharms?.find { it.name == key }
                         val chosen = selected.find { it.name == key }
                         val index = when (chosen?.greater) { null -> 0; false -> 1; true -> 2 }
-                        val current = if (equipped == null) "" else " · ${context.getString(R.string.assist_equipped_charm, options[if (equipped.greater) 2 else 1])}"
+                        val current = if (equipped == null) "" else " · ${equippedSizes[if (equipped.greater) 2 else 1]}"
                         Text(labels[allCharms.indexOf(key)] + current, style = MaterialTheme.typography.labelLarge)
                         val canEdit = (key != "archmage" || !item.needsMagicLevel || level != null) &&
                             (key !in defenseCharms || item.supportsDefense)
@@ -306,13 +313,13 @@ private fun CharmEditor(item: PlannedItem, online: Boolean, level: Int?, update:
                         }
                     }
                 }
-                !available -> Text(context.getString(R.string.game_ui_unavailable))
-                failure != null -> Column { Text(failure.orEmpty()); TextButton({ retry++ }) { Text(context.getString(R.string.app_retry)) } }
+                !available -> Text(unavailable)
+                failure != null -> Column { Text(failure.orEmpty()); TextButton({ retry++ }) { Text(retryLabel) } }
                 else -> LinearProgressIndicator(Modifier.fillMaxWidth())
             }
-        }, confirmButton = { TextButton(dismiss) { Text(context.getString(R.string.game_ui_close)) } },
+        }, confirmButton = { TextButton(dismiss) { Text(close) } },
         dismissButton = { if (selected != null) TextButton({ update(item.copy(selected = item.readout.installedCharms)) }) {
-            Text(context.getString(R.string.assist_restore))
+            Text(restore)
         } })
 }
 
