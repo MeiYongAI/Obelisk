@@ -7,7 +7,7 @@
     <string name="equipment_ui_compare">比較</string>
     <string name="equipment_comparison_title">装備比較</string>
     <string name="equipment_ui_change_slot">%1$sの装備を変更</string>
-    <string name="equipment_ui_no_changes">能力値の変化なし</string>
+    <string name="equipment_ui_no_changes">両方の装備の能力値は同じです</string>
     <string name="equipment_ui_comparison_unavailable">比較に必要なデータが足りません</string>
     <string name="equipment_ui_percentage_points">%1$sポイント</string>
     <string name="equipment_ui_loadout">装備</string>
@@ -29,9 +29,14 @@
     <string name="equipment_mode_percent">性能比率</string>
     <string name="equipment_mode_base">初期値</string>
     <string name="equipment_mode_forge">鍛造上限</string>
-    <string name="equipment_average">平均性能</string>
-    <string name="equipment_compare">%1$sと比較</string>
+    <string name="equipment_average">平均性能比</string>
+    <string name="equipment_compare">基準品質 · %1$s</string>
     <string name="equipment_precision">小数点以下の桁数</string>
+    <string name="equipment_slot_details">%1$sの装備詳細</string>
+    <string name="equipment_copy_link">リンクをコピー</string>
+    <string name="equipment_copy_code">BBCode をコピー</string>
+    <string name="equipment_copied">クリップボードにコピーしました</string>
+    <string name="equipment_base_average">基礎値の平均</string>
     <string name="equipment_link_open">装備リンクを開く</string>
     <string name="equipment_clipboard_detected">装備リンクが見つかりました</string>
     <string name="equipment_link_url">装備リンク</string>

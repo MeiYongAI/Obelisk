@@ -16,6 +16,7 @@ internal object CharacterPageParser {
     fun parse(html: String): CharacterPage = parse(Jsoup.parse(html))
 
     /** Reads persona, attributes, bonuses and player experience from the same server response.
+     * An empty dynamic cost cell requires both operands of the page's current level calculation.
      * @param document Document containing the character form and optional navigation header.
      * @return CharacterPage for this snapshot. Callers: parse(String), parseLoadedPage, HentaiVerseClient.fetchBattlePersonas and tests.
      */
@@ -49,7 +50,7 @@ internal object CharacterPageParser {
         val attributeForm = document.selectFirst("#attr_form")
         var attributesComplete = usableExperience != null && usableExperience >= 0 &&
             attributeForm?.attr("method").equals("post", ignoreCase = true) &&
-            attributeForm?.selectFirst("input[name=attr_apply]")?.attr("value") == "1"
+            attributeForm?.selectFirst("input[name=attr_apply]:not([disabled])")?.attr("value") == "1"
         val attributes = document.select("#attr_table tbody tr").mapNotNull { row ->
             val display = row.selectFirst("td[id$=_display]") ?: return@mapNotNull null
             val key = display.id().removeSuffix("_display")
@@ -65,7 +66,10 @@ internal object CharacterPageParser {
             } else {
                 display.hvText().gameInt()
             }
-            val nextExperience = row.selectFirst("td[id$=_left]").hvText().gameLong()
+            val costText = row.selectFirst("td[id=${key}_left]")?.hvText()
+            val nextExperience = if (costText == "" && baseValue != null && pendingDelta != null && value != null) {
+                AttributeAllocation.nextExperienceCost(value).takeUnless { it == Long.MAX_VALUE }
+            } else costText?.gameLong()
             attributesComplete = attributesComplete && value != null && value >= 0 &&
                 pendingDelta != null && nextExperience != null && nextExperience >= 0 &&
                 deltaInput != null && !deltaInput.hasAttr("disabled")
@@ -106,11 +110,11 @@ internal object CharacterPageParser {
                 val table = heading.nextElementSibling()?.takeIf { it.tagName() == "table" }
                     ?: return@mapNotNull null
                 CharacterStatGroup(
-                    name = heading.hvText(),
+                    name = heading.hvText(title = true),
                     values = table.select("tbody tr").mapNotNull { row ->
                         val cells = row.select("td")
                         if (cells.size < 2) null else CharacterStat(
-                            label = cells[1].hvText(),
+                            label = cells[1].hvStatLabel(),
                             value = cells[0].hvText(),
                         )
                     },

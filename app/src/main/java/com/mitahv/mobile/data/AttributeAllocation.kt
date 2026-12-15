@@ -52,6 +52,11 @@ internal object AttributeAllocation {
         return updated
     }
 
+    /** 根据当前属性等级计算下一点的经验消耗。
+     * @param level Int，含待提交增量的属性等级。
+     * @return Long，新增消耗，超出范围时为 Long.MAX_VALUE。
+     * Callers: AttributeAllocation.canIncrease、CharacterPageParser.parse、CharacterScreen.kt:AttributeTile、单元测试。
+     */
     fun nextExperienceCost(level: Int): Long {
         if (level == Int.MAX_VALUE) return Long.MAX_VALUE
         val nextTotal = totalExperienceCost(level + 1)

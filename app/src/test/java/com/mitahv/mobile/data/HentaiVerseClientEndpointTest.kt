@@ -21,6 +21,47 @@ import org.junit.Test
 
 /** Exercises client request preparation through an in-memory transport; never contacts HV. */
 class HentaiVerseClientEndpointTest {
+    /** Verifies world-specific read-only requests and rejects a mismatched item ID.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun assistantReadsOnlySelectedWorld() = runBlocking {
+        val inventory = requireNotNull(javaClass.getResource("/character-sections/inventory.html")).readText()
+        val armor = requireNotNull(javaClass.getResource("/armory/charm-slot-empty.html")).readText()
+        val history = requireNotNull(javaClass.getResource("/market-orders/buy-detail.html")).readText()
+            .replace("Precursor Artifact", "World Seed")
+        val market = """<div id="market_outer"><div id="market_itemlist"><table>
+            <tr><th></th><th>Market Bid</th><th>Market Ask</th></tr>
+            <tr onclick="document.location='?s=Bazaar&amp;ss=mk&amp;screen=browseitems&amp;filter=ma&amp;itemid=20001'">
+            <td>World Seed</td><td>9 C</td><td>10 C</td></tr></table></div></div>"""
+        for (world in HvWorld.entries) {
+            val requests = mutableListOf<Request>()
+            val http = OkHttpClient.Builder().addInterceptor { chain ->
+                val request = chain.request()
+                requests += request
+                val html = when (request.url.queryParameter("ss")) {
+                    "it" -> inventory
+                    "am" -> armor
+                    "mk" -> if (request.url.queryParameter("itemid") == "20001") history else market
+                    else -> error("Unexpected assistant route")
+                }
+                Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                    .body(html.toResponseBody()).build()
+            }.build()
+            val client = HentaiVerseClient(CookieJar.NO_COOKIES, httpClient = http)
+            assertEquals(52519, client.fetchForgeSupply(world, false).stock?.get("Health Draught"))
+            assertEquals(10.0, client.fetchForgeSupply(world, true).prices?.get("World Seed")?.ask)
+            assertEquals("ma", requests.last().url.queryParameter("filter"))
+            val quote = client.fetchForgeSupply(world, true, setOf("World Seed")).prices?.get("World Seed")
+            assertEquals(3859.0, quote?.history?.get(ForgePrice.Day))
+            assertEquals(4896.0, quote?.history?.get(ForgePrice.Year))
+            val name = "Legendary Amber Power Helmet of Slaughter"
+            assertEquals(6, client.fetchEquipmentReadout(world, "309083529", name)?.charmCapacity)
+            assertNull(client.fetchEquipmentReadout(world, "123", name))
+            assertEquals(6, requests.size)
+            assertTrue(requests.all { it.method == "GET" && world.containsUrl(it.url) })
+        }
+    }
+
     /** Checks that only the requested slot's POST form is exposed by the read-only lookup.
      * Parameters: none. @return Unit. Callers: JUnit test runner.
      */

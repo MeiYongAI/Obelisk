@@ -7,7 +7,7 @@
     <string name="equipment_ui_compare">비교</string>
     <string name="equipment_comparison_title">장비 비교</string>
     <string name="equipment_ui_change_slot">%1$s 장비 변경</string>
-    <string name="equipment_ui_no_changes">능력치 변화 없음</string>
+    <string name="equipment_ui_no_changes">두 장비의 능력치가 같습니다</string>
     <string name="equipment_ui_comparison_unavailable">비교할 데이터가 부족해요</string>
     <string name="equipment_ui_percentage_points">%1$s%%p</string>
     <string name="equipment_ui_loadout">장비</string>
@@ -29,9 +29,14 @@
     <string name="equipment_mode_percent">옵션 비율</string>
     <string name="equipment_mode_base">기본 수치</string>
     <string name="equipment_mode_forge">최대 단조</string>
-    <string name="equipment_average">평균 옵션</string>
-    <string name="equipment_compare">%1$s 비교</string>
+    <string name="equipment_average">평균 품질 비율</string>
+    <string name="equipment_compare">기준 품질 · %1$s</string>
     <string name="equipment_precision">소수 자릿수</string>
+    <string name="equipment_slot_details">%1$s 장비 상세 보기</string>
+    <string name="equipment_copy_link">링크 복사</string>
+    <string name="equipment_copy_code">BBCode 복사</string>
+    <string name="equipment_copied">클립보드에 복사했어요</string>
+    <string name="equipment_base_average">평균 기본값</string>
     <string name="equipment_link_open">장비 링크 열기</string>
     <string name="equipment_clipboard_detected">장비 링크를 찾았어요</string>
     <string name="equipment_link_url">장비 링크</string>

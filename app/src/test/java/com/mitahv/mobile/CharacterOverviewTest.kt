@@ -68,7 +68,7 @@ class CharacterOverviewTest {
         val speed = requireNotNull(statSource("Magic Attack", "Cast Speed Bonus"))
         val staff = detailed.equipmentContributions(speed).first { it.slot.title == "Main Hand" }
         val bonuses = EquipmentForge(staff.slot.detail, "Staff", true, listOf(
-            EquipmentForge.Charm("spellweaver", true), EquipmentForge.Charm("archmage", true))).fixedCharms()
+            EquipmentCharm("spellweaver", true), EquipmentCharm("archmage", true))).fixedCharms()
         val split = requireNotNull(staff.itemSplit(speed, staff.slot.readout?.copy(charmBonuses = bonuses)))
         assertEquals("Spellweaver", split.installed.single().name)
         assertEquals("+7.5%", split.charms.signed(staff.stat.unit))

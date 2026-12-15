@@ -20,7 +20,7 @@ internal object EncounterAlerts {
 
     /** Share the same observable history and in-flight flags on the main thread.
      * @param context Context for preferences. @param member String current account ID.
-     * @return EncounterStore for that account. Callers: ObeliskApp and EncounterJob.onStartJob.
+     * @return EncounterStore for that account. Callers: ObeliskApp, EncounterJob.onStartJob, PageNavigationTest.checkEncounterPanel.
      */
     fun store(context: Context, member: String): EncounterStore = session?.takeIf { it.member == member }
         ?: EncounterStore(context, member).also { session = it }
@@ -35,7 +35,7 @@ internal object EncounterAlerts {
 
     /** Reconcile the per-account switch with Android scheduling and any outstanding notice.
      * @param context Context used to obtain system services. @param store EncounterStore for the current account.
-     * @param enabled Boolean requested switch state. @return Unit. Callers: ObeliskApp, EncounterJob.
+     * @param enabled Boolean requested switch state. @return Unit. Callers: ObeliskApp, EncounterJob.onStartJob, PageNavigationTest.checkEncounterPanel.
      */
     fun configure(context: Context, store: EncounterStore, enabled: Boolean) {
         val jobs = context.getSystemService(JobScheduler::class.java)
@@ -50,7 +50,7 @@ internal object EncounterAlerts {
             CHANNEL, strings.getString(R.string.encounter_alert), NotificationManager.IMPORTANCE_DEFAULT))
         if (jobs.getPendingJob(ID) == null) {
             val job = JobInfo.Builder(ID, ComponentName(context, EncounterJob::class.java))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(ENCOUNTER_COOLDOWN / 2)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(ENCOUNTER_CHECK_INTERVAL)
                 .setPersisted(true).build()
             if (jobs.schedule(job) != JobScheduler.RESULT_SUCCESS) {
                 store.alerts = false
@@ -72,11 +72,30 @@ internal object EncounterAlerts {
         context.getSystemService(NotificationManager::class.java).cancel(ID)
     }
 
+    /** Complete an acquired check on the main thread and publish only to its initiating account.
+     * @param context Context for localized errors and notifications. @param store EncounterStore owning the check.
+     * @param session PersistentCookieJar for the current app or scheduled job. @param client OkHttpClient with app proxy.
+     * @param current Boolean callback confirming the account and any required opt-in after the response.
+     * @return Unit. Callers: ObeliskApp.checkEncounter, EncounterJob.onStartJob.
+     */
+    suspend fun check(context: Context, store: EncounterStore, session: PersistentCookieJar, client: OkHttpClient,
+        current: () -> Boolean) {
+        var failure: String? = null
+        try {
+            val event = checkEncounterNews(store.member, session, client)
+            if (current()) record(context, store, event)
+        } catch (error: IOException) {
+            if (current()) failure = failureMessage(error, ContextCompat.getContextForLanguage(context))
+        } finally {
+            store.finishCheck(failure)
+        }
+    }
+
     /** Update the count once per distinct invitation, even across process restarts.
      * @param context Context used to post. @param store EncounterStore holding the previous history.
-     * @param event EncounterEvent from the news page. @return Unit. Callers: ObeliskApp.checkEncounter, EncounterJob.
+     * @param event EncounterEvent from the news page. @return Unit. Callers: check.
      */
-    fun record(context: Context, store: EncounterStore, event: EncounterEvent) {
+    private fun record(context: Context, store: EncounterStore, event: EncounterEvent) {
         val previous = store.history.pending
         val next = store.history.observe(event, System.currentTimeMillis())
         store.save(next)
@@ -123,23 +142,15 @@ class EncounterJob : JobService() {
             EncounterAlerts.configure(this, store, false)
             return false
         }
-        val now = System.currentTimeMillis()
-        val current = store.history.today(now)
-        if (store.entering || store.checking || current.keys.size >= ENCOUNTER_LIMIT ||
-            current.lastEvent + ENCOUNTER_COOLDOWN > now || FloatingBattleController.state.value.battleActive) return false
-        store.checking = true
+        if (FloatingBattleController.state.value.battleActive) return false
+        val client = OkHttpClient().withAppProxy(AppProxyStore(applicationContext).read())
+        if (!store.beginCheck(automatic = true)) return false
         work = CoroutineScope(Dispatchers.Main.immediate).launch {
             try {
-                val client = OkHttpClient().withAppProxy(AppProxyStore(applicationContext).read())
-                val event = checkEncounterNews(member, jar, client)
-                if (store.alerts && PersistentCookieJar(applicationContext).memberId() == member) {
-                    store.error = null
-                    EncounterAlerts.record(applicationContext, store, event)
+                EncounterAlerts.check(applicationContext, store, jar, client) {
+                    store.alerts && PersistentCookieJar(applicationContext).memberId() == member
                 }
-            } catch (error: IOException) {
-                store.error = failureMessage(error, ContextCompat.getContextForLanguage(applicationContext))
             } finally {
-                store.checking = false
                 if (isActive) jobFinished(params, false)
             }
         }

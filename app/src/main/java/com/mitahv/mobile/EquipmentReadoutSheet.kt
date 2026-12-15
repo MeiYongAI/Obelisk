@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
@@ -27,7 +29,7 @@ import java.text.NumberFormat
 
 internal val LocalEquipmentReader = staticCompositionLocalOf<(suspend (String, String) -> EquipmentReadout?)?> { null }
 
-/** Opens equipment inspection above the current screen.
+/** Opens equipment inspection using the language of the underlying screen.
  * @param name String display name. @param originalName String? game name for renamed equipment.
  * @param readout EquipmentReadout containing item stats and metadata. @param onDismiss () -> Unit closing the sheet.
  * @return Unit. Callers: EquipmentOverview, EquipmentSelection, ArmoryEquipmentList, ArmoryDetailContent,
@@ -36,9 +38,13 @@ internal val LocalEquipmentReader = staticCompositionLocalOf<(suspend (String, S
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun EquipmentReadoutSheet(name: String, originalName: String?, readout: EquipmentReadout, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
     val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     PageBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = MaterialTheme.colorScheme.surface) {
-        EquipmentReadoutContent(name, originalName, readout, onDismiss)
+        CompositionLocalProvider(LocalContext provides context, LocalConfiguration provides configuration) {
+            EquipmentReadoutContent(name, originalName, readout, onDismiss)
+        }
     }
 }
 
@@ -100,10 +106,17 @@ internal fun EquipmentReadoutContent(name: String, originalName: String?, readou
                     IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(R.string.game_ui_close)) }
                 }
             }
+            if (readout.publicUrl != null) item { EquipmentCopyActions(readout) }
             if (extraContent != null) item { extraContent() }
-            if (shown.metadata.isNotEmpty()) item {
+            if (shown.metadata.isNotEmpty() || shown.levels != null) item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    shown.metadata.forEach { Text(messageText(it), style = MaterialTheme.typography.bodyMedium,
+                    val levels = shown.levels
+                    val labels = shown.metadata.map { messageText(it) }
+                    val maximum = shown.maxForge?.div(2)
+                    val progress = if (levels != null && maximum != null) listOf(
+                        "${stringResource(R.string.assist_forge)} ${levels.forge}/$maximum", "IW ${levels.iw}/$maximum"
+                    ) else emptyList()
+                    (labels + progress).forEach { Text(it, style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
@@ -112,12 +125,13 @@ internal fun EquipmentReadoutContent(name: String, originalName: String?, readou
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.equipment_average), style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(if (basis == null) R.string.equipment_base_average else R.string.equipment_average),
+                                style = MaterialTheme.typography.labelMedium)
                             Text(if (basis == null) rollFormat.format(average) else rollFormat.format(basis.percentage(average)) + "%",
                                 style = MaterialTheme.typography.headlineMedium)
                         }
                         if (basis != null) Column(horizontalAlignment = Alignment.End) {
-                            Text(stringResource(R.string.equipment_mode_base), style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.equipment_base_average), style = MaterialTheme.typography.labelMedium)
                             Text(rollFormat.format(average), style = MaterialTheme.typography.titleMedium)
                         }
                         var precisionMenu by remember { mutableStateOf(false) }
@@ -197,6 +211,32 @@ internal fun EquipmentReadoutContent(name: String, originalName: String?, readou
                 }
             }
         }
+}
+
+/** 展示公开链接和论坛代码的复制操作，始终使用原始详情。
+ * @param readout EquipmentReadout，含已验证公开地址的实物属性。
+ * @return Unit。Callers: EquipmentReadoutContent。
+ */
+@Composable
+private fun EquipmentCopyActions(readout: EquipmentReadout) {
+    val context = LocalContext.current
+    val url = requireNotNull(readout.publicUrl).toString()
+    val code = remember(readout) { readout.forumCode() }
+    val linkLabel = stringResource(R.string.equipment_copy_link)
+    val codeLabel = stringResource(R.string.equipment_copy_code)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { context.copyEquipment(linkLabel, url) }, contentPadding = PaddingValues(horizontal = 14.dp)) {
+            Icon(Icons.Default.Link, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(linkLabel)
+        }
+        if (code != null) OutlinedButton(onClick = { context.copyEquipment(codeLabel, code) },
+            contentPadding = PaddingValues(horizontal = 14.dp)) {
+            Icon(Icons.Default.ContentCopy, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(codeLabel)
+        }
+    }
 }
 
 private val EquipmentView.label get() = when (this) {

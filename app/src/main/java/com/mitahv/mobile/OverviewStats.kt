@@ -37,7 +37,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /** Formats an integer [value] (Long) with the game's grouping separators.
- * @return String for display. Callers: displayAmount, CharacterScreen, AttributeGrid, AttributeDetails, AttributeTile, bonusLabel and LevelProgress.
+ * @return String for display. Callers: displayAmount, CharacterScreen, AttributeGrid, AttributeDetails, AttributeTile, bonusLabel, LevelProgress, AssistantMaterials, EquipmentEstimates and DamageResults.
  */
 internal fun gameNumber(value: Long): String = NumberFormat.getIntegerInstance(Locale.US).format(value)
 
@@ -45,7 +45,13 @@ internal fun gameNumber(value: Long): String = NumberFormat.getIntegerInstance(L
  * @return Color. Callers: AttributeTile and SourceRow.
  */
 @Composable
-internal fun bonusColor(): Color = if (MaterialTheme.colorScheme.surface.luminance() < .5f) Color(0xFF74DAB1) else Color(0xFF087252)
+internal fun bonusColor(): Color = MaterialTheme.colorScheme.bonusInk
+
+/** 角色面板和装备变化共用的收益色，按页面明暗选择。
+ * @receiver ColorScheme，当前配色。无参数。@return Color，正向收益文字颜色。Callers: bonusColor、equipmentDeltaColor。
+ */
+internal val ColorScheme.bonusInk: Color
+    get() = if (surface.luminance() < .5f) Color(0xFF74DAB1) else Color(0xFF087252)
 
 /** Fades only changed values and briefly accents the new reading.
  * @param value String already formatted for display. @param style TextStyle of the reading.

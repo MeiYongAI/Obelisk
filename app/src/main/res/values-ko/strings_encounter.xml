@@ -7,6 +7,7 @@
     <string name="encounter_ready">조우전에 입장할 수 있어요</string>
     <string name="encounter_world_busy">일반 세계에서 진행 중인 전투를 먼저 끝내 주세요.</string>
     <string name="encounter_count">오늘 이 기기에서 %1$d / %2$d회</string>
+    <string name="encounter_dawn">새벽 이벤트가 발생했습니다. %1$s 후에 다시 확인할 수 있습니다.</string>
     <string name="encounter_cooldown">다음 확인까지 %1$s</string>
     <string name="encounter_reset">일일 초기화까지 %1$s</string>
     <string name="encounter_none">참여할 조우전이 없어요</string>

@@ -34,7 +34,7 @@
     <string name="game_ui_available_exp">사용 가능한 경험치</string>
     <string name="game_ui_undo">실행 취소</string>
     <string name="game_ui_apply">적용</string>
-    <string name="game_ui_attributes_unavailable">일부 능력치를 불러오지 못했어요. 새로고침해 주세요.</string>
+    <string name="game_ui_attributes_unavailable">능력치 정보가 부족해 포인트를 배분할 수 없습니다.</string>
     <string name="game_ui_clone_persona_title">이 페르소나를 복사할까요?</string>
     <string name="game_ui_blank_persona_title">빈 페르소나를 만들까요?</string>
     <string name="game_ui_clone_persona_message">능력치, 슬롯, 장비, 능력을 그대로 복사해요. 만든 뒤에는 삭제할 수 없어요.</string>
@@ -178,6 +178,13 @@
     <string name="game_ui_image_failed">이미지를 불러오지 못했어요</string>
     <string name="game_ui_enlarge_image">이미지 확대</string>
     <string name="game_ui_reload">다시 불러오기</string>
+    <string name="game_ui_image_adjust">조정</string>
+    <string name="game_ui_rotate_left">왼쪽으로 90° 회전</string>
+    <string name="game_ui_rotate_right">오른쪽으로 90° 회전</string>
+    <string name="game_ui_image_reset">이미지 초기화</string>
+    <string name="game_ui_image_rotation">회전</string>
+    <string name="game_ui_image_contrast">대비</string>
+    <string name="game_ui_image_sharpen">선명도</string>
     <string name="game_ui_zoom_out">축소</string>
     <string name="game_ui_reset_zoom">원래 크기로</string>
     <string name="game_ui_zoom_in">확대</string>
@@ -219,7 +226,7 @@
     </plurals>
     <string name="game_ui_material_count">%1$d개 필요(보유 %2$d개)</string>
     <string name="game_ui_seconds">%1$d초</string>
-    <string name="game_ui_riddle_selection_count">%1$d / %2$d</string>
+    <string name="game_ui_riddle_selection_count">선택 %1$d / %2$d</string>
     <string name="overview_spent">사용한 경험치</string>
     <string name="overview_refund">돌려받은 경험치</string>
     <string name="overview_remaining">남은 경험치</string>

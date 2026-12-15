@@ -78,10 +78,10 @@ internal fun PaddingValues.withPageBottom(): PaddingValues = this + PaddingValue
  * @param tonalElevation Dp tonal elevation for a standalone window.
  * @param content Composable column using [pageBottom] for its scroll end padding.
  * @return Unit. Displays the page and its actions.
- * Callers: CharacterScreen, EquipmentSelection, AbilitiesScreen, MonsterOverview, MarketPage,
+ * Callers: CharacterScreen, EquipmentOverview, EquipmentSelection, AbilitiesScreen, MonsterOverview, MarketPage,
  * ArmoryEquipmentList, ArmorySelectionReview, MailScreen, MailFolderBrowser, MailFolderSearch,
  * LotteryScreen, LotteryHistorySearch, GameSettingsScreen, BattleProgramScreen, BattleSessionScreen,
- * RiddleScreen, BattleLayout, InventorySlotEditor, MailAttachmentPicker and ItemShopSheet.
+ * BattleLayout, InventorySlotEditor, MailAttachmentPicker and ItemShopSheet.
  */
 @Composable
 internal fun PageWithActions(

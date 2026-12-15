@@ -7,6 +7,7 @@
     <string name="encounter_ready">有可进入的遭遇</string>
     <string name="encounter_world_busy">永久区已有战斗，结束后可进入这次遭遇。</string>
     <string name="encounter_count">本机今日 %1$d / %2$d 次</string>
+    <string name="encounter_dawn">已触发黎明，%1$s 后可再次检测。</string>
     <string name="encounter_cooldown">下次检测 %1$s</string>
     <string name="encounter_reset">距次日重置 %1$s</string>
     <string name="encounter_none">未发现遭遇</string>

@@ -34,7 +34,7 @@
     <string name="game_ui_available_exp">使用可能な経験値</string>
     <string name="game_ui_undo">元に戻す</string>
     <string name="game_ui_apply">適用</string>
-    <string name="game_ui_attributes_unavailable">一部の能力値を読み込めませんでした。更新してください。</string>
+    <string name="game_ui_attributes_unavailable">能力値のデータが不足しているため、割り振りできません。</string>
     <string name="game_ui_clone_persona_title">このペルソナをコピーしますか？</string>
     <string name="game_ui_blank_persona_title">空のペルソナを作成しますか？</string>
     <string name="game_ui_clone_persona_message">能力値、スロット、装備、アビリティを引き継ぎます。作成後は削除できません。</string>
@@ -178,6 +178,13 @@
     <string name="game_ui_image_failed">画像を読み込めませんでした</string>
     <string name="game_ui_enlarge_image">画像を拡大</string>
     <string name="game_ui_reload">再読み込み</string>
+    <string name="game_ui_image_adjust">調整</string>
+    <string name="game_ui_rotate_left">左に90°回転</string>
+    <string name="game_ui_rotate_right">右に90°回転</string>
+    <string name="game_ui_image_reset">画像をリセット</string>
+    <string name="game_ui_image_rotation">回転</string>
+    <string name="game_ui_image_contrast">コントラスト</string>
+    <string name="game_ui_image_sharpen">シャープ</string>
     <string name="game_ui_zoom_out">縮小</string>
     <string name="game_ui_reset_zoom">倍率をリセット</string>
     <string name="game_ui_zoom_in">拡大</string>
@@ -219,7 +226,7 @@
     </plurals>
     <string name="game_ui_material_count">必要数%1$d（所持%2$d）</string>
     <string name="game_ui_seconds">%1$d秒</string>
-    <string name="game_ui_riddle_selection_count">%1$d / %2$d</string>
+    <string name="game_ui_riddle_selection_count">選択 %1$d / %2$d</string>
     <string name="overview_spent">累計消費経験値</string>
     <string name="overview_refund">返還経験値</string>
     <string name="overview_remaining">残り経験値</string>

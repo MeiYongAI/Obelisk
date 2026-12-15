@@ -1710,13 +1710,17 @@ class BattleProgramScreenTest {
         }
     }
 
+    /** Verifies spell targeting keeps the server outlines and resets on the next turn.
+     * No parameters. @return Unit. Callers: AndroidJUnit4.
+     */
     @Test fun manualSpellTargetsTheChosenEnemyAndResetsOnANewTurn() {
         val spell = BattleActionOption("111", "Fixture bolt", "magic", 111, true)
         val shortcut = spell.copy(id = "qb11", name = "Quick bolt")
         val heal = BattleActionOption("311", "Fixture heal", "magic", 311, false)
-        val enemy = BattleEnemy(1, "First foe", "1", 1f, targetable = true)
+        val enemy = BattleEnemy(1, "First foe", "1", 1f, targetable = true, borderRgb = 0xA60091)
         val page = BattlePage(
-            token = "fixture", playerVitals = emptyList(), enemies = listOf(enemy, enemy.copy(target = 7, name = "Second foe")),
+            token = "fixture", playerVitals = emptyList(),
+            enemies = listOf(enemy, enemy.copy(target = 7, name = "Second foe", borderRgb = 0xBD1F05)),
             quickActions = listOf(shortcut), skills = emptyList(), spells = listOf(spell, heal), items = emptyList(),
             log = emptyList(), completion = "", experienceBarWidth = 0f,
             controls = listOf(BattleControl("attack", true), BattleControl("skill", true)),
@@ -1736,9 +1740,31 @@ class BattleProgramScreenTest {
                 find(context.getString(R.string.game_ui_battle_round, round.toString(), "5"))
             }
 
+            /** Checks each visible card's top edge in the light test theme, away from the corner radius.
+             * No parameters. @return Unit. Callers: manualSpellTargetsTheChosenEnemyAndResetsOnANewTurn.
+             */
+            fun checkOutlines() {
+                find(page.enemies.last().name)
+                instrument.uiAutomation.waitForIdle(450, 5000)
+                val edges = page.enemies.associateWith { foe ->
+                    val card = generateSequence(find(foe.name)) { it.parent }.first { it.isClickable }
+                    android.graphics.Rect().also { card.getBoundsInScreen(it) }
+                }
+                val screen = requireNotNull(instrument.uiAutomation.takeScreenshot())
+                try {
+                    edges.forEach { (foe, bounds) ->
+                        val color = battleEnemyAccent(requireNotNull(foe.borderRgb), dark = false).toArgb()
+                        assertEquals("${foe.name} $bounds", color, screen.getPixel(bounds.centerX(), bounds.top + 1))
+                    }
+                } finally {
+                    screen.recycle()
+                }
+            }
+            checkOutlines()
             click(magic)
             click(spell.name)
             val prompt = find(context.getString(R.string.game_ui_choose_target, spell.name))
+            checkOutlines()
             assertFalse("The target prompt must not cancel the spell when tapped",
                 generateSequence(prompt) { it.parent }.any { it.isClickable })
             assertTrue(calls.isEmpty())
@@ -2069,7 +2095,7 @@ class BattleProgramScreenTest {
         assertEquals(listOf("/y/a/sample.png", "/y/e/sample.png", "/y/e/missing.png"), calls)
     }
 
-    /** 在中文界面检查十个目标、快捷栏、法术与道具切换及取消选择。无参数，返回 Unit。Callers: AndroidJUnit4。 */
+    /** 在中文界面检查十个目标的不同描边、快捷栏、法术与道具切换及取消选择。无参数，返回 Unit。Callers: AndroidJUnit4。 */
     @Test fun battleFieldKeepsCommandsAndUsesLocalizedGameArt() {
         val effects = listOf("regen", "protection", "haste", "shadowveil", "spiritshield", "sparklife", "arcanemeditation", "riddlemaster")
             .mapIndexed { i, key -> BattleEffect(key, "", if (i < 4) (3 + i * 7).toString() else "autocast", key) }
@@ -2078,9 +2104,11 @@ class BattleProgramScreenTest {
             BattleActionOption("spell-$i", name, "magic", 100 + i, i < 5, enabled = i != 1, manaCost = 13 + i * 9,
                 group = if (i < 3) "Damage" else if (i < 5) "Deprecating" else "Curative", iconKey = key)
         }
-        val enemies = listOf("Celestial Guardian", "White Fox", "Moonlit Wanderer", "Frostbite", "Mischievous Spirit", "Dark Willow",
-            "Crystal Dragon", "Amber", "Eternal Night", "Little Ghost").mapIndexed { i, name ->
+        val enemies = listOf("Mikuru Asahina" to 0xBD1F05, "Viserion" to null, "Flying Spaghetti Monster" to 0xA60091,
+            "Yuki Nagato" to 0xBD1F05, "Manbearpig" to 0xBD7400, "Urd" to 0xA60091, "Drogon" to null,
+            "Skuld" to 0xA60091, "Ryouko Asakura" to 0xBD1F05, "Verdandi" to 0xA60091).mapIndexed { i, (name, rgb) ->
             BattleEnemy(i + 1, name, "412", listOf(.94f,.67f,.31f,.84f,.12f,1f,.51f,.98f,.35f,0f)[i], targetable = i != 9,
+                borderRgb = rgb,
                 effects = if (i % 3 == 0 && i < 9) listOf(BattleEffect("Imperiled", "", "4", "imperil"),
                     BattleEffect("Freezing Limbs", "", "2", "coldslow")) else emptyList())
         }
@@ -2135,7 +2163,7 @@ class BattleProgramScreenTest {
                     }
                 }
             }
-            find("Celestial Guardian")
+            find(enemies.first().name)
             find("自动")
             frame("field")
             click("法术")
@@ -2145,7 +2173,7 @@ class BattleProgramScreenTest {
             find("生命饮剂")
             frame("items")
             instrument.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-            find("Celestial Guardian")
+            find(enemies.first().name)
             click("陷危")
             find("陷危 · 选择目标")
             find("取消选择")
@@ -2155,7 +2183,7 @@ class BattleProgramScreenTest {
             assertFalse(flattened(instrument.uiAutomation.rootInActiveWindow).any {
                 it.isVisibleToUser && (it.contentDescription?.toString() == "取消选择" || it.text?.toString() == "陷危 · 选择目标")
             })
-            find("Celestial Guardian")
+            find(enemies.first().name)
             frame("cancelled")
         }
     }

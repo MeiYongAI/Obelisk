@@ -1,12 +1,12 @@
 package com.mitahv.mobile.data
 
 import com.mitahv.mobile.model.EquipmentCharmBonus
+import com.mitahv.mobile.model.EquipmentCharm
 import org.jsoup.nodes.Element
 
 /** Projects only the forgeable part of a stat using the rules of Percentage Ranges 1.4.2_k. */
 internal class EquipmentForge(title: String, category: String, private val bound: Boolean,
-    private val charms: List<Charm>?) {
-    data class Charm(val name: String, val greater: Boolean)
+    private val charms: List<EquipmentCharm>?) {
     data class Projection(val value: Double, val estimated: Boolean)
 
     private val stem = title.lowercase().substringBefore(" of ")
@@ -29,6 +29,7 @@ internal class EquipmentForge(title: String, category: String, private val bound
         Regex("""\b(shoes|boots|sabatons)\b""").containsMatchIn(stem) -> 0.8
         else -> null
     }
+    val supportsDefense = slotFactor != null
     private val staffCategory = category.contains("Staff", true)
     private val oneHandCategory = category.contains(Regex("""(?i)one.hand"""))
     private val twoHandCategory = category.contains(Regex("""(?i)two.hand"""))
@@ -37,7 +38,7 @@ internal class EquipmentForge(title: String, category: String, private val bound
      * @param label English stat name. @param group Server stat group.
      * @param value Displayed numeric value. @param current Combined current tiers. @param target Combined maximum tiers.
      * @return Projected total and whether missing charm provenance requires an approximation.
-     * Callers: EquipmentReadoutParser.stat.
+     * Callers: EquipmentReadoutParser.stat, PlannedItem.previewItem.
      */
     fun project(label: String, group: String, value: Double, current: Int, target: Int): Projection {
         val title = label.lowercase()
@@ -133,7 +134,7 @@ internal class EquipmentForge(title: String, category: String, private val bound
 
     /** Retrieves fixed additive bonuses already included in the displayed item terms.
      * No parameters. @return List<EquipmentCharmBonus>? null if slots or their factor cannot be verified.
-     * Callers: EquipmentReadoutParser.parse.
+     * Callers: EquipmentReadoutParser.parse, PlannedItem.effects.
      */
     fun fixedCharms(): List<EquipmentCharmBonus>? {
         val installed = charms ?: return null
@@ -191,9 +192,9 @@ internal class EquipmentForge(title: String, category: String, private val bound
          * @param container Element containing the authoritative equipment slots, if supplied.
          * @return Ordered active charms, or null for absent or unrecognized slots. Callers: EquipmentReadoutParser.parse.
          */
-        fun installed(container: Element?): List<Charm>? {
+        fun installed(container: Element?): List<EquipmentCharm>? {
             val slots = container?.select(".eqcharm")?.takeIf { it.isNotEmpty() } ?: return null
-            val result = mutableListOf<Charm>()
+            val result = mutableListOf<EquipmentCharm>()
             for (slot in slots) {
                 if (slot.selectFirst(".eqce") != null) continue
                 val headings = slot.select("th")
@@ -209,7 +210,7 @@ internal class EquipmentForge(title: String, category: String, private val bound
                     val status = scope.select("th, td, [title]").filterNot { it.closest("tr").hvText().contains("pouch", true) }
                         .joinToString(" ") { it.text() + " " + it.attr("title") }
                     if (inactive.containsMatchIn(status) || scope.attr("data-active") == "0" || heading.attr("data-active") == "0") continue
-                    result += Charm(name.lowercase().trim(), strength.equals("greater", true))
+                    result += EquipmentCharm(name.lowercase().trim(), strength.equals("greater", true))
                 }
             }
             return result

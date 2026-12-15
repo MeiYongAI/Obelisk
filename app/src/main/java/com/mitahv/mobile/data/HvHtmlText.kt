@@ -35,6 +35,16 @@ internal fun Element?.hvText(title: Boolean = false): String {
     return copy.text()
 }
 
+/** 读取角色面板属性，连字符后的词及触发条件按面板惯例使用小写。
+ * @receiver Element，属性名单元格。无参数。@return String，与角色面板一致的属性名。
+ * Callers: CharacterSectionsParser.equipment、CharacterPageParser.parse。
+ */
+internal fun Element.hvStatLabel(): String {
+    val label = hvText(title = true)
+    val suffix = label.indexOfAny(listOf("-", " On "))
+    return if (suffix < 0) label else label.take(suffix) + label.drop(suffix).lowercase()
+}
+
 /**
  * Replaces sprite runs with text in a cloned DOM tree.
  * @param element [Element] containing sprites or nested layout.
@@ -86,13 +96,14 @@ private val BITMAP_TERMS = listOf("HP", "MP", "SP", "OC", "AP", "XP", "EXP", "GP
 /**
  * Supplies readable casing for a run of sprites, which encode one glyph per letter.
  * @param text [String] assembled from glyphs in visual order.
- * @param title Whether to capitalize words in a proper name.
+ * @param title Boolean indicating title case for names and stat labels.
  * @return Formatted [String] with conventional game abbreviations.
  * Callers: HvHtmlText.kt:hvText, decodeBitmapText.
  */
 private fun bitmapCase(text: String, title: Boolean): String {
     return BITMAP_WORD.replace(text) { word ->
         val index = word.range.first
+        if (word.value == "x" && index > 0 && text[index - 1].isDigit()) return@replace "x"
         val sentenceStart = index == 0 || (index >= 2 && text[index - 1] == ' ' && text[index - 2] in ".!?")
         BITMAP_TERMS[word.value] ?: if (sentenceStart || title)
             word.value.replaceFirstChar(Char::uppercaseChar) else word.value

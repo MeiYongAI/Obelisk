@@ -73,7 +73,7 @@ internal object CharacterSectionsParser {
             links += CharacterSectionLink("Set $set", action, active, equipmentSet = set.toIntOrNull())
         }
         val slotRows = doc.select("#eqsb .eqb, #equipselect_left > .eqb").map { slot ->
-            val title = slot.children().firstOrNull().hvText()
+            val title = slot.children().firstOrNull().hvText(title = true)
             val item = slot.children().getOrNull(1)
             val emptySlot = item?.hasClass("eqempty") == true
             val detail = item.hvText()
@@ -82,8 +82,7 @@ internal object CharacterSectionsParser {
             val originalName = data?.optString("n")?.takeIf(String::isNotBlank)
             val target = location(slot.attr("onclick"), url)
             val comparison = if (slot.parent()?.id() == "equipselect_left") doc.selectFirst("#equipcompare")?.html().orEmpty() else ""
-            val readout = EquipmentReadoutParser.parse(comparison.ifBlank { data?.optString("d").orEmpty() },
-                originalName ?: data?.optString("t")?.takeIf(String::isNotBlank) ?: detail)?.copy(equipmentId = equipmentId)
+            val readout = EquipmentReadoutParser.parseRecord(url, equipmentId, data, detail, comparison)
             CharacterSectionRow(title, if (originalName != null) data?.optString("t")?.takeIf(String::isNotBlank) ?: detail else detail,
                 actions = listOfNotNull(target?.let {
                 NativeAction(it, "GET", label = if (doc.selectFirst("#equipselect_outer") != null) "返回装备" else "选择装备")
@@ -92,9 +91,11 @@ internal object CharacterSectionsParser {
         }
         if (slotRows.isNotEmpty()) groups += CharacterSectionGroup("Equipment Slots", slotRows)
         doc.select("#stats_scrollable > table").forEach { table ->
-            groups += CharacterSectionGroup(table.previousElementSibling().hvText(), table.select("tr").mapNotNull { row ->
+            val heading = generateSequence(table.previousElementSibling()) { it.previousElementSibling() }
+                .takeWhile { it.tagName() != "table" }.firstOrNull { it.hasClass("spc") }
+            groups += CharacterSectionGroup((heading ?: table.previousElementSibling()).hvText(title = true), table.select("tr").mapNotNull { row ->
                 val cells = row.select("td")
-                if (cells.size < 2) null else CharacterSectionRow(cells[1].hvText(), value = cells[0].hvText())
+                if (cells.size < 2) null else CharacterSectionRow(cells[1].hvStatLabel(), value = cells[0].hvText(title = true))
             })
         }
         doc.selectFirst("#equipform")?.let { form ->
@@ -105,8 +106,7 @@ internal object CharacterSectionsParser {
                 val group = generateSequence(row?.previousElementSibling()) { it.previousElementSibling() }
                     .firstOrNull { it.hasClass("eqtplabel") }.hvText()
                 val data = equipment?.optJSONObject(input.attr("value"))
-                val readout = EquipmentReadoutParser.parse(data?.optString("d").orEmpty(),
-                    data?.optString("n")?.takeIf(String::isNotBlank) ?: data?.optString("t")?.takeIf(String::isNotBlank) ?: row.hvText())?.copy(equipmentId = input.attr("value"))
+                val readout = EquipmentReadoutParser.parseRecord(url, input.attr("value"), data, row.hvText())
                 CharacterFieldOption(input.attr("value"), row.hvText().ifBlank { "Equipment ${input.attr("value")}" }, !input.hasAttr("disabled"),
                     detail = readout?.text.orEmpty(), readout = readout, group = group,
                     originalEquipmentName = data?.optString("n")?.takeIf(String::isNotBlank))
@@ -124,7 +124,7 @@ internal object CharacterSectionsParser {
         }
         val empty = doc.select("#equiplist p").map { it.hvText() }.filter { it.isNotBlank() }
         return CharacterSectionsPage(HvRoute.Equipment, navigation = links, groups = groups, forms = forms, notices = empty,
-            equipmentSelection = doc.selectFirst("#equipselect_outer") != null)
+            equipmentSelection = doc.selectFirst("#equipselect_outer") != null, equipmentPlayerLevel = doc.hvPlayerLevel())
     }
 
     /** 读取训练项目和进度，共用训练表单。

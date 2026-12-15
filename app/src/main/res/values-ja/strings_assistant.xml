@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assist_simulate">強化シミュレーター</string>
+    <string name="assist_simulating">試算中</string>
+    <string name="assist_exit">試算を終了</string>
+    <string name="assist_resume">試算を再開</string>
+    <string name="assist_max_set">一括最大鍛造</string>
+    <string name="assist_simulate_charms">チャームの試算</string>
+    <string name="assist_upgrade_slot">%1$sの強化をシミュレート</string>
+    <string name="assist_changes_only">変更点のみ</string>
+    <string name="assist_materials">素材の見積もり</string>
+    <string name="assist_damage">ダメージ予測</string>
+    <string name="assist_missing_player">キャラクターのレベルが不明なため、ダメージを計算できません。</string>
+    <string name="assist_missing_spell">%1$s系の魔法データが不足しています</string>
+    <string name="assist_missing_attack">攻撃データが不足しています</string>
+    <string name="assist_partial">一部の能力値は推定値です。</string>
+    <string name="assist_forge">鍛造</string>
+    <string name="assist_restore">チャームをリセット</string>
+    <string name="assist_custom">装備を指定</string>
+    <string name="assist_target">目標レベル</string>
+    <string name="assist_no_plan">強化予定なし</string>
+    <string name="assist_prices">相場を更新</string>
+    <string name="assist_stock">在庫を確認</string>
+    <string name="assist_deduct">所持分を差し引く</string>
+    <string name="assist_base">鍛造費用</string>
+    <string name="assist_missing_price">価格未取得</string>
+    <string name="assist_need">必要数 / 所持数 / 購入数</string>
+    <string name="assist_steps">レベル別の費用</string>
+    <string name="assist_crit">会心</string>
+    <string name="assist_tower">塔の階層</string>
+    <string name="assist_break">防具破壊の重複数</string>
+    <string name="assist_hp">モンスター HP</string>
+    <string name="assist_heal">回復量補正</string>
+    <string name="assist_debuff">弱体魔法の成功率</string>
+    <string name="assist_resists">弱体効果の持続時間</string>
+    <string name="assist_score">魔法ダメージボーナス</string>
+    <string name="assist_macc" formatted="false">抵抗率を 1% にする魔法命中値</string>
+    <string name="assist_resist">判定ごとの抵抗率</string>
+    <string name="assist_kill">ダメージ / 一撃で倒す確率</string>
+    <string name="assist_hit">命中率</string>
+    <string name="assist_hit_details">命中結果の内訳</string>
+    <string name="assist_attack">通常攻撃</string>
+    <string name="assist_expected">通常攻撃の平均ダメージ</string>
+    <string name="assist_penetration">属性貫通</string>
+    <string name="assist_read_ranks">装備中のアビリティレベルを反映</string>
+    <string name="assist_vitals">HP・MP・SP の補正</string>
+    <string name="assist_assumptions">モンスターを最大まで強化し、現在のレベルで得られる最大の戦闘ボーナスを適用した推定値です。</string>
+    <string name="assist_unchanged">キャラクターの能力値に変化はありません</string>
+    <string name="assist_charms_edit">チャーム</string>
+    <string name="assist_equipped_charm">装着中 · %1$s</string>
+    <string name="assist_from_set">装備プラン</string>
+    <string name="assist_start">開始レベル</string>
+    <string name="assist_no_target">強化レベル未選択</string>
+    <string name="assist_imperil">インペリル</string>
+    <string name="assist_crit_chance">クリティカル率</string>
+    <string name="assist_magic_mitigation">魔法ダメージ軽減</string>
+    <string name="assist_physical_mitigation">物理ダメージ軽減</string>
+    <string name="assist_element_mitigation">%1$sダメージ軽減</string>
+    <string-array name="assist_price_sources">
+        <item>@string/game_ui_market_ask</item>
+        <item>@string/game_ui_market_bid</item>
+        <item>日平均</item>
+        <item>週平均</item>
+        <item>月平均</item>
+        <item>年平均</item>
+    </string-array>
+    <string-array name="assist_sizes">
+        <item>なし</item>
+        <item>小</item>
+        <item>大</item>
+    </string-array>
+    <string-array name="assist_builds">
+        <item>戦士</item>
+        <item>魔法使い</item>
+    </string-array>
+    <string-array name="assist_hits">
+        <item>完全命中</item>
+        <item>半減</item>
+        <item>4分の1</item>
+        <item>失敗</item>
+    </string-array>
+    <string-array name="assist_recipes">
+        <item>武器</item>
+        <item>杖</item>
+        <item>木盾</item>
+        <item>布鎧</item>
+        <item>革鎧</item>
+        <item>金属鎧</item>
+        <item>フェイズ</item>
+        <item>シェイド</item>
+        <item>パワー</item>
+        <item>フォースシールド</item>
+    </string-array>
+    <string-array name="assist_monsters">
+        <item>節足動物</item>
+        <item>鳥類</item>
+        <item>獣</item>
+        <item>天使</item>
+        <item>悪魔</item>
+        <item>竜族</item>
+        <item>精霊</item>
+        <item>巨人</item>
+        <item>人型</item>
+        <item>機械</item>
+        <item>爬虫類</item>
+        <item>妖精</item>
+        <item>アンデッド</item>
+    </string-array>
+    <string-array name="assist_charms">
+        <item>軽量化</item>
+        <item>虚空昇華</item>
+        <item>虚空祝福</item>
+        <item>攻撃</item>
+        <item>攻撃速度</item>
+        <item>物理会心</item>
+        <item>受け流し貫通</item>
+        <item>炎追撃</item>
+        <item>氷追撃</item>
+        <item>雷追撃</item>
+        <item>風追撃</item>
+        <item>聖追撃</item>
+        <item>闇追撃</item>
+        <item>魔法攻撃</item>
+        <item>魔法会心</item>
+        <item>節約</item>
+        <item>詠唱加速</item>
+        <item>抵抗貫通</item>
+        <item>エーテル</item>
+        <item>体力</item>
+        <item>魔力</item>
+        <item>炎耐性</item>
+        <item>氷耐性</item>
+        <item>雷耐性</item>
+        <item>風耐性</item>
+        <item>聖耐性</item>
+        <item>闇耐性</item>
+    </string-array>
+</resources>

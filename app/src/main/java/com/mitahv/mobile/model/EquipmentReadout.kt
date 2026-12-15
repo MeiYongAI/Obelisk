@@ -1,11 +1,12 @@
 package com.mitahv.mobile.model
 
 import java.math.BigDecimal
+import okhttp3.HttpUrl
 
 /** Quality intervals and total forge caps from Percentage Ranges 1.4.2_k. */
 enum class RollQuality(val minimum: Int, val maximum: Int, val forgeCap: Int) {
     Ultimate(200, 250, 66), Peerless(200, 200, 60), Legendary(170, 200, 50),
-    Magnificent(150, 180, 40), Exquisite(120, 160, 20), Superior(90, 130, 20),
+    Magnificent(150, 180, 40), Exquisite(120, 160, 30), Superior(90, 130, 20),
     Average(60, 100, 20), Fair(30, 70, 20), Crude(0, 40, 20);
 
     /** Locates a base roll on this quality's scale, including values outside its range.
@@ -47,9 +48,9 @@ internal fun equipmentChanges(slot: CharacterSectionRow?, candidate: EquipmentRe
 
 /** Indexes current values by untranslated group, label and unit to distinguish overlapping elemental names.
  * @receiver EquipmentReadout containing server tooltip groups. No parameters.
- * @return Current amounts in their displayed units. Callers: equipmentChanges.
+ * @return Current amounts in their displayed units. Callers: equipmentChanges and PlannedItem.withCharmDetails.
  */
-private fun EquipmentReadout.numericAttributes(): Map<EquipmentAttribute, BigDecimal> = buildMap {
+internal fun EquipmentReadout.numericAttributes(): Map<EquipmentAttribute, BigDecimal> = buildMap {
     for (group in groups) for (row in group.rows) {
         val amount = row.amount ?: continue
         put(EquipmentAttribute(group.name, row.label, row.unit), BigDecimal.valueOf(amount).stripTrailingZeros())
@@ -61,6 +62,14 @@ internal data class EquipmentDetail(val name: String, val readout: EquipmentRead
 /** Fixed additions in the original stat units verified from the item's active charm slots. */
 data class EquipmentCharmBonus(val label: String, val name: String, val greater: Boolean, val amount: Double)
 
+data class EquipmentCharm(val name: String, val greater: Boolean)
+
+data class EquipmentLevels(val forge: Int, val iw: Int) {
+    val total get() = forge + iw
+}
+
+private val itemLevel = Regex("""\bLevel\s+([0-9]+|Unassigned)\b""")
+
 data class EquipmentReadout(
     val quality: RollQuality?,
     val metadata: List<String>,
@@ -70,7 +79,14 @@ data class EquipmentReadout(
     val sourceLines: List<String>,
     val equipmentId: String? = null,
     val charmBonuses: List<EquipmentCharmBonus>? = null,
+    val levels: EquipmentLevels? = null,
+    val installedCharms: List<EquipmentCharm>? = null,
+    val charmCapacity: Int = 0,
+    val category: String = "",
+    val canonicalName: String = "",
+    val publicUrl: HttpUrl? = null,
 ) {
+    val levelLabel = itemLevel.find(category)?.groupValues?.get(1)
     val averageBase = groups.flatMap { group -> group.rows.mapNotNull { it.base } }
         .takeIf { it.isNotEmpty() }?.average()
     val facts get() = sourceLines.map { "" to it }

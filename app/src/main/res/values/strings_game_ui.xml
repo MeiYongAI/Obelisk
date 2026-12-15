@@ -35,7 +35,7 @@
     <string name="game_ui_available_exp">Available EXP</string>
     <string name="game_ui_undo">Undo</string>
     <string name="game_ui_apply">Apply</string>
-    <string name="game_ui_attributes_unavailable">Couldn’t load all your attributes. Refresh to try again.</string>
+    <string name="game_ui_attributes_unavailable">Incomplete attribute data. Allocation is unavailable.</string>
     <string name="game_ui_clone_persona_title">Copy this persona?</string>
     <string name="game_ui_blank_persona_title">Create a blank persona?</string>
     <string name="game_ui_clone_persona_message">The new persona will have the same attributes, slots, equipment and abilities. You can’t delete it later.</string>
@@ -179,6 +179,13 @@
     <string name="game_ui_image_failed">Couldn’t load the image</string>
     <string name="game_ui_enlarge_image">Enlarge image</string>
     <string name="game_ui_reload">Reload</string>
+    <string name="game_ui_image_adjust">Adjust</string>
+    <string name="game_ui_rotate_left">Rotate left 90°</string>
+    <string name="game_ui_rotate_right">Rotate right 90°</string>
+    <string name="game_ui_image_reset">Reset image</string>
+    <string name="game_ui_image_rotation">Rotation</string>
+    <string name="game_ui_image_contrast">Contrast</string>
+    <string name="game_ui_image_sharpen">Sharpen</string>
     <string name="game_ui_zoom_out">Zoom out</string>
     <string name="game_ui_reset_zoom">Reset zoom</string>
     <string name="game_ui_zoom_in">Zoom in</string>
@@ -220,7 +227,7 @@
     </plurals>
     <string name="game_ui_material_count">%1$d needed (%2$d owned)</string>
     <string name="game_ui_seconds">%1$d s</string>
-    <string name="game_ui_riddle_selection_count">%1$d / %2$d</string>
+    <string name="game_ui_riddle_selection_count">Selected %1$d / %2$d</string>
     <string name="overview_spent">EXP spent</string>
     <string name="overview_refund">EXP refunded</string>
     <string name="overview_remaining">EXP left</string>

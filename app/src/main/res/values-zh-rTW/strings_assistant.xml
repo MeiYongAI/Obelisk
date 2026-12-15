@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assist_simulate">升級模擬</string>
+    <string name="assist_simulating">模擬中</string>
+    <string name="assist_exit">退出模擬</string>
+    <string name="assist_resume">繼續模擬</string>
+    <string name="assist_max_set">整套滿鍛</string>
+    <string name="assist_simulate_charms">模擬護符</string>
+    <string name="assist_upgrade_slot">%1$s升級模擬</string>
+    <string name="assist_changes_only">只看變化</string>
+    <string name="assist_materials">材料估算</string>
+    <string name="assist_damage">傷害估算</string>
+    <string name="assist_missing_player">缺少角色等級，無法估算傷害。</string>
+    <string name="assist_missing_spell">缺少%1$s系法術資料</string>
+    <string name="assist_missing_attack">攻擊資料不完整</string>
+    <string name="assist_partial">部分屬性為估算值。</string>
+    <string name="assist_forge">鍛造</string>
+    <string name="assist_restore">重設護符</string>
+    <string name="assist_custom">自選裝備</string>
+    <string name="assist_target">目標等級</string>
+    <string name="assist_no_plan">尚無強化方案</string>
+    <string name="assist_prices">重新整理市價</string>
+    <string name="assist_stock">讀取庫存</string>
+    <string name="assist_deduct">優先使用庫存</string>
+    <string name="assist_base">基本費用</string>
+    <string name="assist_missing_price">缺少報價</string>
+    <string name="assist_need">所需 / 庫存 / 待購</string>
+    <string name="assist_steps">各級消耗</string>
+    <string name="assist_crit">暴擊</string>
+    <string name="assist_tower">高塔層數</string>
+    <string name="assist_break">破甲層數</string>
+    <string name="assist_hp">怪物生命</string>
+    <string name="assist_heal">治療術加成</string>
+    <string name="assist_debuff">減益法術成功率</string>
+    <string name="assist_resists">減益持續時間</string>
+    <string name="assist_score">法術傷害加成</string>
+    <string name="assist_macc" formatted="false">抵抗率降至 1% 所需的魔法命中值</string>
+    <string name="assist_resist">單次抵抗率</string>
+    <string name="assist_kill">傷害 / 一擊致命率</string>
+    <string name="assist_hit">命中率</string>
+    <string name="assist_hit_details">命中結果分布</string>
+    <string name="assist_attack">普通攻擊</string>
+    <string name="assist_expected">普攻平均傷害</string>
+    <string name="assist_penetration">屬性穿透</string>
+    <string name="assist_read_ranks">使用已裝備的技能等級</string>
+    <string name="assist_vitals">生命、法力與靈力加成</string>
+    <string name="assist_assumptions">以怪物強化至上限、角色已獲得目前等級的最高戰鬥加成估算。</string>
+    <string name="assist_unchanged">角色屬性沒有變化</string>
+    <string name="assist_charms_edit">護符</string>
+    <string name="assist_equipped_charm">已裝備%1$s護符</string>
+    <string name="assist_from_set">配裝方案</string>
+    <string name="assist_start">起始等級</string>
+    <string name="assist_no_target">尚未選擇強化等級</string>
+    <string name="assist_imperil">陷危</string>
+    <string name="assist_crit_chance">暴擊率</string>
+    <string name="assist_magic_mitigation">魔法減傷</string>
+    <string name="assist_physical_mitigation">物理減傷</string>
+    <string name="assist_element_mitigation">%1$s減傷</string>
+    <string-array name="assist_price_sources">
+        <item>@string/game_ui_market_ask</item>
+        <item>@string/game_ui_market_bid</item>
+        <item>日均價</item>
+        <item>週均價</item>
+        <item>月均價</item>
+        <item>年均價</item>
+    </string-array>
+    <string-array name="assist_sizes">
+        <item>無</item>
+        <item>小型</item>
+        <item>大型</item>
+    </string-array>
+    <string-array name="assist_builds">
+        <item>戰士</item>
+        <item>法師</item>
+    </string-array>
+    <string-array name="assist_hits">
+        <item>完整命中</item>
+        <item>擦傷或部分招架</item>
+        <item>擦傷且部分招架</item>
+        <item>完全閃避或招架</item>
+    </string-array>
+    <string-array name="assist_recipes">
+        <item>武器</item>
+        <item>法杖</item>
+        <item>木盾</item>
+        <item>布甲</item>
+        <item>皮甲</item>
+        <item>金屬甲</item>
+        <item>相位</item>
+        <item>暗影</item>
+        <item>動力</item>
+        <item>力場盾</item>
+    </string-array>
+    <string-array name="assist_monsters">
+        <item>節肢動物</item>
+        <item>飛禽</item>
+        <item>獸類</item>
+        <item>天使</item>
+        <item>魔鬼</item>
+        <item>龍類</item>
+        <item>元素精靈</item>
+        <item>巨人</item>
+        <item>類人類</item>
+        <item>人形機器人</item>
+        <item>爬蟲類</item>
+        <item>妖精</item>
+        <item>不死族</item>
+    </string-array>
+    <string-array name="assist_charms">
+        <item>輕羽</item>
+        <item>虛空昇華</item>
+        <item>虛空祝福</item>
+        <item>攻擊</item>
+        <item>攻速</item>
+        <item>物理暴傷</item>
+        <item>反招架</item>
+        <item>火焰打擊</item>
+        <item>冰霜打擊</item>
+        <item>閃電打擊</item>
+        <item>疾風打擊</item>
+        <item>神聖打擊</item>
+        <item>黑暗打擊</item>
+        <item>法傷</item>
+        <item>魔法暴傷</item>
+        <item>節能</item>
+        <item>施法加速</item>
+        <item>反抵抗</item>
+        <item>乙太</item>
+        <item>生命</item>
+        <item>法力</item>
+        <item>耐熱</item>
+        <item>抗寒</item>
+        <item>絕緣</item>
+        <item>防風</item>
+        <item>驅聖</item>
+        <item>驅暗</item>
+    </string-array>
+</resources>

@@ -22,16 +22,17 @@ import androidx.compose.ui.unit.dp
  * @param overlayEnabled Whether floating battle controls are enabled.
  * @param onToggleOverlay Starts or stops the floating battle service.
  * @param journal BattleJournal? providing the current world’s battle history.
+ * @param titleRes Int localized title of the active battle or verification page.
  * @return Unit. Renders the battle toolbar.
  * Callers: BattleScreens.kt:BattleSessionScreen, BattleProgramScreenTest.battleFieldKeepsCommandsAndUsesLocalizedGameArt.
  */
 @Composable
 internal fun BattleTopBar(onRefresh: () -> Unit, refreshEnabled: Boolean,
     overlayEnabled: Boolean, onToggleOverlay: () -> Unit,
-    onOpenEquipmentLink: () -> Unit, journal: BattleJournal? = null) {
+    onOpenEquipmentLink: () -> Unit, journal: BattleJournal? = null, titleRes: Int = R.string.hv_settings_battle) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 16.dp, end = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.hv_settings_battle), Modifier.weight(1f).semantics { heading() },
+        Text(stringResource(titleRes), Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         IconToggleButton(checked = overlayEnabled, onCheckedChange = { onToggleOverlay() }, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Filled.PictureInPictureAlt,

@@ -1,6 +1,8 @@
 package com.mitahv.mobile.data
 
 import com.mitahv.mobile.model.*
+import okhttp3.HttpUrl
+import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 
@@ -34,14 +36,27 @@ internal object EquipmentReadoutParser {
     private val number = Regex("""^([+-]?\d+(?:\.\d+)?)(?:\s+(.+))?$""")
     private val equipmentPenalty = Regex("""(Burden|Interference):\s*(None|\d+(?:\.\d+)?)""")
 
+    /** 将装备字典中的原名、详情和公开链接绑定到同一件实物。
+     * @param page HttpUrl，来源页面。@param id String?，装备编号。@param record JSONObject?，对应装备记录。
+     * @param label String，页面显示的名称。@param comparison String，换装页当前装备的独立详情。
+     * @return EquipmentReadout?，没有可读的详情时为空。
+     * Callers: CharacterSectionsParser.equipment、BazaarSectionsParser.Page.armory/mail、ArmoryStatFusionParser.parse、BattleModesParser.itemWorld。
+     */
+    fun parseRecord(page: HttpUrl, id: String?, record: JSONObject?, label: String, comparison: String = ""): EquipmentReadout? {
+        val name = (record?.opt("n") as? String)?.takeIf(String::isNotBlank)
+            ?: (record?.opt("t") as? String)?.takeIf(String::isNotBlank) ?: label
+        val html = comparison.ifBlank { record?.optString("d").orEmpty() }
+        return parse(html, name)?.copy(equipmentId = id, publicUrl = EquipmentLink.fromRecord(page, id, record)?.url)
+    }
+
     /** Reads one game-provided equipment tooltip.
      * @param html HTML from the equipment record. @param name Original equipment name.
-     * @return Structured readout, or null if the record contains no tooltip. Callers: character, bazaar and battle mode parsers.
+     * @return Structured readout, or null if the record contains no tooltip. Callers: parseRecord and parser tests.
      */
     fun parse(html: String, name: String): EquipmentReadout? =
         if (html.isBlank()) null else parse(Jsoup.parseBodyFragment(html), name)
 
-    /** Reads stat rows with their base tooltips and installed charm context.
+    /** Reads base rolls and installed charms, separating forge and IW levels from free-form metadata.
      * @param root Container of this equipment's stats. @param name Canonical name for quality and affixes.
      * @param charmSlots Slot container belonging to this equipment.
      * @return Parsed metadata, groups and roll values, or null for an empty equipment pane.
@@ -50,7 +65,8 @@ internal object EquipmentReadoutParser {
     fun parse(root: Element?, name: String, charmSlots: Element? = null): EquipmentReadout? {
         val eq = root?.selectFirst(".eq") ?: return null
         val category = eq.selectFirst(".eqt").hvText()
-        val levels = tier.find(category)?.groupValues?.drop(1)?.map { it.toInt() }
+        val tierLabel = tier.find(category)
+        val levels = tierLabel?.groupValues?.drop(1)?.map { it.toInt() }
         val canonical = name.trimStart { !it.isLetter() }
         val grade = canonical.substringBefore(' ')
         val quality = when (grade) {
@@ -60,7 +76,8 @@ internal object EquipmentReadoutParser {
         }
         val current = levels?.let { it[0] + it[1] } ?: 0
         val target = levels?.let { 2 * it[2] } ?: quality?.forgeCap
-        val forge = EquipmentForge(canonical, category, levels != null, EquipmentForge.installed(charmSlots))
+        val installed = EquipmentForge.installed(charmSlots)
+        val forge = EquipmentForge(canonical, category, levels != null, installed)
         val lines = mutableListOf<String>()
         val metadata = mutableListOf<String>()
         val groups = linkedMapOf<String, MutableList<EquipmentStat>>()
@@ -78,7 +95,9 @@ internal object EquipmentReadoutParser {
                 val line = block.hvText()
                 if (line.isBlank()) continue
                 lines += line
-                if (block.hasClass("eqc") && equipmentPenalty.containsMatchIn(line)) {
+                if (block.hasClass("eqt") && tierLabel != null) {
+                    metadata += category.split(tierLabel.value).map(String::trim).filter(String::isNotBlank)
+                } else if (block.hasClass("eqc") && equipmentPenalty.containsMatchIn(line)) {
                     for (match in equipmentPenalty.findAll(line)) {
                         val (label, displayed) = match.destructured
                         val amount = if (displayed == "None") 0.0 else displayed.toDouble()
@@ -94,7 +113,10 @@ internal object EquipmentReadoutParser {
         }
         if (penalties.isNotEmpty()) groups.getOrPut("") { mutableListOf() }.addAll(penalties)
         return EquipmentReadout(quality, metadata, groups.map { EquipmentStatGroup(it.key, it.value) },
-            current, target, lines.filter(String::isNotBlank), charmBonuses = forge.fixedCharms()).takeIf { it.sourceLines.isNotEmpty() }
+            current, target, lines.filter(String::isNotBlank), charmBonuses = forge.fixedCharms(),
+            levels = levels?.let { EquipmentLevels(it[0], it[1]) }, installedCharms = installed,
+            charmCapacity = charmSlots?.select(".eqcharm")?.size ?: 0, category = category,
+            canonicalName = canonical.trimEnd()).takeIf { it.sourceLines.isNotEmpty() }
     }
 
     /** Preserves the displayed units while extracting the raw roll and forgeable numeric part.

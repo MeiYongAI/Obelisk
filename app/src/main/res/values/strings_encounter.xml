@@ -7,6 +7,7 @@
     <string name="encounter_ready">Encounter available</string>
     <string name="encounter_world_busy">Finish your battle in Persistent to start this encounter.</string>
     <string name="encounter_count">Today on this device: %1$d / %2$d</string>
+    <string name="encounter_dawn">Dawn received. Next check in %1$s.</string>
     <string name="encounter_cooldown">Next check in %1$s</string>
     <string name="encounter_reset">Daily reset in %1$s</string>
     <string name="encounter_none">No encounter available</string>

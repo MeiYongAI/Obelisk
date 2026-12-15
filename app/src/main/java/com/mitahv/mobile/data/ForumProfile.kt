@@ -65,9 +65,7 @@ internal fun equippedProfileLink(doc: Document, scripts: List<String>, base: Htt
     val equipment = sources.firstNotNullOfOrNull { HvScriptObjectParser.parse(it, "dynjs_equip") } ?: return null
     for (slot in doc.select("#eqsb .eqb")) {
         val eid = CharacterSectionsParser.equippedId(slot) ?: continue
-        val key = (equipment.optJSONObject(eid)?.opt("k") as? String)?.takeIf { it.isNotBlank() } ?: continue
-        val url = base.newBuilder().addPathSegment("equip").addPathSegment(eid).addPathSegment(key).build()
-        EquipmentLink.parse(url.toString())?.let { return it }
+        EquipmentLink.fromRecord(base, eid, equipment.optJSONObject(eid))?.let { return it }
     }
     return null
 }

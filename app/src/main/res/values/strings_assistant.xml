@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assist_simulate">Simulate upgrades</string>
+    <string name="assist_simulating">Simulating</string>
+    <string name="assist_exit">Exit simulation</string>
+    <string name="assist_resume">Resume simulation</string>
+    <string name="assist_max_set">Max all</string>
+    <string name="assist_simulate_charms">Simulate charms</string>
+    <string name="assist_upgrade_slot">Simulate upgrades for %1$s</string>
+    <string name="assist_changes_only">Changes only</string>
+    <string name="assist_materials">Material costs</string>
+    <string name="assist_damage">Damage estimate</string>
+    <string name="assist_missing_player">Player level is missing. Damage cannot be estimated.</string>
+    <string name="assist_missing_spell">Missing spell stats for %1$s</string>
+    <string name="assist_missing_attack">Incomplete attack stats</string>
+    <string name="assist_partial">Some stats are estimates.</string>
+    <string name="assist_forge">Forge</string>
+    <string name="assist_restore">Reset charms</string>
+    <string name="assist_custom">Custom item</string>
+    <string name="assist_target">Target</string>
+    <string name="assist_no_plan">No upgrades planned</string>
+    <string name="assist_prices">Refresh prices</string>
+    <string name="assist_stock">Check inventory</string>
+    <string name="assist_deduct">Use inventory first</string>
+    <string name="assist_base">Forge fees</string>
+    <string name="assist_missing_price">Missing prices</string>
+    <string name="assist_need">Needed / Owned / To buy</string>
+    <string name="assist_steps">Cost per level</string>
+    <string name="assist_crit">Critical</string>
+    <string name="assist_tower">Tower floor</string>
+    <string name="assist_break">Armor break stacks</string>
+    <string name="assist_hp">Monster HP</string>
+    <string name="assist_heal">Cure bonus</string>
+    <string name="assist_debuff">Debuff success rate</string>
+    <string name="assist_resists">Debuff duration</string>
+    <string name="assist_score">Spell damage bonus</string>
+    <string name="assist_macc" formatted="false">Magic accuracy for 1% resist</string>
+    <string name="assist_resist">Resist chance per roll</string>
+    <string name="assist_kill">Damage / One-hit KO chance</string>
+    <string name="assist_hit">Hit chance</string>
+    <string name="assist_hit_details">Hit outcomes</string>
+    <string name="assist_attack">Normal attack</string>
+    <string name="assist_expected">Average damage per attack</string>
+    <string name="assist_penetration">Elemental penetration</string>
+    <string name="assist_read_ranks">Use equipped ability ranks</string>
+    <string name="assist_vitals">HP, MP and SP bonuses</string>
+    <string name="assist_assumptions">Assumes a fully upgraded monster and the best combat bonuses available at your level.</string>
+    <string name="assist_unchanged">No change to your stats</string>
+    <string name="assist_charms_edit">Charms</string>
+    <string name="assist_equipped_charm">Equipped · %1$s</string>
+    <string name="assist_from_set">Gear plan</string>
+    <string name="assist_start">Starting level</string>
+    <string name="assist_no_target">No upgrades selected</string>
+    <string name="assist_imperil">Imperil</string>
+    <string name="assist_crit_chance">Crit chance</string>
+    <string name="assist_magic_mitigation">Magic mitigation</string>
+    <string name="assist_physical_mitigation">Physical mitigation</string>
+    <string name="assist_element_mitigation">%1$s mitigation</string>
+    <string-array name="assist_price_sources">
+        <item>@string/game_ui_market_ask</item>
+        <item>@string/game_ui_market_bid</item>
+        <item>Day average</item>
+        <item>Week average</item>
+        <item>Month average</item>
+        <item>Year average</item>
+    </string-array>
+    <string-array name="assist_sizes">
+        <item>None</item>
+        <item>Lesser</item>
+        <item>Greater</item>
+    </string-array>
+    <string-array name="assist_builds">
+        <item>Warrior</item>
+        <item>Mage</item>
+    </string-array>
+    <string-array name="assist_hits">
+        <item>Full</item>
+        <item>Half</item>
+        <item>Quarter</item>
+        <item>Miss</item>
+    </string-array>
+    <string-array name="assist_recipes">
+        <item>Weapon</item>
+        <item>Staff</item>
+        <item>Wooden shield</item>
+        <item>Cloth</item>
+        <item>Leather</item>
+        <item>Metal armor</item>
+        <item>Phase</item>
+        <item>Shade</item>
+        <item>Power</item>
+        <item>Force shield</item>
+    </string-array>
+    <string-array name="assist_monsters">
+        <item>Arthropod</item>
+        <item>Avian</item>
+        <item>Beast</item>
+        <item>Celestial</item>
+        <item>Daimon</item>
+        <item>Dragonkin</item>
+        <item>Elemental</item>
+        <item>Giant</item>
+        <item>Humanoid</item>
+        <item>Mechanoid</item>
+        <item>Reptilian</item>
+        <item>Sprite</item>
+        <item>Undead</item>
+    </string-array>
+    <string-array name="assist_charms">
+        <item>Featherweight</item>
+        <item>Hollowforged</item>
+        <item>Voidseeker</item>
+        <item>Butcher</item>
+        <item>Swiftness</item>
+        <item>Fatality</item>
+        <item>Overpower</item>
+        <item>Fire Strike</item>
+        <item>Cold Strike</item>
+        <item>Lightning Strike</item>
+        <item>Wind Strike</item>
+        <item>Holy Strike</item>
+        <item>Dark Strike</item>
+        <item>Archmage</item>
+        <item>Annihilator</item>
+        <item>Economizer</item>
+        <item>Spellweaver</item>
+        <item>Penetrator</item>
+        <item>Aether</item>
+        <item>Juggernaut</item>
+        <item>Capacitor</item>
+        <item>Fire-proof</item>
+        <item>Cold-proof</item>
+        <item>Lightning-proof</item>
+        <item>Wind-proof</item>
+        <item>Holy-proof</item>
+        <item>Dark-proof</item>
+    </string-array>
+</resources>

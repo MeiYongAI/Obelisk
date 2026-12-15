@@ -131,10 +131,35 @@ internal class HentaiVerseClient(
         HvWalletRead(results.fold(HvWallet(world)) { wallet, result -> wallet.merge(result.wallet) }, results.flatMap { it.failures })
     }
 
+    /** Loads a read-only inventory or material market page for one world.
+     * @param world HvWorld of the active loadout. @param market Boolean selects market quotes over inventory.
+     * @param historyFor Set of materials needing a history lookup, empty for live quotes or stock.
+     * @return ForgeSupply parsed from the requested page. Callers: ObeliskApp via LocalAssistantReader.
+     */
+    suspend fun fetchForgeSupply(world: HvWorld, market: Boolean, historyFor: Set<String> = emptySet()): ForgeSupply = withContext(Dispatchers.Default) {
+        val url = if (market) HvRoute.Market.url(world, site).newBuilder().addQueryParameter("screen", "browseitems")
+            .addQueryParameter("filter", "ma").build() else HvRoute.ItemInventory.url(world, site)
+        val response = fetchPage(world, url, forceNetwork = true)
+        if (response.url.host != url.host || !world.containsUrl(response.url) ||
+            response.url.queryParameter("ss") != url.queryParameter("ss")) throw PageParseException()
+        val supply = parseForgeSupply(response.html, world, url, market)
+        if (historyFor.isEmpty() || supply.prices == null) return@withContext supply
+        supply.copy(prices = supply.prices.mapValues { (name, quote) ->
+            val id = quote.itemId
+            if (name !in historyFor || id == null) return@mapValues quote
+            val detail = url.newBuilder().addQueryParameter("itemid", id).build()
+            val history = fetchPage(world, detail, forceNetwork = true)
+            if (history.url.host != url.host || !world.containsUrl(history.url) ||
+                listOf("s", "ss", "itemid").any { history.url.queryParameterValues(it) != detail.queryParameterValues(it) })
+                throw PageParseException()
+            quote.copy(history = parseForgeHistory(history, world, name))
+        })
+    }
+
     /** Reads the current item's installed charms for the full-forge view.
      * @param world Active world. @param id Numeric equipment ID. @param name Original equipment name.
      * @return Readout from the matching Armory page, or null if that equipment is inaccessible.
-     * Callers: ObeliskApp via LocalEquipmentReader in EquipmentReadoutSheet and StatBreakdown.
+     * Callers: ObeliskApp via LocalEquipmentReader in EquipmentReadoutSheet, StatBreakdown and CharmEditor.
      */
     suspend fun fetchEquipmentReadout(world: HvWorld, id: String, name: String) = withContext(Dispatchers.Default) {
         require(id.toLongOrNull()?.let { it > 0 } == true)
@@ -147,12 +172,13 @@ internal class HentaiVerseClient(
         EquipmentReadoutParser.parse(doc.selectFirst("#eqstats"), name, doc.selectFirst("#charmslots"))
     }
 
-    /** Loads a link's own keyed page using the active account and proxy.
-     * @param link Validated URL and world of the shared item.
-     * @return Named equipment details parsed from the response. Callers: LinkedEquipmentViewer.
+    /** Loads the public item and retains its validated URL for sharing.
+     * @param link EquipmentLink with the validated URL and world of the shared item.
+     * @return EquipmentDetail parsed from the response. Callers: LinkedEquipmentViewer, EquipmentLinkTest.
      */
     suspend fun fetchLinkedEquipment(link: EquipmentLink) = withContext(Dispatchers.Default) {
-        EquipmentReadoutParser.parsePublicPage(fetchEquipmentHtml(link))
+        val item = EquipmentReadoutParser.parsePublicPage(fetchEquipmentHtml(link))
+        item.copy(readout = item.readout.copy(publicUrl = link.url))
     }
 
     /** 读取一件已穿戴装备的归属信息，只接受当前账号对应的论坛资料链接。
@@ -186,7 +212,7 @@ internal class HentaiVerseClient(
 
     /** Reads a skill page with the active bar for this persona, rejecting redirects to other pages.
      * @param world HvWorld currently selected. @param url HttpUrl of the skill tree.
-     * @return CharacterSectionsPage for that tree. Callers: ObeliskApp via AbilitiesScreen and StatBreakdown.
+     * @return CharacterSectionsPage for that tree. Callers: ObeliskApp via AbilitiesScreen, StatBreakdown and VitalSettings.
      */
     suspend fun fetchAbilityTree(world: HvWorld, url: HttpUrl) = withContext(Dispatchers.Default) {
         val response = fetchPage(world, url, forceNetwork = true)

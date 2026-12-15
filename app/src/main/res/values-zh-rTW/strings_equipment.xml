@@ -7,7 +7,7 @@
     <string name="equipment_ui_compare">對比</string>
     <string name="equipment_comparison_title">裝備對比</string>
     <string name="equipment_ui_change_slot">更換%1$s裝備</string>
-    <string name="equipment_ui_no_changes">數值屬性相同</string>
+    <string name="equipment_ui_no_changes">兩件裝備的屬性數值相同</string>
     <string name="equipment_ui_comparison_unavailable">缺少裝備資料，無法對比</string>
     <string name="equipment_ui_percentage_points">%1$s 個百分點</string>
     <string name="equipment_ui_loadout">配裝</string>
@@ -29,9 +29,14 @@
     <string name="equipment_mode_percent">百分比</string>
     <string name="equipment_mode_base">基礎值</string>
     <string name="equipment_mode_forge">滿鍛</string>
-    <string name="equipment_average">平均擲值</string>
-    <string name="equipment_compare">參照%1$s</string>
+    <string name="equipment_average">平均品質百分比</string>
+    <string name="equipment_compare">品質基準 · %1$s</string>
     <string name="equipment_precision">小數位數</string>
+    <string name="equipment_slot_details">查看%1$s裝備詳情</string>
+    <string name="equipment_copy_link">複製連結</string>
+    <string name="equipment_copy_code">複製論壇代碼</string>
+    <string name="equipment_copied">已複製到剪貼簿</string>
+    <string name="equipment_base_average">平均基礎值</string>
     <string name="equipment_link_open">開啟裝備連結</string>
     <string name="equipment_clipboard_detected">檢查到裝備連結</string>
     <string name="equipment_link_url">裝備網址</string>

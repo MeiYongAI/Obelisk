@@ -68,7 +68,7 @@ internal object ArmoryStatFusionParser {
             val name = data.optString("t").ifBlank { input.closest("label").hvText() }
             val record = equipment.optJSONObject(id)
             val originalName = record?.optString("n")?.takeIf(String::isNotBlank)
-            val readout = EquipmentReadoutParser.parse(record?.optString("d").orEmpty(), originalName ?: name)?.copy(equipmentId = id)
+            val readout = EquipmentReadoutParser.parseRecord(currentUrl, id, record, name)
             candidates += ArmoryStatFusionCandidate(id, name, credits, statRows, materialRows)
             fields += BazaarSectionsField("eqids[]", name, id, "checkbox", key = "eqids[]:$id", details = readout?.facts.orEmpty(),
                 readout = readout, originalEquipmentName = originalName,

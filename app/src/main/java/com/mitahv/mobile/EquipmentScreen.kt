@@ -1,9 +1,12 @@
 package com.mitahv.mobile
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -26,121 +29,294 @@ import com.mitahv.mobile.i18n.equipmentTerm
 import com.mitahv.mobile.i18n.gameText
 import com.mitahv.mobile.i18n.messageText
 import com.mitahv.mobile.model.*
+import kotlin.math.abs
 
 /** Displays the equipment overview or the selected slot.
  * @param page Parsed equipment page. @param access Allowed actions. @param onBack Returns from a slot.
  * @param onAction Submits a game action. @param onDraftChanged Reports pending edits.
- * @param responseRevision Server revision for those edits.
+ * @param responseRevision Server revision for those edits. @param world HvWorld of the active equipment.
  * @return Unit. Callers: GameShell and EquipmentScreenTest.
  */
 @Composable
 internal fun EquipmentScreen(page: CharacterSectionsPage, access: PageInteraction,
     onBack: (NativeAction) -> Unit, onAction: (NativeAction) -> Unit,
-    onDraftChanged: (Boolean) -> Unit, responseRevision: Int) {
+    onDraftChanged: (Boolean) -> Unit, responseRevision: Int, world: HvWorld = HvWorld.Persistent) {
     val slots = page.groups.firstOrNull { it.title == "Equipment Slots" }?.rows.orEmpty()
     if (page.equipmentSelection) {
         EquipmentSelection(page, slots.firstOrNull(), access, onBack, onAction, onDraftChanged, responseRevision)
     } else {
-        EquipmentOverview(page, slots, access, onAction)
+        EquipmentOverview(page, slots, access, onAction, world)
     }
 }
 
-/** Displays the loadout and stats.
- * @param page Parsed page. @param slots Equipped slots. @param access Allowed actions.
- * @param onAction Submits a game action.
- * @return Unit. Callers: EquipmentScreen.
+private enum class EquipmentTab(val label: Int) {
+    Gear(R.string.equipment_ui_loadout), Stats(R.string.equipment_ui_stats)
+}
+
+/** Shares one local plan between gear, stats and their fixed cost and damage readouts.
+ * @param page CharacterSectionsPage with equipment and observed stats. @param slots List of equipped slots.
+ * @param access PageInteraction permissions. @param onAction (NativeAction) -> Unit for navigation or set changes.
+ * @param world HvWorld for estimates. @return Unit. Callers: EquipmentScreen.
  */
 @Composable
 private fun EquipmentOverview(page: CharacterSectionsPage, slots: List<CharacterSectionRow>, access: PageInteraction,
-    onAction: (NativeAction) -> Unit) {
-    val busy = !access.canSubmit
-    var stats by rememberSaveable { mutableStateOf(false) }
-    var detail by remember { mutableStateOf<EquipmentDetail?>(null) }
-    val listStates = rememberSaveableStateHolder()
-    val statGroups = page.groups.filter { it.title != "Equipment Slots" && it.rows.isNotEmpty() }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (page.navigation.isNotEmpty()) CharacterChoiceMenu(page.navigation,
-                current = page.navigation.firstOrNull { it.selected } ?: page.navigation.first(),
-                label = { characterLabel(it.label) }, enabled = !busy,
-                available = { it.selected || access.allows(it.action) },
-                onSelect = { it.action?.let(onAction) })
-            if (statGroups.isNotEmpty()) MotionSegments(
-                listOf(stringResource(R.string.equipment_ui_loadout), stringResource(R.string.equipment_ui_stats)),
-                if (stats) 1 else 0, Modifier.weight(1f)) { stats = it == 1 }
+    onAction: (NativeAction) -> Unit, world: HvWorld) {
+    val groups = remember(page) { page.groups.filter { it.title != "Equipment Slots" && it.rows.isNotEmpty() } }
+    var view by rememberSaveable(groups.isEmpty()) { mutableStateOf(EquipmentTab.Gear) }
+    key(world, page.activeEquipmentSet, slots) {
+        val state = remember { AssistantState(slots) }
+        val listStates = rememberSaveableStateHolder()
+        val gearList = rememberLazyListState()
+        val panel by remember(page, state) { derivedStateOf {
+            val previews = state.visibleItems.values.map { it.previewItem(page.equipmentPlayerLevel) }
+            page.projectPanel(previews, if (state.simulating) state.vitals.toMap() else emptyMap())
+        } }
+        val changes by remember(page, state) { derivedStateOf {
+            panel.rows.filter { abs(it.current - it.target) >= .005 }.associateBy { it.key }
+        } }
+        var onlyChanges by rememberSaveable(state.changed) { mutableStateOf(false) }
+        var detail by remember { mutableStateOf<EquipmentDetail?>(null) }
+        var expanded by remember { mutableStateOf(state.items.keys.firstOrNull()) }
+        val simulating = state.simulating
+        val colors = MaterialTheme.colorScheme
+        LaunchedEffect(expanded, simulating, view) {
+            if (!simulating || view != EquipmentTab.Gear || expanded == null) return@LaunchedEffect
+            val index = slots.indexOfFirst { it.title == expanded } + page.notices.size
+            val layout = gearList.layoutInfo
+            val row = layout.visibleItemsInfo.firstOrNull { it.index == index }
+            if (row == null || row.offset < layout.viewportStartOffset ||
+                row.offset > (layout.viewportEndOffset - layout.afterContentPadding) / 2) {
+                gearList.animateScrollToItem(index)
+            }
         }
-        val arrival = Modifier.pageArrival(stats, position = if (stats) 1 else 0)
-        listStates.SaveableStateProvider(if (stats) "stats" else "slots") {
-            LazyColumn(Modifier.fillMaxSize().then(arrival), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp).withPageBottom(),
-                verticalArrangement = Arrangement.spacedBy(if (stats) 8.dp else 6.dp)) {
-                items(page.notices) { EquipmentNotice(it) }
-                if (stats) items(statGroups, key = { it.title }) { EquipmentStats(it) }
-                else items(slots, key = { it.title }) { slot ->
-                    val link = slot.actions.firstOrNull { it.isPageNavigation }
-                    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
-                        EquipmentSlot(slot, onDetail = { detail = it }, canNavigate = access.canNavigate,
-                            onChange = link?.let { action -> { onAction(action) } })
+        BackHandler(enabled = simulating && detail == null && LocalPageActive.current) { state.simulating = false }
+        PageWithActions(actions = {
+            EquipmentEstimates(page, panel, state, world, access.canSubmit)
+        }) {
+            if (page.navigation.isNotEmpty() || state.items.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BoxWithConstraints(Modifier.weight(1f)) {
+                        val compact = maxWidth < 180.dp * LocalDensity.current.fontScale
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (!simulating && page.navigation.isNotEmpty()) {
+                                val labels = page.navigation.associateWith { characterLabel(it.label) }
+                                CharacterChoiceMenu(page.navigation, page.navigation.firstOrNull { it.selected } ?: page.navigation.first(),
+                                    label = { labels.getValue(it) }, enabled = access.canSubmit,
+                                    available = { it.selected || access.allows(it.action) }, onSelect = { it.action?.let(onAction) })
+                            }
+                            if (simulating && view == EquipmentTab.Gear) {
+                                TextButton(onClick = state::maximize, enabled = state.canMaximize,
+                                    colors = ButtonDefaults.textButtonColors(contentColor = colors.upgradeAccent),
+                                    modifier = Modifier.weight(1f, fill = false)) {
+                                    Text(stringResource(R.string.assist_max_set))
+                                }
+                            }
+                            if (simulating && view == EquipmentTab.Stats && changes.isNotEmpty()) {
+                                FilterChip(onlyChanges, { onlyChanges = !onlyChanges }, modifier = Modifier.weight(1f, fill = false), label = { Text(stringResource(R.string.assist_changes_only)) })
+                            }
+                            if (simulating && state.changed) {
+                                val reset = stringResource(R.string.ability_ui_reset_all)
+                                if (compact) IconButton(onClick = state::reset) {
+                                    Icon(Icons.Default.RestartAlt, reset, Modifier.size(20.dp))
+                                } else TextButton(onClick = state::reset,
+                                    colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurfaceVariant)) { Text(reset) }
+                            }
+                        }
+                    }
+                    if (state.items.isNotEmpty()) SimulationButton(simulating, state.changed) {
+                        state.simulating = !simulating
+                        if (!simulating && !state.changed) view = EquipmentTab.Gear
+                    }
+                }
+            }
+            MotionSegments(EquipmentTab.entries.map { stringResource(it.label) }, view.ordinal,
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                enabled = { EquipmentTab.entries[it] != EquipmentTab.Stats || groups.isNotEmpty() }) {
+                view = EquipmentTab.entries[it]
+            }
+            val padding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 16.dp).withPageBottom()
+            Box(Modifier.weight(1f).fillMaxWidth().pageArrival(view, position = view.ordinal)) {
+                listStates.SaveableStateProvider(view) {
+                    when (view) {
+                        EquipmentTab.Gear -> LazyColumn(Modifier.fillMaxSize(), state = gearList, contentPadding = padding,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(page.notices) { EquipmentNotice(it) }
+                            if (slots.isEmpty()) item { Text(stringResource(R.string.game_ui_no_equipment)) }
+                            items(slots, key = { it.title }) { slot ->
+                                LoadoutSlot(slot, state.visibleItems[slot.title], page.equipmentPlayerLevel, access,
+                                    simulating, expanded == slot.title, onExpand = { expanded = if (it) slot.title else null },
+                                    onUpdate = { state.items.getValue(slot.title).value = it },
+                                    onDetail = { detail = it }, onAction = onAction)
+                            }
+                        }
+                        EquipmentTab.Stats -> EquipmentStats(page.notices, groups, changes, onlyChanges,
+                            panel.approximate || state.incomplete, state, access.canSubmit, padding)
                     }
                 }
             }
         }
+        detail?.let { EquipmentReadoutSheet(it.name, it.originalName, it.readout) { detail = null } }
     }
-    detail?.let { EquipmentReadoutSheet(it.name, it.originalName, it.readout) { detail = null } }
+}
+
+/** 在配装和结果页提供同一个模拟开关，关闭后仍可继续编辑本套方案。
+ * @param active Boolean，当前展示模拟值。@param changed Boolean，是否有可继续的调整。
+ * @param toggle () -> Unit，切换当前配装与模拟方案。@return Unit。Callers: EquipmentOverview。
+ */
+@Composable
+private fun SimulationButton(active: Boolean, changed: Boolean, toggle: () -> Unit) {
+    val label = when {
+        active -> R.string.assist_simulating
+        changed -> R.string.assist_resume
+        else -> R.string.assist_simulate
+    }
+    val colors = MaterialTheme.colorScheme
+    Button(onClick = toggle, colors = ButtonDefaults.buttonColors(
+        containerColor = if (active) colors.upgradeAccent else colors.upgradeButton,
+        contentColor = if (active) colors.surface else colors.upgradeAccent),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+        if (!active) {
+            Icon(Icons.Default.Science, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(stringResource(label))
+        if (active) {
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Default.Close, stringResource(R.string.assist_exit), Modifier.size(16.dp))
+        }
+    }
+}
+
+/** 配装时打开换装列表，模拟时整行只展开本地调节项。详情始终取自当前装备。
+ * @param slot CharacterSectionRow，装备部位。@param item PlannedItem?，可用的装备方案。
+ * @param level Int?，角色等级。@param access PageInteraction，页面访问权限。
+ * @param simulating Boolean，模拟开关。@param expanded Boolean，是否选中本部位。
+ * @param onExpand (Boolean) -> Unit，展开或收起部位。@param onUpdate (PlannedItem) -> Unit，更新模拟方案。
+ * @param onDetail (EquipmentDetail) -> Unit，查看详情。@param onAction (NativeAction) -> Unit，进入换装。
+ * @return Unit。Callers: EquipmentOverview。
+ */
+@Composable
+private fun LoadoutSlot(slot: CharacterSectionRow, item: PlannedItem?, level: Int?, access: PageInteraction,
+    simulating: Boolean, expanded: Boolean, onExpand: (Boolean) -> Unit, onUpdate: (PlannedItem) -> Unit,
+    onDetail: (EquipmentDetail) -> Unit, onAction: (NativeAction) -> Unit) {
+    val open = simulating && expanded && item != null
+    val link = slot.actions.firstOrNull { it.isPageNavigation }
+    val select: (() -> Unit)? = when {
+        simulating && item != null -> ({ onExpand(!open) })
+        !simulating && link != null -> ({ onAction(link) })
+        else -> null
+    }
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = if (open) colors.upgradePanel else colors.surfaceContainerLow,
+        contentColor = colors.onSurface, border = if (open) BorderStroke(1.dp, colors.upgradeAccent.copy(alpha = .38f)) else null) {
+        Column {
+            EquipmentSlot(slot, onDetail = onDetail, canNavigate = simulating || access.canNavigate, onChange = select,
+                plan = item, simulationOpen = if (simulating && item != null) open else null)
+            if (simulating && item != null) MotionReveal(open) {
+                UpgradeControls(item, access.canSubmit, level, onUpdate)
+            }
+        }
+    }
 }
 
 /** Localizes the body location supplied by the equipment page.
  * @param title Server slot name.
- * @return Localized slot label. Callers: EquipmentSlot, EquipmentSelection and EquipmentSources.
+ * @return Localized slot label. Callers: EquipmentSlot, CharmEditor, EquipmentSelection, EquipmentSources, AssistantMaterials and DamageResults.
  */
 @Composable
 internal fun equipmentSlotLabel(title: String): String =
     if (title == "Helmet") stringResource(R.string.equipment_slot_head) else equipmentTerm(title)
 
-/** Displays a slot as one target for opening its picker, or inspecting the current item within the picker.
+/** Displays slot information and the active row action, keeping original details accessible.
  * @param slot Parsed slot. @param onDetail Displays the parsed tooltip. @param current Labels the equipped item in a picker.
- * @param modifier Row placement. @param canNavigate Enables slot navigation. @param onChange Opens the picker when supplied by the server.
- * @return Unit. Callers: EquipmentOverview and EquipmentSelection.
+ * @param modifier Row placement. @param canNavigate Enables slot navigation. @param onChange Opens the picker or toggles local controls.
+ * @param plan PlannedItem? visible levels. @param simulationOpen Boolean? expansion state, null outside a simulated slot.
+ * @return Unit. Callers: LoadoutSlot and EquipmentSelection.
  */
 @Composable
 private fun EquipmentSlot(slot: CharacterSectionRow, onDetail: (EquipmentDetail) -> Unit, current: Boolean = false,
-    modifier: Modifier = Modifier, canNavigate: Boolean = true, onChange: (() -> Unit)? = null) {
+    modifier: Modifier = Modifier, canNavigate: Boolean = true, onChange: (() -> Unit)? = null,
+    plan: PlannedItem? = null, simulationOpen: Boolean? = null) {
     val details = slot.readout
     val slotLabel = equipmentSlotLabel(slot.title)
+    val actionLabel = stringResource(if (simulationOpen != null) R.string.assist_upgrade_slot else R.string.equipment_ui_change_slot, slotLabel)
     val action = when {
         onChange != null -> Modifier.clickable(enabled = canNavigate,
-            onClickLabel = stringResource(R.string.equipment_ui_change_slot, slotLabel), onClick = onChange)
+            onClickLabel = actionLabel, onClick = onChange)
         details != null -> Modifier.clickable(onClickLabel = stringResource(R.string.game_ui_details)) {
             onDetail(EquipmentDetail(slot.detail, details, slot.originalEquipmentName))
         }
         else -> Modifier
     }
-    Row(modifier.fillMaxWidth().then(action).heightIn(min = if (current) 48.dp else 52.dp)
-        .padding(horizontal = if (current) 4.dp else 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(if (current) stringResource(R.string.equipment_ui_current) else slotLabel,
-            Modifier.width(if (current) 64.dp else 52.dp),
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (slot.emptyEquipmentSlot) {
-            val status = if (slot.detail.isBlank() || slot.detail.equals("(empty)", true))
-                stringResource(R.string.character_ui_empty) else gameText(slot.detail)
-            Text(status, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else EquipmentNameText(slot.detail, Modifier.weight(1f), originalName = slot.originalEquipmentName, style = MaterialTheme.typography.bodyMedium)
-        if (onChange != null) Icon(Icons.Default.ChevronRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    val colors = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth().then(action).heightIn(min = 52.dp)
+        .padding(start = if (current) 4.dp else 12.dp, end = if (onChange != null && details != null) 2.dp else 10.dp,
+            top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (current) stringResource(R.string.equipment_ui_current) else slotLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (simulationOpen == true) colors.upgradeAccent else colors.onSurface)
+                if (plan != null) {
+                    val (forge, iw) = plan.plan.current
+                    val target = plan.plan.target
+                    val style = MaterialTheme.typography.labelMedium
+                    Text(colors.upgradeLevel(stringResource(R.string.assist_forge), forge, target.forge),
+                        style = style, color = colors.onSurfaceVariant)
+                    Text(colors.upgradeLevel("IW", iw, target.iw), style = style, color = colors.onSurfaceVariant)
+                }
+            }
+            if (slot.emptyEquipmentSlot) {
+                val status = if (slot.detail.isBlank() || slot.detail.equals("(empty)", true))
+                    stringResource(R.string.character_ui_empty) else gameText(slot.detail)
+                Text(status, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            } else EquipmentNameText(slot.detail, originalName = slot.originalEquipmentName, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (onChange != null && details != null) {
+            IconButton(onClick = { onDetail(EquipmentDetail(slot.detail, details, slot.originalEquipmentName)) }) {
+                Icon(Icons.Default.Info, stringResource(R.string.equipment_slot_details, slotLabel), Modifier.size(20.dp),
+                    tint = colors.onSurfaceVariant)
+            }
+        }
+        if (simulationOpen != null) {
+            Icon(Icons.Default.ExpandMore, actionLabel, Modifier.padding(end = 10.dp).size(22.dp).disclosureArrow(simulationOpen),
+                tint = if (simulationOpen || plan?.changed == true) colors.upgradeAccent else colors.onSurfaceVariant)
+        } else if (onChange != null && details == null) Icon(Icons.Default.ChevronRight, null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
     }
 }
 
+/** Pairs projected changes with their original stat rows, including non-numeric server values in the full list.
+ * @param notices List of server messages. @param groups List of observed stat groups. @param changes Map of projected differences.
+ * @param onlyChanges Boolean hides unchanged rows. @param incomplete Boolean marks estimates with incomplete inputs.
+ * @param state AssistantState for the active set. @param online Boolean permits skill reads. @param padding PaddingValues for the list.
+ * @return Unit. Callers: EquipmentOverview.
+ */
 @Composable
-private fun EquipmentStats(group: CharacterSectionGroup) {
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(messageText(group.title), Modifier.padding(bottom = 4.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            group.rows.forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(messageText(row.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    Text(messageText(row.value), style = MaterialTheme.typography.titleSmall)
+private fun EquipmentStats(notices: List<String>, groups: List<CharacterSectionGroup>, changes: Map<StatKey, PanelValue>,
+    onlyChanges: Boolean, incomplete: Boolean, state: AssistantState, online: Boolean, padding: PaddingValues) {
+    val filter = onlyChanges && changes.isNotEmpty()
+    val colors = MaterialTheme.colorScheme
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(notices) { EquipmentNotice(it) }
+        if (state.simulating && state.changed && incomplete) item { Text(stringResource(R.string.assist_partial)) }
+        if (state.simulating && state.changed && changes.isEmpty() && !incomplete) item { Text(stringResource(R.string.assist_unchanged)) }
+        for (group in groups) {
+            val rows = if (filter) group.rows.filter { StatKey(group.title, it.title) in changes } else group.rows
+            if (rows.isEmpty()) continue
+            item(key = group.title) {
+                EstimateCard {
+                    Text(messageText(group.title), Modifier.padding(bottom = 6.dp).semantics { heading() },
+                        style = MaterialTheme.typography.titleSmall, color = colors.primary)
+                    rows.forEach { row ->
+                        val change = changes[StatKey(group.title, row.title)]
+                        val value = messageText(row.value)
+                        val label = messageText(row.title)
+                        if (change == null) EstimateRow(label, value)
+                        else EstimateRow(label, colors.upgradeResult(change.key.label, value,
+                            change.target.estimateText() + change.unit, change.target - change.current, showDelta = false))
+                    }
+                    if (state.simulating && group.title == "Vitals") VitalSettings(state, online)
                 }
             }
         }
@@ -301,10 +477,8 @@ private fun EquipmentComparisonRow(stacked: Boolean, change: EquipmentStatChange
     val candidate = change?.candidate?.toPlainString() ?: "—"
     val delta = change?.delta
     val difference = if (delta == null) "" else (if (delta.signum() > 0) "+" else "") + delta.toPlainString()
-    val differenceInk = if (delta == null) colors.onSurfaceVariant else {
-        val lowerIsBetter = attribute?.label == "Burden" || attribute?.label == "Interference"
-        if ((delta.signum() > 0) != lowerIsBetter) colors.primary else colors.error
-    }
+    val differenceInk = if (change == null) colors.onSurfaceVariant
+        else colors.equipmentDeltaColor(change.attribute.label, change.delta.signum())
     val body = MaterialTheme.typography.bodyMedium
     val style = if (heading) MaterialTheme.typography.labelMedium else body.copy(fontFeatureSettings = "tnum")
     val semantics = if (heading) Modifier.semantics { heading() } else {

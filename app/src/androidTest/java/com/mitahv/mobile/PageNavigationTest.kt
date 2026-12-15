@@ -6,14 +6,18 @@ import android.content.ClipboardManager
 import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +27,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mitahv.mobile.data.AppPreferences
+import com.mitahv.mobile.data.ENCOUNTER_COOLDOWN
+import com.mitahv.mobile.data.EncounterEvent
+import com.mitahv.mobile.data.EncounterHistory
+import com.mitahv.mobile.data.EncounterStore
 import com.mitahv.mobile.model.AppAppearance
 import com.mitahv.mobile.model.AppThemeMode
 import com.mitahv.mobile.model.AppFont
@@ -31,6 +39,13 @@ import com.mitahv.mobile.data.BattleProgramFile
 import com.mitahv.mobile.data.BattleProgramStore
 import com.mitahv.mobile.data.BattleSlot
 import com.mitahv.mobile.data.BindingScope
+import com.mitahv.mobile.i18n.ProvideLocalizedText
+import com.mitahv.mobile.i18n.ProvideGameTextScope
+import com.mitahv.mobile.i18n.gameText
+import com.mitahv.mobile.model.NativeAction
+import com.mitahv.mobile.model.RiddleChoice
+import com.mitahv.mobile.model.RiddleImage
+import com.mitahv.mobile.model.RiddlePage
 import com.mitahv.mobile.model.BattleScene
 import com.mitahv.mobile.data.BazaarSectionsParser
 import com.mitahv.mobile.model.HvWorld
@@ -59,6 +74,207 @@ class PageNavigationTest {
     private val requests = CopyOnWriteArrayList<String>()
     private val sourceReads = CopyOnWriteArrayList<String>()
     private val equipmentStats = """<div class='eq'><div class='eqt'>Cloth Armor</div><div class='ex'><div><div>HP Bonus</div><div>+<span>10.00</span></div><div> %</div></div></div></div>"""
+
+    /**
+     * Mounts an offline form with a landscape test pattern and a separate reference image URL.
+     * @param grid Boolean showing the six standard portraits in the battle shell.
+     * @param verify ActivityScenario callback receiving localized resources, form, response revision and manual actions.
+     * @return Unit. Callers: riddlePortraitGrid, riddleScrollableChoices, riddleImageControls and riddleImageGestures.
+     */
+    private fun checkRiddle(grid: Boolean = false, verify: ActivityScenario<MainActivity>.(Resources, RiddlePage, MutableState<Int>, List<NativeAction>) -> Unit) {
+        val source = Bitmap.createBitmap(1000, 550, Bitmap.Config.ARGB_8888)
+        source.eraseColor(0xff87a4cb.toInt())
+        android.graphics.Canvas(source).drawRect(100f, 200f, 400f, 350f,
+            android.graphics.Paint().apply { color = 0xffca8060.toInt() })
+        val bytes = java.io.ByteArrayOutputStream().also { check(source.compress(Bitmap.CompressFormat.PNG, 100, it)) }.toByteArray()
+        val url = HvRoute.Battle.url(HvWorld.Persistent)
+        val choices = if (grid) listOf(
+            RiddleChoice("ts", "Twilight Sparkle"), RiddleChoice("ra", "Rarity"), RiddleChoice("fs", "Fluttershy"),
+            RiddleChoice("rd", "Rainbow Dash"), RiddleChoice("pp", "Pinkie Pie"), RiddleChoice("aj", "Applejack"),
+        ) else listOf(RiddleChoice("a", "Choice A"))
+        val page = RiddlePage(RiddleImage("fixture", url), choices, NativeAction(url, label = "Submit"),
+            1, if (grid) 3 else 1, instruction = "Manual verification", referenceImageUrl = url.resolve("/reference"), timeLimitSeconds = 30)
+        val labels = CopyOnWriteArrayList<RiddleChoice>()
+        val revision = mutableStateOf(0)
+        val actions = CopyOnWriteArrayList<NativeAction>()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var strings: Resources
+            scenario.onActivity { activity ->
+                strings = activity.resources
+                activity.setContent {
+                    ProvideLocalizedText {
+                        ProvideGameTextScope(url.toString()) {
+                            val translated = choices.map { it.copy(label = gameText(it.label)) }
+                            SideEffect { if (labels.isEmpty()) labels.addAll(translated) }
+                            MaterialTheme(colorScheme = rememberAppColors(AppAppearance(), dark = isSystemInDarkTheme())) {
+                                BattleSessionScreen({ BattleSessionState(RequestState.RiddleReady(page)) }, "Persistent", null,
+                                    {}, true, false, revision.value, { requests += it.encodedPath; bytes },
+                                    onRetry = { error("Unexpected page refresh") }, onRiddleAction = { actions += it },
+                                    onSubmitBattleAction = { _, _, _ -> error("Unexpected battle action") },
+                                    onContinue = {}, onLeaveBattle = {})
+                            }
+                        }
+                    }
+                }
+            }
+            find(strings.getString(R.string.game_ui_riddle_title))
+            find(strings.getString(R.string.game_ui_riddle_image))
+            scenario.verify(strings, page.copy(choices = labels.toList()), revision, actions)
+        }
+    }
+
+    /** Checks the portrait grid, access to instructions, selection limit and explicit submission in server order.
+     * No parameters. @return Unit. Callers: AndroidJUnit4 instrumentation runner.
+     */
+    @Test fun riddlePortraitGrid() = checkRiddle(grid = true) { strings, page, _, actions ->
+        val submit = strings.getString(R.string.game_ui_submit_answer)
+        val choices = page.choices.map { it.label }
+        assertFalse(control(submit).isEnabled)
+        find(strings.getString(R.string.app_settings))
+        activate(strings.getString(R.string.game_ui_rules))
+        find(page.instruction)
+        activate(strings.getString(R.string.game_ui_close))
+        overviewFrame("grid")
+        val button = Rect().also { control(submit).getBoundsInScreen(it) }
+        choices.forEach { name ->
+            val box = Rect().also { control(name).getBoundsInScreen(it) }
+            assertTrue("$name: $box, submit: $button", box.bottom <= button.top && !box.isEmpty)
+        }
+        activate(choices[4]); activate(choices[0])
+        find(strings.getString(R.string.game_ui_riddle_selection_count, 2, 3))
+        overviewFrame("choices")
+        val adjust = strings.getString(R.string.game_ui_image_adjust)
+        activate(adjust)
+        val contrast = strings.getString(R.string.game_ui_image_contrast)
+        activate(contrast)
+        find("1.2×")
+        setSlider(contrast, 1.5f)
+        find("1.5×")
+        overviewFrame("adjusted")
+        activate(adjust)
+        activate(choices[3])
+        find(strings.getString(R.string.game_ui_riddle_selection_count, 3, 3))
+        assertFalse(control(choices[1]).isEnabled)
+        activate(choices[4])
+        activate(choices[1])
+        assertTrue(actions.isEmpty())
+        activate(submit)
+        onActivity { assertEquals(listOf(page.submit(setOf("ts", "ra", "rd"))), actions.toList()) }
+    }
+
+    /** Checks that the last portrait is reachable with enlarged text and the action row stays anchored.
+     * No parameters. @return Unit. Callers: AndroidJUnit4 instrumentation runner.
+     */
+    @Test fun riddleScrollableChoices() = checkRiddle(grid = true) { strings, page, _, actions ->
+        val submit = strings.getString(R.string.game_ui_submit_answer)
+        val before = Rect().also { control(submit).getBoundsInScreen(it) }
+        val last = page.choices.last()
+        revealSetting(last.label, before.top)
+        activate(last.label)
+        find(strings.getString(R.string.game_ui_riddle_image))
+        find(submit, requireEnabled = true)
+        val after = Rect().also { control(submit).getBoundsInScreen(it) }
+        assertEquals(before, after)
+        overviewFrame("scrolled")
+        activate(submit)
+        onActivity { assertEquals(listOf(page.submit(setOf(last.value))), actions.toList()) }
+    }
+
+    /** Verifies that display edits stay local to one challenge and never submit or reload it.
+     * No parameters. @return Unit. Callers: AndroidJUnit4 instrumentation runner.
+     */
+    @Test fun riddleImageControls() = checkRiddle { strings, page, revision, actions ->
+        val adjust = strings.getString(R.string.game_ui_image_adjust)
+        val image = strings.getString(R.string.game_ui_riddle_image)
+        val close = strings.getString(R.string.game_ui_close)
+        val submit = strings.getString(R.string.game_ui_submit_answer)
+        find(image)
+        assertFalse(control(submit).isEnabled)
+        activate("Choice A")
+        activate(adjust)
+        find("0°")
+        activate(strings.getString(R.string.game_ui_rotate_left))
+        find("-90°")
+        overviewFrame("inline")
+        activate(image)
+        find(strings.getString(R.string.game_ui_verification_image))
+        find("-90°")
+        activate(strings.getString(R.string.game_ui_zoom_in))
+        setSlider(strings.getString(R.string.game_ui_image_rotation), 37f)
+        setSlider(strings.getString(R.string.game_ui_image_contrast), 1.6f)
+        setSlider(strings.getString(R.string.game_ui_image_sharpen), 23.4f)
+        find("37°"); find("1.6×"); find("23.4")
+        assertTrue(control(strings.getString(R.string.game_ui_zoom_out)).isEnabled)
+        overviewFrame("viewer")
+        activate(close)
+        find(image); find("37°")
+        activate(strings.getString(R.string.game_ui_image_contrast))
+        find("1.6×")
+        activate(strings.getString(R.string.game_ui_image_sharpen))
+        find("23.4")
+        activate(strings.getString(R.string.game_ui_enlarge_image))
+        activate(strings.getString(R.string.game_ui_rotate_right))
+        find("127°")
+        activate(strings.getString(R.string.game_ui_image_reset))
+        find("0°"); find("1.2×"); find("10.0")
+        assertFalse(control(strings.getString(R.string.game_ui_zoom_out)).isEnabled)
+        activate(close)
+        find(image)
+        activate(adjust)
+        activate(strings.getString(R.string.game_ui_pony_reference))
+        find(strings.getString(R.string.game_ui_reset_zoom))
+        assertTrue(instrument.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText(strings.getString(R.string.game_ui_image_contrast)).isEmpty())
+        activate(close)
+        find(image)
+        assertEquals(listOf("/", "/reference"), requests.toList())
+        assertTrue(actions.isEmpty())
+        activate(strings.getString(R.string.game_ui_rotate_right))
+        activate(submit)
+        onActivity { revision.value++ }
+        assertEquals(listOf(page.submit(setOf("a"))), actions.toList())
+        find(adjust); activate(adjust)
+        find("0°")
+        assertFalse(control(submit).isEnabled)
+    }
+
+    /** Checks a physical two-pointer twist and pinch on the enlarged image in either orientation.
+     * No parameters. @return Unit. Callers: AndroidJUnit4 instrumentation runner.
+     */
+    @Test fun riddleImageGestures() = checkRiddle { strings, _, _, actions ->
+        activate(strings.getString(R.string.game_ui_riddle_image))
+        val title = strings.getString(R.string.game_ui_verification_image)
+        val image = find(title) { it.contentDescription?.toString() == title }
+        val bounds = Rect().also(image::getBoundsInScreen)
+        val radius = minOf(bounds.width(), bounds.height()) / 5f
+        val pointers = Array(2) { MotionEvent.PointerProperties().apply { id = it; toolType = MotionEvent.TOOL_TYPE_FINGER } }
+        val start = SystemClock.uptimeMillis()
+        /** Sends symmetric finger positions around the image centre.
+         * @param action Int Android touch action. @param count Int active fingers. @param dy Float vertical radius multiplier.
+         * @return Unit. Callers: riddleImageGestures.
+         */
+        fun touch(action: Int, count: Int, dy: Float) {
+            val points = Array(count) { index -> MotionEvent.PointerCoords().apply {
+                val dx = if (index == 0) -radius else radius
+                x = bounds.exactCenterX() + dx
+                y = bounds.exactCenterY() + dx * dy
+                pressure = 1f
+            } }
+            val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, count, pointers, points,
+                0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0)
+            instrument.sendPointerSync(event)
+            event.recycle()
+        }
+        val second = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+        touch(MotionEvent.ACTION_DOWN, 1, 0f)
+        touch(MotionEvent.ACTION_POINTER_DOWN or second, 2, 0f)
+        for (i in 1..4) touch(MotionEvent.ACTION_MOVE, 2, i / 4f)
+        touch(MotionEvent.ACTION_POINTER_UP or second, 2, 1f)
+        touch(MotionEvent.ACTION_UP, 1, 1f)
+        find("45°")
+        assertTrue(control(strings.getString(R.string.game_ui_zoom_out)).isEnabled)
+        overviewFrame("twist")
+        assertTrue(actions.isEmpty())
+    }
 
     /** Checks singular and plural text in English and the corresponding Chinese labels.
      * No parameters.
@@ -172,7 +388,7 @@ class PageNavigationTest {
     }
 
     /** Captures the emulator when requested. @param name String identifying this state.
-     * @return Unit. Callers: captureGuidePages, characterPreferencesInFullMenu, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, gamePreferencesSaveInSelectedWorld, settingsTabNavigation, checkBarBounds, iconsOnlyRail, settingsTabProtectsDraft, checkWallet, themeChoices, themeLayout, overviewSources, overviewAllocation, overviewBindings, overviewExperience, overviewLayout, overviewCombatGrid and overviewProficiency.
+     * @return Unit. Callers: riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, characterPreferencesInFullMenu, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, gamePreferencesSaveInSelectedWorld, settingsTabNavigation, checkBarBounds, iconsOnlyRail, settingsTabProtectsDraft, checkWallet, themeChoices, themeLayout, overviewSources, overviewAllocation, overviewBindings, overviewExperience, overviewLayout, overviewCombatGrid and overviewProficiency.
      */
     private fun overviewFrame(name: String) {
         val prefix = InstrumentationRegistry.getArguments().getString("capture") ?: return
@@ -190,7 +406,7 @@ class PageNavigationTest {
      * @param label String visible text or accessible description below the current scroll position.
      * @param bottomLimit Int lowest screen edge for the label to clear when a bar covers the list.
      * @param backward Boolean seeking earlier rows after returning from a subpage.
-     * @return Unit. Callers: captureGuidePages, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, settingsTabNavigation, checkBarBounds, themeChoices, themeLayout,
+     * @return Unit. Callers: riddleScrollableChoices, captureGuidePages, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, settingsTabNavigation, checkBarBounds, themeChoices, themeLayout,
      * gamePreferencesSaveInSelectedWorld and localizedPreferencesAndAbout.
      */
     private fun revealSetting(label: String, bottomLimit: Int = Int.MAX_VALUE, backward: Boolean = false) {
@@ -227,9 +443,9 @@ class PageNavigationTest {
 
     /** Changes a slider by its spoken name, independent of a separate visible label.
      * @param label String accessibility label. @param amount Float target in the slider range.
-     * @return Unit. Callers: themeChoices.
+     * @return Unit. Callers: themeChoices, riddlePortraitGrid and riddleImageControls.
      */
-    private fun setThemeSlider(label: String, amount: Float) {
+    private fun setSlider(label: String, amount: Float) {
         val ui = instrument.uiAutomation
         ui.waitForIdle(500, 5000)
         if (Build.VERSION.SDK_INT >= 34) ui.clearCache()
@@ -326,7 +542,7 @@ class PageNavigationTest {
                 assertEquals(chosen, prefs.appearance)
                 activate("自定义颜色")
                 find("色相")
-                setThemeSlider("色相", 260f)
+                setSlider("色相", 260f)
                 activate("确认")
                 find("移除选中色")
                 val custom = prefs.appearance
@@ -349,7 +565,7 @@ class PageNavigationTest {
                 activate("淡入淡出")
                 find("淡入淡出") { label -> generateSequence(label) { it.parent }.any { it.isChecked } }
                 activate("等宽")
-                setThemeSlider("文字大小", 110f)
+                setSlider("文字大小", 110f)
                 find("110%")
                 overviewFrame("options")
                 val saved = prefs.appearance
@@ -1093,6 +1309,115 @@ class PageNavigationTest {
      * Callers: AndroidJUnit4 instrumentation runner.
      */
     @Test fun chineseWalletFollowsCurrentWorld() = checkWallet(Locale.SIMPLIFIED_CHINESE)
+
+    private val encounterNews = """<div id=eventpane><button onclick="popUp('/?s=Battle&amp;ss=ba&amp;encounter=sample')">Fight</button></div>"""
+
+    /** Verify that opting in checks immediately and resuming does not issue another request or enter battle.
+     * No parameters. Returns Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun enablingEncounterAlertsChecksNow() = checkEncounterPanel { strings, store ->
+        activate(strings.getString(R.string.encounter_alert))
+        find(strings.getString(R.string.encounter_enter))
+        moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        find(strings.getString(R.string.encounter_enter))
+        assertEquals(listOf("/news.php"), requests.toList())
+        onActivity { assertEquals("sample", store.history.pending) }
+    }
+
+    /** Exercise the foreground timer with the last seconds of a Dawn cooldown.
+     * No parameters. Returns Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun encounterChecksAtDawnCooldownEnd() = checkEncounterPanel { strings, store ->
+        onActivity {
+            val now = System.currentTimeMillis()
+            val dawn = now - ENCOUNTER_COOLDOWN + 3000
+            store.save(EncounterHistory().observe(EncounterEvent.Dawn, now).copy(lastEvent = dawn, checkedAt = dawn))
+        }
+        activate(strings.getString(R.string.encounter_alert))
+        assertTrue(requests.isEmpty())
+        find(strings.getString(R.string.encounter_enter))
+        assertEquals(listOf("/news.php"), requests.toList())
+        onActivity { assertEquals(setOf("sample"), store.history.keys) }
+    }
+
+    /** Verify that an empty response after a previous cooldown is visible and allows a manual recheck.
+     * No parameters. Returns Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun encounterCheckAfterCooldownShowsResult() = checkEncounterPanel(news = { index ->
+        if (index == 1) "<div id=newsinner></div>" else encounterNews
+    }) { strings, store ->
+        onActivity {
+            val now = System.currentTimeMillis()
+            val previous = now - ENCOUNTER_COOLDOWN - 1000
+            store.save(EncounterHistory().observe(EncounterEvent.Found("used"), now)
+                .copy(lastEvent = previous, checkedAt = previous, pending = null))
+        }
+        activate(strings.getString(R.string.encounter_check))
+        find(strings.getString(R.string.encounter_none))
+        activate(strings.getString(R.string.encounter_check))
+        find(strings.getString(R.string.encounter_enter))
+        assertEquals(listOf("/news.php", "/news.php"), requests.toList())
+    }
+
+    /** Verify that network failure delays automatic retries but permits immediate manual recovery.
+     * No parameters. Returns Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun encounterFailureAllowsManualRetry() = checkEncounterPanel(news = { index ->
+        if (index == 1) throw java.net.UnknownHostException()
+        encounterNews
+    }) { strings, store ->
+        activate(strings.getString(R.string.encounter_alert))
+        find(strings.getString(R.string.app_dns_error))
+        moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        find(strings.getString(R.string.app_dns_error))
+        onActivity { assertTrue(store.nextAutomaticCheckAt > System.currentTimeMillis()) }
+        assertEquals(listOf("/news.php"), requests.toList())
+        activate(strings.getString(R.string.encounter_check))
+        find(strings.getString(R.string.encounter_enter))
+        assertEquals(listOf("/news.php", "/news.php"), requests.toList())
+    }
+
+    /** Open the encounter dialog with an isolated account and a local news responder.
+     * @param news Callback returning HTML for a one-based request index or throwing a transport error.
+     * @param run Scenario using localized strings and the isolated encounter history.
+     * @return Unit. Callers: enablingEncounterAlertsChecksNow, encounterCheckAfterCooldownShowsResult,
+     * encounterChecksAtDawnCooldownEnd, encounterFailureAllowsManualRetry.
+     */
+    private fun checkEncounterPanel(news: (Int) -> String = { encounterNews },
+        run: ActivityScenario<MainActivity>.(Resources, EncounterStore) -> Unit) {
+        val context = instrument.targetContext
+        val member = "93${SystemClock.elapsedRealtime()}"
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            val html = if (request.url.host == "e-hentai.org") {
+                requests += request.url.encodedPath
+                news(requests.size)
+            } else {
+                if (request.url.queryParameter("encounter") != null) requests += "enter"
+                """<div id=navbar><div id=child_Character><div onclick="document.location='?s=Character&amp;ss=ch'"></div></div></div>
+                    <div id=mainpane><table id=attr_table></table></div>"""
+            }
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK").body(html.toResponseBody()).build()
+        }.build()
+        try {
+            if (Build.VERSION.SDK_INT >= 33) instrument.uiAutomation.grantRuntimePermission(
+                context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
+            withGameSession(http, memberId = member) { strings ->
+                activate(strings.getString(R.string.stats_menu))
+                activate(strings.getString(R.string.block_scene_encounter))
+                find(strings.getString(R.string.encounter_check))
+                assertTrue(requests.isEmpty())
+                lateinit var store: EncounterStore
+                onActivity { store = EncounterAlerts.store(context, member) }
+                run(strings, store)
+            }
+        } finally {
+            instrument.runOnMainSync { EncounterAlerts.configure(context, EncounterAlerts.store(context, member), false) }
+            context.deleteSharedPreferences("encounters_$member")
+        }
+    }
 
     /** 验证非战斗页共享检测记录，从异世界设置手动进入永久区，战斗及验证页隐藏入口。
      * 无参数。@return Unit。Callers: AndroidJUnit4。
@@ -2717,7 +3042,7 @@ class PageNavigationTest {
      * @param signedIn Boolean populating the isolated session before launching the app.
      * @param run Callback receiving localized Resources after the game content is installed.
      * @return Unit. Closes the activity and deletes the fixture preferences after the assertions.
-     * Callers: captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, characterPreferencesProtectDraft, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armorySession, checkBazaarActions, overviewSession, PageNavigationTest.reopen, checkWallet, checkAccountLabel, gamePreferencesSaveInSelectedWorld, externalEquipmentReturnsToLoadout,
+     * Callers: checkEncounterPanel, encounterEntry, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, characterPreferencesProtectDraft, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armorySession, checkBazaarActions, overviewSession, PageNavigationTest.reopen, checkWallet, checkAccountLabel, gamePreferencesSaveInSelectedWorld, externalEquipmentReturnsToLoadout,
      * chineseBattleEntryShowsTheCompleteTokenBalance, chineseAbilitiesTabKeepsItsNameWhenSelected and withNavigationSession.
      */
     private fun withGameSession(http: OkHttpClient, locale: Locale = Locale.ENGLISH, memberId: String = "12345",
@@ -2814,7 +3139,7 @@ class PageNavigationTest {
      * Resolves a labelled node to its nearest clickable ancestor, including itself.
      * @param label String shown by the control.
      * @return [AccessibilityNodeInfo] exposing the control's click action and bounds.
-     * Callers: shopPreviewWaitsForFreshPriceBeforePurchase, PageNavigationTest.reopen, overviewWarmsEquipmentAndRefreshesInParallel, checkWallet, checkOverviewTitles, overviewCombatGrid and navigation bounds checks.
+     * Callers: riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, shopPreviewWaitsForFreshPriceBeforePurchase, PageNavigationTest.reopen, overviewWarmsEquipmentAndRefreshesInParallel, checkWallet, checkOverviewTitles, overviewCombatGrid and navigation bounds checks.
      */
     private fun control(label: String): AccessibilityNodeInfo {
         val text = find(label) { node -> generateSequence(node) { it.parent }.any { it.isClickable } }
@@ -2825,7 +3150,7 @@ class PageNavigationTest {
      * Activates the named destination while its tab or settings row is being laid out.
      * @param label String identifying the navigation control.
      * @return Unit. Checks that Android accepted the click.
-     * Callers: captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesProtectDraft, localizedPreferencesAndAbout, checkBazaarActions, settingsTabNavigation, settingsTabProtectsDraft, overviewWarmsEquipmentAndRefreshesInParallel, themeChoices, themeLayout, overviewMotionReversal, reopen, checkWallet, checkBarBounds and gamePreferencesSaveInSelectedWorld.
+     * Callers: riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesProtectDraft, localizedPreferencesAndAbout, checkBazaarActions, settingsTabNavigation, settingsTabProtectsDraft, overviewWarmsEquipmentAndRefreshesInParallel, themeChoices, themeLayout, overviewMotionReversal, reopen, checkWallet, checkBarBounds and gamePreferencesSaveInSelectedWorld.
      */
     private fun activate(label: String) {
         val target = generateSequence(find(label, requireEnabled = true)) { it.parent }.first { it.isClickable }

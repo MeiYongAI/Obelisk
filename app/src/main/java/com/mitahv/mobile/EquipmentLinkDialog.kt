@@ -3,6 +3,10 @@ package com.mitahv.mobile
 import android.content.ClipboardManager
 import android.content.ClipData
 import android.content.ClipDescription
+import android.content.Context
+import android.os.Build
+import android.os.PersistableBundle
+import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,6 +32,20 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 
+private const val LOCAL_EQUIPMENT_COPY = "com.mitahv.mobile.equipmentCopy"
+
+/** 复制纯文本并标明来源，避免返回页面时提示打开刚复制的链接。
+ * @receiver Context，当前本地化界面环境。
+ * @param label String，剪贴板内容标签。@param text String，装备地址或论坛代码。
+ * @return Unit，Android 13 以下通过提示消息确认复制。Callers: EquipmentCopyActions。
+ */
+internal fun Context.copyEquipment(label: String, text: String) {
+    val clip = ClipData.newPlainText(label, text)
+    clip.description.extras = PersistableBundle().apply { putBoolean(LOCAL_EQUIPMENT_COPY, true) }
+    requireNotNull(getSystemService(ClipboardManager::class.java)).setPrimaryClip(clip)
+    if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, R.string.equipment_copied, Toast.LENGTH_SHORT).show()
+}
+
 /** Displays equipment clipboard actions in the active Material palette.
  * @param host State carrying the message, timeout and open action.
  * @return Unit. Callers: GameShell and ObeliskApp.
@@ -50,7 +68,7 @@ private fun ClipData.equipmentLink(): EquipmentLink? = (0 until itemCount).first
     item.text?.let { EquipmentLink.fromSharedText(it.toString()) } ?: item.uri?.let { EquipmentLink.parse(it.toString()) }
 }
 
-/** Offers a newly copied equipment link while the activity is resumed and its window has focus.
+/** Offers an externally copied equipment link while the activity is resumed and its window has focus.
  * @param active Whether the current screen can present a clipboard prompt.
  * @param host Snackbar host shared by the application screens. @param preferences Stores the last inspected copy timestamp.
  * @param onOpen Opens the detected equipment after the user selects the action.
@@ -73,7 +91,8 @@ internal fun EquipmentClipboardPrompt(active: Boolean, host: SnackbarHostState, 
         }.distinctUntilChanged().collectLatest { timestamp ->
             if (timestamp == null || timestamp == preferences.lastInspectedClip) return@collectLatest
             val description = clipboard.primaryClipDescription ?: return@collectLatest
-            if (!description.hasMimeType("text/*") || description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true)
+            if (!description.hasMimeType("text/*") || description.extras?.getBoolean(LOCAL_EQUIPMENT_COPY) == true ||
+                description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true)
                 return@collectLatest
             val clip = clipboard.primaryClip ?: return@collectLatest
             if (clip.description.timestamp != timestamp) return@collectLatest

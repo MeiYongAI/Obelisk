@@ -131,6 +131,8 @@ data class BattleEnemy(
     val targetable: Boolean = false,
     val healthMeasured: Boolean = true,
     internal val bitmapName: String? = null,
+    /** Explicit #RRGGBB outline on this slot in the battle pane, independent of monster records. */
+    val borderRgb: Int? = null,
 )
 
 data class BattleEffect(val name: String, val description: String, val duration: String,

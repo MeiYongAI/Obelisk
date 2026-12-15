@@ -124,6 +124,31 @@ class CharacterPageParserTest {
         assertTrue(page.canEditAttributes)
     }
 
+    /** 检查当前等级和增量完整、升级费用等待页面计算时的加点能力，并拒绝损坏的数值。
+     * 无参数。@return Unit。Callers: JUnit。
+     */
+    @Test fun dynamicAttributeCostUsesConfirmedLevels() {
+        for (file in listOf("persistent.html", "isekai.html")) {
+            val doc = Jsoup.parse(fixture(file))
+            val expected = CharacterPageParser.parse(doc)
+            doc.select("#attr_table td[id$=_left]").empty()
+            val page = CharacterPageParser.parse(doc)
+            assertTrue(page.canEditAttributes)
+            assertEquals(expected.attributes.map { it.nextExperience }, page.attributes.map { it.nextExperience })
+            doc.selectFirst("#str_left")!!.text("?")
+            assertFalse(CharacterPageParser.parse(doc).canEditAttributes)
+            doc.selectFirst("#str_left")!!.empty()
+            val missing = doc.clone()
+            missing.select("#str_left").remove()
+            assertFalse(CharacterPageParser.parse(missing).canEditAttributes)
+            val disabled = doc.clone()
+            disabled.select("#attr_form input[name=attr_apply]").attr("disabled", "")
+            assertFalse(CharacterPageParser.parse(disabled).canEditAttributes)
+            doc.select("#attr_form input[name=str_delta]").remove()
+            assertFalse(CharacterPageParser.parse(doc).canEditAttributes)
+        }
+    }
+
     @Test
     fun missingNumericStateOrFormFieldDisablesAttributeSubmission() {
         val missingExperience = Jsoup.parse(fixture("isekai.html"))

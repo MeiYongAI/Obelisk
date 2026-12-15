@@ -180,7 +180,7 @@ internal object BattlePageParser {
     }
 
     /**
-     * Reads target slots, including the visible spelling when a name is available only as sprites.
+     * Reads target slots, their optional border colors and the visible spelling of sprite names.
      * @param root [Element] containing the monster pane.
      * @return List of [BattleEnemy] in server order.
      * Callers: BattlePageParser.kt:parseBattle, parseActionResponse.
@@ -211,6 +211,7 @@ internal object BattlePageParser {
                 healthFraction = health ?: 0f, healthMeasured = health != null,
                 magicFraction = fraction("magic"), spiritFraction = fraction("spirit"),
                 effects = effects(enemy.selectFirst(ENEMY_EFFECTS)),
+                borderRgb = ENEMY_BORDER.find(enemy.attr("style"))?.groupValues?.get(1)?.toInt(16),
                 targetable = enabled(enemy) && COMMIT_TARGET.find(enemy.attr("onclick"))?.groupValues?.get(1)?.toIntOrNull() == target,
             )
         }
@@ -506,6 +507,7 @@ internal object BattlePageParser {
         ?.groupValues?.get(1)?.toFloatOrNull()
 
     // Keep simple predicates across turns. Ancestor selectors have traversal state and stay local to a pane.
+    private val ENEMY_BORDER = Regex("""(?:^|;)\s*border-color\s*:\s*#([0-9a-f]{6})\s*(?:;|$)""", RegexOption.IGNORE_CASE)
     private val ENEMY_LEVEL = Selector.evaluatorOf(".btm2")
     private val ENEMY_NAME = Selector.evaluatorOf(".btm3")
     private val ENEMY_EFFECTS = Selector.evaluatorOf(".btm6")

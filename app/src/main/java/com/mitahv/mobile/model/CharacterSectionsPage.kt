@@ -11,6 +11,7 @@ data class CharacterSectionsPage(
     val forms: List<CharacterSectionForm> = emptyList(),
     val trainingProgress: CharacterTrainingProgress? = null,
     val equipmentSelection: Boolean = false,
+    val equipmentPlayerLevel: Int? = null,
 ) {
     val activeEquipmentSet: Int? get() = navigation.singleOrNull { it.selected && it.equipmentSet != null }?.equipmentSet
 

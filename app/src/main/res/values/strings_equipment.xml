@@ -8,7 +8,7 @@
     <string name="equipment_ui_compare">Compare</string>
     <string name="equipment_comparison_title">Equipment comparison</string>
     <string name="equipment_ui_change_slot">Change gear in %1$s</string>
-    <string name="equipment_ui_no_changes">No stat changes</string>
+    <string name="equipment_ui_no_changes">Both items have the same stats</string>
     <string name="equipment_ui_comparison_unavailable">Not enough data to compare stats</string>
     <string name="equipment_ui_percentage_points">%1$s pp</string>
     <string name="equipment_ui_loadout">Gear</string>
@@ -30,9 +30,14 @@
     <string name="equipment_mode_percent">Roll %</string>
     <string name="equipment_mode_base">Base roll</string>
     <string name="equipment_mode_forge">Max forge</string>
-    <string name="equipment_average">Average roll</string>
-    <string name="equipment_compare">Compare with %1$s</string>
+    <string name="equipment_average">Average roll %</string>
+    <string name="equipment_compare">Quality range · %1$s</string>
     <string name="equipment_precision">Decimal places</string>
+    <string name="equipment_slot_details">View %1$s details</string>
+    <string name="equipment_copy_link">Copy link</string>
+    <string name="equipment_copy_code">Copy BBCode</string>
+    <string name="equipment_copied">Copied to clipboard</string>
+    <string name="equipment_base_average">Average base value</string>
     <string name="equipment_link_open">Open equipment link</string>
     <string name="equipment_clipboard_detected">Equipment link found</string>
     <string name="equipment_link_url">Equipment link</string>

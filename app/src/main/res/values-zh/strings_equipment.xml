@@ -8,7 +8,7 @@
     <string name="equipment_ui_compare">对比</string>
     <string name="equipment_comparison_title">装备对比</string>
     <string name="equipment_ui_change_slot">更换%1$s装备</string>
-    <string name="equipment_ui_no_changes">数值属性相同</string>
+    <string name="equipment_ui_no_changes">两件装备的属性数值相同</string>
     <string name="equipment_ui_comparison_unavailable">缺少装备数据，无法对比</string>
     <string name="equipment_ui_percentage_points">%1$s 个百分点</string>
     <string name="equipment_ui_loadout">配装</string>
@@ -30,9 +30,14 @@
     <string name="equipment_mode_percent">百分比</string>
     <string name="equipment_mode_base">基础值</string>
     <string name="equipment_mode_forge">满锻</string>
-    <string name="equipment_average">平均掷值</string>
-    <string name="equipment_compare">参照%1$s</string>
+    <string name="equipment_average">平均品质百分比</string>
+    <string name="equipment_compare">品质基准 · %1$s</string>
     <string name="equipment_precision">小数位数</string>
+    <string name="equipment_slot_details">查看%1$s装备详情</string>
+    <string name="equipment_copy_link">复制链接</string>
+    <string name="equipment_copy_code">复制论坛代码</string>
+    <string name="equipment_copied">已复制到剪贴板</string>
+    <string name="equipment_base_average">平均基础值</string>
     <string name="equipment_link_open">打开装备链接</string>
     <string name="equipment_clipboard_detected">检测到装备链接</string>
     <string name="equipment_link_url">装备网址</string>

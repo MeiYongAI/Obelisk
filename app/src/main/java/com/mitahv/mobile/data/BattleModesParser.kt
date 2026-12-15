@@ -100,6 +100,12 @@ internal object BattleModesParser {
         )
     }
 
+    /** 读取物品世界的装备详情、公开链接、进入条件和消耗。
+     * @param document Document，游戏响应。@param world HvWorld，所在世界。@param route HvRoute，物品世界入口。
+     * @param currentUrl HttpUrl，已验证的页面地址。@param messages List<String>，页面通知。
+     * @param supplementalScripts List<String>，随页面加载的装备字典。
+     * @return BattleModesPage，装备选项和可用操作。Callers: BattleModesParser.parse。
+     */
     private fun itemWorld(document: Document, world: HvWorld, route: HvRoute, currentUrl: HttpUrl, messages: List<String>,
         supplementalScripts: List<String>): BattleModesPage {
         val form = requireNotNull(document.selectFirst("#mainpane #equipform"))
@@ -155,7 +161,7 @@ internal object BattleModesParser {
                     confirmation = listOf(name, "World Level ${details?.opt("iwlvl")}",
                         "${details?.opt("rounds")} rounds · $difficulty", materialSummary).filter(String::isNotBlank).joinToString("\n"))
             } else null
-            val readout = EquipmentReadoutParser.parse(equipmentData?.optString("d").orEmpty(), originalName ?: name)?.copy(equipmentId = id)
+            val readout = EquipmentReadoutParser.parseRecord(currentUrl, id, equipmentData, name)
             BattleModesEquipment(
                 id = id, name = name, group = group, tier = row.select("td").getOrNull(1).hvText(),
                 worldLevel = details?.opt("iwlvl")?.toString().orEmpty(), rounds = details?.opt("rounds")?.toString().orEmpty(),

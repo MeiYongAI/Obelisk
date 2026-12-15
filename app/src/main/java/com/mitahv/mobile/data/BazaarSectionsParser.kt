@@ -303,8 +303,7 @@ object BazaarSectionsParser {
                     } else it.actions,
                     fields = it.fields.map { field ->
                         if (field.name != "eqids[]") field else equipment(field.value)?.let { detail ->
-                            val readout = EquipmentReadoutParser.parse(detail.optString("d"),
-                                detail.optString("n").ifBlank { detail.optString("t").ifBlank { field.label } })?.copy(equipmentId = field.value)
+                            val readout = EquipmentReadoutParser.parseRecord(current, field.value, detail, field.label)
                             field.copy(label = detail.optString("t").ifBlank { field.label },
                                 details = readout?.facts.orEmpty(), readout = readout,
                                 originalEquipmentName = detail.optString("n").takeIf(String::isNotBlank))
@@ -398,6 +397,7 @@ object BazaarSectionsParser {
                 ArmoryCharmParser.parse(doc, action)?.let(forms::add)
             }
             val readout = EquipmentReadoutParser.parse(doc.selectFirst("#eqstats"), originalName ?: title, doc.selectFirst("#charmslots"))
+                ?.copy(publicUrl = EquipmentLink.fromRecord(current, equipmentId, data)?.url)
             groups.add(0, BazaarSectionsGroup(title, facts = readout?.facts.orEmpty(), originalEquipmentName = originalName, readout = readout))
             val openSlot = forms.singleOrNull { it.armoryCharm != null }?.armoryCharm?.slot
             val charms = doc.select("#charmslots .eqcharm").mapIndexed { index, node ->
@@ -512,7 +512,7 @@ object BazaarSectionsParser {
                         val protected = pane == "equip" && node.attr("onclick").contains("confirm(")
                         val action = post(mail, "添加附件", listOf("action" to "attach_add", "select_item" to id, "select_pane" to pane),
                             "附件：$title" + if (protected) "\n这是受保护装备，仍要附加到邮件？" else "") ?: return@forEach
-                        val readout = data?.let { EquipmentReadoutParser.parse(it.optString("d"), originalName ?: title)?.copy(equipmentId = id) }
+                        val readout = EquipmentReadoutParser.parseRecord(current, id, data, title)
                         val moreDetails = if (pane == "equip") readout?.facts.orEmpty()
                             else itemDescriptions.optJSONObject(id)?.optString("q")?.takeIf(String::isNotBlank)?.let { listOf("" to fragmentText(it, decodeGlyphs = true)) }.orEmpty()
                         attachments += BazaarSectionsEntry("attach-$pane-$id", title, listOf("持有" to count.toString()), quantity = BazaarSectionsQuantity(action, "select_count", count), enabled = count > 0,
@@ -537,7 +537,7 @@ object BazaarSectionsParser {
                     }
                     val data = equipId?.let(::equipment)
                     val originalName = data?.optString("n")?.takeIf(String::isNotBlank)
-                    val readout = data?.let { EquipmentReadoutParser.parse(it.optString("d"), originalName ?: it.optString("t").ifBlank { node.hvText() })?.copy(equipmentId = equipId) }
+                    val readout = EquipmentReadoutParser.parseRecord(current, equipId, data, node.hvText())
                     val details = if (equipId != null) readout?.facts.orEmpty()
                     else itemId?.let { itemDescriptions.optJSONObject(it)?.optString("q") }
                         ?.takeIf(String::isNotBlank)?.let { listOf("" to fragmentText(it, decodeGlyphs = true)) }.orEmpty()

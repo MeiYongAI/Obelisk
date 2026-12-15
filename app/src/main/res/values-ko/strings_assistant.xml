@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assist_simulate">강화 시뮬레이션</string>
+    <string name="assist_simulating">시뮬레이션 중</string>
+    <string name="assist_exit">시뮬레이션 종료</string>
+    <string name="assist_resume">시뮬레이션 재개</string>
+    <string name="assist_max_set">전체 최대 강화</string>
+    <string name="assist_simulate_charms">부적 시뮬레이션</string>
+    <string name="assist_upgrade_slot">%1$s 강화 시뮬레이션</string>
+    <string name="assist_changes_only">변경 사항만</string>
+    <string name="assist_materials">재료 계산</string>
+    <string name="assist_damage">예상 피해량</string>
+    <string name="assist_missing_player">캐릭터 레벨 정보가 없어 피해량을 계산할 수 없습니다.</string>
+    <string name="assist_missing_spell">%1$s 계열 마법 정보 부족</string>
+    <string name="assist_missing_attack">공격 정보 부족</string>
+    <string name="assist_partial">일부 능력치는 추정값입니다.</string>
+    <string name="assist_forge">단조</string>
+    <string name="assist_restore">부적 초기화</string>
+    <string name="assist_custom">직접 설정</string>
+    <string name="assist_target">목표 레벨</string>
+    <string name="assist_no_plan">강화 계획 없음</string>
+    <string name="assist_prices">시세 갱신</string>
+    <string name="assist_stock">재고 확인</string>
+    <string name="assist_deduct">보유 재료 먼저 사용</string>
+    <string name="assist_base">단조 비용</string>
+    <string name="assist_missing_price">가격 누락</string>
+    <string name="assist_need">필요 / 보유 / 구매</string>
+    <string name="assist_steps">레벨별 비용</string>
+    <string name="assist_crit">치명타</string>
+    <string name="assist_tower">탑 층수</string>
+    <string name="assist_break">방어구 파괴 중첩</string>
+    <string name="assist_hp">몬스터 HP</string>
+    <string name="assist_heal">치유 보너스</string>
+    <string name="assist_debuff">약화 주문 성공률</string>
+    <string name="assist_resists">약화 효과 지속 시간</string>
+    <string name="assist_score">주문 피해 보너스</string>
+    <string name="assist_macc" formatted="false">저항률 1%에 필요한 마법 명중 수치</string>
+    <string name="assist_resist">판정당 저항 확률</string>
+    <string name="assist_kill">피해량 / 한 번에 처치할 확률</string>
+    <string name="assist_hit">명중률</string>
+    <string name="assist_hit_details">명중 결과별 확률</string>
+    <string name="assist_attack">일반 공격</string>
+    <string name="assist_expected">일반 공격 평균 피해량</string>
+    <string name="assist_penetration">속성 관통</string>
+    <string name="assist_read_ranks">장착 중인 스킬 레벨 적용</string>
+    <string name="assist_vitals">HP·MP·SP 보너스</string>
+    <string name="assist_assumptions">몬스터를 최대로 강화하고 현재 레벨에서 가능한 최대 전투 보너스를 적용한 추정치입니다.</string>
+    <string name="assist_unchanged">캐릭터 능력치에 변화가 없습니다</string>
+    <string name="assist_charms_edit">부적</string>
+    <string name="assist_equipped_charm">장착 중 · %1$s</string>
+    <string name="assist_from_set">장비 계획</string>
+    <string name="assist_start">시작 레벨</string>
+    <string name="assist_no_target">강화 레벨 미선택</string>
+    <string name="assist_imperil">위태화</string>
+    <string name="assist_crit_chance">치명타 확률</string>
+    <string name="assist_magic_mitigation">마법 피해 감소</string>
+    <string name="assist_physical_mitigation">물리 피해 감소</string>
+    <string name="assist_element_mitigation">%1$s 피해 감소</string>
+    <string-array name="assist_price_sources">
+        <item>@string/game_ui_market_ask</item>
+        <item>@string/game_ui_market_bid</item>
+        <item>일 평균가</item>
+        <item>주 평균가</item>
+        <item>월 평균가</item>
+        <item>연 평균가</item>
+    </string-array>
+    <string-array name="assist_sizes">
+        <item>없음</item>
+        <item>소형</item>
+        <item>대형</item>
+    </string-array>
+    <string-array name="assist_builds">
+        <item>전사</item>
+        <item>마법사</item>
+    </string-array>
+    <string-array name="assist_hits">
+        <item>완전 적중</item>
+        <item>절반</item>
+        <item>4분의 1</item>
+        <item>실패</item>
+    </string-array>
+    <string-array name="assist_recipes">
+        <item>무기</item>
+        <item>지팡이</item>
+        <item>나무 방패</item>
+        <item>천 방어구</item>
+        <item>가죽 방어구</item>
+        <item>금속 방어구</item>
+        <item>페이즈</item>
+        <item>셰이드</item>
+        <item>파워</item>
+        <item>역장 방패</item>
+    </string-array>
+    <string-array name="assist_monsters">
+        <item>절지동물</item>
+        <item>조류</item>
+        <item>야수</item>
+        <item>천사</item>
+        <item>악마</item>
+        <item>용족</item>
+        <item>정령</item>
+        <item>거인</item>
+        <item>인간형</item>
+        <item>기계형</item>
+        <item>파충류</item>
+        <item>요정</item>
+        <item>언데드</item>
+    </string-array>
+    <string-array name="assist_charms">
+        <item>경량화</item>
+        <item>공허 승화</item>
+        <item>공허 축복</item>
+        <item>공격</item>
+        <item>공격 속도</item>
+        <item>물리 치명타</item>
+        <item>막기 관통</item>
+        <item>화염 타격</item>
+        <item>냉기 타격</item>
+        <item>번개 타격</item>
+        <item>바람 타격</item>
+        <item>신성 타격</item>
+        <item>암흑 타격</item>
+        <item>마법 공격</item>
+        <item>마법 치명타</item>
+        <item>절약</item>
+        <item>시전 가속</item>
+        <item>저항 관통</item>
+        <item>에테르</item>
+        <item>생명력</item>
+        <item>마나</item>
+        <item>화염 내성</item>
+        <item>냉기 내성</item>
+        <item>번개 내성</item>
+        <item>바람 내성</item>
+        <item>신성 내성</item>
+        <item>암흑 내성</item>
+    </string-array>
+</resources>

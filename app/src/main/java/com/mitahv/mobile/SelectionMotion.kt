@@ -110,7 +110,7 @@ internal fun Modifier.motionChoice(
  * @param onSelect (Int) -> Unit receiving the chosen index. @return Unit.
  * Callers: AttributeGrid, AbilitySimulator, EquipmentOverview, EquipmentReadoutContent, InventoryScreen,
  * ItemShopScreen, MarketPage, MailScreen, MonsterNavigation, MonsterGiftStats, MonsterRankTable,
- * ProxySettingsScreen, ThemeScreen and ShrineOfferSheet.
+ * ProxySettingsScreen, RiddleImageTools.kt:RiddleInlineTools, ThemeScreen and ShrineOfferSheet.
  */
 @Composable
 internal fun MotionSegments(labels: List<String>, index: Int, modifier: Modifier = Modifier.fillMaxWidth(),

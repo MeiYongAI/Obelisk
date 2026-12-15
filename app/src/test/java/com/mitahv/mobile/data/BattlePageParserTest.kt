@@ -203,6 +203,26 @@ class BattlePageParserTest {
         assertFalse(page.canContinue)
     }
 
+    /** Reads server border colors independently of target names, actions or nested backgrounds.
+     * No parameters. @return Unit. Callers: JUnit.
+     */
+    @Test fun enemyBordersFollowTheCurrentMonsterPane() {
+        val document = Jsoup.parse(activeFixture("ring-of-blood"))
+        val initial = BattlePageParser.parseBattle(document)
+        assertEquals(listOf(0xBD1F05, 0xBD7400), initial.enemies.map { it.borderRgb })
+        val pane = requireNotNull(document.getElementById("pane_monster"))
+        requireNotNull(pane.getElementById("mkey_1")).attr("style", "opacity:1; border-COLOR : #a60091 ; display:block")
+        requireNotNull(pane.getElementById("mkey_2")).removeAttr("style")
+        val updated = applyTurn(initial, JSONObject().put("pane_monster", pane.html()))
+        val refreshed = BattlePageParser.parseBattle(document.outerHtml())
+        assertEquals(listOf(0xA60091, null), updated.enemies.map { it.borderRgb })
+        assertEquals(refreshed.enemies, updated.enemies)
+        assertTrue(updated.enemies.all { it.targetable })
+        assertSame(updated.enemies, applyTurn(updated, JSONObject().put("exp", 12)).enemies)
+        requireNotNull(pane.getElementById("mkey_1")).attr("style", "--border-color:#A60091; border-color:#BD1F0500")
+        assertTrue(applyTurn(updated, JSONObject().put("pane_monster", pane.html())).enemies.all { it.borderRgb == null })
+    }
+
     /** Checks the last surviving monster after both a turn update and a full refresh.
      * No parameters. Returns Unit. Callers: JUnit.
      */

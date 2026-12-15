@@ -7,6 +7,7 @@
     <string name="encounter_ready">遭遇戦に参加できます</string>
     <string name="encounter_world_busy">通常世界の戦闘を終えると遭遇戦に参加できます。</string>
     <string name="encounter_count">この端末で本日 %1$d / %2$d 回</string>
+    <string name="encounter_dawn">夜明けのイベントが発生しました。次の確認まで %1$s。</string>
     <string name="encounter_cooldown">次の確認まで %1$s</string>
     <string name="encounter_reset">日付変更まで %1$s</string>
     <string name="encounter_none">遭遇戦はありません</string>

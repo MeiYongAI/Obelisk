@@ -41,7 +41,7 @@ internal fun EncounterDialog(controls: EncounterControls, hasDraft: Boolean, onD
                 value = time
                 val today = history.today(time)
                 val untilMidnight = UTC_DAY - time % UTC_DAY
-                val ticking = today.lastEvent + ENCOUNTER_COOLDOWN > time || today.keys.size >= ENCOUNTER_LIMIT
+                val ticking = today.cooldown(time) > 0
                 delay(if (ticking) minOf(1000L, untilMidnight) else untilMidnight)
             }
         }
@@ -49,12 +49,16 @@ internal fun EncounterDialog(controls: EncounterControls, hasDraft: Boolean, onD
     val today = history.today(now)
     val canEnter = today.pending != null
     val full = today.keys.size >= ENCOUNTER_LIMIT
-    val remaining = if (full) UTC_DAY - now % UTC_DAY else today.lastEvent + ENCOUNTER_COOLDOWN - now
+    val remaining = today.cooldown(now)
     val cooling = remaining > 0
     val status = when {
-        cooling -> stringResource(if (full) R.string.encounter_reset else R.string.encounter_cooldown,
-            DateUtils.formatElapsedTime((remaining + 999) / 1000))
-        today.checked && today.lastEvent == 0L -> stringResource(R.string.encounter_none)
+        cooling -> stringResource(when {
+            full -> R.string.encounter_reset
+            today.sawDawn && today.keys.isEmpty() -> R.string.encounter_dawn
+            else -> R.string.encounter_cooldown
+        }, DateUtils.formatElapsedTime((remaining + 999) / 1000))
+        !canEnter && !store.checking && store.error == null && today.checkedAt > today.lastEvent ->
+            stringResource(R.string.encounter_none)
         else -> null
     }
     AlertDialog(

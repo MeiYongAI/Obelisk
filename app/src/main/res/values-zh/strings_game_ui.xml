@@ -35,7 +35,7 @@
     <string name="game_ui_available_exp">可用经验</string>
     <string name="game_ui_undo">撤销</string>
     <string name="game_ui_apply">应用</string>
-    <string name="game_ui_attributes_unavailable">属性表单尚未完整解析，刷新后重试。</string>
+    <string name="game_ui_attributes_unavailable">属性数据不完整，暂时无法加点。</string>
     <string name="game_ui_clone_persona_title">复制当前人格？</string>
     <string name="game_ui_blank_persona_title">创建空白人格？</string>
     <string name="game_ui_clone_persona_message">复制当前属性、槽位、装备和技能配置。创建后不能删除。</string>
@@ -179,6 +179,13 @@
     <string name="game_ui_image_failed">图片加载失败</string>
     <string name="game_ui_enlarge_image">放大图片</string>
     <string name="game_ui_reload">重新加载</string>
+    <string name="game_ui_image_adjust">调节</string>
+    <string name="game_ui_rotate_left">向左旋转 90°</string>
+    <string name="game_ui_rotate_right">向右旋转 90°</string>
+    <string name="game_ui_image_reset">重置图片</string>
+    <string name="game_ui_image_rotation">旋转</string>
+    <string name="game_ui_image_contrast">对比度</string>
+    <string name="game_ui_image_sharpen">锐化</string>
     <string name="game_ui_zoom_out">缩小</string>
     <string name="game_ui_reset_zoom">重置缩放</string>
     <string name="game_ui_zoom_in">放大</string>
@@ -216,7 +223,7 @@
     </plurals>
     <string name="game_ui_material_count">%1$d（持有 %2$d）</string>
     <string name="game_ui_seconds">%1$d 秒</string>
-    <string name="game_ui_riddle_selection_count">%1$d / %2$d</string>
+    <string name="game_ui_riddle_selection_count">已选 %1$d / %2$d</string>
     <string name="overview_spent">消耗经验</string>
     <string name="overview_refund">返还经验</string>
     <string name="overview_remaining">剩余经验</string>

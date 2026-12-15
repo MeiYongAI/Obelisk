@@ -93,7 +93,6 @@ import com.mitahv.mobile.data.EquipmentLink
 import com.mitahv.mobile.data.EncounterStore
 import com.mitahv.mobile.data.GalleryAccountClient
 import com.mitahv.mobile.data.GalleryDestination
-import com.mitahv.mobile.data.checkEncounterNews
 import com.mitahv.mobile.data.BattleProgramStore
 import com.mitahv.mobile.data.BattleSlot
 import com.mitahv.mobile.data.AppPreferences
@@ -147,6 +146,7 @@ import com.mitahv.mobile.i18n.messageText
 import com.mitahv.mobile.i18n.gameText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -850,23 +850,15 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         }
     }
 
-    /** 手动读取永久区新闻事件并保存至发起请求的账号。
-     * 无参数。@return Unit。Callers: EncounterDialog。
+    /** 在前台读取永久区新闻事件并保存至发起请求的账号。
+     * @param automatic Boolean 是否由前台提醒触发。@return Unit。Callers: EncounterControls、ObeliskApp 的提醒计时。
      */
-    fun checkEncounter() {
+    fun checkEncounter(automatic: Boolean) {
         val store = encounters ?: return
-        val member = activeAccountId ?: return
-        if (battleSessionActive || store.checking || store.entering) return
-        store.checking = true
-        store.error = null
         scope.launch {
-            try {
-                val event = checkEncounterNews(member, cookieJar, networkClient)
-                if (cookieJar.memberId() == member) EncounterAlerts.record(context, store, event)
-            } catch (error: IOException) {
-                store.error = failureMessage(error, context)
-            } finally {
-                store.checking = false
+            if (battleSessionActive || !store.beginCheck(automatic)) return@launch
+            EncounterAlerts.check(context, store, cookieJar, networkClient) {
+                cookieJar.memberId() == store.member && (!automatic || store.alerts)
             }
         }
     }
@@ -1233,6 +1225,19 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val tap = encounterTap.value
     val ready = !pageLoading && requestState !is RequestState.Idle && requestState !is RequestState.Loading
     val requested = tap != null && encounters?.ticket == tap && encounters.alerts && encounters.history.pending != null
+    // JobScheduler can defer periodic work. While visible, also check when this account becomes eligible.
+    if (encounters != null && encounters.alerts && lifecycleState == Lifecycle.State.RESUMED && ready &&
+        requestState !is RequestState.Failed && !battleSessionActive && !requested && !encounters.checking && !encounters.entering) {
+        val due = encounters.nextAutomaticCheckAt
+        LaunchedEffect(encounters, due, networkClient) {
+            var now = System.currentTimeMillis()
+            while (now < due) {
+                delay(due - now)
+                now = System.currentTimeMillis()
+            }
+            if (EncounterAlerts.allowed(context)) checkEncounter(automatic = true)
+        }
+    }
     val blocked = battleSessionActive || showProxy || equipmentLinkState.value != null || galleryDestination != null ||
         settingsPage == SettingsPage.Programs || requestState is RequestState.Failed
     LaunchedEffect(tap, requested, blocked, hasSession) {
@@ -1245,7 +1250,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         }
     }
     val encounterControls = if (encounters != null && !battleSessionActive && enteredEncounter == null)
-        EncounterControls(encounters, world, canEnterEncounter(), ::checkEncounter, { enterEncounter() },
+        EncounterControls(encounters, world, canEnterEncounter(), { checkEncounter(automatic = false) }, { enterEncounter() },
             { changeNotifications(it, true) }, requested && !blocked && ready && lifecycleState == Lifecycle.State.RESUMED) { draft ->
             encounterTap.value = null
             if (tap != null && encounters.ticket == tap) {
@@ -1372,7 +1377,15 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 val readEquipment: suspend (String, String) -> EquipmentReadout? = remember(client, world) {
                     { id, name -> client.fetchEquipmentReadout(world, id, name) }
                 }
-                androidx.compose.runtime.CompositionLocalProvider(LocalEquipmentReader provides readEquipment) {
+                val overviewReader = remember(client, world, site) {
+                    OverviewReader({ client.fetchBattleEquipmentPage(world, withBonuses = true) },
+                        { client.fetchAbilityTree(world, HvRoute.Abilities.url(world, site)) })
+                }
+                val assistantReader = remember(overviewReader) {
+                    AssistantReader({ market, history -> client.fetchForgeSupply(world, market, history) }, overviewReader.abilities)
+                }
+                androidx.compose.runtime.CompositionLocalProvider(LocalEquipmentReader provides readEquipment,
+                    LocalAssistantReader provides assistantReader) {
                     ProvideGameTextScope(displayedUrl,
                         battle = requestState is RequestState.BattleReady || requestState is RequestState.BattleBusy) {
                         if (battleSessionActive) BattleSessionScreen(
@@ -1474,10 +1487,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                             advancingAbilityId = advancingAbilityId,
                             overviewLibrary = configLibrary,
                             overviewLoadout = currentLoadout,
-                            overviewReader = remember(client, world, site) {
-                                OverviewReader({ client.fetchBattleEquipmentPage(world, withBonuses = true) },
-                                    { client.fetchAbilityTree(world, HvRoute.Abilities.url(world, site)) })
-                            },
+                            overviewReader = overviewReader,
                             onSetSelected = { updateCharacter(CharacterAction.Equip(it)) },
                             onPersonaSelected = { id ->
                                 updateCharacter(CharacterAction.Switch(id))
@@ -1670,7 +1680,7 @@ internal fun parseLoadedPage(route: HvRoute, world: HvWorld, document: Document,
  * @param error Exception from the failed operation.
  * @param context Context providing localized Android resources.
  * @return String explaining the failure to the player.
- * Callers: ObeliskApp, ArmoryDetailContent, BattleBindingsScreen, EquipmentLinkDialog, EquipmentReadoutSheet, StatBreakdown and GalleryAccountScreen.
+ * Callers: ObeliskApp, EncounterAlerts.check, ArmoryDetailContent, BattleBindingsScreen, EquipmentLinkDialog, EquipmentReadoutSheet, StatBreakdown and GalleryAccountScreen.
  */
 internal fun failureMessage(error: Exception, context: Context): String = when (error) {
     is com.mitahv.mobile.data.HvHttpException -> context.getString(R.string.app_http_error, error.statusCode)
@@ -2025,7 +2035,7 @@ private fun GameShell(
                 )
                 is RequestState.BattleReady, is RequestState.BattleBusy, is RequestState.RiddleReady -> Unit
                 is RequestState.CharacterSectionReady -> when (state.page.route) {
-                    HvRoute.Equipment -> EquipmentScreen(state.page, access, onBack = ::nativeBack,
+                    HvRoute.Equipment -> EquipmentScreen(state.page, access, world = world, onBack = ::nativeBack,
                         onAction = ::nativeAction, onDraftChanged = { characterHasDraft = it }, responseRevision = characterRevision)
                     HvRoute.Abilities -> AbilitiesScreen(state.page, !contentEnabled, ::nativeAction, loadTree = loadAbilityTree,
                         pageFailed = nativeError != null, responseRevision = abilityCatalogRevision, advancingId = advancingAbilityId,

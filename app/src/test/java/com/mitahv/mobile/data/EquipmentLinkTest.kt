@@ -54,6 +54,7 @@ class EquipmentLinkTest {
                 .body(html.toResponseBody()).build()
         }.build()
         val item = HentaiVerseClient(CookieJar.NO_COOKIES, HvSite.Main, http).fetchLinkedEquipment(link)
+        assertEquals(example, item.readout.publicUrl.toString())
         assertEquals("Named cap", item.name)
         assertEquals("Magnificent Phase Cap", item.originalName)
         assertEquals(RollQuality.Magnificent, item.readout.quality)
