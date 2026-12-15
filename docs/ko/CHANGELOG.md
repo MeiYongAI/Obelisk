@@ -1,6 +1,14 @@
 # 변경 기록
 
-버전 번호는 출시일을 `YYYY.MM.DD`로 표시합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
+정식 버전 번호는 `YYYY.MM.DD` 형식으로, 새 버전이 나올 때마다 증가합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
+
+## 2026.12.16 · 전투 오류 수정 및 성능 개선
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.16/Obelisk-2026.12.16.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.16)
+
+- 열 번째 몬스터만 남았을 때 대상을 선택할 수 없어 전투가 멈추는 문제를 수정했습니다.
+- **능력 → 배우기**에서 여러 분류를 동시에 불러와 대기 시간을 줄였습니다.
+- 테마에서 색상 스타일을 바꿀 때 화면이 더 빠르게 반응합니다.
 
 ## 2026.12.15 · 첫 정식 버전
 

@@ -1,6 +1,14 @@
 # 更新日志
 
-正式版按发布日期编号，格式为 `YYYY.MM.DD`。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
+正式版使用递增的日期编号 `YYYY.MM.DD`。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
+
+## 2026.12.16 · 战斗修复与性能优化
+
+[下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.16/Obelisk-2026.12.16.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.16)
+
+- 修复仅剩第 10 只怪物时无法选中目标、战斗卡住的问题。
+- 「技能 → 研习」可同时加载多个分类，减少等待时间。
+- 切换「标准」「鲜艳」「柔和」配色风格时，界面响应更快。
 
 ## 2026.12.15 · 首个正式版
 

@@ -1,6 +1,14 @@
 # Changelog
 
-Version numbers use the release date `YYYY.MM.DD`. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
+Each stable release has a higher version number in `YYYY.MM.DD` format. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
+
+## 2026.12.16 · Battle fix and performance improvements
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.16/Obelisk-2026.12.16.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.16)
+
+- Fixed a battle stall that prevented you from targeting the tenth monster when it was the last one left.
+- **Abilities → Learn** now loads several categories at once to reduce waiting time.
+- Switching between Standard, Vivid and Muted color styles is faster.
 
 ## 2026.12.15 · First stable release
 

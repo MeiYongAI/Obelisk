@@ -1,6 +1,14 @@
 # 更新履歴
 
-バージョン番号はリリース日を `YYYY.MM.DD` で表します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
+正式版のバージョン番号は `YYYY.MM.DD` 形式で、リリースごとに大きくなります。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
+
+## 2026.12.16 · 戦闘の不具合修正と動作の改善
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v2026.12.16/Obelisk-2026.12.16.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v2026.12.16)
+
+- 10 体目のモンスターだけが残ったときに、対象を選択できず戦闘が進まなくなる不具合を修正しました。
+- 「アビリティ → 習得」で複数のカテゴリーを同時に読み込み、待ち時間を短縮しました。
+- 配色の「標準」「鮮やか」「落ち着いた色」をより素早く切り替えられるようになりました。
 
 ## 2026.12.15 · 初の正式版
 
