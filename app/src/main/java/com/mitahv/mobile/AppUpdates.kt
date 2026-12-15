@@ -21,19 +21,28 @@ import okhttp3.Request
 
 internal const val PROJECT = "https://github.com/MeiYongAI/Obelisk"
 private const val RELEASES = "https://api.github.com/repos/MeiYongAI/Obelisk/releases"
-private val versionPattern = Regex("""[vV]?(\d+)\.(\d+)\.(\d+)(?:\+[\w.-]+)?""")
+private val versionComponent = Regex("0|[1-9][0-9]{0,2}")
 
-/** Compare stable release numbers component by component, ignoring build metadata.
- * @param candidate String GitHub tag. @param current String installed version name.
+/** Encode a stable version as the Android build does, with one leading digit and three groups of three digits.
+ * @param version String containing the plain major.minor.patch version name.
+ * @return Int Android version code, or null for a noncanonical or out-of-range component.
+ * Callers: newerVersion, releaseApk, verifyPackage, UpdateTest, UpdateInstallTest.
+ */
+internal fun releaseVersionCode(version: String): Int? {
+    val parts = version.split('.')
+    if (parts.size != 3 || parts.any { !versionComponent.matches(it) }) return null
+    return parts.fold(1) { code, part -> code * 1000 + part.toInt() }
+}
+
+/** Compare the stable release tag to the installed version by numeric component.
+ * @param candidate String GitHub tag with a lowercase v. @param current String installed version name.
  * @return Boolean? true if newer, null if either version is unsupported. Callers: AppUpdates.check, UpdateTest.
  */
 internal fun newerVersion(candidate: String, current: String): Boolean? {
-    val versions = listOf(candidate, current).map { tag ->
-        val parts = versionPattern.matchEntire(tag)?.groupValues ?: return null
-        parts.drop(1).map { it.toIntOrNull() ?: return null }
-    }
-    for (i in 0..2) if (versions[0][i] != versions[1][i]) return versions[0][i] > versions[1][i]
-    return false
+    if (!candidate.startsWith('v')) return null
+    val next = releaseVersionCode(candidate.drop(1)) ?: return null
+    val installed = releaseVersionCode(current) ?: return null
+    return next > installed
 }
 
 /** Isolate public release traffic from game cookies and prohibit HTTPS downgrades.

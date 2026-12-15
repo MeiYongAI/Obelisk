@@ -1,6 +1,6 @@
 # 변경 기록
 
-정식 버전 번호는 `YYYY.MM.DD` 형식으로, 새 버전이 나올 때마다 증가합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
+`1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
 ## 2026.12.16 · 전투 오류 수정 및 성능 개선
 

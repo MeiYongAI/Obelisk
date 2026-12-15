@@ -1,6 +1,6 @@
 # 更新履歴
 
-正式版のバージョン番号は `YYYY.MM.DD` 形式で、リリースごとに大きくなります。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
+`1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
 ## 2026.12.16 · 戦闘の不具合修正と動作の改善
 

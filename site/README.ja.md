@@ -37,4 +37,4 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 .\gradlew.bat testDebugUnitTest --tests "*.DocumentedProgramsTest"
 ```
 
-新しい正式版は `app/build.gradle.kts` の `releaseDate` を更新し、`vYYYY.MM.DD` で署名済み APK と SHA-256 ファイルを公開します。ソースと画像を `main` にプッシュすると [Pages ワークフロー](../.github/workflows/pages.yml)が `build/pages/` のみを公開します。公開後に言語切り替え、画像、ダウンロードを確認します。
+`app/build.gradle.kts` の `releaseVersion` を `メジャー.マイナー.パッチ` 形式で指定します。各項目は 0～999 の整数で、先頭にゼロを付けません。`versionCode` は Gradle が自動生成します。例えば `1.0.0` では、タグ `v1.0.0` で署名済みの `Obelisk-1.0.0.apk` と SHA-256 ファイルを公開し、6 言語の更新履歴の先頭に APK のリンクを追加します。ソースと画像を `main` にプッシュすると [Pages ワークフロー](../.github/workflows/pages.yml)が `build/pages/` のみを公開します。公開後に言語切り替え、画像、ダウンロードを確認します。

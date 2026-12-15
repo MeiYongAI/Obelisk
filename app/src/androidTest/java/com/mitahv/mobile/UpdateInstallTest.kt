@@ -39,7 +39,10 @@ class UpdateInstallTest {
      */
     @Test fun installerBoundary() {
         val current = File(app.applicationInfo.sourceDir)
-        val version = requireNotNull(app.packageManager.getPackageInfo(app.packageName, 0).versionName)
+        val installed = app.packageManager.getPackageInfo(app.packageName, 0)
+        val version = requireNotNull(installed.versionName)
+        @Suppress("DEPRECATION")
+        assertEquals(releaseVersionCode(version), installed.versionCode)
         assertThrows(InvalidApk::class.java) { app.verifyPackage(current, version) }
         assertThrows(IllegalArgumentException::class.java) { app.installIntent(File(app.cacheDir, "outside.apk")) }
         val intent = app.installIntent(File(app.cacheDir, "updates/Obelisk.apk"))

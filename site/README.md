@@ -60,7 +60,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 
 ## 发布至 GitHub Pages
 
-1. 仓库的 **Settings → Pages → Build and deployment** 已使用 **GitHub Actions**。发布新版本时，更新 `app/build.gradle.kts` 的 `releaseDate`（`YYYY.MM.DD`），在六份更新日志顶部写入对应的 `vYYYY.MM.DD` 标签和 `Obelisk-YYYY.MM.DD.apk` 下载链接。
+1. 在 `app/build.gradle.kts` 中更新 `releaseVersion`。三个数字分别表示主版本、次版本和修订号，每段取值为 0 到 999，不写前导零。Gradle 自动生成 `versionCode`。例如，发布 `1.0.0` 时使用标签 `v1.0.0`，在六份更新日志顶部加入 `Obelisk-1.0.0.apk` 的下载链接。
 2. 将站点、工作流、文档及其依赖的图片和配置文件一起提交到 `main`。发布前确认对应客户端功能也已提交。
 3. 在 **Actions → Obelisk Pages** 查看[工作流](../.github/workflows/pages.yml)。它在干净的运行环境中构建，只上传 `build/pages/`。也可以通过 **Run workflow** 手动运行。
 4. 在 GitHub Releases 发布对应的正式签名 APK 和 SHA-256 校验文件。打开 `github-pages` 部署任务返回的地址，检查首页下载、截图、文档和 Skill 压缩包。

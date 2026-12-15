@@ -37,4 +37,4 @@ The build extracts each Skill ZIP and checks all downloadable setups with its ow
 .\gradlew.bat testDebugUnitTest --tests "*.DocumentedProgramsTest"
 ```
 
-For a new app release, update `releaseDate` in `app/build.gradle.kts`, use `vYYYY.MM.DD` and publish the signed APK with its SHA-256 file. Push the site sources and reviewed assets to `main`. The [Pages workflow](../.github/workflows/pages.yml) publishes only `build/pages/`. Check language switching, screenshots and downloads after deployment.
+Set `releaseVersion` in `app/build.gradle.kts` to `major.minor.patch`. Each number ranges from 0 to 999 with no leading zeros. Gradle generates `versionCode`. For `1.0.0`, publish the signed `Obelisk-1.0.0.apk` and its SHA-256 file under `v1.0.0`. Add the APK link at the top of all six changelogs. Push the site sources and reviewed assets to `main`. The [Pages workflow](../.github/workflows/pages.yml) publishes only `build/pages/`. Check language switching, screenshots and downloads after deployment.

@@ -12,10 +12,8 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
-import java.time.LocalDate
-import java.time.format.DateTimeParseException
 
-/** Public metadata for the single Android package of a calendar release. */
+/** Public metadata for the single Android package of a stable release. */
 internal data class ReleaseApk(val version: String, val url: String, val size: Long, val sha256: String)
 internal class InvalidApk : IOException()
 
@@ -24,13 +22,9 @@ internal class InvalidApk : IOException()
  * @return ReleaseApk or null if automated installation is unavailable. Callers: AppUpdates.check, UpdateTest.
  */
 internal fun releaseApk(data: JsonObject, tag: String): ReleaseApk? {
-    if (!tag.matches(Regex("""v\d{4}\.\d{2}\.\d{2}"""))) return null
+    if (!tag.startsWith('v')) return null
     val version = tag.drop(1)
-    try {
-        LocalDate.parse(version.replace('.', '-'))
-    } catch (_: DateTimeParseException) {
-        return null
-    }
+    if (releaseVersionCode(version) == null) return null
     val name = "Obelisk-$version.apk"
     val assets = data["assets"]?.takeIf { it.isJsonArray }?.asJsonArray ?: return null
     val item = assets.mapNotNull { it.takeIf { it.isJsonObject }?.asJsonObject }
@@ -77,18 +71,19 @@ internal fun ReleaseApk.copyVerified(input: InputStream, output: OutputStream, p
 private fun PackageInfo.signers() = if (Build.VERSION.SDK_INT >= 28) signingInfo?.apkContentsSigners?.toSet()
     else signatures?.toSet()
 
-/** Check package identity, calendar version, upgrade direction and installed signing certificate.
+/** Check package identity, release version, upgrade direction and installed signing certificate.
  * @param apk File in private cache. @param version String tag without v.
  * @return Unit or throws InvalidApk before sharing a URI. Callers: AppUpdates.download, UpdateInstallTest.
  */
 @Suppress("DEPRECATION")
 internal fun Context.verifyPackage(apk: File, version: String) {
+    val expectedCode = releaseVersionCode(version) ?: throw InvalidApk()
     val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
     val installed = packageManager.getPackageInfo(packageName, flags)
     val candidate = packageManager.getPackageArchiveInfo(apk.path, flags) ?: throw InvalidApk()
     val signers = installed.signers()
     if (candidate.packageName != packageName || candidate.versionName != version ||
-        candidate.versionCode != version.replace(".", "").toIntOrNull() || candidate.versionCode <= installed.versionCode ||
+        candidate.versionCode != expectedCode || candidate.versionCode <= installed.versionCode ||
         signers.isNullOrEmpty() || candidate.signers() != signers) throw InvalidApk()
 }
 

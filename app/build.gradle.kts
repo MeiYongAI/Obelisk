@@ -12,9 +12,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 26
         targetSdk = 35
-        val releaseDate = "2026.12.16"
-        versionName = releaseDate
-        versionCode = releaseDate.replace(".", "").toInt()
+        val releaseVersion = "1.0.0"
+        val parts = releaseVersion.split('.')
+        val component = Regex("0|[1-9][0-9]{0,2}")
+        require(parts.size == 3 && parts.all { component.matches(it) }) { "Invalid release version: $releaseVersion" }
+        versionName = releaseVersion
+        // One leading digit and three fixed-width groups, as checked by releaseVersionCode.
+        versionCode = parts.fold(1) { code, part -> code * 1000 + part.toInt() }
     }
 
     sourceSets["androidTest"].assets.srcDir("src/test/resources/armory")

@@ -27,7 +27,7 @@ Obelisk is an unofficial HentaiVerse client built with Kotlin and Jetpack Compos
 
 ## Get started
 
-Install the [latest APK](https://github.com/MeiYongAI/Obelisk/releases/latest) on Android 8.0 (API 26) or later. Releases use `YYYY.MM.DD`.
+Install the [latest APK](https://github.com/MeiYongAI/Obelisk/releases/latest) on Android 8.0 (API 26) or later.
 
 1. Sign in and pick a world. Open **Character**, **Bazaar** or **Battle**.
 2. Go to **Settings → Battle → Battle setups**. Create a setup or import the [starter file](https://meiyongai.github.io/Obelisk/en/downloads/starter.obelisk.json).

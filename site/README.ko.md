@@ -37,4 +37,4 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 .\gradlew.bat testDebugUnitTest --tests "*.DocumentedProgramsTest"
 ```
 
-새 버전은 `app/build.gradle.kts`의 `releaseDate`를 갱신하고 `vYYYY.MM.DD` 태그에 서명한 APK와 SHA-256 파일을 게시합니다. 소스와 이미지를 `main`에 푸시하면 [Pages 워크플로](../.github/workflows/pages.yml)가 `build/pages/`만 배포합니다. 배포 후 언어 전환과 이미지, 다운로드를 확인하세요.
+`app/build.gradle.kts`의 `releaseVersion`을 `주 버전.부 버전.패치` 형식으로 지정합니다. 각 숫자는 0에서 999 사이의 정수이며 앞에 0을 붙이지 않습니다. Gradle이 `versionCode`를 자동으로 생성합니다. 예를 들어 `1.0.0`을 출시할 때는 `v1.0.0` 태그로 서명한 `Obelisk-1.0.0.apk`와 SHA-256 파일을 게시하고 6개 언어의 변경 기록 맨 위에 APK 링크를 추가합니다. 소스와 이미지를 `main`에 푸시하면 [Pages 워크플로](../.github/workflows/pages.yml)가 `build/pages/`만 배포합니다. 배포 후 언어 전환과 이미지, 다운로드를 확인하세요.

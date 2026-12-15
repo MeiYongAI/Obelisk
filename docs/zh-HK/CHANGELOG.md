@@ -1,6 +1,6 @@
 # 更新日誌
 
-正式版採用遞增的日期編號 `YYYY.MM.DD`。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
+由 `1.0.0` 起，版本號依次表示主版本、次版本及修訂號。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
 ## 2026.12.16 · 戰鬥修正與效能改善
 

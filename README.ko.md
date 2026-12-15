@@ -27,7 +27,7 @@ Obelisk는 Kotlin과 Jetpack Compose로 만든 휴대전화와 태블릿용 앱�
 
 ## 시작하기
 
-Android 8.0(API 26) 이상에서 [최신 APK](https://github.com/MeiYongAI/Obelisk/releases/latest)를 설치하세요. 버전은 `YYYY.MM.DD` 형식입니다.
+Android 8.0(API 26) 이상에서 [최신 APK](https://github.com/MeiYongAI/Obelisk/releases/latest)를 설치하세요.
 
 1. 로그인 후 상단에서 세계를 선택하고 캐릭터, 시장, 전투 화면을 엽니다.
 2. **설정 → 전투 → 전투 설정**에서 새 설정을 만들거나 [입문 설정](https://meiyongai.github.io/Obelisk/ko/downloads/starter.obelisk.json)을 가져옵니다.

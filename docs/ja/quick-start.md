@@ -4,7 +4,7 @@ Obelisk は Android 8.0（API 26）以降で使える HentaiVerse の非公式�
 
 ## インストールと更新
 
-1. [最新の正式版](https://github.com/MeiYongAI/Obelisk/releases/latest)を開き、**Assets** から `.apk` をダウンロードします。バージョン番号は `YYYY.MM.DD` 形式です。
+1. [最新の正式版](https://github.com/MeiYongAI/Obelisk/releases/latest)を開き、**Assets** から `.apk` をダウンロードします。
 2. ファイルを検証する場合は、同じリリースの `.sha256` と APK の SHA-256 を照合します。端末で APK を開き、画面の案内に従ってインストールします。
 3. **設定 → このアプリについて → 更新を確認** で **ダウンロード** をタップします。検証後に **インストール** を選び、必要に応じてこの提供元を許可し、Android で更新を確定します。
 

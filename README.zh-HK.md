@@ -27,7 +27,7 @@ Obelisk 用 Kotlin 和 Jetpack Compose 為手機和平板提供原生界面。�
 
 ## 開始使用
 
-從 [GitHub Releases](https://github.com/MeiYongAI/Obelisk/releases/latest) 下載 `Obelisk-年.月.日.apk`，在 Android 8.0（API 26）或更高版本的手機或平板上打開安裝檔。
+從 [GitHub Releases](https://github.com/MeiYongAI/Obelisk/releases/latest) 下載最新的 APK，在 Android 8.0（API 26）或更高版本的手機或平板上打開安裝檔。
 
 1. 登入後在頂部選擇世界。通過 **角色**、**集市** 和 **戰鬥** 進入相應頁面。
 2. 打開 **設定 → 戰鬥 → 戰鬥配置**，新建配置，或導入[低血喝藥示例](https://meiyongai.github.io/Obelisk/zh-HK/downloads/starter.obelisk.json)。

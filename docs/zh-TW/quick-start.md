@@ -4,7 +4,7 @@ Obelisk 是 HentaiVerse 的非官方 Android 客戶端，支援 Android 8.0（AP
 
 ## 安裝應用
 
-1. 開啟 [最新正式版](https://github.com/MeiYongAI/Obelisk/releases/latest)，在 **Assets** 中下載以 `.apk` 結尾的檔案。版本號採用 `年.月.日` 格式。
+1. 開啟 [最新正式版](https://github.com/MeiYongAI/Obelisk/releases/latest)，在 **Assets** 中下載以 `.apk` 結尾的檔案。
 2. 在 Android 裝置上開啟 APK，按系統提示安裝。若要核對檔案完整性，請將 APK 的 SHA-256 摘要與同一版本的 `.sha256` 檔案對照。
 3. 在 **設定 → 關於 → 檢查更新** 中檢視新版本，點 **下載**。驗證通過後點 **安裝**，按系統提示允許此來源並確認更新。
 

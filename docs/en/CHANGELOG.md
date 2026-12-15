@@ -1,6 +1,6 @@
 # Changelog
 
-Each stable release has a higher version number in `YYYY.MM.DD` format. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
+Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
 ## 2026.12.16 · Battle fix and performance improvements
 
