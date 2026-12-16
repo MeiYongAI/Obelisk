@@ -2,6 +2,18 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.3 · Smoother battle turns and a floating window fix
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.3/Obelisk-1.0.3.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.3)
+
+### Features and improvements
+
+- **Battle turns** Obelisk processes battle results faster and does less layout work when monster resource bars change, reducing the pause between actions.
+
+### Bug fixes
+
+- **Floating battle window** Fixed duplicate windows and a window that could stay on screen and stop responding to drags after you tapped Full screen to return to Obelisk. Switching away again restores one draggable window at its last position.
+
 ## 1.0.2 · Battle screen and face-triggered auto-battle
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.2/Obelisk-1.0.2.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.2)

@@ -2,6 +2,18 @@
 
 从 `1.0.0` 起，版本号依次表示主版本、次版本和修订号。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.3 · 战斗回合衔接与悬浮窗修复
+
+[下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.3/Obelisk-1.0.3.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.3)
+
+### 新增与改进
+
+- **回合衔接** 加快战斗结果处理，减少怪物状态条刷新时的重复布局，让连续出招更流畅。
+
+### 问题修复
+
+- **战斗悬浮窗** 修复悬浮窗重复出现，以及点击全屏返回 Obelisk 后仍有一个窗口残留、无法拖动的问题。再次切到其他应用时，只显示一个可拖动的悬浮窗，并保留上次的位置。
+
 ## 1.0.2 · 战斗界面与人脸触发自动战斗
 
 [下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.2/Obelisk-1.0.2.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.2)

@@ -2,6 +2,18 @@
 
 `1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.3 · 戦闘のテンポ改善とフローティングウィンドウの修正
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.3/Obelisk-1.0.3.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.3)
+
+### 新機能と改善
+
+- **戦闘のテンポ** 戦闘結果の処理を高速化し、モンスターのゲージ更新時にレイアウトを再計算する回数を減らしました。連続して行動する際の待ち時間が短くなります。
+
+### 不具合修正
+
+- **戦闘用フローティングウィンドウ** ウィンドウが二重に表示されたり、全画面ボタンで Obelisk に戻った後もドラッグできないウィンドウが残ったりする問題を修正しました。再び別のアプリに切り替えると、前回の位置にドラッグ可能なウィンドウが 1 つだけ表示されます。
+
 ## 1.0.2 · 戦闘画面の改善と顔検出による自動戦闘
 
 [Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.2/Obelisk-1.0.2.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.2)

@@ -2,6 +2,18 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.3 · 전투 턴 전환 개선 및 플로팅 창 수정
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.3/Obelisk-1.0.3.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.3)
+
+### 새 기능 및 개선 사항
+
+- **턴 전환** 전투 결과를 더 빠르게 처리하고 몬스터 상태 막대를 갱신할 때 레이아웃을 다시 계산하는 횟수를 줄여 연속 행동 사이의 대기 시간을 단축했습니다.
+
+### 오류 수정
+
+- **전투 플로팅 창** 창이 두 개 나타나거나 전체 화면 버튼을 눌러 Obelisk로 돌아온 뒤에도 드래그할 수 없는 창이 남는 문제를 수정했습니다. 다시 다른 앱으로 전환하면 마지막 위치에 드래그할 수 있는 창이 하나만 표시됩니다.
+
 ## 1.0.2 · 전투 화면 개선 및 얼굴 감지로 자동 전투 시작
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.2/Obelisk-1.0.2.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.2)
