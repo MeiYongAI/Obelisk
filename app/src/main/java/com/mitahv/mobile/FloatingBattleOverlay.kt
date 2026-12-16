@@ -8,6 +8,7 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
@@ -84,7 +85,7 @@ internal data class ControlRound(val encounter: Any, val number: Int?, val floor
     /** Formats known round or tower progress without inventing a missing total.
      * @param strings Context using the app's language.
      * @return String? suitable for compact controls, or null without progress data.
-     * Callers: BattleNotifications.show and FloatingBattleOverlayService.render.
+     * Callers: BattleNotifications.show and BattleOverlayWindow.render.
      */
     fun progressText(strings: Context): String? = when {
         number != null && total != null -> strings.getString(R.string.battle_notification_round_total, number, total)
@@ -166,7 +167,7 @@ internal object FloatingBattleController {
         }
     }
 
-    /** Marks the attached overlay available for background execution. No parameters.
+    /** Marks the battle service available for background execution. No parameters.
      * @return Unit.
      * Callers: FloatingBattleOverlayService.onStartCommand.
      */
@@ -195,7 +196,7 @@ internal object FloatingBattleController {
 
     /** Requests automatic turns for the currently playable encounter. No parameters.
      * @return Unit.
-     * Callers: FloatingBattleOverlayService.showOverlay and BattleNotificationReceiver.onReceive.
+     * Callers: BattleOverlayWindow button handlers and BattleNotificationReceiver.onReceive.
      */
     fun requestAutoBattleStart() = mutableState.update {
         if (it.enabled && !it.checkingFace && it.canStartAuto && it.battleActive && !it.verificationRequired)
@@ -204,7 +205,7 @@ internal object FloatingBattleController {
 
     /** Cancels a queued start and asks the current battle to pause. No parameters.
      * @return Unit.
-     * Callers: FloatingBattleOverlayService.showOverlay and BattleNotificationReceiver.onReceive.
+     * Callers: BattleOverlayWindow button handlers and BattleNotificationReceiver.onReceive.
      */
     fun requestAutoBattlePause() = mutableState.update { it.copy(pendingAutoStart = false, pendingAutoPause = true) }
 
@@ -282,15 +283,9 @@ internal class FloatingBattleOverlayService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val appVisibility = ProcessLifecycleOwner.get().lifecycle.currentStateFlow
     private val strings get() = ContextCompat.getContextForLanguage(this)
-    private lateinit var panel: LinearLayout
-    private lateinit var windowManager: WindowManager
-    private lateinit var params: LayoutParams
-    private lateinit var progress: TextView
-    private lateinit var interval: TextView
-    private lateinit var vitals: TextView
-    private lateinit var actions: LinearLayout
-    private lateinit var primary: Button
-    private lateinit var pause: ImageButton
+    // addView registers a window before the first layout dispatches View attachment.
+    private var overlay: BattleOverlayWindow? = null
+    private var lastPosition: Point? = null
     private val notifications by lazy { BattleNotifications(this, scope) }
     private val preferences by lazy { AppPreferences(this) }
     private var observing = false
@@ -313,7 +308,7 @@ internal class FloatingBattleOverlayService : Service() {
             AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, permissionListener)
     }
 
-    /** Attaches the controls and publishes their availability after Android accepts the window.
+    /** Starts the battle controls and observes activity visibility, preferences and battle state.
      * @param intent Intent sent by the toolbar.
      * @param flags Android start flags.
      * @param startId Identifier for this start.
@@ -329,9 +324,9 @@ internal class FloatingBattleOverlayService : Service() {
             combine(FloatingBattleController.state, appVisibility, preferences.observeBattleControls(), ::Triple)
                 .collect { (state, visibility, controls) ->
                     render(state, visibility, controls)
-            }
+                }
         }
-        scope.launch { FloatingBattleController.colors.collect { if (::panel.isInitialized) applyColors(it) } }
+        scope.launch { FloatingBattleController.colors.collect { overlay?.applyColors(it) } }
         return START_NOT_STICKY
     }
 
@@ -343,7 +338,7 @@ internal class FloatingBattleOverlayService : Service() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (!observing) return
-        if (::panel.isInitialized && panel.isAttachedToWindow) windowManager.removeViewImmediate(panel)
+        removeOverlay()
         render(FloatingBattleController.state.value, appVisibility.value, preferences.battleControls)
     }
 
@@ -356,6 +351,7 @@ internal class FloatingBattleOverlayService : Service() {
      */
     private fun render(state: FloatingBattleOverlayState, visibility: Lifecycle.State, controls: BattleControls) {
         if ((!controls.overlay && !controls.notifications) || (state.finished && controls.notifications)) {
+            removeOverlay()
             stopSelf()
             return
         }
@@ -364,58 +360,40 @@ internal class FloatingBattleOverlayService : Service() {
             (state.cameraReady || visibility == Lifecycle.State.RESUMED) &&
             checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
         notifications.show(state, controls.notifications, background, allowCamera)
-        val attached = ::panel.isInitialized && panel.isAttachedToWindow
-        if (!controls.overlay) {
-            if (attached) windowManager.removeViewImmediate(panel)
+        if (!controls.overlay || !state.enabled || !state.battleActive || !background) {
+            removeOverlay()
             return
         }
-        if (!attached && !attachOverlay()) {
+        val window = overlay ?: attachOverlay()
+        if (window == null) {
             FloatingBattleController.disable(this)
             return
         }
-        panel.visibility = if (state.enabled && state.battleActive && background)
-            View.VISIBLE else View.GONE
-        if (panel.visibility != View.VISIBLE) return
-        val localized = strings
-        val heading = when {
-            state.verificationRequired -> localized.getString(R.string.battle_notification_riddle)
-            state.checkingFace -> localized.getString(R.string.face_presence_waiting)
-            state.finished -> localized.getString(R.string.game_ui_battle_complete)
-            else -> state.round?.progressText(localized) ?: localized.getString(R.string.battle_notification_active)
-        }
-        if (progress.text != heading) progress.text = heading
-        interval.visibility = if (state.verificationRequired) View.GONE else View.VISIBLE
-        val timing = localized.getString(R.string.battle_turn_interval, state.turnIntervalMs?.toString() ?: "—")
-        if (interval.text != timing) interval.text = timing
-        vitals.visibility = if (state.resources.isEmpty()) View.GONE else View.VISIBLE
-        if (vitals.text != state.resources) vitals.text = state.resources
-        val label = when {
-            state.verificationRequired -> R.string.floating_battle_verify
-            state.canPause -> R.string.floating_battle_pause
-            else -> R.string.floating_battle_start
-        }
-        val action = localized.getString(label)
-        if (primary.text != action) primary.text = action
-        primary.isEnabled = state.verificationRequired || state.canPause ||
-            (state.battleActive && state.canStartAuto)
-        primary.alpha = if (primary.isEnabled) 1f else 0.55f
-        pause.visibility = if (state.verificationRequired && state.autoBattleRunning) View.VISIBLE else View.GONE
+        window.render(state)
     }
 
-    /** Attaches a window only while permission is available, including revocation during attachment. No parameters.
-     * @return Boolean indicating successful attachment.
-     * Callers: onStartCommand and onConfigurationChanged.
+    /** Registers the single background window, including permission checks during registration. No parameters.
+     * @return BattleOverlayWindow? registered with Android, or null if permission is unavailable.
+     * Callers: render.
      */
-    private fun attachOverlay(): Boolean {
-        if (!Settings.canDrawOverlays(this)) return false
-        try {
-            showOverlay()
+    private fun attachOverlay(): BattleOverlayWindow? {
+        if (!Settings.canDrawOverlays(this)) return null
+        return try {
+            BattleOverlayWindow(this, lastPosition, ::returnToBattle).also { overlay = it }
         } catch (error: WindowManager.BadTokenException) {
             if (Settings.canDrawOverlays(this)) throw error
             Toast.makeText(strings, R.string.floating_battle_permission_needed, Toast.LENGTH_SHORT).show()
-            return false
+            null
         }
-        return true
+    }
+
+    /** Removes the registered window even before its first layout, retaining only its position. No parameters.
+     * @return Unit. Callers: render, onConfigurationChanged and onDestroy.
+     */
+    private fun removeOverlay() {
+        val window = overlay ?: return
+        overlay = null
+        lastPosition = window.remove()
     }
 
     /** Disposes window state when the toolbar, OS or close button stops the service. No parameters.
@@ -425,7 +403,7 @@ internal class FloatingBattleOverlayService : Service() {
     override fun onDestroy() {
         getSystemService(AppOpsManager::class.java).stopWatchingMode(permissionListener)
         scope.cancel()
-        if (::panel.isInitialized && panel.isAttachedToWindow) windowManager.removeViewImmediate(panel)
+        removeOverlay()
         FloatingBattleController.clear()
         super.onDestroy()
     }
@@ -446,21 +424,35 @@ internal class FloatingBattleOverlayService : Service() {
 
     /** Returns to the current battle, including its manual verification screen. No parameters.
      * @return Unit.
-     * Callers: the open and riddle actions in showOverlay.
+     * Callers: BattleOverlayWindow open and riddle actions via attachOverlay.
      */
     private fun returnToBattle() {
         FloatingBattleController.requestReturnToBattle()
         startActivity(activityIntent())
     }
+}
 
+/** Owns one registered window and its gesture callbacks for a single background visit.
+ * @param context Context of the battle service.
+ * @param previousPosition Point? containing the last screen offsets in pixels.
+ * @param returnToBattle Action that brings the battle activity forward.
+ * Callers: FloatingBattleOverlayService.attachOverlay.
+ */
+private class BattleOverlayWindow(context: Context, previousPosition: Point?, returnToBattle: () -> Unit) {
+    private val strings = ContextCompat.getContextForLanguage(context)
+    private val panel: LinearLayout
+    private val windowManager: WindowManager
+    private val params: LayoutParams
+    private val progress: TextView
+    private val interval: TextView
+    private val vitals: TextView
+    private val actions: LinearLayout
+    private val primary: Button
+    private val pause: ImageButton
 
-    /** Builds a draggable status card with a dedicated row of 48 dp controls on the default display. No parameters.
-     * @return Unit.
-     * Callers: attachOverlay.
-     */
-    private fun showOverlay() {
-        val display = getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
-        val displayContext = createDisplayContext(display)
+    init {
+        val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
+        val displayContext = context.createDisplayContext(display)
         val ui = if (Build.VERSION.SDK_INT >= 30) {
             displayContext.createWindowContext(LayoutParams.TYPE_APPLICATION_OVERLAY, null)
         } else displayContext
@@ -469,8 +461,14 @@ internal class FloatingBattleOverlayService : Service() {
         val size = (48 * density).roundToInt()
         val spacing = (4 * density).roundToInt()
         val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        val width = (256 * density).roundToInt().coerceAtMost(ui.resources.displayMetrics.widthPixels)
+        params = LayoutParams(width, LayoutParams.WRAP_CONTENT, LayoutParams.TYPE_APPLICATION_OVERLAY,
+            LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply {
+            gravity = Gravity.TOP or Gravity.LEFT
+            x = previousPosition?.x ?: size / 4
+            y = previousPosition?.y ?: ui.resources.displayMetrics.heightPixels / 3
+        }
         panel = BattleOverlayPanel(ui) { dx, dy -> moveTo(params.x + dx, params.y + dy) }.apply {
-            visibility = View.GONE
             orientation = LinearLayout.VERTICAL
             setPadding(spacing * 2, spacing * 3, spacing * 2, spacing * 2)
         }
@@ -510,7 +508,7 @@ internal class FloatingBattleOverlayService : Service() {
          * @param label String resource naming the action.
          * @param click Action invoked by a click.
          * @return ImageButton used for visibility updates.
-         * Callers: showOverlay.
+         * Callers: BattleOverlayWindow initializer.
          */
         fun iconButton(icon: Int, label: Int, click: () -> Unit): ImageButton {
             val button = ImageButton(ui).apply {
@@ -522,7 +520,7 @@ internal class FloatingBattleOverlayService : Service() {
             actions.addView(button, size, size)
             return button
         }
-        iconButton(R.drawable.ic_overlay_return, R.string.floating_battle_open, ::returnToBattle)
+        iconButton(R.drawable.ic_overlay_return, R.string.floating_battle_open, returnToBattle)
         primary = Button(ui).apply {
             isAllCaps = false
             stateListAnimator = null
@@ -545,28 +543,58 @@ internal class FloatingBattleOverlayService : Service() {
             FloatingBattleController::requestAutoBattlePause)
         pause.visibility = View.GONE
         iconButton(R.drawable.ic_overlay_close, R.string.floating_battle_close) {
-            FloatingBattleController.disable(this)
+            FloatingBattleController.disable(context)
         }
         applyColors(FloatingBattleController.colors.value)
 
-        val previousParams = if (::params.isInitialized) params else null
-        val width = (256 * density).roundToInt().coerceAtMost(ui.resources.displayMetrics.widthPixels)
-        params = LayoutParams(width, LayoutParams.WRAP_CONTENT, LayoutParams.TYPE_APPLICATION_OVERLAY,
-            LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply {
-            gravity = Gravity.TOP or Gravity.LEFT
-            x = previousParams?.x ?: size / 4
-            y = previousParams?.y ?: ui.resources.displayMetrics.heightPixels / 3
-        }
         panel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> moveTo(params.x, params.y) }
         windowManager.addView(panel, params)
+    }
+
+    /** Unregisters this panel from its own window manager. No parameters.
+     * @return Point containing the final offsets in pixels. Callers: FloatingBattleOverlayService.removeOverlay.
+     */
+    fun remove(): Point {
+        windowManager.removeViewImmediate(panel)
+        return Point(params.x, params.y)
+    }
+
+    /** Updates progress, vitals and available actions for the current turn.
+     * @param state FloatingBattleOverlayState published by the battle session.
+     * @return Unit. Callers: FloatingBattleOverlayService.render.
+     */
+    fun render(state: FloatingBattleOverlayState) {
+        val heading = when {
+            state.verificationRequired -> strings.getString(R.string.battle_notification_riddle)
+            state.checkingFace -> strings.getString(R.string.face_presence_waiting)
+            state.finished -> strings.getString(R.string.game_ui_battle_complete)
+            else -> state.round?.progressText(strings) ?: strings.getString(R.string.battle_notification_active)
+        }
+        if (progress.text != heading) progress.text = heading
+        interval.visibility = if (state.verificationRequired) View.GONE else View.VISIBLE
+        val timing = strings.getString(R.string.battle_turn_interval, state.turnIntervalMs?.toString() ?: "—")
+        if (interval.text != timing) interval.text = timing
+        vitals.visibility = if (state.resources.isEmpty()) View.GONE else View.VISIBLE
+        if (vitals.text != state.resources) vitals.text = state.resources
+        val label = when {
+            state.verificationRequired -> R.string.floating_battle_verify
+            state.canPause -> R.string.floating_battle_pause
+            else -> R.string.floating_battle_start
+        }
+        val action = strings.getString(label)
+        if (primary.text != action) primary.text = action
+        primary.isEnabled = state.verificationRequired || state.canPause ||
+            (state.battleActive && state.canStartAuto)
+        primary.alpha = if (primary.isEnabled) 1f else 0.55f
+        pause.visibility = if (state.verificationRequired && state.autoBattleRunning) View.VISIBLE else View.GONE
     }
 
     /** Applies the app's current Material palette to the window and each control.
      * @param colors ColorScheme used by the current Obelisk activity.
      * @return Unit.
-     * Callers: showOverlay and the theme collector in onStartCommand.
+     * Callers: BattleOverlayWindow initializer and FloatingBattleOverlayService.onStartCommand.
      */
-    private fun applyColors(colors: ColorScheme) {
+    fun applyColors(colors: ColorScheme) {
         val density = panel.resources.displayMetrics.density
         val radius = 24 * density
         panel.background = GradientDrawable().apply {
@@ -599,7 +627,7 @@ internal class FloatingBattleOverlayService : Service() {
      * @param x Requested horizontal offset in pixels.
      * @param y Requested vertical offset in pixels.
      * @return Unit.
-     * Callers: showOverlay's drag and layout callbacks.
+     * Callers: BattleOverlayWindow drag and layout callbacks.
      */
     private fun moveTo(x: Int, y: Int) {
         if (!panel.isAttachedToWindow) return

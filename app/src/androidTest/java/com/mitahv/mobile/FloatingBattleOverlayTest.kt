@@ -6,18 +6,22 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inspector.WindowInspector
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mitahv.mobile.data.AppPreferences
 import com.mitahv.mobile.data.HvAuthCookies
@@ -43,6 +47,63 @@ class FloatingBattleOverlayTest {
     private val instrument = InstrumentationRegistry.getInstrumentation()
     private val context = instrument.targetContext
     private val automation = instrument.uiAutomation
+
+    /** Checks window ownership across repeated fullscreen returns, including drag after re-entry.
+     * No parameters. @return Unit. Callers: AndroidJUnit4 instrumentation runner.
+     */
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun fullscreenReturnRemovesEveryWindowAndRestoresOneDraggablePanel() {
+        withBattleSession(beforeBattle = false, overlayMode = "allow", theme = AppThemeMode.Light) { scenario, fixture, prefs ->
+            val open = context.getString(R.string.floating_battle_open)
+            val close = context.getString(R.string.floating_battle_close)
+            await("Battle ready") { FloatingBattleController.state.value.canStartAuto }
+            prefs.battleOverlayEnabled = true
+            await("Overlay service ready") { FloatingBattleController.state.value.enabled }
+            assertEquals(0, overlayPositions().size)
+            var lastPosition: Point? = null
+            repeat(2) {
+                context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                await("Floating panel visible") { scenario.state == Lifecycle.State.CREATED && node(open) != null }
+                val positions = overlayPositions()
+                assertEquals(1, positions.size)
+                lastPosition?.let { assertEquals(it, positions.single()) }
+                val before = Rect().also { requireNotNull(node(open)).getBoundsInScreen(it) }
+                val dy = before.height()
+                shell("input swipe ${before.centerX()} ${before.centerY()} ${before.centerX()} ${before.centerY() + dy} 350")
+                await("Dragging the fullscreen button moves the panel without opening the app") {
+                    val after = Rect()
+                    node(open)?.getBoundsInScreen(after)
+                    after.centerY() >= before.centerY() + dy / 2
+                }
+                lastPosition = overlayPositions().single()
+                tap(open)
+                await("Fullscreen battle has no overlay") {
+                    scenario.state == Lifecycle.State.RESUMED && node(close) == null &&
+                        automation.rootInActiveWindow?.packageName == context.packageName
+                }
+                assertEquals(0, overlayPositions().size)
+                assertTrue(prefs.battleOverlayEnabled && FloatingBattleController.state.value.enabled)
+            }
+            assertEquals(0, fixture.attacks.get())
+        }
+    }
+
+    /** Reads registered overlay offsets directly, independent of accessibility animation bounds.
+     * No parameters. @return List<Point> with one entry per window, including hidden or undrawn panels.
+     * Callers: fullscreenReturnRemovesEveryWindowAndRestoresOneDraggablePanel.
+     */
+    @androidx.annotation.RequiresApi(29)
+    private fun overlayPositions(): List<Point> {
+        lateinit var positions: List<Point>
+        instrument.runOnMainSync {
+            positions = WindowInspector.getGlobalWindowViews().mapNotNull { view ->
+                val params = view.layoutParams as? WindowManager.LayoutParams
+                if (params?.type == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) Point(params.x, params.y) else null
+            }
+        }
+        return positions
+    }
 
     /** Shows the same confirmed turn interval in the game and in the movable controls.
      * @return Unit. Also checks compact round and resource readouts.
@@ -267,7 +328,8 @@ class FloatingBattleOverlayTest {
      * @param theme Color scheme to exercise.
      * @param exercise Operations on the live activity, server and settings.
      * @return Unit after restoring preferences and the overlay permission.
-     * Callers: exerciseOverlay, notificationControlsOperateWithoutAnOverlay, bottomSettingsReturnsToBattle,
+     * Callers: exerciseOverlay, fullscreenReturnRemovesEveryWindowAndRestoresOneDraggablePanel,
+     * notificationControlsOperateWithoutAnOverlay, bottomSettingsReturnsToBattle,
      * pauseDuringAttackLeavesTheConfirmedTurnManual.
      */
     private fun withBattleSession(beforeBattle: Boolean, overlayMode: String, theme: AppThemeMode,
@@ -491,7 +553,7 @@ class FloatingBattleOverlayTest {
      * @param condition Predicate checked on the instrumentation thread.
      * @return Unit after the predicate succeeds. Callers: tap, exerciseOverlayControls, submitAnswer,
      * pauseDuringAttackLeavesTheConfirmedTurnManual, bottomSettingsReturnsToBattle, notificationWith,
-     * tapNotificationAction and notificationControlsOperateWithoutAnOverlay.
+     * tapNotificationAction, fullscreenReturnRemovesEveryWindowAndRestoresOneDraggablePanel and notificationControlsOperateWithoutAnOverlay.
      */
     private fun await(description: String, condition: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + 12_000
@@ -504,7 +566,8 @@ class FloatingBattleOverlayTest {
 
     /** Looks for a visible control in all windows, including the nonfocusable overlay.
      * @param label String matching the exact visible text or content description.
-     * @return Matching AccessibilityNodeInfo or null. Callers: tap, exerciseOverlayControls, submitAnswer and bottomSettingsReturnsToBattle.
+     * @return Matching AccessibilityNodeInfo or null. Callers: tap, exerciseOverlayControls, fullscreenReturnRemovesEveryWindowAndRestoresOneDraggablePanel,
+     * submitAnswer and bottomSettingsReturnsToBattle.
      */
     private fun node(label: String): AccessibilityNodeInfo? {
         if (Build.VERSION.SDK_INT >= 34) automation.clearCache()
@@ -528,7 +591,8 @@ class FloatingBattleOverlayTest {
 
     /** Sends a real touch to the on-screen center of a visible control.
      * @param label Exact accessible String label.
-     * @return Unit after Android injects the tap. Callers: exerciseOverlayControls, notificationControlsOperateWithoutAnOverlay,
+     * @return Unit after Android injects the tap. Callers: exerciseOverlayControls, fullscreenReturnRemovesEveryWindowAndRestoresOneDraggablePanel,
+     * notificationControlsOperateWithoutAnOverlay,
      * bottomSettingsReturnsToBattle and pauseDuringAttackLeavesTheConfirmedTurnManual.
      */
     private fun tap(label: String) {
@@ -544,7 +608,7 @@ class FloatingBattleOverlayTest {
     /** Runs a test-device shell command and drains the result before continuing.
      * @param command String containing an instrumentation command.
      * @return String containing its output. Callers: tap, tapNotificationAction, withBattleSession,
-     * exerciseOverlayControls and submitAnswer.
+     * exerciseOverlayControls, fullscreenReturnRemovesEveryWindowAndRestoresOneDraggablePanel and submitAnswer.
      */
     private fun shell(command: String): String = ParcelFileDescriptor.AutoCloseInputStream(
         automation.executeShellCommand(command)).bufferedReader().use { it.readText() }
