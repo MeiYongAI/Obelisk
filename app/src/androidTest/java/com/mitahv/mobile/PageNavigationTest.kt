@@ -1559,6 +1559,71 @@ class PageNavigationTest {
         }
     }
 
+    /** Measures consecutive automatic turns against local replies with a rotating first legal target.
+     * No parameters. @return Unit. Callers: AndroidJUnitRunner.
+     */
+    @Test fun consecutiveBattleTurnsFollowConfirmedTargets() {
+        val ctx = instrument.targetContext
+        val member = SystemClock.elapsedRealtimeNanos().toString()
+        val library = BattleProgramStore(ctx, member, HvWorld.Persistent.name)
+        val program = potionAndAttackFixture("Turn timing")
+        val count = 36
+        val targets = java.util.concurrent.CopyOnWriteArrayList<Int>()
+        val gaps = java.util.concurrent.CopyOnWriteArrayList<Long>()
+        val replied = java.util.concurrent.atomic.AtomicLong()
+        val initial = """<script>var battle_token='fixture'</script><div id=battle_main>
+            <div id=pane_action><img id=ckey_attack onclick="battle.lock_action(this,0,'attack')"></div>
+            <div id=pane_monster><div id=mkey_1 onclick="battle.commit_target(1)"><div class=btm3>Fixture 1</div>
+            <div class=chbd><img alt=health style="width:120px"></div></div></div>
+            <table id=textlog><tr><td>Initializing Item World (Round 1 / 1) ...</td></tr></table></div>"""
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            val action = request.url.encodedPath == "/json"
+            val body = if (!action) initial else {
+                val entered = System.nanoTime()
+                val previous = replied.get()
+                if (previous != 0L) gaps.add((entered - previous) / 1000)
+                val buffer = okio.Buffer()
+                requireNotNull(request.body).writeTo(buffer)
+                val sent = org.json.JSONObject(buffer.readUtf8())
+                targets.add(if (sent.getString("mode") == "attack") sent.getInt("target") else -1)
+                val n = targets.size
+                val reply = org.json.JSONObject().put("textlog", org.json.JSONArray().put(
+                    org.json.JSONObject().put("t", "You hit Fixture 1 for $n points of Crushing damage.")))
+                if (n >= count) reply.put("pane_completion", "<div id=btcp><div>You are victorious!</div></div>")
+                else reply.put("pane_monster", (1..8).joinToString("") { slot ->
+                    val click = if (slot == n % 8 + 1) "onclick='battle.commit_target($slot)'" else ""
+                    """<div id=mkey_$slot $click><div class=btm3>Fixture $slot</div>
+                        <div class=chbd><img alt=health style="width:${120 - n}px"></div></div>"""
+                })
+                reply.toString()
+            }
+            val response = Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200)
+                .message("OK").body(body.toResponseBody()).build()
+            if (action) {
+                SystemClock.sleep(120)
+                replied.set(System.nanoTime())
+            }
+            response
+        }.build()
+        try {
+            library.save(program)
+            library.applyManually(program.id)
+            withGameSession(http, memberId = member) { strings ->
+                activate(strings.getString(R.string.block_auto_run))
+                val deadline = SystemClock.elapsedRealtime() + 20000
+                while (targets.size < count && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(50)
+                assertEquals(List(count) { it % 8 + 1 }, targets.toList())
+                find(strings.getString(R.string.stats_victory))
+                assertEquals(count - 1, gaps.size)
+                android.util.Log.i("BattleTiming", "replyToRequestUs=${gaps.joinToString(",")}")
+            }
+        } finally {
+            ctx.deleteSharedPreferences("battle-blocks-$member-Persistent")
+            ctx.deleteSharedPreferences("battle-stats-${AppPreferences(ctx).site.name}-$member-Persistent")
+        }
+    }
+
     /** Opens a completed battle through the app, checks its tabs, then reopens it from the game menu.
      * No parameters. @return Unit. Callers: AndroidJUnit4.
      */
@@ -3046,7 +3111,7 @@ class PageNavigationTest {
      * @param signedIn Boolean populating the isolated session before launching the app.
      * @param run Callback receiving localized Resources after the game content is installed.
      * @return Unit. Closes the activity and deletes the fixture preferences after the assertions.
-     * Callers: checkEncounterPanel, encounterEntry, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, characterPreferencesProtectDraft, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armorySession, checkBazaarActions, overviewSession, PageNavigationTest.reopen, checkWallet, checkAccountLabel, gamePreferencesSaveInSelectedWorld, externalEquipmentReturnsToLoadout,
+     * Callers: consecutiveBattleTurnsFollowConfirmedTargets, checkEncounterPanel, encounterEntry, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, characterPreferencesProtectDraft, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armorySession, checkBazaarActions, overviewSession, PageNavigationTest.reopen, checkWallet, checkAccountLabel, gamePreferencesSaveInSelectedWorld, externalEquipmentReturnsToLoadout,
      * chineseBattleEntryShowsTheCompleteTokenBalance, chineseAbilitiesTabKeepsItsNameWhenSelected and withNavigationSession.
      */
     private fun withGameSession(http: OkHttpClient, locale: Locale = Locale.ENGLISH, memberId: String = "12345",

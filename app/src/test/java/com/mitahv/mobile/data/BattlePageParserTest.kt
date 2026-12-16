@@ -449,6 +449,27 @@ class BattlePageParserTest {
             .items.single { it.name == "Health Draught" }.description)
     }
 
+    /** Checks that only resource strips in direct monster slots supply measurements.
+     * No parameters. @return Unit. Callers: JUnit test runner.
+     */
+    @Test fun nestedMonsterBarsKeepFirstMeasurementAndStayWithinTheirSlot() {
+        val page = BattlePageParser.parseBattle(activeFixture("encounter"))
+        val pane = """<div id=other><div id=mkey_7></div></div>
+            <div id=mkey_2 onclick="battle.commit_target(2)">
+              <img alt=health style="width:120px"><div><div class=btm3>First</div></div>
+              <div class=chbd><span><img alt=" Health " style="width:30px"></span>
+              <img alt=health style="width:80px"><img alt=magic><img alt=magic style="width:10px">
+              <img alt=spirit style="width:0px"></div></div>
+            <div id=mkey_3><div class=btm3>Second</div><img alt=health style="width:60px"></div>"""
+        val enemies = applyTurn(page, JSONObject().put("pane_monster", pane)).enemies
+        assertEquals(listOf(2, 3), enemies.map { it.target })
+        assertEquals("First", enemies.first().name)
+        assertEquals(.25f, enemies.first().healthFraction, 0f)
+        assertEquals(null, enemies.first().magicFraction)
+        assertEquals(0f, enemies.first().spiritFraction)
+        assertFalse(enemies.last().healthMeasured)
+    }
+
     @Test fun repeatedPanesReuseListsButStillAcknowledgeTurnsAndChangedMarkup() {
         val doc = Jsoup.parse(activeFixture("encounter"))
         val original = BattlePageParser.parseBattle(doc).copy(remainingCooldowns = mapOf("Cure" to 2))

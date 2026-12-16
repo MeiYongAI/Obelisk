@@ -119,7 +119,7 @@ internal object BattlePageParser {
         val items = items(document, itemText)
         for (turn in fullLogGroups) round = round.observe(turn.asReversed())
         val cooldowns = BattleCooldowns.observe(emptyMap(), fullLogGroups.currentRoundTurns(), skills, spells, shortcuts, items)
-        val monsters = enemies(document).withSpawnNames(round)
+        val monsters = enemies(document.getElementById("pane_monster")).withSpawnNames(round)
         return BattlePage(
             token = token, world = world, playerLevel = document.hvPlayerLevel(),
             playerVitals = vitals(document.selectFirst("#pane_vitals")),
@@ -178,41 +178,62 @@ internal object BattlePageParser {
 
     /**
      * Reads target slots, their optional border colors and the visible spelling of sprite names.
-     * @param root [Element] containing the monster pane.
+     * @param pane Monster pane [Element], or null if absent.
      * @return List of [BattleEnemy] in server order.
      * Callers: BattlePageParser.kt:parseBattle, parseActionResponse.
      */
-    private fun enemies(root: Element): List<BattleEnemy> {
-        val statBars = Selector.evaluatorOf(".chbd img[alt]")
-        return root.select("#pane_monster > [id^=mkey_]").mapNotNull { enemy ->
+    private fun enemies(pane: Element?): List<BattleEnemy> {
+        if (pane == null) return emptyList()
+        return pane.children().mapNotNull { enemy ->
             // The tenth monster uses shortcut 0, but its action and spawn log both use target 10.
-            val shortcut = enemy.id().substringAfter("mkey_").toIntOrNull() ?: return@mapNotNull null
+            val id = enemy.id()
+            if (!id.startsWith("mkey_")) return@mapNotNull null
+            val shortcut = id.substring(5).toIntOrNull() ?: return@mapNotNull null
             val target = if (shortcut == 0) 10 else shortcut
-            val level = enemy.selectFirst(ENEMY_LEVEL).hvText()
-            val bars = enemy.select(statBars)
-            /** Reads the first matching stat bar, preserving absent and unmeasured values.
-             * @param stat String matching the image alt text.
-             * @return Float? measured fraction. Callers: enemies.
-             */
-            fun fraction(stat: String) = bars.firstOrNull { it.attr("alt").trim { c -> c <= ' ' }.equals(stat, ignoreCase = true) }?.let { img ->
-                measuredWidth(img)?.let { (it / 120f).coerceIn(0f, 1f) }
+            // Collect the first occurrence of each field in a single walk of the slot.
+            var level: Element? = null
+            var label: Element? = null
+            var status: Element? = null
+            var healthBar: Element? = null
+            var magicBar: Element? = null
+            var spiritBar: Element? = null
+            for (node in enemy) {
+                if (level == null && node.hasClass("btm2")) level = node
+                if (label == null && node.hasClass("btm3")) label = node
+                if (status == null && node.hasClass("btm6")) status = node
+                if (node.tagName() != "img" || !node.hasAttr("alt")) continue
+                var parent = node.parent()
+                while (parent != null && !parent.hasClass("chbd")) {
+                    parent = if (parent === enemy) null else parent.parent()
+                }
+                if (parent == null) continue
+                when (node.attr("alt").trim { it <= ' ' }.lowercase()) {
+                    "health" -> if (healthBar == null) healthBar = node
+                    "magic" -> if (magicBar == null) magicBar = node
+                    "spirit" -> if (spiritBar == null) spiritBar = node
+                }
             }
-            val health = fraction("health")
-            val label = enemy.selectFirst(ENEMY_NAME)
+            val health = healthBar?.let(::monsterFraction)
             val name = label.hvText(title = true)
             BattleEnemy(
                 target = target,
                 name = name,
                 bitmapName = name.takeIf { it.isNotEmpty() && label?.text().isNullOrBlank() },
-                level = level,
+                level = level.hvText(),
                 healthFraction = health ?: 0f, healthMeasured = health != null,
-                magicFraction = fraction("magic"), spiritFraction = fraction("spirit"),
-                effects = effects(enemy.selectFirst(ENEMY_EFFECTS)),
+                magicFraction = magicBar?.let(::monsterFraction), spiritFraction = spiritBar?.let(::monsterFraction),
+                effects = effects(status),
                 borderRgb = ENEMY_BORDER.find(enemy.attr("style"))?.groupValues?.get(1)?.toInt(16),
                 targetable = enabled(enemy) && COMMIT_TARGET.find(enemy.attr("onclick"))?.groupValues?.get(1)?.toIntOrNull() == target,
             )
         }
     }
+
+    /** Reads one monster resource bar without treating missing measurements as zero.
+     * @param bar Image [Element] from the resource strip.
+     * @return Float fraction or null if unmeasured. Callers: BattlePageParser.enemies.
+     */
+    private fun monsterFraction(bar: Element): Float? = measuredWidth(bar)?.let { (it / 120f).coerceIn(0f, 1f) }
 
     /**
      * Restores a sprite name from the matching spawn in the same target slot and round.
@@ -515,9 +536,6 @@ internal object BattlePageParser {
 
     // Keep simple predicates across turns. Ancestor selectors have traversal state and stay local to a pane.
     private val ENEMY_BORDER = Regex("""(?:^|;)\s*border-color\s*:\s*#([0-9a-f]{6})\s*(?:;|$)""", RegexOption.IGNORE_CASE)
-    private val ENEMY_LEVEL = Selector.evaluatorOf(".btm2")
-    private val ENEMY_NAME = Selector.evaluatorOf(".btm3")
-    private val ENEMY_EFFECTS = Selector.evaluatorOf(".btm6")
     private val DENSE_HEALTH = Selector.evaluatorOf("#dvrhb, #dvrhd")
     private val STANDARD_HEALTH = Selector.evaluatorOf("#vrhb, #vrhd")
     private val BAR_IMAGE = Selector.evaluatorOf("img")

@@ -1144,9 +1144,9 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         scope.launch(Dispatchers.Main.immediate) {
             try {
                 val started = SystemClock.elapsedRealtime()
-                // Keep the reply on a worker until the new field is ready. The main thread
-                // can still be drawing the busy field when the HTTP callback arrives.
-                val (updated, hasCombatPane) = withContext(Dispatchers.Default) {
+                // Use the client's dispatcher for submission and parsing. Return to the main
+                // thread only once the confirmed field is ready to publish.
+                val (updated, hasCombatPane) = withContext(Dispatchers.IO) {
                     val response = client.submitBattleAction(requestWorld, requestUrl, page.token, action)
                     val received = SystemClock.elapsedRealtime()
                     val refresh = response.has("error") || response.has("reload") || response.has("login")

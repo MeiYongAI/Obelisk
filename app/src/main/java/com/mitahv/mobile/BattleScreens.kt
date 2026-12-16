@@ -25,6 +25,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
@@ -796,15 +801,21 @@ private fun BattleEffectsDialog(effects: List<BattleEffect>, onDismiss: () -> Un
     )
 }
 
-/** [value] 是 Float 比例，[color] 为 Color 填充色，[modifier] 为 Modifier 尺寸与语义。返回 Unit。
- * Callers: BattlePlayerStatus、BattleVitalCell、BattleEnemyBar。
+/** 在固定轨道内直接绘制进度，数值变化不改变子布局宽度。
+ * @param value Float 已测比例。@param color Color 填充色。@param modifier Modifier 尺寸与语义。
+ * @return Unit。Callers: BattlePlayerStatus、BattleVitalCell、BattleEnemyBar。
  */
 @Composable
 private fun BattleMeter(value: Float, color: Color, modifier: Modifier) {
-    Box(modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f) }
-        .clip(CircleShape).background(color.copy(alpha = .16f))) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(value).background(color, CircleShape))
-    }
+    Spacer(modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f) }.drawBehind {
+        val radius = CornerRadius(size.height / 2f)
+        drawRoundRect(color.copy(alpha = .16f), cornerRadius = radius)
+        val width = size.width * value
+        if (width > 0f) {
+            val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+            drawRoundRect(color, Offset(left, 0f), Size(width, size.height), radius)
+        }
+    })
 }
 
 /** 为玩家与怪物的同类资源选择统一且适应明暗主题的颜色。
