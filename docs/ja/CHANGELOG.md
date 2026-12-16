@@ -2,6 +2,19 @@
 
 `1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.1 · ランダムエンカウントと夜明けのイベントの検出を修正
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.1/Obelisk-1.0.1.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.1)
+
+### 新機能と改善
+
+- **ログイン** 遭遇戦の確認時に E-Hentai への再ログインが必要な場合は、その旨を表示します。
+
+### 不具合修正
+
+- **ランダムエンカウント** クールダウンが終わっても遭遇戦を検出できないことがある問題を修正し、より多くの形式の戦闘リンクを認識できるようにしました。
+- **夜明け** ニュースページの初回読み込み時にイベントが表示されない場合に、夜明けのイベントを見逃す問題を修正しました。
+
 ## 1.0.0 · 装備の強化シミュレーターと戦闘画面の改善
 
 [Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.0/Obelisk-1.0.0.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.0)

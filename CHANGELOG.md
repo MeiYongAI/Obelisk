@@ -2,6 +2,19 @@
 
 从 `1.0.0` 起，版本号依次表示主版本、次版本和修订号。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.1 · 遭遇战与黎明事件检测修复
+
+[下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.1/Obelisk-1.0.1.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.1)
+
+### 新增与改进
+
+- **登录提示** 检测遭遇战时，如果 E-Hentai 要求重新登录，应用会明确提示。
+
+### 问题修复
+
+- **遭遇战** 修复冷却结束后仍可能检测不到遭遇战的问题，改进对不同格式战斗入口链接的识别。
+- **黎明** 修复首次加载新闻页未显示事件时可能漏掉黎明的问题。
+
 ## 1.0.0 · 装备升级模拟与战斗改进
 
 [下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.0/Obelisk-1.0.0.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.0)

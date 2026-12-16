@@ -2,6 +2,19 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.1 · Random encounter and Dawn detection fixes
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.1/Obelisk-1.0.1.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.1)
+
+### Features and improvements
+
+- **Sign-in** Encounter checks now tell you when E-Hentai requires you to sign in again.
+
+### Bug fixes
+
+- **Random encounters** Fixed missed encounters after the cooldown ended. The app now recognizes more battle link formats.
+- **Dawn** Fixed an issue where the app could miss Dawn if the event did not appear on the first load of the news page.
+
 ## 1.0.0 · Equipment upgrade simulator and battle improvements
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.0/Obelisk-1.0.0.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.0)

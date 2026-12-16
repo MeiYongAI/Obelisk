@@ -2,6 +2,19 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.1 · 무작위 전투 및 새벽 이벤트 감지 오류 수정
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.1/Obelisk-1.0.1.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.1)
+
+### 새 기능 및 개선 사항
+
+- **로그인 안내** 전투를 확인할 때 E-Hentai에 다시 로그인해야 하는 경우 안내 메시지가 표시됩니다.
+
+### 오류 수정
+
+- **무작위 전투** 대기 시간이 끝나도 전투를 감지하지 못하는 문제를 수정하고 더 다양한 형식의 전투 링크를 인식하도록 개선했습니다.
+- **새벽** 뉴스 페이지를 처음 불러올 때 이벤트가 표시되지 않으면 새벽 이벤트를 놓치는 문제를 수정했습니다.
+
 ## 1.0.0 · 장비 강화 시뮬레이션과 전투 화면 개선
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.0/Obelisk-1.0.0.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.0)
