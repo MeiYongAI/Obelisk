@@ -1312,10 +1312,14 @@ class PageNavigationTest {
 
     private val encounterNews = """<div id=eventpane><button onclick="popUp('/?s=Battle&amp;ss=ba&amp;encounter=sample')">Fight</button></div>"""
 
-    /** Verify that opting in checks immediately and resuming does not issue another request or enter battle.
+    /** Verify that opting in reads a data attribute immediately and resuming does not recheck or enter battle.
      * No parameters. Returns Unit. Callers: AndroidJUnit4.
      */
-    @Test fun enablingEncounterAlertsChecksNow() = checkEncounterPanel { strings, store ->
+    @Test fun enablingEncounterAlertsChecksNow() = checkEncounterPanel(news = {
+        """<div id=newsinner><div id=eventpane>You have encountered a monster!<br>
+            <a data-url="https://hentaiverse.org/?s=Battle&amp;ss=ba&amp;encounter=sample"
+               onclick="popUp(this.dataset.url)">Fight</a></div></div>"""
+    }) { strings, store ->
         activate(strings.getString(R.string.encounter_alert))
         find(strings.getString(R.string.encounter_enter))
         moveToState(androidx.lifecycle.Lifecycle.State.CREATED)

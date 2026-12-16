@@ -11,5 +11,6 @@
     <string name="encounter_cooldown">다음 확인까지 %1$s</string>
     <string name="encounter_reset">일일 초기화까지 %1$s</string>
     <string name="encounter_none">참여할 조우전이 없어요</string>
+    <string name="encounter_login_required">E-Hentai 로그인이 필요해요. 다시 로그인한 후 조우전을 확인해 주세요.</string>
     <string name="encounter_unavailable">이미 종료된 조우전이에요.</string>
 </resources>

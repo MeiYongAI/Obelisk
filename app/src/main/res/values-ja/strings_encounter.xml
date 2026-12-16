@@ -11,5 +11,6 @@
     <string name="encounter_cooldown">次の確認まで %1$s</string>
     <string name="encounter_reset">日付変更まで %1$s</string>
     <string name="encounter_none">遭遇戦はありません</string>
+    <string name="encounter_login_required">E-Hentai へのログインが必要です。再度ログインしてから遭遇戦を確認してください。</string>
     <string name="encounter_unavailable">この遭遇戦は終了しました。</string>
 </resources>

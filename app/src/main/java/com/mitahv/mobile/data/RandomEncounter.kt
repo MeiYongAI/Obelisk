@@ -6,16 +6,23 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.mitahv.mobile.model.HvWorld
+import java.io.IOException
+import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import org.jsoup.Jsoup
+import org.jsoup.parser.Parser
 
 internal const val ENCOUNTER_LIMIT = 24
 internal const val ENCOUNTER_COOLDOWN = 30 * 60_000L
 internal const val ENCOUNTER_CHECK_INTERVAL = ENCOUNTER_COOLDOWN / 2
 internal const val UTC_DAY = 86_400_000L
+
+/** 新闻页要求登录，不能将此次响应记为无事件。 */
+internal class EncounterLoginRequiredException : IOException()
 
 internal sealed interface EncounterEvent {
     data class Found(val key: String) : EncounterEvent
@@ -23,56 +30,105 @@ internal sealed interface EncounterEvent {
     data object None : EncounterEvent
 }
 
-private val newsUrl = "https://e-hentai.org/news.php".toHttpUrl()
-private val popupUrl = Regex("""["']((?:https?://|//|/?\?)[^"'\s]+)["']""")
+internal val encounterNewsUrl = "https://e-hentai.org/news.php".toHttpUrl()
+// 匹配完整地址，不能从外站地址或异世界路径中单独截取查询串。
+private val eventUrl = Regex("""(?:^|["'`\s])([^"'`\s<>?]*\?[^"'`\s<>]+)(?=$|["'`\s])""")
+private val encounterKeyPattern = Regex("""[A-Za-z0-9_+/.-]+=*""")
+
+/** 从完整地址读取唯一的永久区遭遇密钥，不执行页面脚本。
+ * @param raw String，事件区中独立的地址或相对查询串。
+ * @return String?，非官方永久区入口或参数不完整时为 null。Callers: parseEncounterNews。
+ */
+private fun encounterKey(raw: String): String? {
+    val url = HvWorld.Persistent.baseUrl.resolve(raw) ?: return null
+    if (!HvWorld.Persistent.containsUrl(url) || url.queryParameterNames != setOf("s", "ss", "encounter") ||
+        url.queryParameterValues("s") != listOf("Battle") || url.queryParameterValues("ss") != listOf("ba")) return null
+    return url.queryParameterValues("encounter").singleOrNull()?.takeIf(encounterKeyPattern::matches)
+}
 
 /**
- * 读取新闻事件区内的永久区入场链接或黎明提示。
- * @param html E-Hentai 新闻页 HTML。
- * @return 服务器返回的事件，无法识别页面时抛出 PageParseException。
+ * 从新闻事件区的属性、文本和内联脚本读取永久区入口或黎明提示。
+ * @param html String，E-Hentai 新闻页 HTML。
+ * @return EncounterEvent，新闻页提供的遭遇、黎明或无事件状态。
+ * @throws EncounterLoginRequiredException 页面明确要求登录。
+ * @throws PageParseException 无法识别新闻页或遭遇提示缺少有效入口。
  * Callers: checkEncounterNews、RandomEncounterTest。
  */
 internal fun parseEncounterNews(html: String): EncounterEvent {
     val doc = Jsoup.parse(html)
+    if (doc.text().contains("You must be logged in", ignoreCase = true)) throw EncounterLoginRequiredException()
     val pane = doc.getElementById("eventpane")
     if (pane == null) {
         if (doc.getElementById("newsinner") == null) throw PageParseException()
         return EncounterEvent.None
     }
-    for (link in pane.select("a[href], [onclick]")) {
-        val href = link.attr("href").trim()
-        val handlers = sequenceOf(link.attr("onclick"), href.takeIf { it.startsWith("javascript:", ignoreCase = true) }.orEmpty())
-        val candidates = sequenceOf(href) + handlers.flatMap { popupUrl.findAll(it) }.map { it.groupValues[1] }
-        for (raw in candidates) {
-            if (raw.isBlank()) continue
-            val url = HvWorld.Persistent.baseUrl.resolve(raw) ?: continue
-            if (!HvWorld.Persistent.containsUrl(url) || url.queryParameterNames != setOf("s", "ss", "encounter") ||
-                url.queryParameterValues("s") != listOf("Battle") || url.queryParameterValues("ss") != listOf("ba")) continue
-            val key = url.queryParameterValues("encounter").singleOrNull()?.takeIf { it.isNotBlank() } ?: continue
+    val sources = pane.getAllElements().asSequence().flatMap { element ->
+        // Jsoup 已解码属性和文本中的 HTML 实体，脚本数据仍保留原文。
+        element.attributes().map { it.value } + element.textNodes().map { it.text() } +
+            element.dataNodes().map { Parser.unescapeEntities(it.wholeData, false) }
+    }
+    var hasEncounterLink = false
+    for (source in sources) {
+        if (!source.contains("encounter=", ignoreCase = true)) continue
+        hasEncounterLink = true
+        for (match in eventUrl.findAll(source)) {
+            val key = encounterKey(match.groupValues[1]) ?: continue
             return EncounterEvent.Found(key)
         }
     }
     val message = pane.text()
-    if (pane.html().contains("encounter=", ignoreCase = true) ||
-        message.contains("You have encountered a monster", ignoreCase = true)) throw PageParseException()
+    if (hasEncounterLink || message.contains("You have encountered a monster", ignoreCase = true)) throw PageParseException()
     if (message.contains("It is the dawn of a new day", ignoreCase = true)) return EncounterEvent.Dawn
     return EncounterEvent.None
 }
 
 /**
- * 访问官方新闻页一次，沿用应用代理，避免缓存重放旧事件。
- * @param memberId 当前登录账号 ID。
- * @param session 保存已验证 HV 凭据的 CookieJar。
- * @param client 当前应用 HTTP 客户端。
- * @return 新闻页提供的遭遇事件；网络或解析失败向调用方报告。
- * Callers: EncounterAlerts.check。
+ * 检测新闻事件；首次无事件且服务端下发有效 event 时，对同一地址接续一次。
+ * @param memberId String，当前登录账号 ID。
+ * @param session CookieJar，保存已验证的 HV 凭据。
+ * @param client OkHttpClient，当前应用 HTTP 客户端。
+ * @param userAgent String?，设备 WebView 的默认用户代理，未安装 WebView 时为空。
+ * @return EncounterEvent，新闻页提供的事件；网络或解析失败向调用方报告。
+ * @throws EncounterLoginRequiredException 新闻页拒绝未登录访问或跳转至登录页。
+ * Callers: EncounterAlerts.check、RandomEncounterTest.checksNewsOnceWithGalleryReferer、
+ * RandomEncounterTest.followsTheNewsEventCookieOncePerCheck、RandomEncounterTest.ignoresInapplicableNewsCookies、
+ * RandomEncounterTest.stopsNewsCheckOnAccountChange、RandomEncounterTest.checkNewsResponse。
  */
-internal suspend fun checkEncounterNews(memberId: String, session: CookieJar, client: OkHttpClient): EncounterEvent {
-    val request = Request.Builder().url(newsUrl).header("Accept", "text/html").build()
-    return EhAccountHttp(memberId, session, client).newCall(request).awaitBody { response ->
-        if (!response.isSuccessful) throw HvHttpException(response.code)
-        parseEncounterNews(response.body?.string().orEmpty())
+internal suspend fun checkEncounterNews(memberId: String, session: CookieJar, client: OkHttpClient,
+    userAgent: String?): EncounterEvent {
+    val request = Request.Builder().url(encounterNewsUrl)
+        .header("Referer", "https://e-hentai.org")
+        .apply { if (userAgent != null) header("User-Agent", userAgent) }
+        .header("Accept", "text/html,application/xhtml+xml")
+        .header("Accept-Language", "en-US,en;q=0.9")
+        .build()
+    val http = EhAccountHttp(memberId, session, client)
+    val (event, state) = http.newCall(request).awaitBody { response ->
+        val result = readEncounterResponse(response)
+        // 首次访问可能仅下发事件状态。只在本次检测内使用，不写入账号的 CookieJar。
+        val cookie = if (result == EncounterEvent.None) Cookie.parseAll(encounterNewsUrl, response.headers)
+            .lastOrNull { it.name == "event" && it.matches(encounterNewsUrl) }
+            ?.takeIf { it.value.isNotEmpty() && it.expiresAt > System.currentTimeMillis() } else null
+        result to cookie
     }
+    if (state == null) return event
+    return http.newCall(request, state).awaitBody(::readEncounterResponse)
+}
+
+/** 区分登录提示、HTTP 错误与正常的新闻事件。
+ * @param response Response，单次新闻请求的响应，由 awaitBody 关闭。
+ * @return EncounterEvent，服务端返回的遭遇、黎明或无事件状态。
+ * Callers: checkEncounterNews。
+ */
+private fun readEncounterResponse(response: Response): EncounterEvent {
+    if (!response.isSuccessful) {
+        val redirect = if (response.isRedirect) response.header("Location")?.let(encounterNewsUrl::resolve) else null
+        if (response.code == 401 || (redirect?.host == encounterNewsUrl.host && redirect.encodedPath == "/bounce_login.php")) {
+            throw EncounterLoginRequiredException()
+        }
+        throw HvHttpException(response.code)
+    }
+    return parseEncounterNews(response.body?.string().orEmpty())
 }
 
 internal data class EncounterHistory(

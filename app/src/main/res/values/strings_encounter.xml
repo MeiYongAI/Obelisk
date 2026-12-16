@@ -11,5 +11,6 @@
     <string name="encounter_cooldown">Next check in %1$s</string>
     <string name="encounter_reset">Daily reset in %1$s</string>
     <string name="encounter_none">No encounter available</string>
+    <string name="encounter_login_required">E-Hentai requires sign-in. Sign in again to check for encounters.</string>
     <string name="encounter_unavailable">This encounter is no longer available.</string>
 </resources>

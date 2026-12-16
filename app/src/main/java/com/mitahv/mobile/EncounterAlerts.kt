@@ -3,6 +3,8 @@ package com.mitahv.mobile
 import android.app.*
 import android.app.job.*
 import android.content.*
+import android.webkit.WebSettings
+import android.webkit.WebView
 import androidx.core.content.ContextCompat
 import com.mitahv.mobile.data.*
 import kotlinx.coroutines.*
@@ -72,7 +74,7 @@ internal object EncounterAlerts {
         context.getSystemService(NotificationManager::class.java).cancel(ID)
     }
 
-    /** Complete an acquired check on the main thread and publish only to its initiating account.
+    /** Check news for the initiating account and report sign-in failures without recording an empty result.
      * @param context Context for localized errors and notifications. @param store EncounterStore owning the check.
      * @param session PersistentCookieJar for the current app or scheduled job. @param client OkHttpClient with app proxy.
      * @param current Boolean callback confirming the account and any required opt-in after the response.
@@ -82,10 +84,17 @@ internal object EncounterAlerts {
         current: () -> Boolean) {
         var failure: String? = null
         try {
-            val event = checkEncounterNews(store.member, session, client)
+            val userAgent = withContext(Dispatchers.IO) {
+                WebView.getCurrentWebViewPackage()?.let { WebSettings.getDefaultUserAgent(context.applicationContext) }
+            }
+            val event = checkEncounterNews(store.member, session, client, userAgent)
             if (current()) record(context, store, event)
         } catch (error: IOException) {
-            if (current()) failure = failureMessage(error, ContextCompat.getContextForLanguage(context))
+            if (current()) {
+                val strings = ContextCompat.getContextForLanguage(context)
+                failure = if (error is EncounterLoginRequiredException) strings.getString(R.string.encounter_login_required)
+                    else failureMessage(error, strings)
+            }
         } finally {
             store.finishCheck(failure)
         }

@@ -11,5 +11,6 @@
     <string name="encounter_cooldown">下次檢查 %1$s</string>
     <string name="encounter_reset">距次日重置 %1$s</string>
     <string name="encounter_none">未發現遭遇</string>
+    <string name="encounter_login_required">E-Hentai 要求登入，請重新登入後再檢查遭遇戰。</string>
     <string name="encounter_unavailable">該遭遇已失效</string>
 </resources>
