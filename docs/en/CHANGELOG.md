@@ -12,7 +12,7 @@ Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All re
 
 ### Bug fixes
 
-- **Floating battle window** Fixed duplicate windows and a window that could stay on screen and stop responding to drags after you tapped Full screen to return to Obelisk. Switching away again restores one draggable window at its last position.
+- **Floating battle window** Fixed duplicate floating windows. Tapping Full screen returns you to Obelisk and removes the floating window. Only when you switch away again does a single draggable window reappear at its last position.
 
 ## 1.0.2 · Battle screen and face-triggered auto-battle
 
