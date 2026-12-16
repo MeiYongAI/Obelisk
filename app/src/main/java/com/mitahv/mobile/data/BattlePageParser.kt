@@ -77,7 +77,7 @@ internal object BattlePageParser {
         currentUrl: HttpUrl = HvRoute.Battle.url(world),
     ): BattlePage = parseBattle(Jsoup.parse(html), supplementalScripts, world, currentUrl)
 
-    /** Parses the battle and preserves server turn separators for the journal.
+    /** Parses cooldowns for the current round and preserves the full grouped log for the journal.
      * @param document Document containing the battlefield. @param supplementalScripts List<String> with item descriptions.
      * @param world HvWorld being played. @param currentUrl HttpUrl used to resolve navigation.
      * @return BattlePage with chronological log groups. Callers: parseBattle(String), MainActivity.kt:parseLoadedPage.
@@ -117,11 +117,8 @@ internal object BattlePageParser {
         val spells = groupedActions(document.selectFirst("#table_magic")).ifEmpty { document.select("#pane_magic .btsd").mapNotNull(::actionOption) }
         val shortcuts = document.select("#quickbar > div").mapNotNull(::actionOption)
         val items = items(document, itemText)
-        var cooldowns = emptyMap<String, Int>()
-        for (turn in fullLogGroups) {
-            round = round.observe(turn.asReversed())
-            cooldowns = BattleCooldowns.observe(cooldowns, turn, skills, spells, shortcuts, items)
-        }
+        for (turn in fullLogGroups) round = round.observe(turn.asReversed())
+        val cooldowns = BattleCooldowns.observe(emptyMap(), fullLogGroups.currentRoundTurns(), skills, spells, shortcuts, items)
         val monsters = enemies(document).withSpawnNames(round)
         return BattlePage(
             token = token, world = world, playerLevel = document.hvPlayerLevel(),
@@ -131,7 +128,7 @@ internal object BattlePageParser {
             quickActions = shortcuts,
             skills = skills,
             spells = spells,
-            remainingCooldowns = cooldowns,
+            remainingCooldowns = BattleCooldowns.withoutReady(cooldowns, skills, spells, shortcuts, items),
             items = items,
             log = messages,
             round = round,
@@ -280,7 +277,7 @@ internal object BattlePageParser {
         return document.outerHtml()
     }
 
-    /** Applies the supplied combat panes and retains only new lines for the journal.
+    /** Applies the supplied combat panes, advances cooldowns per action and retains only new lines for the journal.
      * @param current BattlePage before the action. @param response JSONObject returned by the server.
      * @param world HvWorld being played. @param currentUrl HttpUrl for navigation. @param submitted BattleAction? sent by the client.
      * @return BattlePage? updated battle, null if no update exists. Callers: MainActivity.kt:submitBattleAction, parser tests.
@@ -330,8 +327,19 @@ internal object BattlePageParser {
             else -> current.enemies
         }
         val initializing = additions.any { it.startsWith("Initializing ") }
-        val nextWave = initializing && current.round.current != null && round.current == current.round.current + 1 &&
-            current.round.total != null && round.total == current.round.total
+        val incomingScene = if (initializing) BattleScene.fromLog(additions) else null
+        val nextWave = initializing && current.world == world &&
+            (incomingScene == null || current.scene == null || incomingScene == current.scene) &&
+            current.round.current != null && round.current == current.round.current + 1 &&
+            current.round.total != null && round.total == current.round.total && round.current <= current.round.total
+        val newBattle = initializing && !nextWave
+        val shortcuts = changedPane("pane_quickbar")?.select("#quickbar > div")?.mapNotNull(::actionOption)
+        val skills = changedPane("table_skills", "table")?.let(::groupedActions)
+        val spells = changedPane("table_magic", "table")?.let(::groupedActions)
+        val items = changedPane("pane_item")?.let { items(it, current.itemText) }
+        val cooldowns = BattleCooldowns.observe(if (newBattle) emptyMap() else current.remainingCooldowns,
+            if (newBattle) turns.currentRoundTurns() else turns,
+            current.skills, current.spells, current.quickActions, current.items)
         val aimed = submitted?.takeIf { action ->
             action.mode == "attack" || action.mode == "magic" &&
                 listOf(current.skills, current.spells, current.quickActions).any { group ->
@@ -339,24 +347,23 @@ internal object BattlePageParser {
                 }
         }?.target
         return current.copy(
-            encounterKey = if (initializing && !nextWave) Any() else current.encounterKey,
+            encounterKey = if (newBattle) Any() else current.encounterKey,
             turnKey = Any(),
             lastTarget = aimed?.takeIf { !initializing && current.enemies.any { e -> e.target == it && e.targetable } },
             round = if (nextWave) round.after(current.round) else round,
-            remainingCooldowns = BattleCooldowns.observe(current.remainingCooldowns, additions.asReversed(),
-                current.skills, current.spells, current.quickActions, current.items),
+            remainingCooldowns = BattleCooldowns.withoutReady(cooldowns, skills, spells, shortcuts, items),
             playerVitals = changedPane("pane_vitals")?.let(::vitals) ?: current.playerVitals,
             enemies = monsters,
             monsterEffects = monsterEffectHistory(if (initializing) emptyMap() else current.monsterEffects, monsters, additions),
-            quickActions = changedPane("pane_quickbar")?.select("#quickbar > div")?.mapNotNull(::actionOption) ?: current.quickActions,
-            skills = changedPane("table_skills", "table")?.let(::groupedActions) ?: current.skills,
-            spells = changedPane("table_magic", "table")?.let(::groupedActions) ?: current.spells,
-            items = changedPane("pane_item")?.let { items(it, current.itemText) } ?: current.items,
+            quickActions = shortcuts ?: current.quickActions,
+            skills = skills ?: current.skills,
+            spells = spells ?: current.spells,
+            items = items ?: current.items,
             playerEffects = changedPane("pane_effects")?.let(::effects) ?: current.playerEffects,
             controls = changedPane("pane_action")?.let(::controls) ?: current.controls,
             experienceBarWidth = response.optDouble("exp", Double.NaN).takeIf { it.isFinite() && it >= 0 }?.toFloat() ?: current.experienceBarWidth,
             log = log,
-            scene = current.scene ?: BattleScene.fromLog(log),
+            scene = incomingScene ?: current.scene,
             isComplete = completion != null,
             completion = completionText,
             completionLines = completion?.select("#btcp > div")?.map { it.hvText() }.orEmpty()
@@ -543,3 +550,34 @@ internal fun arenaListEmptyMessage(table: Element): String = table.select("tbody
         cells.singleOrNull()?.takeIf { (it.attr("colspan").toIntOrNull() ?: 1) > 1 }
             ?.hvText()?.takeIf(String::isNotBlank)
     }.distinct().joinToString("\n")
+
+/** 从最后一条开局消息开始读取整页日志，避免已结算的回合重复扣除冷却。
+ * 接收按时间正序排列的 List<List<String>>，无其他入参，返回本轮的 List<List<String>>。
+ * Callers: BattlePageParser.parseBattle、BattlePageParser.parseActionResponse、BattlePage.afterRoundContinuation。
+ */
+private fun List<List<String>>.currentRoundTurns(): List<List<String>> {
+    val start = indexOfLast { group -> group.any { it.startsWith("Initializing ") } }
+    return if (start > 0) subList(start, size) else this
+}
+
+/** 将下一轮整页回复与已结算的 [previous]（BattlePage）关联，按新一轮日志更新冷却。
+ * 返回 BattlePage；场次或轮次不匹配时保持独立。Callers: MainActivity.kt:displayPage、战斗解析和界面测试。
+ */
+internal fun BattlePage.afterRoundContinuation(previous: BattlePage): BattlePage {
+    if (world != previous.world || isComplete || !previous.isComplete || previous.continuation?.isNextRound != true) return this
+    if (scene != null && previous.scene != null && scene != previous.scene) return this
+    if (round.total != null && previous.round.total != null && round.total != previous.round.total) return this
+    val lastRound = previous.round.current
+    val expectedRound = lastRound?.plus(1)
+    val total = round.total ?: previous.round.total
+    if (expectedRound != null && total != null && expectedRound > total) return this
+    if (round.current != null && expectedRound != null && round.current != expectedRound) return this
+    // The server's next-round control still identifies the encounter if its log was truncated.
+    val cooldowns = BattleCooldowns.observe(previous.remainingCooldowns, logTurns.currentRoundTurns(),
+        skills, spells, quickActions, items)
+    return copy(encounterKey = previous.encounterKey, scene = scene ?: previous.scene,
+        difficulty = difficulty ?: previous.difficulty, playerLevel = playerLevel ?: previous.playerLevel,
+        equipment = equipment ?: previous.currentEquipment,
+        remainingCooldowns = BattleCooldowns.withoutReady(cooldowns + remainingCooldowns, skills, spells, quickActions, items),
+        round = round.copy(current = round.current ?: expectedRound, total = total).after(previous.round)).also { it.logTurns = logTurns }
+}

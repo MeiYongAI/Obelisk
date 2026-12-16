@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -37,7 +38,41 @@ internal data class BattleSessionState(
     val ready get() = !loading && !nativeBusy && error == null && !needsRefresh && request is RequestState.BattleReady
 }
 
-internal class RuleRunner {
+/** Owns one battle's automatic actions. The entry flag survives returning from battle settings. */
+internal class RuleRunner(private val faceEntryConsumed: MutableState<Boolean> = mutableStateOf(false)) {
+    // A completed page reserves its direct successor; a playable page pins one camera check to one turn.
+    private var presencePage by mutableStateOf<BattlePage?>(null)
+
+    /** Discards the check and prevents another entry attempt in this battle. No parameters.
+     * @return Unit. Callers: start, pause, synchronizeSession, RunBattleTurns, BattleSessionScreen, ObserveFacePresence.
+     */
+    fun cancelPresence() {
+        faceEntryConsumed.value = true
+        presencePage = null
+    }
+
+    /** Revalidates the exact playable turn selected for a one-shot check.
+     * @param state Current battle snapshot. @return BattlePage? eligible for face confirmation.
+     * Callers: synchronizeSession, BattleSessionScreen, ObserveFacePresence, confirmPresence.
+     */
+    fun presenceTarget(state: BattleSessionState): BattlePage? {
+        val target = presencePage ?: return null
+        val page = state.page ?: return null
+        return page.takeIf { !running && state.ready && !target.isComplete && !page.isComplete &&
+            page.encounterKey === target.encounterKey && page.turnKey === target.turnKey &&
+            page.round.current == target.round.current && page.round.floor == target.round.floor }
+    }
+
+    /** Starts once for a fresh confirmation, ignoring callbacks from superseded checks.
+     * @param state Latest battle snapshot. @param turn Identity observed when the camera opened.
+     * @return Unit. Callers: ObserveFacePresence and FacePresenceTest.
+     */
+    fun confirmPresence(state: BattleSessionState, turn: Any) {
+        if (presencePage?.turnKey !== turn) return
+        val page = presenceTarget(state)
+        if (page != null) start(page) else cancelPresence()
+    }
+
     var running by mutableStateOf(false); private set
     var notice by mutableStateOf<RuleTurn?>(null); private set
     private var submitted: Any? = null
@@ -54,9 +89,10 @@ internal class RuleRunner {
      *
      * @param page Latest playable page whose encounter and round the runner owns.
      * @return Unit. Resets the stop notice and advances the rule generation and assigns a unique identity for interval samples.
-     * Callers: BattleSessionScreen, RunBattleTurns, and synchronizeSession.
+     * Callers: BattleSessionScreen, RunBattleTurns, synchronizeSession and confirmPresence.
      */
     fun start(page: BattlePage) {
+        cancelPresence()
         encounterKey = page.encounterKey
         round = page.round.current
         floor = page.round.floor
@@ -92,6 +128,7 @@ internal class RuleRunner {
      * Callers: RuleRunner.accept, RuleRunner.synchronizeSession, RunBattleTurns and BattleSessionScreen.
      */
     fun pause() {
+        cancelPresence()
         running = false
         stoppedTurn = null
         awaitingAnswer = false
@@ -111,15 +148,41 @@ internal class RuleRunner {
      *
      * @param session BattleSessionState representing the latest server response.
      * @param overlayEnabled Boolean indicating that the user enabled the floating battle service.
-     * @return Unit. Completing or changing rounds always disarms the strategy.
+     * @param facePresenceEnabled Whether face confirmation is currently authorized.
+     * @return Unit. Completing a round disarms the strategy until explicitly confirmed.
      * Callers: RunBattleTurns.
      */
-    fun synchronizeSession(session: BattleSessionState, overlayEnabled: Boolean) {
-        if (!running) return
+    fun synchronizeSession(session: BattleSessionState, overlayEnabled: Boolean, facePresenceEnabled: Boolean = false) {
         val page = session.page
+        if (!running) {
+            val target = presencePage
+            when {
+                session.error != null || session.needsRefresh || session.request is RequestState.RiddleReady -> cancelPresence()
+                target == null -> {
+                    if (faceEntryConsumed.value || page == null) return
+                    if (page.isComplete || session.request is RequestState.BattleBusy) cancelPresence()
+                    else if (session.ready && facePresenceEnabled) {
+                        faceEntryConsumed.value = true
+                        presencePage = page
+                    }
+                }
+                !facePresenceEnabled || page == null || page.encounterKey !== target.encounterKey -> cancelPresence()
+                !target.isComplete -> if (presenceTarget(session) == null) cancelPresence()
+                page.turnKey === target.turnKey && page.isComplete -> Unit // Still loading the next round.
+                session.ready && !page.isComplete && page.turnKey !== target.turnKey &&
+                    (target.round.current == null || page.round.current == target.round.current + 1) -> presencePage = page
+                else -> cancelPresence()
+            }
+            return
+        }
         when {
             session.error != null || session.needsRefresh -> pause()
             session.request is RequestState.RiddleReady && overlayEnabled -> awaitingAnswer = true
+            page != null && page.isComplete && facePresenceEnabled && session.ready && !awaitingAnswer &&
+                page.continuation?.isNextRound == true && ownsRound(page) -> {
+                pause()
+                presencePage = page
+            }
             page == null || page.isComplete -> pause()
             !session.ready -> Unit
             awaitingAnswer -> {
@@ -167,6 +230,7 @@ internal class RuleRunner {
  * @param rules Compiled battle rules, or null when automatic execution is unavailable.
  * @param session Latest battle session state provider.
  * @param submit Callback that submits an action for the evaluated page.
+ * @param facePresenceEnabled Whether a face may start the entry round and subsequent rounds.
  * @param autoNextRound Whether the user enabled automatic round transitions.
  * @param onContinue Requests the next round from the confirmed completion page.
  * @return Unit. Collects battle updates and submits matching rule actions.
@@ -175,16 +239,21 @@ internal class RuleRunner {
 @Composable
 internal fun RunBattleTurns(runner: RuleRunner, rules: BattleProgram?,
     session: () -> BattleSessionState, submit: (BattlePage, BattleAction) -> Unit,
-    autoNextRound: Boolean, onContinue: (BattleContinuation) -> Unit) {
+    autoNextRound: Boolean, onContinue: (BattleContinuation) -> Unit, facePresenceEnabled: Boolean = false) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val memory = remember(runner, rules) { mutableMapOf<String, TacticMemory>() }
     val latestSubmit by rememberUpdatedState(submit)
     val latestSession by rememberUpdatedState(session)
     val latestContinue by rememberUpdatedState(onContinue)
+    val window = LocalWindowInfo.current
     val overlay = FloatingBattleController
+    if (facePresenceEnabled && rules != null) ObserveFacePresence(runner, session)
     DisposableEffect(runner, lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE && !overlay.state.value.enabled) runner.pause()
+            if (event == Lifecycle.Event.ON_PAUSE) {
+                val controls = overlay.state.value
+                if (!controls.enabled) runner.pause() else if (!controls.cameraReady) runner.cancelPresence()
+            }
         }
         lifecycle.addObserver(observer)
         onDispose {
@@ -193,13 +262,19 @@ internal fun RunBattleTurns(runner: RuleRunner, rules: BattleProgram?,
             overlay.publishBattleState(false, false, false)
         }
     }
-    LaunchedEffect(runner, lifecycle, rules, autoNextRound) {
+    LaunchedEffect(runner, lifecycle, rules, autoNextRound, facePresenceEnabled, window) {
         // These collectors read the live session even when the stopped Activity renders no HUD frames.
         withContext(Dispatchers.Main.immediate) {
             var overlayWasEnabled = overlay.state.value.enabled
             var continuedTurn: Any? = null
-            val commands = overlay.state.distinctUntilChangedBy { Triple(it.enabled, it.pendingAutoStart, it.pendingAutoPause) }
-            val turns = snapshotFlow { latestSession() to runner.generation.takeIf { runner.running } }
+            val commands = overlay.state.distinctUntilChangedBy {
+                (it.enabled to it.cameraReady) to (it.pendingAutoStart to it.pendingAutoPause)
+            }
+            val turns = snapshotFlow {
+                // RESUMED can precede first window focus. Do not spend the entry check before the camera is usable.
+                Triple(latestSession(), runner.generation.takeIf { runner.running },
+                    facePresenceEnabled && !runner.running && window.isWindowFocused)
+            }
             combine(commands, lifecycle.currentStateFlow, turns) { _, _, _ -> Unit }.collectLatest {
                 val command = overlay.state.value
                 val enabled = command.enabled
@@ -211,14 +286,15 @@ internal fun RunBattleTurns(runner: RuleRunner, rules: BattleProgram?,
                 val canStart = allowed && rules != null && state.ready && page?.isComplete == false
                 val round = page?.let(::ControlRound) ?: command.round.takeIf { state.request is RequestState.RiddleReady }
                 val generation = runner.generation
-                if (!allowed || overlayWasEnabled && !enabled) runner.pause()
+                if ((!allowed && runner.running) || (overlayWasEnabled && !enabled)) runner.pause()
                 overlayWasEnabled = enabled
                 if (command.pendingAutoPause && overlay.consumePendingAutoPause()) runner.pause()
                 if (command.pendingAutoStart && overlay.consumePendingAutoStart() && enabled && canStart &&
                     command.round == round && !runner.running) {
                     runner.start(requireNotNull(page))
                 }
-                runner.synchronizeSession(state, enabled)
+                val cameraAllowed = foreground && window.isWindowFocused || enabled && command.cameraReady
+                runner.synchronizeSession(state, enabled, facePresenceEnabled && allowed && cameraAllowed && rules != null)
                 overlay.publishBattleState(runner.running, true, state.request is RequestState.RiddleReady,
                     canStart && !runner.running, round, page?.isFinalResult == true, page)
                 if (page == null || !state.ready || !allowed) return@collectLatest

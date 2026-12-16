@@ -45,6 +45,6 @@ The checker verifies structure, tags, thresholds and action names. Obelisk check
 
 1. Choose the right world and open **Settings → Battle → Battle setups → Import**. Select the JSON, not the ZIP.
 2. Tap the name and review **Rule order**. Edit and save on the [canvas](battle.md) if needed.
-3. Tap **Apply** or configure **Auto-match**. Start each round with **Auto**.
+3. Tap **Apply** or configure **Auto-match**. By default, start each round with **Auto**.
 
 If import fails, check for HTML or Markdown in the file, then ask the assistant to review action names, version and expressions against the [file format](format.md).

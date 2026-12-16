@@ -1652,6 +1652,45 @@ class BattleProgramScreenTest {
         }
     }
 
+    /** 验证换轮后快捷栏和各操作面板的剩余冷却，及随后攻击产生的倒计时。
+     * 无入参，返回 Unit。Callers: AndroidJUnitRunner。
+     */
+    @Test fun nextRoundDisplaysSkillSpellAndItemCooldowns() {
+        val skill = BattleActionOption("skill-1", "Fixture skill", "magic", 1, true, enabled = false)
+        val spell = BattleActionOption("spell-1", "Fixture spell", "magic", 2, false, enabled = false)
+        val item = BattleActionOption("item-1", "Fixture item", "items", 3, false, enabled = false)
+        val field = BattlePage("fixture", emptyList(), listOf(BattleEnemy(1, "Target", "1", 1f)),
+            listOf(skill, spell), listOf(skill), listOf(spell), listOf(item), emptyList(), "", 0f,
+            controls = listOf("attack", "skill", "items").map { BattleControl(it, true) },
+            round = BattleRoundFacts(current = 2, total = 5))
+        val end = field.copy(isComplete = true, continuation = BattleContinuation("Next round"),
+            round = BattleRoundFacts(current = 1, total = 5), encounterKey = Any(), turnKey = Any(),
+            remainingCooldowns = mapOf(skill.name to 4, spell.name to 2, item.name to 39))
+        val current = mutableStateOf(field.afterRoundContinuation(end))
+        /** 返回 [n]（Int）回合的本地化冷却文字 String。Callers: nextRoundDisplaysSkillSpellAndItemCooldowns。 */
+        fun left(n: Int) = context.resources.getQuantityString(R.plurals.game_ui_cd_left, n, n)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
+                Box(Modifier.safeDrawingPadding()) { BattleScreen(current.value, false, {}, false, true, false, true, {}, null, {}, {}) }
+            } } } }
+            find(skill.name + " · " + left(4))
+            find(spell.name + " · " + left(2))
+            click(context.getString(R.string.game_ui_skills)); find(left(4))
+            click(context.getString(R.string.game_ui_magic)); find(left(2))
+            click(context.getString(R.string.game_ui_items)); find(left(39))
+            val attack = org.json.JSONObject().put("textlog", org.json.JSONArray().put(
+                org.json.JSONObject().put("t", "You hit Target for 10 damage.")))
+            val next = requireNotNull(BattlePageParser.parseActionResponse(current.value, attack,
+                HvWorld.Persistent, HvRoute.Battle.url(HvWorld.Persistent)))
+            scenario.onActivity { current.value = next }
+            find(skill.name + " · " + left(3))
+            find(spell.name + " · " + left(1))
+            click(context.getString(R.string.game_ui_skills)); find(left(3))
+            click(context.getString(R.string.game_ui_magic)); find(left(1))
+            click(context.getString(R.string.game_ui_items)); find(left(38))
+        }
+    }
+
     @Test fun battleActionsRemainAccessibleBesideAutoControl() {
         val page = BattlePage(
             token = "fixture", playerVitals = emptyList(), enemies = emptyList(), quickActions = emptyList(),
@@ -1795,6 +1834,56 @@ class BattleProgramScreenTest {
             click("First foe")
             await { calls.size == 5 }
             assertEquals(BattleAction("attack", 1), calls.last())
+        }
+    }
+
+    /** Entry checks without tapping Auto. Cancellation allows manual start; leaving ends the next check.
+     * No parameters. Returns Unit. Callers: AndroidJUnitRunner with facePresenceEmulator=true.
+     */
+    @Test fun facePresencePromptIsCancelledWhenLeavingNextRound() {
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("facePresenceEmulator") == "true")
+        org.junit.Assume.assumeTrue(android.os.Build.MODEL.contains("sdk_gphone"))
+        val first = BattlePage("fixture", emptyList(), listOf(BattleEnemy(7, "Fixture", "1", 1f, targetable = true)),
+            emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), "", 0f,
+            controls = listOf(BattleControl("attack", true)), round = BattleRoundFacts(current = 1, total = 3))
+        val completed = first.copy(turnKey = Any(), isComplete = true, continuation = BattleContinuation("Next round"))
+        val next = first.copy(turnKey = Any(), encounterKey = Any(), round = BattleRoundFacts(current = 2, total = 3))
+            .afterRoundContinuation(completed)
+        val state = mutableStateOf<RequestState>(RequestState.BattleReady(first))
+        val strategy = potionAndAttackFixture("Fixture")
+        val calls = java.util.concurrent.atomic.AtomicInteger()
+        val waiting = context.getString(R.string.face_presence_waiting)
+        val auto = context.getString(R.string.block_auto_run)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
+                BattleSessionScreen(
+                    session = { BattleSessionState(state.value) }, world = "Isekai", program = strategy,
+                    onSettings = {}, settingsEnabled = true, autoNextRound = true, faceAutoStart = true,
+                    responseRevision = 0, loadImage = { byteArrayOf() }, onRetry = {}, onRiddleAction = {},
+                    onSubmitBattleAction = { page, _, _ -> calls.incrementAndGet(); state.value = RequestState.BattleBusy(page) },
+                    onContinue = { state.value = RequestState.BattleBusy(completed) }, onLeaveBattle = {},
+                )
+            } } } }
+            find(waiting)
+            val checking = battleBounds("Fixture", auto)
+            assertEquals(0, calls.get())
+            click(context.getString(R.string.app_cancel))
+            await { flattened(instrument.uiAutomation.rootInActiveWindow).none { it.text == waiting } }
+            assertEquals(checking, battleBounds("Fixture", auto))
+            assertEquals(0, calls.get())
+            click(auto)
+            await { calls.get() == 1 }
+            scenario.onActivity { state.value = RequestState.BattleReady(completed) }
+            await { (state.value as? RequestState.BattleBusy)?.page === completed }
+            scenario.onActivity { state.value = RequestState.BattleReady(next) }
+            find(waiting)
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            find(auto)
+            assertFalse(flattened(instrument.uiAutomation.rootInActiveWindow).any { it.text == waiting })
+            assertEquals(1, calls.get())
+            click(auto)
+            await { calls.get() == 2 }
         }
     }
 
@@ -2108,6 +2197,8 @@ class BattleProgramScreenTest {
             "Yuki Nagato" to 0xBD1F05, "Manbearpig" to 0xBD7400, "Urd" to 0xA60091, "Drogon" to null,
             "Skuld" to 0xA60091, "Ryouko Asakura" to 0xBD1F05, "Verdandi" to 0xA60091).mapIndexed { i, (name, rgb) ->
             BattleEnemy(i + 1, name, "412", listOf(.94f,.67f,.31f,.84f,.12f,1f,.51f,.98f,.35f,0f)[i], targetable = i != 9,
+                magicFraction = listOf(.62f, .35f, 1f, .54f, .82f, .49f, .21f, .76f, .92f, 0f)[i],
+                spiritFraction = listOf(.47f, .83f, .08f, .16f, .77f, .58f, .96f, .42f, .31f, 0f)[i],
                 borderRgb = rgb,
                 effects = if (i % 3 == 0 && i < 9) listOf(BattleEffect("Imperiled", "", "4", "imperil"),
                     BattleEffect("Freezing Limbs", "", "2", "coldslow")) else emptyList())
@@ -2122,6 +2213,8 @@ class BattleProgramScreenTest {
             remainingCooldowns = mapOf("Blizzard" to 3))
         val previous = page.copy().apply { recordConfirmedTurn(page, 1_000L, null) }
         page.recordConfirmedTurn(previous, 1_362L, null)
+        val currentField = mutableStateOf(page)
+        val checkingFace = mutableStateOf(false)
         val capture = InstrumentationRegistry.getArguments().getString("capture")
         /** 按需保存当前界面。[name] 为 String 文件名后缀，返回 Unit。Callers: battleFieldKeepsCommandsAndUsesLocalizedGameArt。 */
         fun frame(name: String) {
@@ -2151,8 +2244,9 @@ class BattleProgramScreenTest {
                             ObeliskTheme(appearance, rememberStylePalettes(appearance, dark), icons) {
                                 androidx.compose.material3.Surface(Modifier.windowInsetsPadding(pageFrameInsets)) {
                                     androidx.compose.foundation.layout.Column {
-                                        BattleTopBar({}, true, false, {}, {})
-                                        BattleScreen(page, false, { fail("Unexpected action") }, false, true, false, true, {}, null, {}, {},
+                                        BattleTopBar({}, true, false, {}, {},
+                                            onCancelFaceCheck = if (checkingFace.value) ({ checkingFace.value = false }) else null)
+                                        BattleScreen(currentField.value, false, { fail("Unexpected action") }, false, true, false, true, {}, null, {}, {},
                                             settingsButton = { androidx.compose.material3.IconButton(onClick = {}) {
                                                 androidx.compose.material3.Icon(Icons.Default.Settings, "设置")
                                             } })
@@ -2166,6 +2260,27 @@ class BattleProgramScreenTest {
             find(enemies.first().name)
             find("自动")
             frame("field")
+            find("94%")
+            find("62%")
+            find("47%")
+            val anchors = arrayOf(enemies.first().name, enemies[2].name, "自动")
+            val baseline = battleBounds(*anchors)
+            scenario.onActivity {
+                currentField.value = page.copy(playerEffects = emptyList(), enemies = enemies.map { it.copy(effects = emptyList()) })
+            }
+            find("状态效果（0）")
+            assertEquals(baseline, battleBounds(*anchors))
+            frame("plain")
+            scenario.onActivity {
+                currentField.value = page.copy(enemies = enemies.map { it.copy(effects = effects) })
+                checkingFace.value = true
+            }
+            find("正在检测人脸")
+            assertEquals(baseline, battleBounds(*anchors))
+            frame("check")
+            click("取消")
+            scenario.onActivity { currentField.value = page }
+            assertEquals(baseline, battleBounds(*anchors))
             click("法术")
             find("攻击法术")
             frame("magic")
@@ -2231,6 +2346,18 @@ class BattleProgramScreenTest {
             find("Freezing Limbs")
             click(context.getString(R.string.game_ui_close))
             find("Enemy 1")
+        }
+    }
+
+    /** 读取可点击目标的完整屏幕区域，检查状态切换前后是否发生位移。
+     * @param labels String 可见的怪物名或操作名称。@return List<Rect> 依次对应的屏幕区域。
+     * Callers: battleFieldKeepsCommandsAndUsesLocalizedGameArt、facePresencePromptIsCancelledWhenLeavingNextRound。
+     */
+    private fun battleBounds(vararg labels: String): List<android.graphics.Rect> {
+        instrument.uiAutomation.waitForIdle(150, 5000)
+        return labels.map { label ->
+            val button = generateSequence(find(label)) { it.parent }.first { it.isClickable }
+            android.graphics.Rect().also { button.getBoundsInScreen(it) }
         }
     }
 

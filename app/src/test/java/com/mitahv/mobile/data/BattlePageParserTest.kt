@@ -1,6 +1,9 @@
 package com.mitahv.mobile.data
 
 import com.mitahv.mobile.model.BattleAction
+import com.mitahv.mobile.model.BattleActionOption
+import com.mitahv.mobile.model.BattlePage
+import com.mitahv.mobile.model.BattleRoundFacts
 import com.mitahv.mobile.model.BattleScene
 import com.mitahv.mobile.model.HvRoute
 import com.mitahv.mobile.model.HvSite
@@ -316,6 +319,84 @@ class BattlePageParserTest {
         assertTrue(applyTurn(next, log("Cooldown expired for Cure")).remainingCooldowns.isEmpty())
         assertTrue(applyTurn(next, log("Initializing Item World (Round 2 / 5) ...")).remainingCooldowns.isEmpty())
         assertTrue(BattlePageParser.parseBattle(activeFixture("encounter")).remainingCooldowns.isEmpty())
+    }
+
+    /** 模拟第一轮先施法、使用药水，再用技能结束本轮的服务器回复。
+     * 无入参。返回 BattlePage，包含下一轮按钮。Callers: fullRoundKeepsCooldownsUntilActionsOrExpiry、fullRoundDoesNotCountOldAttacksTwice、ajaxRoundDistinguishesContinuationFromNewBattle。
+     */
+    private fun completedCooldownRound(): BattlePage {
+        val page = BattlePageParser.parseBattle(battleHtml).copy(
+            scene = BattleScene.Item, round = BattleRoundFacts(current = 1, total = 5, sawStart = true),
+            skills = listOf(BattleActionOption("1", "Shield Bash", "magic", 1, true, cooldown = 4)),
+            spells = listOf(BattleActionOption("111", "Fire", "magic", 111, true, cooldown = 3)),
+            items = listOf(BattleActionOption("ikey_1", "Health Potion", "items", 1, false)),
+        )
+        val spell = applyTurn(page, cooldownLog("You cast Fire."))
+        val potion = applyTurn(spell, cooldownLog("You use Health Potion."))
+        val end = applyTurn(potion, cooldownLog("You use Shield Bash.", "You are Victorious!")
+            .put("pane_completion", """<div id="btcp" onclick="battle.battle_continue()">Continue</div>"""))
+        assertTrue(end.continuation?.isNextRound == true)
+        assertEquals(mapOf("Fire" to 2, "Health Potion" to 39, "Shield Bash" to 4), end.remainingCooldowns)
+        return end
+    }
+
+    /** 将 [messages]（vararg String，按执行顺序）包装成 JSONObject 回合回复。
+     * Callers: completedCooldownRound、fullRoundKeepsCooldownsUntilActionsOrExpiry、ajaxRoundDistinguishesContinuationFromNewBattle。
+     */
+    private fun cooldownLog(vararg messages: String) = JSONObject().put("textlog",
+        org.json.JSONArray().apply { messages.forEach { put(JSONObject().put("t", it)) } })
+
+    /** 验证整页换轮、零回合物品、明确到期及连续换轮。无入参，返回 Unit。Callers: JUnit 4。 */
+    @Test fun fullRoundKeepsCooldownsUntilActionsOrExpiry() {
+        val end = completedCooldownRound()
+        val html = battleHtml.replace("Battle begins.", "Initializing Item World (Round 2 / 5) ...")
+            .replace("id=\"111\"", "id=\"111\" disabled")
+        val next = BattlePageParser.parseBattle(html).afterRoundContinuation(end)
+        assertEquals(end.remainingCooldowns, next.remainingCooldowns)
+        val free = applyTurn(next, cooldownLog("You use Mana Gem."))
+        assertEquals(end.remainingCooldowns, free.remainingCooldowns)
+        val attack = applyTurn(free, cooldownLog("You hit Target for 10 damage."))
+        assertEquals(mapOf("Fire" to 1, "Health Potion" to 38, "Shield Bash" to 3), attack.remainingCooldowns)
+        val victory = applyTurn(attack, cooldownLog("You hit Target for 8 damage.", "You are Victorious!")
+            .put("pane_completion", """<div id="btcp" onclick="battle.battle_continue()">Continue</div>"""))
+        val third = BattlePageParser.parseBattle(html.replace("Round 2", "Round 3")
+            .replace("<tbody>", "<tbody><tr><td>Cooldown expired for Shield Bash.</td></tr>"))
+        assertEquals(mapOf("Health Potion" to 37), third.afterRoundContinuation(victory).remainingCooldowns)
+        val ready = BattlePageParser.parseBattle(html.replace(" disabled", ""))
+        assertEquals(end.remainingCooldowns - "Fire", ready.afterRoundContinuation(end).remainingCooldowns)
+        assertTrue(ready.afterRoundContinuation(end.copy(scene = BattleScene.Arena)).remainingCooldowns.isEmpty())
+    }
+
+    /** 页面保留上一轮日志时，只计算当前轮次的实际行动。无入参，返回 Unit。Callers: JUnit 4。 */
+    @Test fun fullRoundDoesNotCountOldAttacksTwice() {
+        val end = completedCooldownRound()
+        val document = Jsoup.parse(battleHtml)
+        requireNotNull(document.getElementById("111")).attr("disabled", "disabled")
+        requireNotNull(document.selectFirst("#textlog tbody")).html("""
+            <tr><td>You hit Target for 3 damage.</td></tr><tr><td class="tls"><hr></td></tr>
+            <tr><td>Initializing Item World (Round 2 / 5) ...</td></tr><tr><td class="tls"><hr></td></tr>
+            <tr><td>You hit Target for 9 damage.</td></tr>
+        """.trimIndent())
+        val updated = BattlePageParser.parseBattle(document).afterRoundContinuation(end)
+        assertEquals(mapOf("Fire" to 1, "Health Potion" to 38, "Shield Bash" to 3), updated.remainingCooldowns)
+        assertEquals(3, updated.logTurns.size)
+    }
+
+    /** 验证同场增量换轮与独立战斗的冷却隔离。无入参，返回 Unit。Callers: JUnit 4。 */
+    @Test fun ajaxRoundDistinguishesContinuationFromNewBattle() {
+        val end = completedCooldownRound()
+        val disabled = end.copy(skills = end.skills.map { it.copy(enabled = false) },
+            spells = end.spells.map { it.copy(enabled = false) }, items = end.items.map { it.copy(enabled = false) })
+        val next = applyTurn(disabled, cooldownLog("Initializing Item World (Round 2 / 5) ...", "Spawned Monster A: MID=21 (A) LV=1 HP=20"))
+        assertSame(end.encounterKey, next.encounterKey)
+        assertEquals(end.remainingCooldowns, next.remainingCooldowns)
+        val expired = applyTurn(next, cooldownLog("Cooldown expired for Fire."))
+        assertEquals(end.remainingCooldowns - "Fire", expired.remainingCooldowns)
+        for (init in listOf("Item World (Round 1 / 5)", "Item World (Round 3 / 5)", "arena challenge #2 (Round 2 / 5)")) {
+            val fresh = applyTurn(disabled, cooldownLog("Initializing $init ..."))
+            assertNotSame(end.encounterKey, fresh.encounterKey)
+            assertTrue(fresh.remainingCooldowns.isEmpty())
+        }
     }
 
     /** Verifies lookup priority, quickbar-only attacks and item cooldowns across successive turns.

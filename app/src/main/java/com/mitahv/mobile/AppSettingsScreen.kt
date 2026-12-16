@@ -56,6 +56,10 @@ internal enum class SettingsPage { Home, Programs, Theme, About }
  * @param onSiteChanged Callback accepting the new site selection.
  * @param proxy AppProxySettings used to display the current connection mode.
  * @param onProxy Callback opening the shared proxy editor.
+ * @param faceAutoStart Whether the front camera may trigger automatic battle on entry and on later rounds.
+ * @param backgroundFace Whether camera checks may continue with background controls.
+ * @param onBackgroundFaceChanged Persists the explicit background camera opt-in.
+ * @param onFaceAutoStartChanged Persists the user's camera opt-in.
  * @param autoNextRound Boolean controlling automatic continuation.
  * @param showMonsterData Displays monster class, attack and power in battle.
  * @param onMonsterDataChanged Saves the display preference.
@@ -95,6 +99,10 @@ internal fun AppSettingsScreen(
     onProxy: () -> Unit,
     autoNextRound: Boolean,
     onAutoNextRoundChanged: (Boolean) -> Unit,
+    faceAutoStart: Boolean = false,
+    backgroundFace: Boolean = false,
+    onBackgroundFaceChanged: (Boolean) -> Unit = {},
+    onFaceAutoStartChanged: (Boolean) -> Unit = {},
     showMonsterData: Boolean,
     onMonsterDataChanged: (Boolean) -> Unit,
     overlayEnabled: Boolean,
@@ -228,6 +236,9 @@ internal fun AppSettingsScreen(
                                 AppSettingSwitchRow(stringResource(R.string.battle_auto_next_round), Icons.Filled.SkipNext,
                                     autoNextRound, !busy, onAutoNextRoundChanged)
                             },
+                            { FacePresenceSetting(faceAutoStart, !busy, onFaceAutoStartChanged) },
+                            { BackgroundFaceSetting(backgroundFace, !busy && faceAutoStart,
+                                notificationsEnabled || overlayEnabled, onBackgroundFaceChanged) },
                             {
                                 AppSettingSwitchRow(stringResource(R.string.battle_overlay_setting), Icons.Filled.PictureInPictureAlt,
                                     overlayEnabled, !busy, onOverlayChanged)
@@ -359,7 +370,7 @@ internal fun PreferenceRow(icon: ImageVector, modifier: Modifier = Modifier, con
  * @param onChange (Boolean) -> Unit，提交用户选择的开关状态。
  * @return [Unit]，显示带文字和图标的开关。
  * Callers: AppSettingsScreen.kt:AppSettingsScreen、ThemeScreen.kt:ThemeScreen、ProxySettingsScreen.kt:ProxySettingsScreen、
- * AboutScreen.kt:AboutScreen、EncounterButton.kt:EncounterDialog。
+ * AboutScreen.kt:AboutScreen、EncounterButton.kt:EncounterDialog、BattleFacePresence.kt:FacePresenceSetting and BackgroundFaceSetting。
  */
 @Composable
 internal fun AppSettingSwitchRow(title: String, icon: ImageVector, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {

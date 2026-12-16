@@ -55,6 +55,8 @@ import kotlin.math.roundToInt
 internal data class FloatingBattleOverlayState(
     val enabled: Boolean = false,
     val autoBattleRunning: Boolean = false,
+    val cameraReady: Boolean = false,
+    val checkingFace: Boolean = false,
     val battleActive: Boolean = false,
     val verificationRequired: Boolean = false,
     val canStartAuto: Boolean = false,
@@ -67,7 +69,9 @@ internal data class FloatingBattleOverlayState(
     val turnIntervalMs: Long? = null,
     val commandVersion: Long = 0L,
     val finished: Boolean = false,
-)
+) {
+    val canPause get() = autoBattleRunning || checkingFace
+}
 
 /** Identifies the encounter and wave that own a start command. */
 internal data class ControlRound(val encounter: Any, val number: Int?, val floor: Int?, val total: Int?) {
@@ -168,6 +172,21 @@ internal object FloatingBattleController {
      */
     internal fun markServiceStarted() = mutableState.update { it.copy(enabled = true) }
 
+    /** Publishes camera eligibility only after Android accepts the foreground service type.
+     * @param ready Boolean indicating permission to continue checks in the background.
+     * @return Unit. Callers: BattleNotifications.post.
+     */
+    fun cameraReady(ready: Boolean) = mutableState.update { it.copy(cameraReady = it.enabled && ready) }
+
+    /** Exposes the active check to both pause controls, expiring any previous start action.
+     * @param active Boolean indicating a pending camera result.
+     * @return Unit. Callers: ObserveFacePresence.
+     */
+    fun checkingFace(active: Boolean) = mutableState.update {
+        if (it.checkingFace == active) it else it.copy(checkingFace = active,
+            commandVersion = android.os.SystemClock.elapsedRealtimeNanos())
+    }
+
     /** Releases the window and its outstanding commands. No parameters.
      * @return Unit.
      * Callers: stop and FloatingBattleOverlayService.onDestroy.
@@ -179,7 +198,7 @@ internal object FloatingBattleController {
      * Callers: FloatingBattleOverlayService.showOverlay and BattleNotificationReceiver.onReceive.
      */
     fun requestAutoBattleStart() = mutableState.update {
-        if (it.enabled && it.canStartAuto && it.battleActive && !it.verificationRequired)
+        if (it.enabled && !it.checkingFace && it.canStartAuto && it.battleActive && !it.verificationRequired)
             it.copy(pendingAutoStart = true, pendingAutoPause = false) else it
     }
 
@@ -304,8 +323,8 @@ internal class FloatingBattleOverlayService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (observing) return START_NOT_STICKY
         observing = true
-        notifications.show(FloatingBattleController.state.value, preferences.battleNotificationsEnabled, false)
         FloatingBattleController.markServiceStarted()
+        render(FloatingBattleController.state.value, appVisibility.value, preferences.battleControls)
         scope.launch {
             combine(FloatingBattleController.state, appVisibility, preferences.observeBattleControls(), ::Triple)
                 .collect { (state, visibility, controls) ->
@@ -341,7 +360,10 @@ internal class FloatingBattleOverlayService : Service() {
             return
         }
         val background = !visibility.isAtLeast(Lifecycle.State.STARTED)
-        notifications.show(state, controls.notifications, background)
+        val allowCamera = controls.backgroundFace && !state.finished &&
+            (state.cameraReady || visibility == Lifecycle.State.RESUMED) &&
+            checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        notifications.show(state, controls.notifications, background, allowCamera)
         val attached = ::panel.isInitialized && panel.isAttachedToWindow
         if (!controls.overlay) {
             if (attached) windowManager.removeViewImmediate(panel)
@@ -357,6 +379,7 @@ internal class FloatingBattleOverlayService : Service() {
         val localized = strings
         val heading = when {
             state.verificationRequired -> localized.getString(R.string.battle_notification_riddle)
+            state.checkingFace -> localized.getString(R.string.face_presence_waiting)
             state.finished -> localized.getString(R.string.game_ui_battle_complete)
             else -> state.round?.progressText(localized) ?: localized.getString(R.string.battle_notification_active)
         }
@@ -368,12 +391,12 @@ internal class FloatingBattleOverlayService : Service() {
         if (vitals.text != state.resources) vitals.text = state.resources
         val label = when {
             state.verificationRequired -> R.string.floating_battle_verify
-            state.autoBattleRunning -> R.string.floating_battle_pause
+            state.canPause -> R.string.floating_battle_pause
             else -> R.string.floating_battle_start
         }
         val action = localized.getString(label)
         if (primary.text != action) primary.text = action
-        primary.isEnabled = state.verificationRequired || state.autoBattleRunning ||
+        primary.isEnabled = state.verificationRequired || state.canPause ||
             (state.battleActive && state.canStartAuto)
         primary.alpha = if (primary.isEnabled) 1f else 0.55f
         pause.visibility = if (state.verificationRequired && state.autoBattleRunning) View.VISIBLE else View.GONE
@@ -512,7 +535,7 @@ internal class FloatingBattleOverlayService : Service() {
                 val state = FloatingBattleController.state.value
                 when {
                     state.verificationRequired -> returnToBattle()
-                    state.autoBattleRunning -> FloatingBattleController.requestAutoBattlePause()
+                    state.canPause -> FloatingBattleController.requestAutoBattlePause()
                     state.battleActive && state.canStartAuto -> FloatingBattleController.requestAutoBattleStart()
                 }
             }

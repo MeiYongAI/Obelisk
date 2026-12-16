@@ -60,6 +60,15 @@
     <string name="block_scene_encounter">遭遇戰</string>
     <string name="block_empty">暫無配置</string>
     <string name="block_rename">重命名</string>
+    <string name="face_presence_setting">人臉觸發自動戰鬥</string>
+    <string name="face_presence_explain">進入戰鬥及後續每輪開始時，前置鏡頭偵測到一張人臉就立即按所選規則戰鬥，毋須按「自動」。預設只在前景偵測，每次最長 10 秒。不判斷視線，不儲存或上載影像。</string>
+    <string name="face_background_setting">允許在後台偵測人臉</string>
+    <string name="face_background_explain">切換到其他應用程式後，每輪開始時仍會使用前置鏡頭，最長 10 秒。可在戰鬥通知或懸浮視窗中暫停。螢幕關閉或鎖定時停止偵測。</string>
+    <string name="face_background_required">請先開啟戰鬥通知或戰鬥懸浮視窗。</string>
+    <string name="face_presence_waiting">正在偵測人臉</string>
+    <string name="face_presence_permission">請授予相機權限以偵測人臉。</string>
+    <string name="face_presence_unavailable">無法偵測人臉，請按「自動」繼續。</string>
+    <string name="face_presence_unsupported">前置鏡頭不支援人臉偵測或暫時無法使用。</string>
     <string name="battle_auto_next_round">自動進入下一輪</string>
     <string name="battle_still_between_rounds">下一輪尚未載入。</string>
     <string name="block_import">導入</string>

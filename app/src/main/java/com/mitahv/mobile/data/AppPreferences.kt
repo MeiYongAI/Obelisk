@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 /** Independently selected background controls for a battle session. */
-internal data class BattleControls(val overlay: Boolean, val notifications: Boolean)
+internal data class BattleControls(val overlay: Boolean, val notifications: Boolean, val backgroundFace: Boolean = false)
 
 internal class AppPreferences(context: Context) {
     private val preferences = context.applicationContext
@@ -57,6 +57,18 @@ internal class AppPreferences(context: Context) {
                 .putString("theme_font", value.font.name).putInt("text_percent", value.textPercent).apply()
         }
 
+    var faceAutoStart: Boolean
+        get() = preferences.getBoolean(FACE_AUTO_START, false)
+        set(value) {
+            val changes = preferences.edit().putBoolean(FACE_AUTO_START, value)
+            if (!value) changes.remove(BACKGROUND_FACE)
+            changes.apply()
+        }
+
+    var backgroundFace: Boolean
+        get() = faceAutoStart && preferences.getBoolean(BACKGROUND_FACE, false)
+        set(value) { preferences.edit().putBoolean(BACKGROUND_FACE, value && faceAutoStart).apply() }
+
     var autoNextRound: Boolean
         get() = preferences.getBoolean("auto_next_round", false)
         set(value) { preferences.edit().putBoolean("auto_next_round", value).apply() }
@@ -73,7 +85,7 @@ internal class AppPreferences(context: Context) {
         get() = preferences.getBoolean(BATTLE_NOTIFICATIONS, false)
         set(value) { preferences.edit().putBoolean(BATTLE_NOTIFICATIONS, value).apply() }
 
-    val battleControls get() = BattleControls(battleOverlayEnabled, battleNotificationsEnabled)
+    val battleControls get() = BattleControls(battleOverlayEnabled, battleNotificationsEnabled, backgroundFace)
 
     /** Observes both background controls, including changes made from the overlay.
      * No parameters.
@@ -82,7 +94,7 @@ internal class AppPreferences(context: Context) {
      */
     fun observeBattleControls(): Flow<BattleControls> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == BATTLE_OVERLAY || key == BATTLE_NOTIFICATIONS || key == null) trySend(battleControls)
+            if (key == BATTLE_OVERLAY || key == BATTLE_NOTIFICATIONS || key == FACE_AUTO_START || key == BACKGROUND_FACE || key == null) trySend(battleControls)
         }
         preferences.registerOnSharedPreferenceChangeListener(listener)
         trySend(battleControls)
@@ -106,6 +118,8 @@ internal class AppPreferences(context: Context) {
 
     private companion object {
         const val BATTLE_OVERLAY = "battle_overlay"
+        const val FACE_AUTO_START = "battle_face_auto_start"
+        const val BACKGROUND_FACE = "battle_background_face_auto_start"
         const val BATTLE_NOTIFICATIONS = "battle_notifications"
     }
 }

@@ -28,9 +28,11 @@ Go to **Settings → Battle → Battle setups** or tap the gear in battle. You c
 
 1. Create or import a setup. Tap its name to review priorities. Check that you have unlocked the required abilities and equipped and stocked the items.
 2. Tap **Apply** to keep this setup selected or use **Auto-match** to assign setups by persona, equipment set and battle mode.
-3. Tap **Auto** in battle. Obelisk waits for the server's response before choosing the next action. **Pause** stops future actions. An action already sent cannot be recalled.
+3. To start manually, tap **Auto** in battle. Obelisk waits for the server's response before choosing the next action. **Pause** stops future actions. An action already sent cannot be recalled.
 
-**Auto-start the next round** loads the next round. Tap **Auto** yourself each round and complete any verification manually. If asked to refresh, check the last turn's result before continuing.
+**Auto-start the next round** loads the next round. By default, tap **Auto** each round. Complete any verification manually. If asked to refresh, check the last turn's result before continuing.
+
+**Settings → Battle → Start auto-battle on face detection** is off by default and requires front camera support for system face detection. Grant camera access and enter a battle. The selected rules start as soon as the camera detects a single face, without tapping **Auto**. Each subsequent round requires a new check. A check lasts up to 10 seconds and never starts a round without a match. After you cancel or pause, tap **Auto** to resume manually. Checks run in the foreground by default. Obelisk uses local detection results only and does not track gaze, save images or upload them.
 
 [Download JPX defaults and Isekai two-handed setups](configs.md)
 
@@ -41,7 +43,7 @@ By default, leaving the app pauses automatic actions. In **Settings → Battle**
 - Expand **Battle notifications** to start or pause this round. Tap a verification alert to return to the app.
 - **Floating battle controls** require permission to display over other apps. Drag the panel to move it, control the current round or return to battle.
 
-Turn either option off in the same menu. Each new round still needs a manual start.
+To check while using another app, enable face detection and either control above, then turn on **Allow face detection in the background** (off by default). Open the battle in Obelisk before switching apps. Enable **Auto-start the next round** to load new rounds automatically. Pause from the notification or overlay. A locked or dark screen, or a missing face, prevents automatic continuation.
 
 ## Build from source
 

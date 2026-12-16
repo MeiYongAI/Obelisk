@@ -31,7 +31,7 @@ Install the [latest APK](https://github.com/MeiYongAI/Obelisk/releases/latest) o
 
 1. Sign in and pick a world. Open **Character**, **Bazaar** or **Battle**.
 2. Go to **Settings → Battle → Battle setups**. Create a setup or import the [starter file](https://meiyongai.github.io/Obelisk/en/downloads/starter.obelisk.json).
-3. Check rule order and available items, tap **Apply** and then **Auto** in battle. Start each round and complete any verification yourself.
+3. Check rule order and available items, then tap **Apply**. By default, tap **Auto** each round. Enable **Settings → Battle → Start auto-battle on face detection** to start as soon as the front camera detects one face each round, including the first. Complete verification yourself.
 
 ## [Guides and examples](docs/en/README.md)
 

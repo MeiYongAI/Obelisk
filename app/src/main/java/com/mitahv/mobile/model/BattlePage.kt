@@ -85,22 +85,6 @@ data class BattlePage(
         else -> style
     }
 
-    internal fun afterRoundContinuation(previous: BattlePage): BattlePage {
-        if (isComplete || !previous.isComplete || previous.continuation?.isNextRound != true) return this
-        if (scene != null && previous.scene != null && scene != previous.scene) return this
-        if (round.total != null && previous.round.total != null && round.total != previous.round.total) return this
-        val lastRound = previous.round.current
-        val expectedRound = lastRound?.plus(1)
-        val total = round.total ?: previous.round.total
-        if (expectedRound != null && total != null && expectedRound > total) return this
-        if (round.current != null && expectedRound != null && round.current != expectedRound) return this
-        // The server's next-round control still identifies the encounter if its log was truncated.
-        return copy(encounterKey = previous.encounterKey, scene = scene ?: previous.scene,
-            difficulty = difficulty ?: previous.difficulty, playerLevel = playerLevel ?: previous.playerLevel,
-            equipment = equipment ?: previous.currentEquipment,
-            round = round.copy(current = round.current ?: expectedRound, total = total).after(previous.round))
-    }
-
     val canContinue: Boolean get() = continuation != null
     val isFinalResult: Boolean get() = isComplete && continuation?.isNextRound != true
     internal fun effectsOf(enemy: BattleEnemy): List<BattleEffect> =

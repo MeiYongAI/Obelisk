@@ -60,6 +60,15 @@
     <string name="block_scene_encounter">Encounter</string>
     <string name="block_empty">No setups yet</string>
     <string name="block_rename">Rename</string>
+    <string name="face_presence_setting">Start auto-battle on face detection</string>
+    <string name="face_presence_explain">On entry and at the start of each new round, the front camera checks for one face. A match immediately starts your selected rules without tapping Auto. Checks run in the foreground by default for up to 10 seconds. No gaze tracking, recording or uploads.</string>
+    <string name="face_background_setting">Allow face detection in the background</string>
+    <string name="face_background_explain">When using another app, the front camera can still run for up to 10 seconds per new round. Pause from battle notifications or the overlay. Detection stops when the screen turns off or locks.</string>
+    <string name="face_background_required">Enable battle notifications or the battle overlay first.</string>
+    <string name="face_presence_waiting">Detecting a face</string>
+    <string name="face_presence_permission">Allow camera access to detect a face.</string>
+    <string name="face_presence_unavailable">Face detection unavailable. Tap Auto to continue.</string>
+    <string name="face_presence_unsupported">Front camera face detection is unsupported or unavailable.</string>
     <string name="battle_auto_next_round">Auto-start the next round</string>
     <string name="battle_still_between_rounds">The next round hasn’t loaded yet.</string>
     <string name="block_import">Import</string>

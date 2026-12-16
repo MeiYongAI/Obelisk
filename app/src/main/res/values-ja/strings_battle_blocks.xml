@@ -60,6 +60,15 @@
     <string name="block_scene_encounter">遭遇戦</string>
     <string name="block_empty">設定はまだありません</string>
     <string name="block_rename">名前を変更</string>
+    <string name="face_presence_setting">顔の検出で自動戦闘を開始</string>
+    <string name="face_presence_explain">戦闘に入ったときと各ラウンドの開始時に、インカメラで顔を1人分だけ検出すると、選択したルールで直ちに戦闘を開始します。「オート」を押す必要はありません。初期設定では前面でのみ、1回につき最長10秒間検出します。視線の判定や映像の保存・送信は行いません。</string>
+    <string name="face_background_setting">バックグラウンドでの顔検出を許可</string>
+    <string name="face_background_explain">他のアプリの使用中も各ラウンドの開始時に最長10秒間インカメラを使用します。戦闘通知またはフローティングウィンドウから一時停止できます。画面の消灯やロックで検出を停止します。</string>
+    <string name="face_background_required">先に戦闘通知またはフローティングウィンドウを有効にしてください。</string>
+    <string name="face_presence_waiting">顔を検出中</string>
+    <string name="face_presence_permission">顔の検出にはカメラの許可が必要です。</string>
+    <string name="face_presence_unavailable">顔を検出できません。「オート」を押してください。</string>
+    <string name="face_presence_unsupported">インカメラの顔検出に対応していないか、現在利用できません。</string>
     <string name="battle_auto_next_round">次のラウンドを自動で開始</string>
     <string name="battle_still_between_rounds">次のラウンドを読み込んでいます。</string>
     <string name="block_import">インポート</string>

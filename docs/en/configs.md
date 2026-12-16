@@ -1,6 +1,6 @@
 # Battle setup library
 
-Download one `.obelisk.json` file. Open **Settings → Battle → Battle setups → Import** and select it. Check the world, gear, skills and consumables before tapping **Apply**. Start **Auto** manually each round.
+Download one `.obelisk.json` file. Open **Settings → Battle → Battle setups → Import** and select it. Check the world, gear, skills and consumables before tapping **Apply**. By default, tap **Auto** each round. You can also enable **Start auto-battle on face detection** in battle settings.
 
 ## JPX defaults
 

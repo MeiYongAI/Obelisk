@@ -47,7 +47,7 @@ Disable rules on their action nodes or in **Rule order** without losing connecti
 
 ![Assignments by persona, gear set and battle mode](../images/en/binding.webp)
 
-These selectors edit assignments only. In battle, the actual persona, gear set and mode must be known and match an assignment. Tap **Auto** to start each round.
+These selectors edit assignments only. In battle, the actual persona, gear set and mode must be known and match an assignment. By default, tap **Auto** to start each round.
 
 ## Import and share
 

@@ -35,7 +35,7 @@ internal class BattleNotificationReceiver : BroadcastReceiver() {
             intent.data?.lastPathSegment?.toLongOrNull() != current.commandVersion) return
         when (intent.action) {
             BattleNotifications.START -> controller.requestAutoBattleStart()
-            BattleNotifications.PAUSE -> if (current.autoBattleRunning) controller.requestAutoBattlePause()
+            BattleNotifications.PAUSE -> if (current.canPause) controller.requestAutoBattlePause()
         }
     }
 }
@@ -45,6 +45,7 @@ internal class BattleNotifications(private val service: Service, scope: Coroutin
     private val manager = service.getSystemService(NotificationManager::class.java)
     private val displays = MutableStateFlow<Display?>(null)
     private var alerted = false
+    private var camera = false
 
     private data class Display(
         val channel: String,
@@ -85,18 +86,20 @@ internal class BattleNotifications(private val service: Service, scope: Coroutin
      * @param state Current encounter and accepted controls.
      * @param interactive Whether the user enabled notification controls.
      * @param background Whether Obelisk's activity is hidden.
+     * @param allowCamera Whether consent, permission and service lifecycle allow background camera use.
      * @return Unit. The verification channel alerts once per background challenge.
      * Callers: FloatingBattleOverlayService.onStartCommand and render.
      */
-    fun show(state: FloatingBattleOverlayState, interactive: Boolean, background: Boolean) {
+    fun show(state: FloatingBattleOverlayState, interactive: Boolean, background: Boolean, allowCamera: Boolean) {
         val strings = ContextCompat.getContextForLanguage(service)
         val solve = interactive && state.verificationRequired
         alerted = solve && (alerted || background) &&
             manager.getNotificationChannel(VERIFICATION)?.importance != NotificationManager.IMPORTANCE_NONE
-        val start = interactive && state.canStartAuto && !solve && !state.autoBattleRunning
-        val pause = interactive && state.autoBattleRunning
+        val start = interactive && state.canStartAuto && !solve && !state.canPause
+        val pause = interactive && state.canPause
         val message = when {
             state.verificationRequired -> R.string.floating_battle_notification_verify
+            state.checkingFace -> R.string.face_presence_waiting
             state.autoBattleRunning -> R.string.floating_battle_notification_running
             start -> R.string.battle_notification_waiting
             interactive -> R.string.battle_notification_active
@@ -121,14 +124,18 @@ internal class BattleNotifications(private val service: Service, scope: Coroutin
             else -> status
         }
         val text = if (interactive && !solve) state.resources.ifBlank { progress.orEmpty() } else status
-        displays.value = Display(if (alerted) VERIFICATION else STATUS, text, progress?.takeUnless { it == text },
+        val display = Display(if (alerted) VERIFICATION else STATUS, text, progress?.takeUnless { it == text },
             if (start || pause) state.commandVersion else 0L, start, pause, solve, title,
             round?.number.takeIf { interactive && !solve }, round?.total)
+        val typeChanged = camera != allowCamera
+        camera = allowCamera
+        if (typeChanged || displays.value == null) post(display)
+        displays.value = display
     }
 
     /** Posts the current controls on the selected channel and promotes the service to the foreground.
      * @param display Display snapshot of the latest game state.
-     * @return Unit. Callers: the service-scoped notification collector.
+     * @return Unit. Callers: show and the service-scoped notification collector.
      */
     private fun post(display: Display) {
         val strings = ContextCompat.getContextForLanguage(service)
@@ -150,8 +157,23 @@ internal class BattleNotifications(private val service: Service, scope: Coroutin
         if (display.pause) builder.addAction(command(PAUSE, R.string.floating_battle_pause, display.version))
         val notification = builder.build()
         val id = if (display.channel == VERIFICATION) VERIFICATION_ID else STATUS_ID
-        if (Build.VERSION.SDK_INT >= 34) service.startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        else service.startForeground(id, notification)
+        val base = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+        if (Build.VERSION.SDK_INT < 30) {
+            service.startForeground(id, notification)
+        } else if (!camera) {
+            service.startForeground(id, notification, base)
+        } else {
+            try {
+                service.startForeground(id, notification, base or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
+            } catch (error: SecurityException) {
+                // Permission or visibility may change between the consent check and Android's promotion.
+                android.util.Log.w("FacePresence", "Camera service type denied", error)
+                camera = false
+                service.startForeground(id, notification, base)
+                android.widget.Toast.makeText(service, R.string.face_presence_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        FloatingBattleController.cameraReady(camera)
     }
 
     /** Creates an action bound to the exact version of the displayed controls.

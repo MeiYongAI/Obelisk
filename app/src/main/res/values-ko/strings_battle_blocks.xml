@@ -60,6 +60,15 @@
     <string name="block_scene_encounter">조우전</string>
     <string name="block_empty">아직 설정이 없어요</string>
     <string name="block_rename">이름 변경</string>
+    <string name="face_presence_setting">얼굴 감지 시 자동 전투 시작</string>
+    <string name="face_presence_explain">전투 입장 시와 이후 매 라운드 시작 시 전면 카메라에 얼굴이 하나만 감지되면 선택한 규칙으로 즉시 전투를 시작합니다. 자동 버튼을 누를 필요가 없습니다. 기본적으로 앱이 화면에 보일 때만 한 번에 최대 10초간 감지합니다. 시선을 추적하거나 영상을 저장·전송하지 않습니다.</string>
+    <string name="face_background_setting">백그라운드 얼굴 감지 허용</string>
+    <string name="face_background_explain">다른 앱을 사용하는 동안에도 매 라운드 시작 시 최대 10초간 전면 카메라를 사용합니다. 전투 알림이나 플로팅 창에서 일시 정지할 수 있습니다. 화면이 꺼지거나 잠기면 감지를 중지합니다.</string>
+    <string name="face_background_required">먼저 전투 알림이나 플로팅 창을 켜세요.</string>
+    <string name="face_presence_waiting">얼굴 감지 중</string>
+    <string name="face_presence_permission">얼굴을 감지하려면 카메라 권한이 필요합니다.</string>
+    <string name="face_presence_unavailable">얼굴을 감지할 수 없습니다. 자동 버튼을 누르세요.</string>
+    <string name="face_presence_unsupported">전면 카메라가 얼굴 감지를 지원하지 않거나 현재 사용할 수 없습니다.</string>
     <string name="battle_auto_next_round">다음 라운드 자동 시작</string>
     <string name="battle_still_between_rounds">다음 라운드를 불러오는 중이에요.</string>
     <string name="block_import">가져오기</string>

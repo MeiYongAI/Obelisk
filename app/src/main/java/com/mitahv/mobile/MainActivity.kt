@@ -97,6 +97,7 @@ import com.mitahv.mobile.data.BattleProgramStore
 import com.mitahv.mobile.data.BattleSlot
 import com.mitahv.mobile.data.AppPreferences
 import com.mitahv.mobile.data.BattlePageParser
+import com.mitahv.mobile.data.afterRoundContinuation
 import com.mitahv.mobile.data.BattleMonsterDatabase
 import com.mitahv.mobile.data.monsterTargets
 import com.mitahv.mobile.data.RiddlePageParser
@@ -272,6 +273,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     SyncWebViewProxy(proxy)
     var site by remember { mutableStateOf(preferences.site) }
     var theme by remember { mutableStateOf(preferences.appearance) }
+    var faceAutoStart by remember { mutableStateOf(preferences.faceAutoStart) }
     var autoNextRound by remember { mutableStateOf(preferences.autoNextRound) }
     var showMonsterData by remember { mutableStateOf(preferences.showBattleMonsterData) }
     val dark = when (theme.mode) {
@@ -332,6 +334,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     var route by rememberSaveable { mutableStateOf(HvRoute.Character) }
     var previousSectionPages by rememberSaveable(selectedWorld, activeAccountId) { mutableStateOf(mapOf<HvSection, HvRoute>()) }
     var battleSessionActive by rememberSaveable(selectedWorld) { mutableStateOf(false) }
+    // Settings replace the battle composition. Returning must not re-arm a cancelled or paused check.
+    val faceEntryConsumed = rememberSaveable(activeAccountId, selectedWorld, battleSessionActive) { mutableStateOf(false) }
     var askedNotifications by rememberSaveable { mutableStateOf(false) }
     var requestingEncounter by rememberSaveable { mutableStateOf(false) }
     /** Apply only the switch that initiated the permission flow.
@@ -548,9 +552,10 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     HvRoute.Battle -> BattleScene.Arena
                     else -> received.page.scene
                 }
-            val battle = received.page.copy(playerLevel = received.page.playerLevel ?: observedLevel,
-                equipment = if (entryIdentified) entryEquipment else battleGear[received.page.world.name], scene = scene)
-            val encounter = if (nextRoundFrom == null) battle else battle.afterRoundContinuation(nextRoundFrom)
+            val battle = if (nextRoundFrom == null) received.page else received.page.afterRoundContinuation(nextRoundFrom)
+            val encounter = battle.copy(playerLevel = battle.playerLevel ?: observedLevel,
+                equipment = (if (entryIdentified) entryEquipment else battleGear[battle.world.name]) ?: battle.currentEquipment,
+                scene = scene ?: battle.scene)
             if (!entryIdentified) {
                 entryScene = encounter.scene?.name
                 entryEquipment = encounter.currentEquipment
@@ -1308,6 +1313,10 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 onThemeChanged = { theme = it; preferences.appearance = it },
                 autoNextRound = autoNextRound,
                 onAutoNextRoundChanged = { autoNextRound = it; preferences.autoNextRound = it },
+                faceAutoStart = faceAutoStart,
+                backgroundFace = controls.backgroundFace,
+                onBackgroundFaceChanged = { preferences.backgroundFace = it },
+                onFaceAutoStartChanged = { faceAutoStart = it; preferences.faceAutoStart = it },
                 showMonsterData = showMonsterData,
                 onMonsterDataChanged = { showMonsterData = it; preferences.showBattleMonsterData = it },
                 overlayEnabled = controls.overlay,
@@ -1399,6 +1408,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                                 configLibrary?.forBattle(entrySlot, entryScene?.let(BattleScene::valueOf))
                             },
                             autoNextRound = autoNextRound,
+                            faceAutoStart = faceAutoStart,
+                            faceEntryConsumed = faceEntryConsumed,
                             showMonsterData = showMonsterData,
                             onSettings = ::openSettings,
                             settingsEnabled = !pageLoading && !nativeBusy && !challengeBusy &&
