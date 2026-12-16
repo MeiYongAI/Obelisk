@@ -2,6 +2,19 @@
 
 从 `1.0.0` 起，版本号依次表示主版本、次版本和修订号。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.2 · 战斗界面与人脸触发自动战斗
+
+[下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.2/Obelisk-1.0.2.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.2)
+
+### 新增与改进
+
+- **战斗界面** 怪物卡片同时显示生命、魔力和灵力。状态效果出现或消失时卡片高度保持不变，人脸检测进度和取消按钮移至顶栏。
+- **人脸触发自动战斗** 在「设置 → 战斗」中开启后，从首轮起，每轮前置相机检测到一张人脸就会启动自动战斗。后台检测需单独开启。两项默认关闭，画面不会保存或上传。
+
+### 问题修复
+
+- **冷却显示** 修复换轮后技能、法术和道具的剩余冷却消失的问题。快捷栏和操作面板会接着倒数，换轮本身不扣回合。
+
 ## 1.0.1 · 遭遇战与黎明事件检测修复
 
 [下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.1/Obelisk-1.0.1.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.1)

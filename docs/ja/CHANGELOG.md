@@ -2,6 +2,19 @@
 
 `1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.2 · 戦闘画面の改善と顔検出による自動戦闘
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.2/Obelisk-1.0.2.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.2)
+
+### 新機能と改善
+
+- **戦闘画面** モンスターの HP・MP・SP を同時に表示します。状態効果が増減してもカードの高さは変わりません。顔検出の状況とキャンセルボタンは上部バーに移動しました。
+- **顔の検出で自動戦闘を開始** 「設定 → 戦闘」で有効にすると、初回を含む各ラウンドで前面カメラが顔を1人分だけ検出すると自動戦闘が始まります。バックグラウンドでの検出は個別に設定できます。どちらも初期設定ではオフで、映像は保存も送信もされません。
+
+### 不具合修正
+
+- **クールダウン** ラウンドが変わっても、スキル・魔法・アイテムの残りターン数がショートカットと各操作パネルに引き継がれます。ラウンドの切り替えだけではターンを消費しません。
+
 ## 1.0.1 · ランダムエンカウントと夜明けのイベントの検出を修正
 
 [Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.1/Obelisk-1.0.1.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.1)

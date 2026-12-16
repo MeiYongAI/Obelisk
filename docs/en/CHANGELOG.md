@@ -2,6 +2,19 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.2 · Battle screen and face-triggered auto-battle
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.2/Obelisk-1.0.2.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.2)
+
+### Features and improvements
+
+- **Battle screen** Monster cards show health, mana and spirit together. Status effects no longer change card height. Face detection status and the cancel button now appear in the top bar.
+- **Start auto-battle on face detection** Enable this in Settings → Battle to start each round, including the first, when the front camera detects one face. Background detection has its own switch. Both are off by default. Camera images are never saved or uploaded.
+
+### Bug fixes
+
+- **Cooldowns** Skill, spell and item cooldowns now carry over to the next round in both the quick bar and action panels. Starting a round does not consume a turn.
+
 ## 1.0.1 · Random encounter and Dawn detection fixes
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.1/Obelisk-1.0.1.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.1)

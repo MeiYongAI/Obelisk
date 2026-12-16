@@ -2,6 +2,19 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.2 · 전투 화면 개선 및 얼굴 감지로 자동 전투 시작
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.2/Obelisk-1.0.2.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.2)
+
+### 새 기능 및 개선 사항
+
+- **전투 화면** 몬스터 카드에 체력, 마력, 영력이 함께 표시됩니다. 상태 효과가 바뀌어도 카드 높이가 유지됩니다. 얼굴 감지 상태와 취소 버튼은 상단 표시줄로 옮겼습니다.
+- **얼굴 감지 시 자동 전투 시작** 설정 → 전투에서 켜면 첫 라운드부터 매 라운드마다 전면 카메라에 얼굴이 하나만 감지될 때 자동 전투가 시작됩니다. 백그라운드 감지는 별도로 켤 수 있습니다. 두 기능 모두 기본값은 꺼짐이며 영상은 저장하거나 업로드하지 않습니다.
+
+### 오류 수정
+
+- **재사용 대기시간** 라운드가 바뀌어도 단축바와 각 행동 패널에 스킬, 마법, 아이템의 남은 턴 수가 이어서 표시됩니다. 라운드 전환만으로는 턴이 차감되지 않습니다.
+
 ## 1.0.1 · 무작위 전투 및 새벽 이벤트 감지 오류 수정
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.1/Obelisk-1.0.1.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.1)

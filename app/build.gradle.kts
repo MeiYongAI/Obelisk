@@ -12,7 +12,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 26
         targetSdk = 35
-        val releaseVersion = "1.0.1"
+        val releaseVersion = "1.0.2"
         val parts = releaseVersion.split('.')
         val component = Regex("0|[1-9][0-9]{0,2}")
         require(parts.size == 3 && parts.all { component.matches(it) }) { "Invalid release version: $releaseVersion" }
