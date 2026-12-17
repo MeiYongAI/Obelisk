@@ -5,11 +5,16 @@ import android.content.SharedPreferences
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mitahv.mobile.data.*
+import com.mitahv.mobile.model.BattleScene
 import com.mitahv.mobile.model.HvSite
 import com.mitahv.mobile.model.AppAppearance
+import com.mitahv.mobile.model.AppFont
+import com.mitahv.mobile.model.AppThemeMode
+import com.mitahv.mobile.model.ColorStyle
 import com.mitahv.mobile.data.BattlePageParser
 import com.mitahv.mobile.data.MonsterGiftStore
 import com.mitahv.mobile.model.HvWorld
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,7 +26,7 @@ class GiftStatisticsTest {
     /** Isolates test runs and waits for outstanding asynchronous writes before removing the fixture.
      * @param name String identifying a test-only preferences file.
      * @param run (SharedPreferences) -> Unit exercising the empty store.
-     * @return Unit. Callers: resetOnlySelectedWorld, journalSurvivesRecreation, liveLogBeyondWindow, selectiveRestore, bothWorlds.
+     * @return Unit. Callers: persistedSchema, resetOnlySelectedWorld, journalSurvivesRecreation, liveLogBeyondWindow, selectiveRestore, bothWorlds.
      */
     private fun withEmptyStore(name: String, run: (SharedPreferences) -> Unit) {
         val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -31,6 +36,45 @@ class GiftStatisticsTest {
         } finally {
             check(prefs.edit().clear().commit())
             check(context.deleteSharedPreferences(name))
+        }
+    }
+
+    /** Checks persisted JSON against a fixed schema independent of the current serializer.
+     * No parameters. @return Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun persistedSchema() {
+        val file = InstrumentationRegistry.getInstrumentation().context.assets.open("battle-backup-v1.json").use { it.readBytes() }
+        val backup = decodeBackup(file, BackupScope("700", HvSite.Main))
+        val appearance = backup.display.appearance
+        assertEquals(AppThemeMode.Dark, appearance.mode)
+        assertEquals(ColorStyle.Vivid, appearance.style)
+        assertEquals(AppFont.Serif, appearance.font)
+        assertEquals(listOf(-16777216), appearance.customColors)
+        val report = backup.worlds.getValue(HvWorld.Persistent).reports.single()
+        assertEquals(BattleScene.Arena, report.scene)
+        assertEquals(BattleOutcome.Victory, report.outcome)
+        assertEquals(7L, report.totals.loot["Hide"])
+        assertEquals(0.125, report.totals.proficiency["Staff"])
+
+        withEmptyStore("schema-journal-test") { prefs ->
+            val row = JSONObject(file.decodeToString()).getJSONObject("data").getJSONArray("reports").getJSONObject(0)
+            val saved = """{"openingStamina":80,"report":$row,"previousLog":["Gale"],"waitingForRound":true}"""
+            val journal = BattleJournal(prefs, saved)
+            assertEquals(report.id, journal.current?.id)
+            assertEquals(listOf("Gale"), journal.liveLog())
+            val snapshot = JSONObject(journal.snapshot())
+            assertTrue(snapshot.getBoolean("waitingForRound"))
+            assertEquals(80, snapshot.getInt("openingStamina"))
+        }
+        withEmptyStore("schema-loadout-test") { prefs ->
+            val saved = """{"persona":1,"set":2,"equipment":{"main":{"name":"Willow Staff","id":"42",
+                "empty":false,"base":"Willow Staff"},"off":{"name":"","empty":true,"base":"Empty"},
+                "bonuses":{"Wind":12.5}}}"""
+            prefs.edit().putString("active", saved).apply()
+            val loadout = BattleLoadoutStore(prefs).current
+            assertEquals(BattleSlot(1, 2), loadout.slot)
+            assertEquals("Staff", loadout.equipment?.style)
+            assertEquals(12.5, loadout.equipment?.bonuses?.get("Wind"))
         }
     }
 

@@ -2,6 +2,16 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.6 · Smaller APK and data compatibility
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.6/Obelisk-1.0.6.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.6)
+
+### Features and improvements
+
+- **Download size** The universal APK is about 65% smaller, down from 20.1 MiB to 7.1 MiB. We removed unused code, icons and resources while keeping all four CPU architectures and all six interface languages.
+
+- **Upgrades and backups** Install the update over your existing app without uninstalling it. Battle history, battle progress and equipment data use the same formats. Backups for one or both worlds still work.
+
 ## 1.0.5 · Training plans, cross-world mail and battle configurations
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.5/Obelisk-1.0.5.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.5)

@@ -2,6 +2,16 @@
 
 `1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.6 · APK の軽量化とデータの互換性
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.6/Obelisk-1.0.6.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.6)
+
+### 新機能と改善
+
+- **ダウンロードサイズ** 未使用のコード、アイコン、リソースを削除し、汎用 APK を約 20.1 MiB から 7.1 MiB に軽量化しました（約 65% 削減）。引き続き 4 種類の CPU アーキテクチャと 6 言語に対応しています。
+
+- **更新とバックアップ** アンインストールせずに上書き更新できます。戦闘履歴、戦闘の進行状況、装備データの保存形式は変わりません。単一ワールドと両ワールドのバックアップを引き続き利用できます。
+
 ## 1.0.5 · 訓練計画、ワールドをまたぐメールと戦闘設定
 
 [Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.5/Obelisk-1.0.5.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.5)

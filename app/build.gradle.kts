@@ -12,13 +12,21 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 26
         targetSdk = 35
-        val releaseVersion = "1.0.5"
+        val releaseVersion = "1.0.6"
         val parts = releaseVersion.split('.')
         val component = Regex("0|[1-9][0-9]{0,2}")
         require(parts.size == 3 && parts.all { component.matches(it) }) { "Invalid release version: $releaseVersion" }
         versionName = releaseVersion
         // One leading digit and three fixed-width groups, as checked by releaseVersionCode.
         versionCode = parts.fold(1) { code, part -> code * 1000 + part.toInt() }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
     }
 
     sourceSets["androidTest"].assets.srcDir("src/test/resources/armory")

@@ -2,6 +2,16 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.6 · APK 용량 절감 및 데이터 호환성
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.6/Obelisk-1.0.6.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.6)
+
+### 새 기능 및 개선 사항
+
+- **다운로드 크기** 사용하지 않는 코드, 아이콘, 리소스를 제거해 범용 APK 크기를 약 20.1 MiB에서 7.1 MiB로 약 65% 줄였습니다. 기존 CPU 아키텍처 4종과 인터페이스 언어 6개를 모두 지원합니다.
+
+- **업데이트 및 백업** 앱을 삭제하지 않고 바로 업데이트할 수 있습니다. 전투 기록, 전투 진행 상황, 장비 데이터의 저장 형식은 그대로입니다. 한 세계만 백업한 파일과 두 세계를 함께 백업한 파일을 모두 사용할 수 있습니다.
+
 ## 1.0.5 · 훈련 계획, 세계 간 우편 및 전투 설정
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.5/Obelisk-1.0.5.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.5)

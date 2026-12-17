@@ -1,0 +1,80 @@
+{
+  "format": "Obelisk/1",
+  "sha256": "733a5bbbf4d5dd129d24b729cc2ce44580a34c8bae1e296aab0c63ef35942e58",
+  "data": {
+    "scope": {
+      "account": "700",
+      "site": "Main",
+      "world": "Persistent"
+    },
+    "created": 100,
+    "display": {
+      "appearance": {
+        "mode": "Dark",
+        "dynamic": false,
+        "seed": -10006364,
+        "customColors": [
+          -16777216
+        ],
+        "style": "Vivid",
+        "pureBlack": true,
+        "floatingBar": true,
+        "iconsOnly": false,
+        "fadeTabs": false,
+        "font": "Serif",
+        "textPercent": 95
+      },
+      "autoNextRound": true,
+      "showMonsterData": false
+    },
+    "reports": [
+      {
+        "id": "64f48907-3246-43ce-9f27-3c65c401edfa",
+        "started": 42,
+        "finished": 66,
+        "scene": "Arena",
+        "difficulty": "Hell",
+        "round": 3,
+        "totalRounds": 3,
+        "floor": 1,
+        "partial": false,
+        "outcome": "Victory",
+        "totals": {
+          "experience": 12345,
+          "credits": 100,
+          "turns": 4,
+          "kills": 1,
+          "physical": 0,
+          "magical": 200,
+          "bonus": 5,
+          "incomingPhysical": 1,
+          "incomingMagical": 2,
+          "absorbed": 0,
+          "crits": 1,
+          "hits": 2,
+          "actions": {
+            "Gale": 4
+          },
+          "loot": {
+            "Hide": 7
+          },
+          "consumed": {
+            "Mana Potion": 1
+          },
+          "proficiency": {
+            "Staff": 0.125
+          }
+        },
+        "staminaHundredths": 25
+      }
+    ],
+    "gifts": {
+      "Rex": {
+        "Hide": 8
+      }
+    },
+    "programs": [],
+    "bindings": [],
+    "manual": null
+  }
+}

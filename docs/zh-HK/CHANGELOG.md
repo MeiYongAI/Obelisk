@@ -2,6 +2,16 @@
 
 由 `1.0.0` 起，版本號依次表示主版本、次版本及修訂號。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.6 · 縮小安裝檔及保持資料兼容
+
+[下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.6/Obelisk-1.0.6.apk) · [發行説明與校驗文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.6)
+
+### 新增與改進
+
+- **安裝檔** 通用 APK 由約 20.1 MiB 縮小至 7.1 MiB，檔案大小減少約 65%。移除未使用的程式碼、圖示及資源，仍支援全部四種 CPU 架構及六種介面語言。
+
+- **升級及備份** 可直接安裝更新，毋須先解除安裝。戰鬥記錄、戰鬥進度及裝備資料沿用原有格式，單一世界及雙世界備份均可繼續使用。
+
 ## 1.0.5 · 訓練計劃、跨世界郵件與戰鬥設定
 
 [下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.5/Obelisk-1.0.5.apk) · [發行説明與校驗文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.5)
