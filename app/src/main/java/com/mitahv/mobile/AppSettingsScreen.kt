@@ -10,7 +10,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Backup
+import com.mitahv.mobile.data.BackupStore
+import com.mitahv.mobile.data.DisplayBackup
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -22,11 +26,16 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -42,7 +51,7 @@ import com.mitahv.mobile.model.AppLanguage
 import com.mitahv.mobile.model.AppProxySettings
 import com.mitahv.mobile.i18n.messageText
 
-internal enum class SettingsPage { Home, Programs, Theme, About }
+internal enum class SettingsPage { Home, Programs, Theme, About, Backup }
 
 /**
  * Displays the settings tab and its nested editors, or a standalone settings stack during battle.
@@ -50,9 +59,11 @@ internal enum class SettingsPage { Home, Programs, Theme, About }
  * @param onPageChanged (SettingsPage) -> Unit opening a detail or restoring the settings list.
  * @param settingsList LazyListState preserving the list position across tab changes.
  * @param showBack Boolean showing the title and back button only in standalone settings.
+ * @param backup BackupStore for both worlds of this account and site when available.
  * @param configLibrary BattleProgramStore for the current account and world, when signed in.
  * @param loadSlots Reads persona or equipment slot choices for the local binding editor.
  * @param siteIsAlt Boolean selecting the alternate game site.
+ * @param measureSite suspend () -> Long measuring the selected site in milliseconds, negative on failure.
  * @param onSiteChanged Callback accepting the new site selection.
  * @param proxy AppProxySettings used to display the current connection mode.
  * @param onProxy Callback opening the shared proxy editor.
@@ -61,6 +72,7 @@ internal enum class SettingsPage { Home, Programs, Theme, About }
  * @param onBackgroundFaceChanged Persists the explicit background camera opt-in.
  * @param onFaceAutoStartChanged Persists the user's camera opt-in.
  * @param autoNextRound Boolean controlling automatic continuation.
+ * @param saveBattleLog 是否保存新战斗日志。@param onSaveBattleLogChanged 持久化开关。
  * @param showMonsterData Displays monster class, attack and power in battle.
  * @param onMonsterDataChanged Saves the display preference.
  * @param onAutoNextRoundChanged Callback accepting a new continuation preference.
@@ -94,6 +106,7 @@ internal fun AppSettingsScreen(
     configLibrary: BattleProgramStore?,
     loadSlots: suspend (Boolean) -> Map<Int, String> = { emptyMap() },
     siteIsAlt: Boolean,
+    measureSite: suspend () -> Long,
     onSiteChanged: (Boolean) -> Unit,
     proxy: AppProxySettings,
     onProxy: () -> Unit,
@@ -119,11 +132,21 @@ internal fun AppSettingsScreen(
     busy: Boolean = false,
     error: String? = null,
     onClearError: () -> Unit = {},
+    backup: BackupStore? = null,
+    saveBattleLog: Boolean = false,
+    onSaveBattleLogChanged: (Boolean) -> Unit = {},
 ) {
     var sitePickerOpen by rememberSaveable { mutableStateOf(false) }
     var languagePickerOpen by rememberSaveable { mutableStateOf(false) }
     var signOutOpen by rememberSaveable { mutableStateOf(false) }
-    val target = if (page == SettingsPage.Programs && configLibrary == null) SettingsPage.Home else page
+    val target = when {
+        page == SettingsPage.Programs && configLibrary == null -> SettingsPage.Home
+        page == SettingsPage.Backup && backup == null -> SettingsPage.Home
+        else -> page
+    }
+    var latency by remember(siteIsAlt, proxy) { mutableStateOf<Long?>(null) }
+    var testing by remember(siteIsAlt, proxy) { mutableStateOf(false) }
+    val latencyScope = key(siteIsAlt, proxy) { rememberCoroutineScope() }
     // The docked bar changes the viewport, while the floating bar changes its content padding.
     // Keep Appearance visible as the bar returns, until the user takes over scrolling.
     var anchorAppearance by remember { mutableStateOf(false) }
@@ -144,7 +167,7 @@ internal fun AppSettingsScreen(
         }
         if (settingsList.isScrollInProgress) LaunchedEffect(Unit) { anchorAppearance = false }
     }
-    BackHandler(enabled = target != SettingsPage.Programs) {
+    BackHandler(enabled = target != SettingsPage.Programs && target != SettingsPage.Backup) {
         if (target == SettingsPage.Home) onBack() else returnFromTheme()
     }
 
@@ -155,6 +178,16 @@ internal fun AppSettingsScreen(
         }
         if (destination == SettingsPage.Theme) {
             ThemeScreen(appearance, onThemeChanged, returnFromTheme)
+            return@PageStack
+        }
+        if (destination == SettingsPage.Backup) {
+            if (backup != null) key(backup.scope) {
+                BackupScreen(backup, DisplayBackup(appearance, autoNextRound, showMonsterData), {
+                    onAutoNextRoundChanged(it.autoNextRound)
+                    onMonsterDataChanged(it.showMonsterData)
+                    onThemeChanged(it.appearance)
+                }) { onPageChanged(SettingsPage.Home) }
+            }
             return@PageStack
         }
         if (destination == SettingsPage.Programs) {
@@ -210,12 +243,27 @@ internal fun AppSettingsScreen(
                             }
                         }
                     }
+                    if (backup != null) item("backup") {
+                        AppSettingCard {
+                            AppSettingChoiceRow(stringResource(R.string.backup_title), null, Icons.Filled.Backup, !busy) { onPageChanged(SettingsPage.Backup) }
+                        }
+                    }
                     item("network-heading") { AppSettingsHeading(stringResource(R.string.proxy_network)) }
                     item("network") {
                         AppSettingGroup(
                             {
                                 AppSettingChoiceRow(stringResource(R.string.app_site), if (siteIsAlt) "alt.hentaiverse.org" else "hentaiverse.org",
-                                    Icons.Filled.Public, !busy) { sitePickerOpen = true }
+                                    Icons.Filled.Public, !busy, action = {
+                                        SiteLatencyButton(latency, testing, !busy) {
+                                            if (!testing) {
+                                                testing = true
+                                                latencyScope.launch {
+                                                    latency = measureSite()
+                                                    testing = false
+                                                }
+                                            }
+                                        }
+                                    }) { sitePickerOpen = true }
                             },
                             {
                                 AppSettingChoiceRow(stringResource(R.string.proxy_title),
@@ -250,6 +298,10 @@ internal fun AppSettingsScreen(
                             {
                                 AppSettingSwitchRow(stringResource(R.string.battle_monster_display), Icons.Filled.Tune,
                                     showMonsterData, !busy, onMonsterDataChanged)
+                            },
+                            {
+                                AppSettingSwitchRow(stringResource(R.string.battle_save_log), Icons.Filled.Save,
+                                    saveBattleLog, !busy, onSaveBattleLogChanged)
                             },
                         )
                     }
@@ -386,20 +438,52 @@ internal fun AppSettingSwitchRow(title: String, icon: ImageVector, checked: Bool
  * @param icon [ImageVector]，行首功能图标。
  * @param enabled [Boolean]，是否允许打开此项。
  * @param trailingIcon [ImageVector]，行尾的导航或外部链接图标。
+ * @param action 可选的独立行尾操作，类型为 Composable () -> Unit。
  * @param onClick () -> Unit，打开该设置的操作。
  * @return [Unit]，显示可整行点击的设置项。
  * Callers: AppSettingsScreen.kt:AppSettingsScreen、AboutScreen.kt:AboutScreen。
  */
 @Composable
 internal fun AppSettingChoiceRow(title: String, value: String?, icon: ImageVector, enabled: Boolean,
-    trailingIcon: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, onClick: () -> Unit) {
+    trailingIcon: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+    action: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     PreferenceRow(icon, Modifier.clickable(enabled = enabled, onClick = onClick)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (value != null) Text(value, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
+        action?.invoke()
         Icon(trailingIcon, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+    }
+}
+
+/** Shows an inline action that becomes a repeatable latency reading.
+ * @param latency Long? milliseconds, null before testing and negative on failure.
+ * @param testing Boolean indicating an active request. @param enabled Boolean allowing interaction.
+ * @param onTest () -> Unit starting a measurement. @return Unit. Callers: AppSettingsScreen.
+ */
+@Composable
+private fun SiteLatencyButton(latency: Long?, testing: Boolean, enabled: Boolean, onTest: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.surface.luminance() < .5f
+    val label = when {
+        testing -> stringResource(R.string.site_testing)
+        latency == null -> stringResource(R.string.site_test)
+        latency < 0 -> stringResource(R.string.site_failed)
+        else -> stringResource(R.string.site_latency, latency)
+    }
+    val tint = when {
+        testing || latency == null -> colors.primary
+        latency < 0 -> colors.error
+        latency < 600 -> if (dark) Color(0xFF80DEA0) else Color(0xFF146C39)
+        else -> if (dark) Color(0xFFFFD65A) else Color(0xFF805B00)
+    }
+    TextButton(onClick = onTest, enabled = enabled && !testing,
+        modifier = Modifier.widthIn(min = 72.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        colors = ButtonDefaults.textButtonColors(contentColor = tint, containerColor = tint.copy(alpha = .09f)),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
+        Text(label, maxLines = 1)
     }
 }
 

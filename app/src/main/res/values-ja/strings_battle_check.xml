@@ -1,0 +1,17 @@
+<resources>
+    <string name="check_stock">薬をタップして購入</string>
+    <string name="check_gear">装備情報</string>
+    <string name="check_status">耐久度 / エネルギー</string>
+    <string name="check_empty">空き</string>
+    <string name="check_damage">チャームまたはポーチが破損</string>
+    <string name="check_unusable">使用不可</string>
+    <string name="check_all">装備を一括修理</string>
+    <string name="check_one">個別に修理</string>
+    <string name="check_cost">修理素材 · 必要数 / 所持数</string>
+    <string name="check_healthy">修理は不要です</string>
+    <string name="check_incomplete">一部の装備情報が不足しています。更新してください。</string>
+    <string name="check_confirm">以下の素材を消費して修理しますか？チャームとポーチは交換しません。</string>
+    <string name="check_short">素材不足</string>
+    <string name="check_uncertain">修理結果が不明です。更新して装備を確認してください。</string>
+    <string name="check_purchase_uncertain">購入結果が不明です。更新して在庫を確認してください。</string>
+</resources>

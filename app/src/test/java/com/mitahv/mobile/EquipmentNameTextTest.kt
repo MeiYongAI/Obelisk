@@ -73,16 +73,16 @@ class EquipmentNameTextTest {
         assertEquals(suffixes.size, tones.distinct().size)
     }
 
-    /** 验证防具系列和部位之间只留一个空格，法杖和盾牌保留原有译文。
+    /** 验证中文防具系列和部位连写、系列单独染色，并保留其他语言的词间空格。
      * 无参数。@return Unit。Callers: JUnit。
      */
-    @Test fun armorSeparatesMaterialAndSlot() {
+    @Test fun armorKeepsLocalizedSpacingAndFamilyTint() {
         val samples = listOf(
-            Triple("Power Armor", "动力 盔甲", "动力"), Triple("Power Helmet", "动力 头盔", "动力"),
-            Triple("Phase Robe", "相位 长袍", "相位"), Triple("Shade Breastplate", "暗影 护胸", "暗影"),
-            Triple("Reactive Greaves", "反应装甲 护胫", "反应装甲"), Triple("Ebony Staff", "乌木法杖", "乌木"),
-            Triple("Cotton Gloves", "棉布 手套", "棉布"), Triple("Leather Boots", "皮革 靴子", "皮革"),
-            Triple("Plate Cuirass", "板甲 胸甲", "板甲"), Triple("Force Shield", "力场盾", "力场盾"),
+            Triple("Power Armor", "动力盔甲", "动力"), Triple("Power Helmet", "动力头盔", "动力"),
+            Triple("Phase Robe", "相位长袍", "相位"), Triple("Shade Breastplate", "暗影护胸", "暗影"),
+            Triple("Reactive Greaves", "反应装甲护胫", "反应装甲"), Triple("Ebony Staff", "乌木法杖", "乌木"),
+            Triple("Cotton Gloves", "棉布手套", "棉布"), Triple("Leather Boots", "皮革靴子", "皮革"),
+            Triple("Plate Cuirass", "板甲胸甲", "板甲"), Triple("Force Shield", "力场盾", "力场盾"),
         )
         for ((base, label, material) in samples) {
             val item = equipmentNameText("Legendary $base", translate = translate)
@@ -99,8 +99,6 @@ class EquipmentNameTextTest {
         val part = equipmentNameText("Legendary Power Armor", translate = { korean[it] ?: it }).parts.last()
         assertEquals("파워", part.text.take(part.tintLength))
         assertEquals("파워 방어구", part.text)
-        val spaced = equipmentNameText("Legendary Power Armor", translate = { if (it == "Power Armor") "动力 盔甲" else translate(it) })
-        assertEquals("传奇 动力 盔甲", spaced.text)
     }
 
     /** 核对特殊系列与虚空在两种明暗主题下的区分度和底色对比度。

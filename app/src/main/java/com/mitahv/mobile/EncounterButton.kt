@@ -1,16 +1,11 @@
 package com.mitahv.mobile
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Radar
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -23,7 +18,7 @@ internal class EncounterControls(val store: EncounterStore, val world: HvWorld, 
     val check: () -> Unit, val enter: () -> Unit, val changeAlerts: (Boolean) -> Unit,
     val requested: Boolean, val consume: (Boolean) -> Unit)
 
-/** 展示本机今日次数、冷却与手动操作。
+/** 展示本机今日次数、冷却、永久世界战前检查与手动操作。
  * @param controls EncounterControls 当前登录会话的遭遇状态和操作。
  * @param hasDraft Boolean 入场前是否提示放弃编辑。
  * @param onDismiss () -> Unit 关闭面板，保留来源页面。
@@ -61,36 +56,28 @@ internal fun EncounterDialog(controls: EncounterControls, hasDraft: Boolean, onD
             stringResource(R.string.encounter_none)
         else -> null
     }
-    AlertDialog(
-        onDismissRequest = { if (!store.entering) onDismiss() },
-        title = { Text(stringResource(R.string.block_scene_encounter)) },
-        text = {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.encounter_count, today.keys.size, ENCOUNTER_LIMIT),
-                    style = MaterialTheme.typography.titleMedium)
-                if (status != null) Text(status, style = MaterialTheme.typography.bodyMedium)
-                AppSettingSwitchRow(stringResource(R.string.encounter_alert), Icons.Outlined.Radar,
-                    store.alerts, !store.entering, controls.changeAlerts)
-                if (hasDraft && canEnter) Text(stringResource(R.string.app_discard_changes))
-                store.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            }
-        },
-        confirmButton = {
-            if (canEnter) Button(onClick = controls.enter, enabled = controls.canEnter && !store.checking && !store.entering) {
-                Text(stringResource(when {
-                    store.entering -> R.string.encounter_entering
-                    controls.world == HvWorld.Isekai -> R.string.encounter_enter_persistent
-                    else -> R.string.encounter_enter
-                }))
-            }
-            else Button(onClick = controls.check, enabled = !store.checking && !cooling) {
-                Text(stringResource(if (store.checking) R.string.encounter_checking else R.string.encounter_check))
-            }
-        },
-        dismissButton = {
-            if (canEnter && !cooling) TextButton(onClick = controls.check, enabled = !store.checking && !store.entering) {
-                Text(stringResource(if (store.checking) R.string.encounter_checking else R.string.encounter_check))
-            } else TextButton(onClick = onDismiss, enabled = !store.entering) { Text(stringResource(R.string.app_close)) }
-        },
-    )
+    val title = stringResource(R.string.block_scene_encounter)
+    val checkLabel = stringResource(if (store.checking) R.string.encounter_checking else R.string.encounter_check)
+    val canRecheck = canEnter && !cooling
+    BattleStartSheet(
+        title = title, world = if (canEnter) HvWorld.Persistent else null,
+        locked = store.entering || (canEnter && store.checking), onDismiss = onDismiss,
+        enabled = if (canEnter) controls.canEnter else !store.checking && !cooling,
+        startLabel = if (canEnter) stringResource(when {
+            store.entering -> R.string.encounter_entering
+            controls.world == HvWorld.Isekai -> R.string.encounter_enter_persistent
+            else -> R.string.encounter_enter
+        }) else checkLabel,
+        onStart = if (canEnter) controls.enter else controls.check,
+        secondaryLabel = if (canRecheck) checkLabel else stringResource(R.string.app_close),
+        onSecondary = if (canRecheck) controls.check else onDismiss,
+    ) {
+        Text(stringResource(R.string.encounter_count, today.keys.size, ENCOUNTER_LIMIT),
+            style = MaterialTheme.typography.titleMedium)
+        if (status != null) Text(status, style = MaterialTheme.typography.bodyMedium)
+        AppSettingSwitchRow(stringResource(R.string.encounter_alert), Icons.Filled.Notifications,
+            store.alerts, !store.entering, controls.changeAlerts)
+        if (hasDraft && canEnter) Text(stringResource(R.string.app_discard_changes))
+        store.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    }
 }

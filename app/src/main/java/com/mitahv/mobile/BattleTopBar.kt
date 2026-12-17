@@ -3,7 +3,6 @@ package com.mitahv.mobile
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
-import com.mitahv.mobile.data.BattleJournal
 import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -22,7 +21,7 @@ import androidx.compose.ui.unit.dp
  * @param onOpenEquipmentLink Opens equipment URL entry.
  * @param overlayEnabled Whether floating battle controls are enabled.
  * @param onToggleOverlay Starts or stops the floating battle service.
- * @param journal BattleJournal? providing the current world’s battle history.
+ * @param onHistory 打开当前世界的统计页面。
  * @param titleRes Int localized title of the active battle or verification page.
  * @param onCancelFaceCheck (() -> Unit)? Cancels an active check shown in place of the title.
  * @return Unit. Renders the battle toolbar.
@@ -31,7 +30,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun BattleTopBar(onRefresh: () -> Unit, refreshEnabled: Boolean,
     overlayEnabled: Boolean, onToggleOverlay: () -> Unit,
-    onOpenEquipmentLink: () -> Unit, journal: BattleJournal? = null, titleRes: Int = R.string.hv_settings_battle,
+    onOpenEquipmentLink: () -> Unit, onHistory: (() -> Unit)? = null, titleRes: Int = R.string.hv_settings_battle,
     onCancelFaceCheck: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 16.dp, end = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -50,7 +49,7 @@ internal fun BattleTopBar(onRefresh: () -> Unit, refreshEnabled: Boolean,
             Icon(Icons.Filled.PictureInPictureAlt,
                 stringResource(if (overlayEnabled) R.string.battle_overlay_disable else R.string.battle_overlay_enable))
         }
-        GameActionMenu(journal, onOpenEquipmentLink, refreshEnabled, onRefresh)
+        GameActionMenu(onHistory, onOpenEquipmentLink, refreshEnabled, onRefresh)
     }
     HorizontalDivider()
 }

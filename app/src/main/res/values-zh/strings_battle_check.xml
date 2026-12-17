@@ -1,0 +1,17 @@
+<resources>
+    <string name="check_stock">点选药品购买</string>
+    <string name="check_gear">装备信息</string>
+    <string name="check_status">耐久 / 能量</string>
+    <string name="check_empty">空</string>
+    <string name="check_damage">护符或护符袋受损</string>
+    <string name="check_unusable">无法使用</string>
+    <string name="check_all">修理全部装备</string>
+    <string name="check_one">修理单件装备</string>
+    <string name="check_cost">修理材料 · 需要 / 持有</string>
+    <string name="check_healthy">装备无需修理</string>
+    <string name="check_incomplete">部分装备状态不完整，请刷新后再修理。</string>
+    <string name="check_confirm">确认消耗以下材料修理所列装备？护符和护符袋保持不变。</string>
+    <string name="check_short">材料不足</string>
+    <string name="check_uncertain">修理结果未确认，请刷新检查装备状态。</string>
+    <string name="check_purchase_uncertain">购买结果未确认，请刷新查看药品库存。</string>
+</resources>

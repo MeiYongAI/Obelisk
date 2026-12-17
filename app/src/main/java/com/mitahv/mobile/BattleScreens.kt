@@ -13,7 +13,6 @@ import androidx.compose.ui.res.stringArrayResource
 import com.mitahv.mobile.model.BattleEquipment
 import com.mitahv.mobile.i18n.gameText
 import com.mitahv.mobile.i18n.gameActionText
-import com.mitahv.mobile.i18n.battleLogText
 import com.mitahv.mobile.i18n.messageText
 
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +63,6 @@ import androidx.compose.runtime.key
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -94,6 +92,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.semantics.contentDescription
@@ -147,6 +146,7 @@ import kotlinx.coroutines.delay
  * @param onToggleOverlay Starts or stops the floating service.
  * @param showMonsterData Displays class, attack type and power on enemy cards and in details.
  * @param monsterDatabase Local monster cache shared with the rule runner.
+ * @param onHistory 打开当前世界的统计页面。
  * @param journal BattleJournal? containing the account’s confirmed results.
  * @return Unit. Draws the current battle or verification interface.
  * Callers: MainActivity.kt:ObeliskApp and BattleProgramScreenTest session scenarios.
@@ -173,6 +173,7 @@ internal fun BattleSessionScreen(
     showMonsterData: Boolean = false,
     monsterDatabase: BattleMonsterDatabase = BattleMonsterDatabase.shared(LocalContext.current),
     journal: BattleJournal? = null,
+    onHistory: (() -> Unit)? = null,
     faceAutoStart: Boolean = false,
     faceEntryConsumed: androidx.compose.runtime.MutableState<Boolean> = remember { mutableStateOf(false) },
 ) {
@@ -211,12 +212,12 @@ internal fun BattleSessionScreen(
         val current = session()
         if (needsMonsterData) current.copy(monsterRecords = monsterData?.lookupFor(current.page)?.takeIf { it.settled }?.records) else current
     }, { current, action -> onSubmitBattleAction(current, action, runner.intervalRunKey) }, autoNextRound, onContinue, faceAutoStart)
+    val finishBattle: () -> Unit = {
+        page?.continuation?.let(onContinue) ?: onLeaveBattle()
+    }
     BackHandler {
-        val page = (state as? RequestState.BattleReady)?.page
-        if (!loading && page?.isComplete == true) {
-            val continuation = page.continuation
-            if (continuation == null) onLeaveBattle()
-            else if (continuation.destination != null) onContinue(continuation)
+        if (!loading && state is RequestState.BattleReady && state.page.isFinalResult) {
+            finishBattle()
         } else if (refreshEnabled && state is RequestState.Failed) {
             refresh()
         }
@@ -231,7 +232,7 @@ internal fun BattleSessionScreen(
                 onOpenEquipmentLink = onOpenEquipmentLink,
                 overlayEnabled = overlayEnabled,
                 onToggleOverlay = onToggleOverlay,
-                journal = journal,
+                onHistory = onHistory,
                 onCancelFaceCheck = if (faceAutoStart && program != null && runner.presenceTarget(snapshot) != null)
                     runner::cancelPresence else null)
             if (error != null) Row(
@@ -286,8 +287,7 @@ internal fun BattleSessionScreen(
                                 }
                             },
                             notice = runner.notice,
-                            onContinue = onContinue,
-                            onLeaveBattle = onLeaveBattle,
+                            onFinish = finishBattle,
                             keepActionColors = shortTurnRequest && !runner.running,
                             monsterLookup = if (showMonsterData) monsterData?.lookupFor(page) else null,
                         )
@@ -361,23 +361,16 @@ internal fun ArenaScreen(
         }
     }
     pending?.let { challenge ->
-        AlertDialog(
-            onDismissRequest = { pending = null },
-            title = { Text(gameText(challenge.name)) },
-            text = {
-                val cost = challenge.entryCost.takeIf { it.hasEntryValue() }
-                Text(if (cost == null) stringResource(R.string.game_ui_start_challenge) else stringResource(R.string.game_ui_entry_cost, messageText(cost)))
-            },
-            confirmButton = {
-                Button(enabled = !busy, onClick = {
-                    pending = null
-                    onStartChallenge(challenge)
-                }) { Text(stringResource(R.string.game_ui_start)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pending = null }) { Text(stringResource(R.string.game_ui_cancel)) }
-            },
-        )
+        BattleStartSheet(title = gameText(challenge.name), enabled = !busy,
+            startLabel = stringResource(R.string.game_ui_start), onDismiss = { pending = null },
+            onStart = {
+                pending = null
+                onStartChallenge(challenge)
+            }) {
+            val cost = challenge.entryCost.takeIf { it.hasEntryValue() }
+            Text(if (cost == null) stringResource(R.string.game_ui_start_challenge)
+                else stringResource(R.string.game_ui_entry_cost, messageText(cost)))
+        }
     }
 }
 
@@ -386,8 +379,8 @@ internal fun ArenaScreen(
  * @param onSubmitAction (BattleAction) -> Unit 提交动作。@param advancing Boolean 是否正在进入下一轮。
  * @param autoAvailable Boolean 是否存在自动配置。@param running Boolean 自动执行状态。
  * @param canStart Boolean 能否开始。@param onToggleAuto () -> Unit 切换自动执行。
- * @param notice RuleTurn? 规则提示。@param onContinue (BattleContinuation) -> Unit 继续结算。
- * @param onLeaveBattle () -> Unit 离开战斗。@param keepActionColors Boolean 短请求期间保持控件色彩。
+ * @param notice RuleTurn? 规则提示。@param onFinish () -> Unit 进入下一轮或返回。
+ *@param keepActionColors Boolean 短请求期间保持控件色彩。
  * @param monsterLookup BattleMonsterLookup? 怪物资料。@param settingsButton 可组合的设置入口。
  * @param report BattleReport? 当前战斗的统计。
  * @return Unit。Callers: BattleSessionScreen、BattleProgramScreenTest。
@@ -403,8 +396,7 @@ internal fun BattleScreen(
     canStart: Boolean,
     onToggleAuto: () -> Unit,
     notice: com.mitahv.mobile.data.RuleTurn?,
-    onContinue: (BattleContinuation) -> Unit,
-    onLeaveBattle: () -> Unit,
+    onFinish: () -> Unit,
     keepActionColors: Boolean = false,
     monsterLookup: BattleMonsterLookup? = null,
     settingsButton: @Composable () -> Unit = {},
@@ -457,20 +449,21 @@ internal fun BattleScreen(
         val continuation = page.continuation
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(
-                onClick = { if (continuation != null) onContinue(continuation) else onLeaveBattle() },
+                onClick = onFinish,
                 enabled = !busy && !advancing,
                 modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp),
             ) {
-                val label = continuation?.let { messageText(it.label) }
-                    ?: stringResource(R.string.game_ui_return_to_challenge)
-                Text(label)
+                Text(if (continuation?.isNextRound == true) messageText(continuation.label)
+                    else stringResource(R.string.app_back))
             }
             settingsButton()
         }
     }
     if (page.isFinalResult && report != null) {
         Column(Modifier.fillMaxSize().padding(bottom = pageBottom).pageArrival(report.id)) {
-            BattleReportContent(report, Modifier.fillMaxWidth().weight(1f), page.completionLines) { showLog = true }
+            CompositionLocalProvider(LocalPageBottom provides 0.dp) {
+                BattleReportContent(report, Modifier.fillMaxWidth().weight(1f), page.completionLines) { showLog = true }
+            }
             finishControls()
         }
         if (showLog) BattleLogSheet(page.log) { showLog = false }
@@ -961,6 +954,7 @@ private fun BattleLogSheet(log: List<String>, onDismiss: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.game_ui_battle_log), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                if (log.isNotEmpty()) BattleLogExport(log, live = true)
                 androidx.compose.material3.IconButton(onClick = onDismiss) {
                     Icon(Icons.Filled.Close, stringResource(R.string.game_ui_close))
                 }
@@ -973,7 +967,7 @@ private fun BattleLogSheet(log: List<String>, onDismiss: () -> Unit) {
                 if (log.isEmpty()) {
                     item { Text(stringResource(R.string.game_ui_battle_log_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 } else {
-                    itemsIndexed(log) { _, line -> Text(battleLogText(line), style = MaterialTheme.typography.bodyMedium) }
+                    items(log) { line -> BattleLogRow(line) }
                 }
             }
         }

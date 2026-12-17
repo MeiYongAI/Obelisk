@@ -7,7 +7,7 @@ import org.junit.Test
 class FacePresenceTest {
     private val first = BattlePage("fixture", emptyList(), emptyList(), emptyList(), emptyList(), emptyList(),
         emptyList(), emptyList(), "", 0f, round = BattleRoundFacts(current = 1, total = 3))
-    private val completed = first.copy(turnKey = Any(), isComplete = true, continuation = BattleContinuation("Next round"))
+    private val completed = first.copy(turnKey = Any(), isComplete = true, completionControl = BattleContinuation("Next round"))
     private val second = first.copy(turnKey = Any(), round = BattleRoundFacts(current = 2, total = 3))
     private val ready = BattleSessionState(RequestState.BattleReady(second))
 

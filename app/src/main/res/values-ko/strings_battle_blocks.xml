@@ -69,6 +69,7 @@
     <string name="face_presence_permission">얼굴을 감지하려면 카메라 권한이 필요합니다.</string>
     <string name="face_presence_unavailable">얼굴을 감지할 수 없습니다. 자동 버튼을 누르세요.</string>
     <string name="face_presence_unsupported">전면 카메라가 얼굴 감지를 지원하지 않거나 현재 사용할 수 없습니다.</string>
+    <string name="battle_save_log">전투 로그 저장</string>
     <string name="battle_auto_next_round">다음 라운드 자동 시작</string>
     <string name="battle_still_between_rounds">다음 라운드를 불러오는 중이에요.</string>
     <string name="block_import">가져오기</string>

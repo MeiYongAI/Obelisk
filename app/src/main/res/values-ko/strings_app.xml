@@ -3,6 +3,10 @@
     <string name="app_settings">설정</string>
     <string name="app_dismiss_error">오류 닫기</string>
     <string name="app_site">접속 사이트</string>
+    <string name="site_test">측정</string>
+    <string name="site_testing">측정 중…</string>
+    <string name="site_failed">실패</string>
+    <string name="site_latency">%1$d ms</string>
     <string name="app_appearance">화면 설정</string>
     <string name="app_theme">테마</string>
     <string name="app_dynamic_color">다이내믹 색상</string>

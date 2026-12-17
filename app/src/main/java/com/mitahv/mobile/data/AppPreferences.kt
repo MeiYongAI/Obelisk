@@ -69,6 +69,10 @@ internal class AppPreferences(context: Context) {
         get() = faceAutoStart && preferences.getBoolean(BACKGROUND_FACE, false)
         set(value) { preferences.edit().putBoolean(BACKGROUND_FACE, value && faceAutoStart).apply() }
 
+    var saveBattleLog: Boolean
+        get() = preferences.getBoolean("save_battle_log", false)
+        set(value) { preferences.edit().putBoolean("save_battle_log", value).apply() }
+
     var autoNextRound: Boolean
         get() = preferences.getBoolean("auto_next_round", false)
         set(value) { preferences.edit().putBoolean("auto_next_round", value).apply() }

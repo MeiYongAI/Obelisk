@@ -2,6 +2,7 @@ package com.mitahv.mobile.data
 
 import com.google.gson.Gson
 import com.mitahv.mobile.model.BattlePage
+import com.mitahv.mobile.model.BattleScene
 import com.mitahv.mobile.model.HvRoute
 import com.mitahv.mobile.model.HvWorld
 import org.json.JSONArray
@@ -12,6 +13,46 @@ import org.junit.Test
 class BattleJournalTest {
     private val world = HvWorld.Persistent
     private val url = HvRoute.Battle.url(world)
+
+    /** 验证日志可跨页面重建保留全部回合，重复响应不重复写入，关闭开关和删除可独立生效。
+     * 无参数。@return Unit。Callers: JUnit。
+     */
+    @Test fun savedLogBeyondServerWindow() = kotlinx.coroutines.runBlocking {
+        val root = java.nio.file.Files.createTempDirectory("battle-log-test").toFile()
+        var enabled = false
+        val store = BattleLogStore(root) { enabled }
+        var progress = BattleProgress()
+        var page = fixture("flee").copy(isComplete = false, log = emptyList())
+        progress.accept(page, true, 0, store::append)
+        val id = requireNotNull(progress.report).id
+        assertTrue(store.read(id).isEmpty())
+        assertFalse(store.hasLog(id))
+        enabled = true
+        val expected = mutableListOf<String>()
+        repeat(115) { turn ->
+            val line = "Fire dropped [${turn + 1}x Crystal of Vigor]"
+            expected += line
+            page = action(page, line)
+            progress.accept(page, false, turn.toLong(), store::append)
+            progress.accept(page, false, turn.toLong(), store::append)
+            if (turn == 50) progress = Gson().fromJson(Gson().toJson(progress), BattleProgress::class.java)
+        }
+        val refresh = page.copy(turnKey = Any())
+        refresh.logTurns = listOf(page.log.asReversed())
+        progress.accept(refresh, true, 150, store::append)
+        assertEquals(expected.asReversed(), store.read(id))
+        enabled = false
+        store.append(id, listOf("not saved"))
+        assertEquals(expected.asReversed(), store.read(id))
+        assertTrue(store.hasLog(id))
+        val stream = java.io.ByteArrayOutputStream()
+        com.mitahv.mobile.writeBattleLog(stream, store.read(id)) { "日志：$it" }
+        assertEquals(expected.map { "日志：$it" }, stream.toString("UTF-8").reader().readLines())
+        store.delete(id)
+        assertFalse(store.hasLog(id))
+        assertTrue(store.read(id).isEmpty())
+        assertTrue(root.delete())
+    }
 
     /** Loads a real Item World response.
      * @param name String fixture suffix. @return BattlePage parsed from the sample.
@@ -50,6 +91,49 @@ class BattleJournalTest {
                 assertTrue(result.totals.crits > 0)
             }
         }
+    }
+
+    /** 验证单轮遭遇战收到刷新按钮时结算一次，保留最后一击和奖励。
+     * 无入参。@return Unit。Callers: JUnit 4。
+     */
+    @Test fun encounterReloadFinishesOnce() {
+        val start = BattlePageParser.parseBattle("""<script>var battle_token='test'</script><div id=battle_main>
+            <table id=textlog><tr><td>Initializing random encounter ...</td></tr></table></div>""")
+        val progress = BattleProgress()
+        assertNull(progress.accept(start, true, 10L))
+        val json = JSONObject().put("pane_completion",
+            """<div id=btcp onclick="battle.battle_continue()"><div>You are victorious!</div></div>""")
+            .put("textlog", JSONArray().put(JSONObject().put("t", "You hit Foe for 123 Crushing damage."))
+                .put(JSONObject().put("t", "Foe has been defeated."))
+                .put(JSONObject().put("t", "You gain 456 EXP!")))
+        val end = requireNotNull(BattlePageParser.parseActionResponse(start, json, world, url))
+        assertTrue(end.isFinalResult)
+        assertNull(end.continuation)
+        val report = requireNotNull(progress.accept(end, false, 20L))
+        assertEquals(BattleScene.Encounter, report.scene)
+        assertEquals(BattleOutcome.Victory, report.outcome)
+        assertEquals(123L, report.totals.dealt)
+        assertEquals(1L, report.totals.kills)
+        assertEquals(456L, report.totals.experience)
+        assertNull(progress.accept(end.copy(turnKey = Any()), true, 30L))
+    }
+
+    /** 验证整页结算可由入口补全遭遇战场景，并保留服务器指定的返回地址。
+     * 无入参。@return Unit。Callers: JUnit 4。
+     */
+    @Test fun encounterCompletionUsesConfirmedScene() {
+        val html = """<script>var battle_token='test'</script><div id=battle_main><div id=pane_completion>
+            <div id=btcp onclick="battle.battle_continue()">You have been defeated!</div></div></div>"""
+        val page = BattlePageParser.parseBattle(html)
+        assertFalse(page.isFinalResult)
+        val encounter = page.copy(scene = BattleScene.Encounter)
+        assertTrue(encounter.isFinalResult)
+        assertNull(encounter.continuation)
+        assertEquals(BattleOutcome.Defeat, BattleProgress().accept(encounter, true, 10L)?.outcome)
+        val returned = BattlePageParser.parseBattle(html.replace("battle.battle_continue()", "document.location='?s=Battle&ss=ar'"))
+            .copy(scene = BattleScene.Encounter)
+        assertEquals(HvRoute.Battle, returned.continuation?.destination)
+        assertTrue(returned.isFinalResult)
     }
 
     /** Verifies that round changes, reloads and saved-state restoration retain a single encounter.
@@ -158,5 +242,26 @@ class BattleJournalTest {
         assertEquals(4L, sum.loot["Crystal of Vigor"])
         assertEquals(10L, sum.loot["Soul Fragment"])
         assertEquals(0.03, sum.proficiency.getValue("Light Armor"), 0.00001)
+    }
+
+    /** 验证高精力边界、入场扣费、世界倍率和免费模式。无参数，返回 Unit。Callers: JUnit。 */
+    @Test fun staminaBoundaries() {
+        assertEquals(8, staminaCost(BattleScene.Item, world, 3, 6006))
+        assertEquals(16, staminaCost(BattleScene.Arena, HvWorld.Isekai, 3, 6012))
+        assertEquals(107, staminaCost(BattleScene.Battle1000, world, 3, 6103))
+        assertEquals(0, staminaCost(BattleScene.Encounter, world, null, null))
+        assertEquals(0, staminaCost(BattleScene.Colosseum, world, 1, null))
+        assertNull(staminaCost(BattleScene.Tower, world, 8, null))
+        assertNull(staminaCost(BattleScene.Arena, world, null, 8000))
+    }
+
+    /** 验证进度恢复后的精力计费只按轮数结算一次。无参数，返回 Unit。Callers: JUnit。 */
+    @Test fun restoredStamina() {
+        val gson = Gson()
+        val progress = gson.fromJson(gson.toJson(BattleProgress(8000)), BattleProgress::class.java)
+        val page = fixture("victory")
+        val report = requireNotNull(progress.accept(page, true, 5L))
+        assertEquals(requireNotNull(page.round.current) * 3, report.staminaHundredths)
+        assertNull(progress.accept(page, true, 6L))
     }
 }

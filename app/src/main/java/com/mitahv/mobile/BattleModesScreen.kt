@@ -21,8 +21,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -32,7 +30,6 @@ import androidx.compose.material.icons.filled.Toll
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -391,7 +388,7 @@ private fun TowerCounter(label: String, value: String, progress: Float?, modifie
 }
 
 /**
- * Presents a battle entry action and confirms it when required by the server.
+ * Reviews the selected challenge and supplies before forwarding the original entry action.
  *
  * @param action Native action for starting the battle, if available.
  * @param busy Whether submissions are currently blocked.
@@ -409,28 +406,19 @@ private fun StartBattleButton(
     confirmationText: (@Composable () -> String)? = null,
 ) {
     var confirmStart by remember(action) { mutableStateOf(false) }
-    Button(onClick = {
-        action?.let {
-            if (it.confirmation != null) confirmStart = true else onStartBattle(it)
-        }
-    }, enabled = action != null && !busy,
-        modifier = modifier) {
+    Button(onClick = { confirmStart = true }, enabled = action != null && !busy, modifier = modifier) {
         Text(label)
     }
     if (confirmStart && action != null) {
-        AlertDialog(
-            onDismissRequest = { confirmStart = false },
-            title = { Text(messageText(action.label)) },
-            text = { Text(confirmationText?.invoke() ?: messageText(action.confirmation.orEmpty()), Modifier.verticalScroll(rememberScrollState())) },
-            confirmButton = {
-                TextButton(enabled = !busy, onClick = {
-                    confirmStart = false
-                    onStartBattle(action)
-                }) { Text(stringResource(R.string.app_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmStart = false }) { Text(stringResource(R.string.app_cancel)) }
-            },
-        )
+        BattleStartSheet(title = messageText(action.label), enabled = !busy,
+            startLabel = stringResource(R.string.app_confirm), secondaryLabel = stringResource(R.string.app_cancel),
+            onDismiss = { confirmStart = false },
+            onStart = {
+                confirmStart = false
+                onStartBattle(action)
+            }) {
+            val details = confirmationText?.invoke() ?: action.confirmation?.let { messageText(it) }
+            if (!details.isNullOrBlank()) Text(details)
+        }
     }
 }

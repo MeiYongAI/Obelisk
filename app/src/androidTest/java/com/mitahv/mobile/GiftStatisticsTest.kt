@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.mitahv.mobile.data.BattleJournal
+import com.mitahv.mobile.data.*
+import com.mitahv.mobile.model.HvSite
+import com.mitahv.mobile.model.AppAppearance
 import com.mitahv.mobile.data.BattlePageParser
 import com.mitahv.mobile.data.MonsterGiftStore
 import com.mitahv.mobile.model.HvWorld
@@ -19,7 +21,7 @@ class GiftStatisticsTest {
     /** Isolates test runs and waits for outstanding asynchronous writes before removing the fixture.
      * @param name String identifying a test-only preferences file.
      * @param run (SharedPreferences) -> Unit exercising the empty store.
-     * @return Unit. Callers: resetOnlySelectedWorld, journalSurvivesRecreation.
+     * @return Unit. Callers: resetOnlySelectedWorld, journalSurvivesRecreation, selectiveRestore, bothWorlds.
      */
     private fun withEmptyStore(name: String, run: (SharedPreferences) -> Unit) {
         val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -76,6 +78,100 @@ class GiftStatisticsTest {
             journal.leave()
             journal.accept(BattlePageParser.parseBattle(html), true)
             assertEquals(2, BattleJournal(prefs).history().map { it.id }.distinct().size)
+        }
+    }
+
+    /** Checks real preferences after deletion and repeated selective imports, including the program library.
+     * No parameters. @return Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun selectiveRestore() {
+        val world = HvWorld.Persistent
+        val scope = BackupScope("backup-test", HvSite.Main)
+        withEmptyStore("battle-blocks-${scope.account}-${world.name}") {
+            withEmptyStore("backup-test-gifts") { giftsPrefs ->
+                withEmptyStore("backup-test-journal") { prefs ->
+                    val journal = BattleJournal(prefs)
+                    val library = BattleProgramStore(context, scope.account, world.name)
+                    val gifts = MonsterGiftStore(giftsPrefs)
+                    val store = BackupStore(scope, gifts) { check(it == world); WorldStores(journal, library) }
+                    library.save(BattleProgram("attack", "Attack", listOf(RuleBlock()),
+                        worldTags = setOf(HvWorld.Persistent), buildTags = setOf("Staff"),
+                        sceneTags = setOf(com.mitahv.mobile.model.BattleScene.General)))
+                    library.applyManually("attack")
+                    gifts.record(world, "<div id=messagebox_inner><p>Rex brought you a gift!</p><p>Received 3x Hide</p></div>")
+                    val html = "<script>var battle_token='private-fixture'</script><div id=battle_main><table id=textlog><tr><td>You received five [Soul Fragment]</td></tr></table>" +
+                        "<div id=pane_completion>You are victorious!</div></div>"
+                    repeat(2) { journal.leave(); journal.accept(BattlePageParser.parseBattle(html), true) }
+                    val data = decodeBackup(store.export(DisplayBackup(AppAppearance(), false, true), world), scope)
+                    journal.delete(listOf(journal.history().first()))
+                    assertEquals(1, journal.history().size)
+                    gifts.reset(world)
+                    library.remove("attack")
+                    assertEquals(1, store.restore(data, setOf(RestoreItem(world, BackupPart.History))))
+                    assertTrue(gifts.totals(world).value.isEmpty())
+                    assertTrue(library.programs.isEmpty())
+                    assertEquals(0, store.restore(data, BackupPart.entries.map { RestoreItem(world, it) }.toSet()))
+                    assertEquals(2, BattleJournal(prefs).history().size)
+                    assertEquals("attack", BattleProgramStore(context, scope.account, world.name).manualId)
+                    assertEquals(3L, gifts.totals(world).value["Rex"]?.get("Hide"))
+                    assertEquals(3L, gifts.pending(world).value["Rex"]?.get("Hide"))
+                }
+            }
+        }
+    }
+
+    /** Restores the other world without touching the active library, then merges both histories twice.
+     * No parameters. @return Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun bothWorlds() {
+        val scope = BackupScope("both-test", HvSite.Main)
+        val first = HvWorld.Persistent
+        val second = HvWorld.Isekai
+        withEmptyStore("both-test-gifts") { prefs ->
+            val gifts = MonsterGiftStore(prefs)
+            withEmptyStore("battle-blocks-${scope.account}-${first.name}") {
+                withEmptyStore("battle-blocks-${scope.account}-${second.name}") {
+                    withEmptyStore(scope.journalKey(first)) { a ->
+                        withEmptyStore(scope.journalKey(second)) { b ->
+                            val active = WorldStores(BattleJournal(a), BattleProgramStore(context, scope.account, first.name))
+                            val other = WorldStores(BattleJournal(b), BattleProgramStore(context, scope.account, second.name))
+                            val store = BackupStore(scope, gifts) { if (it == first) active else other }
+                            val html = "<script>var battle_token='private-fixture'</script><div id=battle_main><table id=textlog><tr><td>You received five [Soul Fragment]</td></tr></table>" +
+                                "<div id=pane_completion>You are victorious!</div></div>"
+                            for ((world, target) in mapOf(first to active, second to other)) {
+                                target.library.save(BattleProgram(world.name, world.name, listOf(RuleBlock()),
+                                    worldTags = setOf(world), buildTags = setOf("Staff"),
+                                    sceneTags = setOf(com.mitahv.mobile.model.BattleScene.General)))
+                                target.journal.accept(BattlePageParser.parseBattle(html), true)
+                                gifts.record(world, "<div id=messagebox_inner><p>Rex brought you a gift!</p><p>Received ${world.ordinal + 1}x Hide</p></div>")
+                            }
+                            val display = DisplayBackup(AppAppearance(), false, true)
+                            val backup = decodeBackup(store.export(display, null), scope)
+                            val old = decodeBackup(store.export(display, second), scope)
+                            val firstId = active.journal.history().single().id
+                            val secondId = other.journal.history().single().id
+                            active.journal.delete(active.journal.history())
+                            other.journal.delete(other.journal.history())
+                            other.library.remove(second.name)
+                            gifts.reset(second)
+                            store.restore(old, setOf(RestoreItem(second, BackupPart.Library)))
+                            assertEquals(first.name, active.library.programs.single().id)
+                            assertEquals(second.name, BattleProgramStore(context, scope.account, second.name).programs.single().id)
+                            assertTrue(gifts.totals(second).value.isEmpty())
+                            val selection = setOf(RestoreItem(second, BackupPart.History), RestoreItem(second, BackupPart.Gifts))
+                            assertEquals(1, store.restore(backup, selection))
+                            assertTrue(active.journal.history().isEmpty())
+                            assertEquals(1L, gifts.totals(first).value["Rex"]?.get("Hide"))
+                            assertEquals(2L, gifts.totals(second).value["Rex"]?.get("Hide"))
+                            val both = selection + RestoreItem(first, BackupPart.History)
+                            assertEquals(1, store.restore(backup, both))
+                            assertEquals(0, store.restore(backup, both))
+                            assertEquals(firstId, BattleJournal(a).history().single().id)
+                            assertEquals(secondId, BattleJournal(b).history().single().id)
+                        }
+                    }
+                }
+            }
         }
     }
 }

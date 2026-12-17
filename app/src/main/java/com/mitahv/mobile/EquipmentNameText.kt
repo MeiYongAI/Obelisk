@@ -35,6 +35,8 @@ import com.mitahv.mobile.model.WeaponBases
  * @param originalName String?，改名装备的原名。@param preserveName Boolean，是否保留玩家原文。
  * @param showOriginal Boolean，是否在别名下显示原名。@param style TextStyle，当前排版。
  * @param color Color，本体和未识别文本的前景色。
+ * @param context 装备名前后的日志原文片段，随装备共同换行。@param contextColor 日志正文颜色。
+ * Callers: BattleLogRow。
  * @return Unit。Callers: EquipmentSlot、EquipmentComparisonDialog、EquipmentCandidateName、ArmoryFusionReview、
  * ArmoryEquipmentList、ItemWorldEquipmentRow、BattleHud、BazaarSectionsScreen、BazaarEntry、BazaarDetailsDialog、
  * BazaarField、BazaarQuantityDialog、LotteryScreen、LotteryPrizeDetails、LotteryHistorySearch、MailAttachmentName、EquipmentNameText。
@@ -48,6 +50,8 @@ internal fun EquipmentNameText(
     showOriginal: Boolean = false,
     style: TextStyle = LocalTextStyle.current,
     color: Color = Color.Unspecified,
+    context: EquipmentNameContext? = null,
+    contextColor: Color = Color.Unspecified,
 ) {
     if (showOriginal && originalName != null && originalName != name) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -67,9 +71,11 @@ internal fun EquipmentNameText(
             fontWeight = if (tone != null) FontWeight.Bold else null)
         return
     }
-    FlowRow(modifier.clearAndSetSemantics { text = AnnotatedString(label.text) },
+    val spoken = if (context == null) label.text else context.before + label.text + context.after
+    FlowRow(modifier.clearAndSetSemantics { text = AnnotatedString(spoken) },
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp),
         itemVerticalAlignment = Alignment.CenterVertically) {
+        if (context != null && context.before.isNotBlank()) Text(context.before.trimEnd(), style = style, color = contextColor)
         for (part in label.parts) {
             val tone = requireNotNull(part.tone)
             val ink = tone.color(dark)
@@ -93,6 +99,7 @@ internal fun EquipmentNameText(
                 NameRole.Verbatim -> error("A custom name must be displayed as one label")
             }
         }
+        if (context != null && context.after.isNotBlank()) Text(context.after.trimStart(), style = style, color = contextColor)
     }
 }
 
@@ -176,6 +183,9 @@ private fun Modifier.affixWash(ink: Color, dark: Boolean): Modifier = drawWithCa
 internal fun affixTint(ink: Color, dark: Boolean): Color =
     if (dark) ink.copy(alpha = .23f).compositeOver(Color.Black) else ink.copy(alpha = .17f).compositeOver(Color.White)
 
+/** 同一条记录中装备名称两侧的文字，不参与装备染色。 */
+internal data class EquipmentNameContext(val before: String, val after: String)
+
 internal data class EquipmentLabel(val parts: List<EquipmentNamePart>) {
     val text = parts.joinToString(" ") { it.text }
 }
@@ -199,14 +209,11 @@ internal fun equipmentNameText(
     return EquipmentLabel(parts.map { part ->
         val word = translate(part.text).trim()
         val length = if (part.role == NameRole.Base) materialLength(part.text, word, translate) else word.length
-        val display = if (part.role == NameRole.Base && part.text !in WeaponBases.all && part.text != "Sword Chucks" && length < word.length) {
-            word.take(length) + " " + word.drop(length).trimStart()
-        } else word
-        part.copy(text = display, tintLength = length)
+        part.copy(text = word, tintLength = length)
     })
 }
 
-/** 从完整译名中确定系列的着色范围，防具在此处分隔系列和部位。不可拆分的名称整体着色。
+/** 从完整译名中确定系列的着色范围，保留词典原有的间距。不可拆分的名称整体着色。
  * @param base String，原始装备类型。@param word String，完整的本体译名。
  * @param translate (String) -> String，用于匹配系列词或部位词的装备词典。
  * @return Int，参与染色的 UTF-16 长度。Callers: equipmentNameText。

@@ -388,7 +388,7 @@ class PageNavigationTest {
     }
 
     /** Captures the emulator when requested. @param name String identifying this state.
-     * @return Unit. Callers: riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, characterPreferencesInFullMenu, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, gamePreferencesSaveInSelectedWorld, settingsTabNavigation, checkBarBounds, iconsOnlyRail, settingsTabProtectsDraft, checkWallet, themeChoices, themeLayout, overviewSources, overviewAllocation, overviewBindings, overviewExperience, overviewLayout, overviewCombatGrid and overviewProficiency.
+     * @return Unit. Callers: battleCheckRequiresConfirmation, riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, characterPreferencesInFullMenu, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, gamePreferencesSaveInSelectedWorld, settingsTabNavigation, checkBarBounds, iconsOnlyRail, settingsTabProtectsDraft, checkWallet, themeChoices, themeLayout, overviewSources, overviewAllocation, overviewBindings, overviewExperience, overviewLayout, overviewCombatGrid and overviewProficiency.
      */
     private fun overviewFrame(name: String) {
         val prefix = InstrumentationRegistry.getArguments().getString("capture") ?: return
@@ -1433,7 +1433,7 @@ class PageNavigationTest {
      */
     @Test fun notificationEncounterOpensOnlyAfterTap() = encounterEntry(true)
 
-    /** Exercise manual or notification entry without using a live account.
+    /** Check entry, single-round settlement and world-specific history with an isolated encounter.
      * @param notify Boolean choosing the system notification route. @return Unit.
      * Callers: manualEncounterOpensOnlyAfterEntry, notificationEncounterOpensOnlyAfterTap.
      */
@@ -1445,7 +1445,10 @@ class PageNavigationTest {
         val member = "99${SystemClock.elapsedRealtime()}"
         val occupied = java.util.concurrent.atomic.AtomicBoolean(true)
         val battle = """<script>var battle_token='test'</script><div id=battle_main>
-            <div id=pane_completion>Encounter complete</div></div>"""
+            <div id=pane_action><img id=ckey_attack onclick="battle.lock_action(this,0,'attack')"></div>
+            <div id=pane_monster><div id=mkey_7 onclick="battle.commit_target(7)"><div class=btm3>Fixture foe</div>
+            <div class=chbd><img alt=health style="width:120px"></div></div></div>
+            <table id=textlog><tr><td>Initializing random encounter ...</td></tr></table></div>"""
         val http = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
             val body = when {
@@ -1453,6 +1456,23 @@ class PageNavigationTest {
                     assertTrue(request.header("Cookie").orEmpty().contains("ipb_member_id=$member"))
                     requests += "check"
                     """<div id=eventpane><a href="#" onclick="popUp('https://hentaiverse.org/?s=Battle&amp;ss=ba&amp;encounter=UI42=',1250,720)">Fight</a></div>"""
+                }
+                request.url.queryParameter("ss") == "it" -> {
+                    assertEquals("/", request.url.encodedPath)
+                    """<div id=item_outer><div id=inv_item><table><tr><td><div id=item_11191>Health Draught</div></td>
+                        <td>9876</td></tr></table></div></div>"""
+                }
+                request.url.queryParameter("ss") == "am" -> {
+                    assertEquals("/", request.url.encodedPath)
+                    "<div id=armory_outer><form id=equipform><div id=equiplist></div></form></div>"
+                }
+                request.url.queryParameter("ss") == "eq" && request.url.encodedPath == "/" ->
+                    "<div id=eqch_outer><div id=eqsb><div class=eqb><div>Main Hand</div><div class=eqempty>Empty</div></div></div></div>"
+                request.url.encodedPath == "/json" -> {
+                    requests += "attack"
+                    """{"textlog":[{"t":"You crit Fixture foe, causing 25760 points of Crushing damage."},
+                        {"t":"Fixture foe has been defeated."},{"t":"Fixture foe dropped [32 Credits]"},
+                        {"t":"You gain 12345 EXP!"}],"pane_completion":"<div id=btcp onclick='battle.battle_continue()'><div>You are victorious!</div></div>"}"""
                 }
                 request.method == "POST" -> {
                     assertTrue(request.url.encodedPath == "/" && request.url.queryParameter("ss") == "ba")
@@ -1475,14 +1495,22 @@ class PageNavigationTest {
                     menu +
                     "<form id=initform><input name=postoken value=fixture></form><table id=arena_list></table>"
                 }
+                request.url.encodedPath == "/isekai/" && request.url.queryParameter("ss") == "ch" -> {
+                    requests += "character"
+                    menu + "<div id=mainpane><table id=attr_table></table></div>"
+                }
                 else -> menu + "<div id=mainpane><table id=attr_table></table></div>"
             }
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK").body(body.toResponseBody()).build()
         }.build()
         val context = instrument.targetContext
         val prefs = "encounters_$member"
+        val preferences = AppPreferences(context)
+        val previousAutoNextRound = preferences.autoNextRound
+        val stats = "battle-stats-${preferences.site.name}-$member-"
         context.deleteSharedPreferences(prefs)
         try {
+            preferences.autoNextRound = !notify
             withGameSession(http, memberId = member) { strings ->
                 val encounter = strings.getString(R.string.block_scene_encounter)
                 activate(strings.getString(R.string.stats_menu))
@@ -1502,6 +1530,11 @@ class PageNavigationTest {
                 back()
                 activate(strings.getString(R.string.game_ui_switch_world))
                 activate("Isekai")
+                if (!notify) {
+                    activate("Character")
+                    selectedTab(HvRoute.Character.label)
+                }
+                val beforeEntry = if (notify) listOf("check", "isekai") else listOf("check", "isekai", "character")
                 activate(strings.getString(R.string.app_settings))
                 find(strings.getString(R.string.app_account))
                 assertTrue(instrument.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText(encounter).isEmpty())
@@ -1514,7 +1547,12 @@ class PageNavigationTest {
                 find(strings.getString(R.string.game_ui_switch_world))
                 activate(strings.getString(R.string.stats_menu))
                 activate(encounter)
-                assertTrue(requests == listOf("check", "isekai"))
+                assertEquals(beforeEntry, requests.toList())
+                if (!notify) {
+                    find("9876")
+                    find(strings.getString(R.string.encounter_enter_persistent))
+                    assertTrue(requests.none { it == "enter" })
+                }
                 activate(strings.getString(R.string.encounter_enter_persistent))
                 find(strings.getString(R.string.encounter_world_busy))
                 assertTrue(requests.none { it == "enter" })
@@ -1533,7 +1571,7 @@ class PageNavigationTest {
                     notification.notification.contentIntent.send()
                 } else activate(strings.getString(R.string.encounter_enter_persistent))
                 find("Rarity")
-                assertTrue(requests == listOf("check", "isekai", "enter"))
+                assertEquals(beforeEntry + "enter", requests.toList())
                 assertTrue(instrument.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText(encounter).isEmpty())
                 activate(strings.getString(R.string.app_settings))
                 find(strings.getString(R.string.app_account))
@@ -1541,20 +1579,36 @@ class PageNavigationTest {
                 back()
                 activate("Rarity")
                 activate(strings.getString(R.string.game_ui_submit_answer))
-                find("Encounter complete")
-                assertTrue(requests.last() == "answer")
-                assertTrue(instrument.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText(encounter).isEmpty())
-                back()
+                activate("Fixture foe")
+                find(strings.getString(R.string.stats_victory))
+                find("12,345")
+                find("25,760")
+                find(strings.getString(R.string.stats_actions))
+                assertEquals("attack", requests.last())
+                val history = com.mitahv.mobile.data.BattleJournal(context.getSharedPreferences(
+                    stats + HvWorld.Persistent.name, Context.MODE_PRIVATE)).history()
+                val report = history.single()
+                assertEquals(BattleScene.Encounter, report.scene)
+                assertEquals(1L, report.totals.turns)
+                assertEquals(1L, report.totals.kills)
+                assertEquals(32L, report.totals.credits)
+                assertEquals(0, report.staminaHundredths)
+                assertTrue(context.getSharedPreferences(stats + HvWorld.Isekai.name, Context.MODE_PRIVATE).all.isEmpty())
+                if (notify) back() else activate(strings.getString(R.string.app_back))
                 find(strings.getString(R.string.game_ui_switch_world))
+                if (!notify) selectedTab(HvRoute.Character.label)
                 activate(strings.getString(R.string.stats_menu))
                 activate(encounter)
                 find(strings.getString(R.string.encounter_count, 1, 24))
-                assertTrue(requests == listOf("check", "isekai", "enter", "answer", "isekai"))
+                assertEquals(beforeEntry + listOf("enter", "answer", "attack", beforeEntry.last()), requests.toList())
             }
         } finally {
             if (notify) instrument.runOnMainSync {
                 EncounterAlerts.configure(context, EncounterAlerts.store(context, member), false)
             }
+            preferences.autoNextRound = previousAutoNextRound
+            context.deleteSharedPreferences(stats + HvWorld.Persistent.name)
+            context.deleteSharedPreferences(stats + HvWorld.Isekai.name)
             context.deleteSharedPreferences(prefs)
         }
     }
@@ -1645,7 +1699,7 @@ class PageNavigationTest {
                     """{"textlog":[{"t":"You use Health Potion."},{"c":"s","t":"<hr>"},
                       {"t":"You crit Fixture foe, causing 25760 points of Crushing damage."},
                       {"t":"Fixture foe has been defeated."},{"t":"Fixture foe dropped [32 Credits]"},
-                      {"t":"You received a [Mana Potion]"},{"t":"You gain 0.012 points of Light Armor proficiency."},
+                      {"t":"You received five [Soul Fragment]"},{"t":"You gain 0.012 points of Light Armor proficiency."},
                       {"t":"You gain 12345 EXP!"}],"pane_completion":"<div id=btcp><div>You are victorious!</div><div>You gain 12345 exp</div></div>"}"""
                 }
                 !settled.get() -> initial
@@ -1662,7 +1716,10 @@ class PageNavigationTest {
             }
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK").body(body.toResponseBody()).build()
         }.build()
+        val settings = AppPreferences(ctx)
+        val previousSaveLog = settings.saveBattleLog
         try {
+            settings.saveBattleLog = true
             withGameSession(http, Locale.SIMPLIFIED_CHINESE, member) { strings ->
                 activate("Fixture foe")
                 find(strings.getString(R.string.stats_victory))
@@ -1670,7 +1727,9 @@ class PageNavigationTest {
                 find("25,760")
                 overviewFrame("battle-report")
                 activate(strings.getString(R.string.stats_rewards))
+                find(strings.getString(R.string.stats_consumable))
                 find("-1")
+                find("灵魂碎片")
                 find("+0.012")
                 overviewFrame("battle-loot")
                 activate(strings.getString(R.string.stats_actions))
@@ -1678,7 +1737,7 @@ class PageNavigationTest {
                 activate(strings.getString(R.string.game_ui_battle_log))
                 find(strings.getString(R.string.game_ui_close))
                 back()
-                activate(strings.getString(R.string.game_ui_return_to_challenge))
+                activate(strings.getString(R.string.app_back))
                 settledBounds(strings.getString(R.string.stats_menu))
                 activate(strings.getString(R.string.stats_menu))
                 find(strings.getString(R.string.game_ui_wallet))
@@ -1692,16 +1751,31 @@ class PageNavigationTest {
                 activate("道具界")
                 find(strings.getString(R.string.stats_victory))
                 activate(strings.getString(R.string.stats_rewards))
+                find("灵魂碎片")
                 find("+0.012")
                 activate(strings.getString(R.string.stats_rewards))
                 activate(strings.getString(R.string.stats_victory))
                 find("12,345")
-                find(strings.getString(R.string.stats_rewards))
+                val rewards = strings.getString(R.string.stats_rewards)
+                val before = settledBounds(rewards)
+                activate(strings.getString(R.string.game_ui_battle_log))
+                find(strings.getString(R.string.block_export))
+                activate(strings.getString(R.string.app_back))
+                assertEquals(before, settledBounds(rewards))
                 activate(strings.getString(R.string.app_back))
                 find(strings.getString(R.string.stats_history))
                 assertEquals(1, ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.size)
+                activate(strings.getString(R.string.stats_delete_filter, 1))
+                find(strings.getString(R.string.stats_delete_prompt, 1))
+                activate(strings.getString(R.string.app_cancel))
+                assertEquals(1, ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.size)
+                activate(strings.getString(R.string.stats_delete_filter, 1))
+                activate(strings.getString(R.string.app_confirm))
+                find(strings.getString(R.string.stats_empty))
+                assertTrue(ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.isEmpty())
             }
         } finally {
+            settings.saveBattleLog = previousSaveLog
             ctx.deleteSharedPreferences(name)
         }
     }
@@ -1743,6 +1817,126 @@ class PageNavigationTest {
             }
         } finally {
             ctx.deleteSharedPreferences(name)
+        }
+    }
+
+    /** 验证按需报价、取消后重新报价、购买后库存刷新以及修理确认和耐久刷新。
+     * 无入参。@return Unit。Callers: AndroidJUnit4。
+     */
+    @Test fun battleCheckRequiresConfirmation() {
+        val loadInventory = CountDownLatch(1)
+        val buying = CountDownLatch(1)
+        val completePurchase = CountDownLatch(1)
+        val offers = java.util.concurrent.atomic.AtomicInteger()
+        val purchases = java.util.concurrent.atomic.AtomicInteger()
+        val repairs = java.util.concurrent.atomic.AtomicInteger()
+        val name = "Legendary Tempestuous Willow Staff of Destruction"
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            val content = when {
+                request.url.encodedPath.endsWith("equip-42.js") -> {
+                    val condition = if (repairs.get() == 0) 15 else 105
+                    """const dynjs_equip={"42":{"n":"$name","d":"<div class='eq'><div class='eqr'>Condition: $condition% Energy: 97%</div></div>"}};"""
+                }
+                request.url.queryParameter("ss") == "eq" -> """<div id=eqch_outer><div id=eqsb>
+                    <div class=eqb><div>Main Hand</div><div data-eid=42>$name</div></div>
+                    <div class=eqb><div>Off Hand</div><div class=eqempty>Empty</div></div></div></div>
+                    <script src="/dynjs/user/equip-42.js"></script>"""
+                request.url.queryParameter("ss") == "is" -> {
+                    if (request.method == "POST") {
+                        val body = okio.Buffer().also { request.body!!.writeTo(it) }.readUtf8()
+                        assertEquals("storetoken=quote2&select_mode=shop_pane&select_item=11191&select_count=10", body)
+                        buying.countDown()
+                        check(completePurchase.await(15, TimeUnit.SECONDS))
+                        assertEquals(1, purchases.incrementAndGet())
+                    } else offers.incrementAndGet()
+                    val price = if (offers.get() == 1) 20 else 25
+                    """<div id=itshop_outer><div id=networth>Credits: 500</div>
+                        <form id=shopform method=post><input type=hidden name=storetoken value=quote${offers.get()}></form>
+                        <div id=item_pane><div onclick="itemshop.set_item('item_pane',11191,282,1)">Health Draught</div></div>
+                        <div id=shop_pane><div onclick="itemshop.set_item('shop_pane',11191,99999,$price)">Health Draught</div></div></div>"""
+                }
+                request.url.queryParameter("ss") == "it" -> {
+                    check(loadInventory.await(15, TimeUnit.SECONDS))
+                    requests += "inventory"
+                    """<div id=item_outer><div id=inv_item><table><tr><td><div id=item_11191>Health Draught</div></td><td>${282 + purchases.get() * 10}</td></tr>
+                        <tr><td><div id=item_11295>Mana Potion</div></td><td>555</td></tr></table></div></div>"""
+                }
+                request.url.queryParameter("ss") == "am" -> {
+                    assertEquals("repair", request.url.queryParameter("screen"))
+                    assertEquals("equipped", request.url.queryParameter("filter"))
+                    if (request.method == "POST") assertEquals(1, repairs.incrementAndGet())
+                    val input = if (repairs.get() == 0) "<input type=checkbox name='eqids[]' value=42>" else ""
+                    """<div id=armory_outer><form method=post id=equipform><input type=hidden name=postoken value=fixture>
+                        <div id=equiplist>$input</div><input type=submit id=equipsubmit value=Repair></form></div>
+                        <script>const eqitems={"42":{"m":{"60051":9}}};const itemdata={"60051":{"n":"Scrap Cloth","c":12}};</script>"""
+                }
+                request.url.queryParameter("ss") == "ar" -> {
+                    assertEquals("GET", request.method)
+                    """<form id=initform><input name=postoken value=fixture></form><table id=arena_list>
+                        <tr><td>First Blood</td><td>Hard</td><td>Lv. 50</td><td>10</td><td>X1.0</td>
+                        <td>300 C</td><td>1,000 C</td><td><img onclick="init_battle(205,1)"></td></tr></table>"""
+                }
+                else -> "<div id=mainpane><table id=attr_table></table></div>"
+            }
+            val body = if (request.url.encodedPath.endsWith(".js")) content else navigationMenu + content
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK").body(body.toResponseBody()).build()
+        }.build()
+        withGameSession(http, Locale.SIMPLIFIED_CHINESE, "8734577") { strings ->
+            tap("战斗")
+            val start = strings.getString(R.string.game_ui_start)
+            find(start)
+            assertTrue(requests.isEmpty())
+            activate(start)
+            find(strings.getString(R.string.game_ui_entry_cost, "300 C"))
+            find(start, requireEnabled = true)
+            loadInventory.countDown()
+            find("282")
+            find("555")
+            find("15%")
+            find("97%")
+            find("9 / 12")
+            find(start, requireEnabled = true)
+            overviewFrame("battle-start")
+            assertEquals(0, offers.get())
+            val buy = strings.getString(R.string.game_ui_shop_buy)
+            activate("282")
+            find("$buy · 20 C")
+            activate(strings.getString(R.string.game_ui_close))
+            find("555")
+            assertEquals(0, purchases.get())
+            activate("282")
+            find("$buy · 25 C")
+            find(strings.getString(R.string.shop_balance, "500"))
+            find(strings.getString(R.string.shop_maximum, "20"))
+            activate("10")
+            find("$buy · 250 C")
+            overviewFrame("battle-buy")
+            activate("$buy · 250 C")
+            assertTrue(buying.await(5, TimeUnit.SECONDS))
+            try {
+                find(start) { node -> generateSequence(node) { it.parent }.any { it.isClickable && !it.isEnabled } }
+            } finally {
+                completePurchase.countDown()
+            }
+            find("292")
+            assertEquals(1, purchases.get())
+            assertEquals(2, offers.get())
+            activate(strings.getString(R.string.check_all))
+            activate(strings.getString(R.string.app_cancel))
+            find("9 / 12")
+            assertEquals(0, repairs.get())
+            activate("15%")
+            activate(strings.getString(R.string.check_one))
+            activate(strings.getString(R.string.app_confirm))
+            find("105%")
+            find(strings.getString(R.string.check_healthy))
+            assertEquals(1, repairs.get())
+            assertEquals(3, requests.size)
+            find(strings.getString(R.string.game_ui_entry_cost, "300 C"))
+            find(start, requireEnabled = true)
+            activate(strings.getString(R.string.game_ui_cancel))
+            find(strings.getString(R.string.game_ui_entry_cost_label) + " 300 C")
         }
     }
 
@@ -1900,6 +2094,80 @@ class PageNavigationTest {
     private fun selectedTab(label: String): AccessibilityNodeInfo {
         val text = find(label) { node -> generateSequence(node) { it.parent }.any { it.isSelected } }
         return generateSequence(text) { it.parent }.first { it.isSelected }
+    }
+
+    /** Checks that the inline action retries a failed probe without triggering game navigation.
+     * No parameters. @return Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun siteLatencyRetry() {
+        val probes = CopyOnWriteArrayList<okhttp3.Request>()
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            val probe = request.method == "HEAD"
+            if (probe) probes.add(request)
+            val status = if (probe && probes.size == 1) 503 else 200
+            val body = if (probe) "" else navigationMenu + "<div id=mainpane><table id=attr_table></table></div>"
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(status).message("fixture")
+                .body(body.toResponseBody()).build()
+        }.build()
+        withGameSession(http) { strings ->
+            activate(strings.getString(R.string.app_settings))
+            find(strings.getString(R.string.app_account))
+            instrument.uiAutomation.waitForIdle(450, 5000)
+            val test = strings.getString(R.string.site_test)
+            revealSetting(test)
+            assertTrue(probes.isEmpty())
+            activate(test)
+            activate(strings.getString(R.string.site_failed))
+            val deadline = SystemClock.elapsedRealtime() + 7000
+            var result: AccessibilityNodeInfo? = null
+            while (result == null && SystemClock.elapsedRealtime() < deadline) {
+                if (Build.VERSION.SDK_INT >= 34) instrument.uiAutomation.clearCache()
+                result = visibleNode(instrument.uiAutomation.rootInActiveWindow) { node ->
+                    node.text?.toString()?.matches(Regex("[0-9]+ ms")) == true
+                }
+                if (result == null) SystemClock.sleep(50)
+            }
+            org.junit.Assert.assertNotNull("Expected inline latency after ${probes.size} probes", result)
+            assertEquals(2, probes.size)
+            for (request in probes) {
+                assertEquals("https://hentaiverse.org/", request.url.toString())
+                org.junit.Assert.assertNull(request.header("Cookie"))
+            }
+            find(strings.getString(R.string.app_site))
+        }
+    }
+
+    /** Checks switching backup destinations and returning to the same settings list without game requests.
+     * No parameters. @return Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun backupSettingsNavigation() = withNavigationSession { strings ->
+        activate(strings.getString(R.string.app_settings))
+        find(strings.getString(R.string.app_account))
+        instrument.uiAutomation.waitForIdle(450, 5000)
+        val title = strings.getString(R.string.backup_title)
+        revealSetting(title)
+        val reads = requests.toList()
+        activate(title)
+        find(strings.getString(R.string.backup_export))
+        find(strings.getString(R.string.backup_import))
+        val both = strings.getString(R.string.backup_both)
+        find("Obelisk-Main-12345-All.json")
+        activate("Isekai")
+        find("Obelisk-Main-12345-Isekai.json")
+        activate("WebDAV")
+        find("Obelisk-Main-12345-Isekai.json")
+        activate("Persistent")
+        find("Obelisk-Main-12345-Persistent.json")
+        activate(both)
+        find("Obelisk-Main-12345-All.json")
+        find(strings.getString(R.string.backup_server))
+        find(strings.getString(R.string.backup_password))
+        activate(strings.getString(R.string.backup_local))
+        find(strings.getString(R.string.backup_export))
+        back()
+        find(strings.getString(R.string.app_account))
+        assertEquals(reads, requests.toList())
     }
 
     /** Verifies same-section return, reselect, direct section switches and nested settings navigation.
@@ -3111,7 +3379,7 @@ class PageNavigationTest {
      * @param signedIn Boolean populating the isolated session before launching the app.
      * @param run Callback receiving localized Resources after the game content is installed.
      * @return Unit. Closes the activity and deletes the fixture preferences after the assertions.
-     * Callers: consecutiveBattleTurnsFollowConfirmedTargets, checkEncounterPanel, encounterEntry, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, characterPreferencesProtectDraft, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armorySession, checkBazaarActions, overviewSession, PageNavigationTest.reopen, checkWallet, checkAccountLabel, gamePreferencesSaveInSelectedWorld, externalEquipmentReturnsToLoadout,
+     * Callers: battleCheckRequiresConfirmation, consecutiveBattleTurnsFollowConfirmedTargets, checkEncounterPanel, encounterEntry, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, characterPreferencesProtectDraft, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armorySession, checkBazaarActions, overviewSession, PageNavigationTest.reopen, checkWallet, checkAccountLabel, gamePreferencesSaveInSelectedWorld, externalEquipmentReturnsToLoadout,
      * chineseBattleEntryShowsTheCompleteTokenBalance, chineseAbilitiesTabKeepsItsNameWhenSelected and withNavigationSession.
      */
     private fun withGameSession(http: OkHttpClient, locale: Locale = Locale.ENGLISH, memberId: String = "12345",
@@ -3219,7 +3487,7 @@ class PageNavigationTest {
      * Activates the named destination while its tab or settings row is being laid out.
      * @param label String identifying the navigation control.
      * @return Unit. Checks that Android accepted the click.
-     * Callers: riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesProtectDraft, localizedPreferencesAndAbout, checkBazaarActions, settingsTabNavigation, settingsTabProtectsDraft, overviewWarmsEquipmentAndRefreshesInParallel, themeChoices, themeLayout, overviewMotionReversal, reopen, checkWallet, checkBarBounds and gamePreferencesSaveInSelectedWorld.
+     * Callers: battleCheckRequiresConfirmation, riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesProtectDraft, localizedPreferencesAndAbout, checkBazaarActions, settingsTabNavigation, settingsTabProtectsDraft, overviewWarmsEquipmentAndRefreshesInParallel, themeChoices, themeLayout, overviewMotionReversal, reopen, checkWallet, checkBarBounds and gamePreferencesSaveInSelectedWorld.
      */
     private fun activate(label: String) {
         val target = generateSequence(find(label, requireEnabled = true)) { it.parent }.first { it.isClickable }

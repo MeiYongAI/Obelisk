@@ -37,7 +37,7 @@ data class BattlePage(
     val playerEffects: List<BattleEffect> = emptyList(),
     val controls: List<BattleControl> = emptyList(),
     val isComplete: Boolean = false,
-    val continuation: BattleContinuation? = null,
+    private val completionControl: BattleContinuation? = null,
     val completionLines: List<String> = emptyList(),
     val itemText: Map<String, BattleItemText> = emptyMap(),
     val remainingCooldowns: Map<String, Int> = emptyMap(),
@@ -85,6 +85,8 @@ data class BattlePage(
         else -> style
     }
 
+    // A reload ends a single-round encounter. The entry route can supply the scene after HTML parsing.
+    val continuation = completionControl?.takeUnless { scene == BattleScene.Encounter && it.isNextRound }
     val canContinue: Boolean get() = continuation != null
     val isFinalResult: Boolean get() = isComplete && continuation?.isNextRound != true
     internal fun effectsOf(enemy: BattleEnemy): List<BattleEffect> =

@@ -92,7 +92,7 @@ class BattleProgramScreenTest {
                                         page = page.value, onPageChanged = { page.value = it },
                                         settingsList = androidx.compose.foundation.lazy.rememberLazyListState(),
                                         showBack = true, configLibrary = library,
-                                        siteIsAlt = false, onSiteChanged = {}, proxy = AppProxySettings(), onProxy = {},
+                                        siteIsAlt = false, measureSite = { 120L }, onSiteChanged = {}, proxy = AppProxySettings(), onProxy = {},
                                         autoNextRound = autoNext.value,
                                         showMonsterData = showMonsters.value, onMonsterDataChanged = {
                                             showMonsters.value = it
@@ -1609,7 +1609,7 @@ class BattleProgramScreenTest {
             find(start); await { refreshEnabled() }; assertEquals(5, calls.size)
             click(start); await { calls.size == 6 }
             scenario.onActivity { state.value = RequestState.BattleReady(nextRound.copy(isComplete = true, turnKey = Any())) }
-            find(context.getString(R.string.game_ui_return_to_challenge)); assertEquals(6, calls.size)
+            find(context.getString(R.string.app_back)); assertEquals(6, calls.size)
         }
     }
 
@@ -1663,7 +1663,7 @@ class BattleProgramScreenTest {
             listOf(skill, spell), listOf(skill), listOf(spell), listOf(item), emptyList(), "", 0f,
             controls = listOf("attack", "skill", "items").map { BattleControl(it, true) },
             round = BattleRoundFacts(current = 2, total = 5))
-        val end = field.copy(isComplete = true, continuation = BattleContinuation("Next round"),
+        val end = field.copy(isComplete = true, completionControl = BattleContinuation("Next round"),
             round = BattleRoundFacts(current = 1, total = 5), encounterKey = Any(), turnKey = Any(),
             remainingCooldowns = mapOf(skill.name to 4, spell.name to 2, item.name to 39))
         val current = mutableStateOf(field.afterRoundContinuation(end))
@@ -1671,7 +1671,7 @@ class BattleProgramScreenTest {
         fun left(n: Int) = context.resources.getQuantityString(R.plurals.game_ui_cd_left, n, n)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
-                Box(Modifier.safeDrawingPadding()) { BattleScreen(current.value, false, {}, false, true, false, true, {}, null, {}, {}) }
+                Box(Modifier.safeDrawingPadding()) { BattleScreen(current.value, false, {}, false, true, false, true, {}, null, {}) }
             } } } }
             find(skill.name + " · " + left(4))
             find(spell.name + " · " + left(2))
@@ -1702,7 +1702,7 @@ class BattleProgramScreenTest {
         )
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
-                Box(Modifier.safeDrawingPadding()) { BattleScreen(page, false, {}, false, true, false, true, {}, null, {}, {}) }
+                Box(Modifier.safeDrawingPadding()) { BattleScreen(page, false, {}, false, true, false, true, {}, null, {}) }
             } } } }
             listOf(R.string.game_ui_attack, R.string.game_ui_skills, R.string.game_ui_magic, R.string.game_ui_items)
                 .forEach { find(context.getString(it)) }
@@ -1768,7 +1768,7 @@ class BattleProgramScreenTest {
         val calls = java.util.concurrent.CopyOnWriteArrayList<BattleAction>()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
-                Box(Modifier.safeDrawingPadding()) { BattleScreen(current.value, false, { calls.add(it) }, false, false, false, false, {}, null, {}, {}) }
+                Box(Modifier.safeDrawingPadding()) { BattleScreen(current.value, false, { calls.add(it) }, false, false, false, false, {}, null, {}) }
             } } } }
             val magic = context.getString(R.string.game_ui_magic)
             fun nextTurn() {
@@ -1846,7 +1846,7 @@ class BattleProgramScreenTest {
         val first = BattlePage("fixture", emptyList(), listOf(BattleEnemy(7, "Fixture", "1", 1f, targetable = true)),
             emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), "", 0f,
             controls = listOf(BattleControl("attack", true)), round = BattleRoundFacts(current = 1, total = 3))
-        val completed = first.copy(turnKey = Any(), isComplete = true, continuation = BattleContinuation("Next round"))
+        val completed = first.copy(turnKey = Any(), isComplete = true, completionControl = BattleContinuation("Next round"))
         val next = first.copy(turnKey = Any(), encounterKey = Any(), round = BattleRoundFacts(current = 2, total = 3))
             .afterRoundContinuation(completed)
         val state = mutableStateOf<RequestState>(RequestState.BattleReady(first))
@@ -1897,7 +1897,7 @@ class BattleProgramScreenTest {
         val continuations = java.util.concurrent.atomic.AtomicInteger()
         val autoNext = mutableStateOf(true)
         val continuation = BattleContinuation("Next round")
-        fun completed(page: BattlePage) = page.copy(isComplete = true, continuation = continuation, turnKey = Any(),
+        fun completed(page: BattlePage) = page.copy(isComplete = true, completionControl = continuation, turnKey = Any(),
             enemies = emptyList(), controls = emptyList(), completionLines = listOf("Intermediate result"))
         fun nextRound(number: Int) = initial.copy(enemies = listOf(enemy.copy(target = number, name = "Round $number foe")),
             turnKey = Any(), round = BattleRoundFacts(current = number, total = 5))
@@ -1959,7 +1959,7 @@ class BattleProgramScreenTest {
             scenario.onActivity { autoNext.value = true }
             click(auto); await { calls.size == 4 }
             acknowledge(last.copy(isComplete = true, completionLines = listOf("Final result"), turnKey = Any()))
-            find("Final result"); find(context.getString(R.string.game_ui_return_to_challenge))
+            find("Final result"); find(context.getString(R.string.app_back))
             assertEquals(4, continuations.get()); assertEquals(4, calls.size)
         }
     }
@@ -2062,11 +2062,11 @@ class BattleProgramScreenTest {
             find(localized.getString(R.string.game_ui_rounds_label) + " 45")
             find(localized.getString(R.string.game_ui_difficulty) + " I Wanna")
             find(localized.getString(R.string.game_ui_monster_level) + " 360")
-            click(context.getString(R.string.app_cancel))
+            click(localized.getString(R.string.app_cancel))
             find(page.attempts)
             assertTrue(submissions.isEmpty())
             click("开始挑战")
-            click(context.getString(R.string.app_confirm))
+            click(localized.getString(R.string.app_confirm))
             await { submissions.toList() == listOf(action) }
         }
     }
@@ -2246,7 +2246,7 @@ class BattleProgramScreenTest {
                                     androidx.compose.foundation.layout.Column {
                                         BattleTopBar({}, true, false, {}, {},
                                             onCancelFaceCheck = if (checkingFace.value) ({ checkingFace.value = false }) else null)
-                                        BattleScreen(currentField.value, false, { fail("Unexpected action") }, false, true, false, true, {}, null, {}, {},
+                                        BattleScreen(currentField.value, false, { fail("Unexpected action") }, false, true, false, true, {}, null, {},
                                             settingsButton = { androidx.compose.material3.IconButton(onClick = {}) {
                                                 androidx.compose.material3.Icon(Icons.Default.Settings, "设置")
                                             } })
@@ -2321,7 +2321,7 @@ class BattleProgramScreenTest {
         )
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
-                Box(Modifier.safeDrawingPadding()) { BattleScreen(page, false, {}, false, false, false, false, {}, null, {}, {}) }
+                Box(Modifier.safeDrawingPadding()) { BattleScreen(page, false, {}, false, false, false, false, {}, null, {}) }
             } } } }
             find(context.getString(R.string.game_ui_battle_round, "3", "12"))
             find(context.getString(R.string.game_ui_enemy_targets, 10, 7))

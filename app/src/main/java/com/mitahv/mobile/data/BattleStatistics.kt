@@ -3,6 +3,7 @@ package com.mitahv.mobile.data
 import com.mitahv.mobile.model.BattlePage
 import com.mitahv.mobile.model.BattleRoundFacts
 import com.mitahv.mobile.model.BattleScene
+import com.mitahv.mobile.model.HvWorld
 import java.util.UUID
 
 internal enum class BattleOutcome { Victory, Defeat, Escape, Complete }
@@ -20,7 +21,21 @@ internal data class BattleReport(
     val partial: Boolean,
     val outcome: BattleOutcome = BattleOutcome.Complete,
     val totals: BattleTotals = BattleTotals(),
+    val staminaHundredths: Int? = null,
 )
+
+/** 按已进入的轮数计算精力，使用百分之一点为单位，避免跨过 60 点时出现浮点误差。
+ * @param scene 战斗模式。@param world 战斗所在世界。@param rounds 当前轮数。@param opening 开战精力，单位为百分之一点。
+ * @return 预计消耗的百分之一点数，缺少计费依据时为 null。Callers: BattleProgress.accept、BattleJournalTest。
+ */
+internal fun staminaCost(scene: BattleScene?, world: HvWorld, rounds: Int?, opening: Int?): Int? {
+    if (scene == BattleScene.Encounter || scene == BattleScene.Colosseum) return 0
+    if (scene == null || scene == BattleScene.General || rounds == null || rounds <= 0 || opening == null) return null
+    val entry = if (scene == BattleScene.Battle1000) 100 else 0
+    val multiplier = if (world == HvWorld.Isekai) 2 else 1
+    val great = ((opening - entry - 6000) / (3 * multiplier)).coerceIn(0, rounds)
+    return entry + (2 * rounds + great) * multiplier
+}
 
 /** Mutable only during collection. The journal seals these counters at the final result. */
 internal class BattleTotals {
@@ -70,13 +85,9 @@ internal class BattleTotals {
                 }
             }
             val converted = lines.getOrNull(index + 1)?.startsWith("A traveling salesmoogle ") == true
-            if ('[' in line && !converted) drop.findAll(line).forEach { match ->
-                val item = match.groupValues[3]
-                val count = when (val quantity = match.groupValues[1].ifEmpty { match.groupValues[2] }) {
-                    "five" -> 5L
-                    "" -> 1L
-                    else -> quantity.amount()
-                }
+            if ('[' in line && !converted) battleDrops(line).forEach { stack ->
+                val item = stack.name
+                val count = stack.quantity?.amount() ?: 1L
                 val money = creditDrop.matchEntire(item)
                 if (money != null) credits += money.groupValues[1].amount()
                 else if (!item.endsWith(" Gem")) loot.add(item, count)
@@ -131,7 +142,6 @@ internal class BattleTotals {
         private val instantItem = Regex("""\b(?:Gem|Draught|Potion|Elixir|Drink|Candy|Infusion|Scroll|Vase|Bubble)\b""")
         private val gain = Regex("""^You gain (\d[\d,]*) (EXP|Credits?)\b""", RegexOption.IGNORE_CASE)
         private val proficiencyGain = Regex("""(\d+(?:\.\d+)?) points? of (.+?) proficiency""")
-        private val drop = Regex("""(?:dropped|received|obtain(?:ed)?|gain|found|Bonus!|gives(?: you)?|salvages it into) (?:an? |(five|\d[\d,]*)x? )?\[(?:(\d[\d,]*)x )?([^]]+)]""")
         private val creditDrop = Regex("""(\d[\d,]*) Credits?""")
         private val damage = Regex("""(\d[\d,]*) (?:additional )?(?:points of )?(?:\w+ )?damage\b""")
         private val incoming = Regex("""\b(?:(?:glances|hits|crits) you|which (?:glances|hits|crits)|[Yy]ou (?:take|suffer))\b""")
@@ -149,7 +159,7 @@ internal class BattleTotals {
 }
 
 /** Current confirmed report and the visible log window, without request tokens or HTML. */
-internal class BattleProgress {
+internal class BattleProgress(private val openingStamina: Int? = null) {
     var report: BattleReport? = null
         private set
     private var previousLog = emptyList<String>()
@@ -159,9 +169,10 @@ internal class BattleProgress {
     /** Applies one accepted response. A full reload can replay some or all of the previous window.
      * @param page BattlePage confirmed by the request owner. @param full Boolean distinguishing HTML from action deltas.
      * @param now Long epoch milliseconds at confirmation.
+     * @param onLines 可选日志接收器，仅接收已确认且去重后的原文，按时间正序。
      * @return BattleReport? newly completed report, exactly once. Callers: BattleJournal.accept, BattleJournalTest.
      */
-    fun accept(page: BattlePage, full: Boolean, now: Long): BattleReport? {
+    fun accept(page: BattlePage, full: Boolean, now: Long, onLines: ((String, List<String>) -> Unit)? = null): BattleReport? {
         val before = report
         if (page.turnKey === lastTurn || before?.finished != null) return null
         lastTurn = page.turnKey
@@ -179,24 +190,27 @@ internal class BattleProgress {
             else before.partial || (full && !next && previousLog.isNotEmpty() && fresh.isNotEmpty() && overlap == 0) ||
                 (next && !round.sawStart) || (round.current != null && before.round != null && round.current > before.round + 1)
         val totals = before?.totals ?: BattleTotals()
+        val base = before ?: BattleReport(started = now, scene = page.scene, difficulty = page.difficulty,
+            round = round.current, totalRounds = round.total, floor = round.floor, partial = partial, totals = totals)
         var skip = overlap
         for ((index, turn) in turns.withIndex()) {
             if (skip < turn.size) {
                 val complete = skip == 0 && (!full || index > 0 || round.sawStart || fresh.size < 100)
-                totals.record(if (skip == 0) turn else turn.drop(skip), complete)
+                val unseen = if (skip == 0) turn else turn.drop(skip)
+                totals.record(unseen, complete)
+                onLines?.invoke(base.id, unseen)
             }
             skip = (skip - turn.size).coerceAtLeast(0)
         }
         if (page.log.isNotEmpty() || next) previousLog = page.log
         waitingForRound = page.continuation?.isNextRound == true
-        val base = before ?: BattleReport(started = now, scene = page.scene, difficulty = page.difficulty,
-            round = round.current, totalRounds = round.total, floor = round.floor, partial = partial, totals = totals)
         val result = base.copy(scene = page.scene ?: base.scene, difficulty = page.difficulty ?: base.difficulty,
             round = round.current ?: base.round, totalRounds = round.total ?: base.totalRounds, floor = round.floor ?: base.floor,
             partial = partial, finished = now.takeIf { page.isFinalResult },
             outcome = if (page.isFinalResult) outcome(page) else BattleOutcome.Complete)
-        report = result
-        return result.takeIf { it.finished != null }
+        report = if (page.isFinalResult) result.copy(staminaHundredths =
+            staminaCost(result.scene, page.world, result.round, openingStamina)) else result
+        return report?.takeIf { it.finished != null }
     }
 
     /** Resolves the final outcome from the official completion text and last messages.

@@ -2,6 +2,28 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.4 · Pre-battle checks, battle statistics and backups for both worlds
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.4/Obelisk-1.0.4.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.4)
+
+### Features and improvements
+
+- **Pre-battle checks** Check supplies and equipment in the challenge start window. Buy potions or repair gear before confirming the battle.
+
+- **Battle statistics** Filter the new statistics page by date and battle mode. Review stamina use, grouped loot and individual results. Delete one record or all filtered results.
+
+- **Battle logs** Enable log saving in Settings. Export live or saved logs as TXT files. Items now show icons and equipment names use quality colors.
+
+- **Backup and restore** Manage battle records, configurations and bindings, monster gifts and display preferences for both worlds on one page. Use local JSON files or WebDAV and preview each backup before restoring it.
+
+- **Latency** Test the site connection next to the visit button to see a color-coded result in milliseconds.
+
+### Bug fixes
+
+- **Random encounters** Encounters now count toward statistics and show a results page. Back returns to the page where you started the encounter. Reminders now use a bell icon.
+
+- **Display and translations** Fixed the gesture navigation area clipping statistics and the layout shifting when opening results with a log. Completed Chinese translations for crystals, Soul Fragments, damaged equipment and partial parries. Unified equipment names and colors. Vector pony examples have smoother edges in dark mode.
+
 ## 1.0.3 · Smoother battle turns and a floating window fix
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.3/Obelisk-1.0.3.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.3)

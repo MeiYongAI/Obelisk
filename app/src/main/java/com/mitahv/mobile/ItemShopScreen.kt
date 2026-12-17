@@ -86,10 +86,9 @@ internal fun ItemShopScreen(page: BazaarSectionsPage, access: PageInteraction,
         }
     }
     entries.firstOrNull { it.key == selectedKey }?.let { entry ->
-        ItemShopSheet(entry, buying, busy, onDismiss = { selectedKey = null }, onSubmit = { count ->
-            // This sheet already reviews the item, quantity and total before the explicit Buy/Sell tap.
+        ItemShopSheet(entry, buying, busy, page.shopBalance, onDismiss = { selectedKey = null }, onSubmit = { action ->
             selectedKey = null
-            onAction(entry.quantity!!.submit(count).copy(confirmation = null))
+            onAction(action)
         })
     }
 }
@@ -122,10 +121,15 @@ private fun ItemShopRow(entry: BazaarSectionsEntry, buying: Boolean, busy: Boole
     }
 }
 
+/** 展示商店报价，用户核对数量及总价并点击交易按钮后生成表单。
+ * @param entry BazaarSectionsEntry 选中商品。@param buying Boolean 是否购买。@param busy Boolean 禁止交易时为真。
+ * @param balance Long? 对应世界的余额。@param onDismiss () -> Unit 放弃交易。
+ * @param onSubmit (NativeAction) -> Unit 提交已确认的表单。@return Unit。Callers: ItemShopScreen、BattlePreparation。
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun ItemShopSheet(entry: BazaarSectionsEntry, buying: Boolean, busy: Boolean,
-    onDismiss: () -> Unit, onSubmit: (Long) -> Unit) {
+internal fun ItemShopSheet(entry: BazaarSectionsEntry, buying: Boolean, busy: Boolean, balance: Long?,
+    onDismiss: () -> Unit, onSubmit: (NativeAction) -> Unit) {
     val quantity = entry.quantity
     val maximum = quantity?.maximum ?: 0L
     var value by rememberSaveable(entry.key) { mutableStateOf(if (maximum > 0) "1" else "0") }
@@ -140,7 +144,7 @@ private fun ItemShopSheet(entry: BazaarSectionsEntry, buying: Boolean, busy: Boo
         PageWithActions(modifier = Modifier.fillMaxWidth().imePadding(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow, actions = {
             val action = stringResource(if (buying) R.string.game_ui_shop_buy else R.string.game_ui_shop_sell)
             val total = if (valid && quantity?.unitCost != null) shopNumber(count!! * quantity.unitCost) else null
-            Button(onClick = { if (!busy && valid) onSubmit(count!!) }, enabled = !busy && entry.enabled && valid,
+            Button(onClick = { if (!busy && entry.enabled && valid) onSubmit(quantity!!.submit(count!!).copy(confirmation = null)) }, enabled = !busy && entry.enabled && valid,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).heightIn(min = 52.dp)) {
                 Text(when {
                     entry.shopItem?.stock == 0L -> stringResource(R.string.shop_out_of_stock)
@@ -165,6 +169,8 @@ private fun ItemShopSheet(entry: BazaarSectionsEntry, buying: Boolean, busy: Boo
                         if (buying) ShopStat(stringResource(R.string.shop_stock), shopNumber(item.stock), Modifier.weight(1f))
                     }
                 }
+                if (buying && balance != null) Text(stringResource(R.string.shop_balance, shopNumber(balance)),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (maximum > 0 && quantity != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

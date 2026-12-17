@@ -4,6 +4,11 @@ import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
+import com.mitahv.mobile.model.HvSite
+import java.util.concurrent.TimeUnit
+import okhttp3.CookieJar
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Response
@@ -43,3 +48,23 @@ internal suspend fun <T> Call.awaitBody(read: (Response) -> T): T =
             }
         })
     }
+
+/** Measures the selected site's HTTPS response time without loading the game or following redirects.
+ * @receiver OkHttpClient with the current app transport. @param site HvSite chosen in settings.
+ * @return Long milliseconds or -1 for a failed request. Callers: MainActivity.kt:ObeliskApp.
+ */
+internal suspend fun OkHttpClient.siteLatency(site: HvSite): Long {
+    val client = newBuilder().cookieJar(CookieJar.NO_COOKIES).cache(null)
+        .followRedirects(false).retryOnConnectionFailure(false).callTimeout(5, TimeUnit.SECONDS).build()
+    val call = client.newCall(Request.Builder().url("https://${site.host}/").head().build())
+    val start = System.nanoTime()
+    return try {
+        call.awaitBody { response ->
+            if (response.code in 200..399) TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start).coerceAtLeast(1L)
+            else -1L
+        }
+    } catch (failure: IOException) {
+        // Network failures are shown on the button. Coroutine cancellation propagates.
+        -1L
+    }
+}

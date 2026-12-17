@@ -221,7 +221,7 @@ private fun LoadoutSlot(slot: CharacterSectionRow, item: PlannedItem?, level: In
 
 /** Localizes the body location supplied by the equipment page.
  * @param title Server slot name.
- * @return Localized slot label. Callers: EquipmentSlot, CharmEditor, EquipmentSelection, EquipmentSources, AssistantMaterials and DamageResults.
+ * @return Localized slot label. Callers: BattleCheckContent, EquipmentSlot, CharmEditor, EquipmentSelection, EquipmentSources, AssistantMaterials and DamageResults.
  */
 @Composable
 internal fun equipmentSlotLabel(title: String): String =

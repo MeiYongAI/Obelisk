@@ -1,6 +1,11 @@
 package com.mitahv.mobile.i18n
 
 import java.io.File
+import com.mitahv.mobile.battleLogItem
+import com.mitahv.mobile.itemSprites
+import com.mitahv.mobile.styledBattleLog
+import com.mitahv.mobile.logEquipmentContext
+import com.mitahv.mobile.equipmentNameText
 import com.mitahv.mobile.data.BattleModesParser
 import com.mitahv.mobile.model.BattleModesPage
 import com.mitahv.mobile.model.HvRoute
@@ -14,6 +19,95 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HvTextTranslatorTest {
+    /** 检查真实战斗样本中被通用攻击模板误当成姓名的招架、抵抗和追击。
+     * 无参数。@return Unit。Callers: JUnit。
+     */
+    @Test fun guardedAttacksKeepOnlyActorNames() {
+        val log = translator.battleLogTranslatorFor()
+        val entries = listOf("defeat", "victory", "next-round", "flee").flatMap { name ->
+            val html = requireNotNull(javaClass.getResource("/battle-completion/item-world-$name.html")).readText()
+            Jsoup.parse(html).select("#textlog td").map { it.text() }.filter { it.isNotBlank() }
+        }
+        assertTrue(entries.any { "which partially parries" in it })
+        val residual = Regex("which |resists, and was|partially parries|Arcane Blow|Wind Strike|points of |insufficient Spirit|equipment has grown")
+        val failures = entries.map(log).filter { residual.containsMatchIn(it) }.distinct()
+        assertEquals(emptyList<String>(), failures)
+        assertEquals("奥术冲击击中了 Blizzaja，但对方部分招架，造成 5,090 点打击伤害。",
+            log("Arcane Blow hits Blizzaja, which partially parries, causing 5,090 points of Crushing damage."))
+        assertEquals("你2 倍暴击了 Fire and Power，但对方招架，造成 120 点打击伤害。",
+            log("You 2x-crit Fire and Power, which parries, causing 120 Crushing damage."))
+        assertTrue(log("Your offhand attack hits Arcane Blow, which partially parries, causing 100 Crushing damage.")
+            .contains("Arcane Blow，但对方部分招架"))
+    }
+
+    /** 用所有本地图标名称走真实的带数量掉落句式，避免只检查独立词条而漏掉整句回退。
+     * 无参数。@return Unit。Callers: JUnit。
+     */
+    @Test fun countedBattleItems() {
+        val game = GameTranslator(translator, battle = true)
+        assertEquals(13, itemSprites.keys.count { it.startsWith("Crystal of ") })
+        for (name in itemSprites.keys) {
+            val line = "Fire and Power dropped [2x $name]"
+            val item = requireNotNull(battleLogItem(line)) { name }
+            assertEquals(name, item.name)
+            val styled = styledBattleLog(line, item, game, false)
+            assertEquals(name, "Fire and Power掉落了 ${game.battleTerm(name)} ×2。", styled.text)
+            assertTrue(name, styled.spanStyles.isNotEmpty())
+        }
+        val log = translator.battleLogTranslatorFor()
+        assertEquals("Fire掉落了 力量水晶 ×2。", log("Fire dropped [2x Crystal of Vigor]"))
+        assertEquals("你获得了 [灵魂碎片 ×5]", log("You received five [Soul Fragment]"))
+        assertEquals("竞技场额外奖励！你获得 [闪电水晶 ×1,000]", log("Arena Extra Bonus! You obtained 1,000x [Crystal of Lightning]!"))
+        assertEquals("旅行商人莫古力将其分解为 [${game.battleTerm("Cloth")} ×3]。", log("A traveling salesmoogle salvages it into 3x [Cloth]"))
+        assertEquals("战斗通关奖励！[力量水晶 ×12]", log("Battle Clear Bonus! [12x Crystal of Vigor]"))
+        assertEquals("你获得了 [Unknown Name ×4]", log("You received 4 [Unknown Name]."))
+    }
+
+    /** 检查行内装备色段、英文原句以及技能和角色名不误配图标。
+     * 无参数。@return Unit。Callers: JUnit。
+     */
+    @Test fun logItemStyles() {
+        val game = GameTranslator(translator, battle = true)
+        val name = "Legendary Phase Robe of Destruction"
+        val equipment = "Fire dropped [$name]"
+        val item = requireNotNull(battleLogItem(equipment))
+        val context = requireNotNull(logEquipmentContext(equipment, item.name, game))
+        assertEquals("Fire掉落了 ", context.before)
+        assertEquals("。", context.after)
+        val label = equipmentNameText(item.name, translate = game::equipmentTerm)
+        assertTrue(label.text, "相位长袍" in label.text)
+        val received = requireNotNull(logEquipmentContext("You received a [$name]", name, game))
+        assertEquals("你获得了 [", received.before)
+        assertEquals("]", received.after)
+        val warning = requireNotNull(logEquipmentContext("Your $name is critically damaged, and is unusable until repaired!", name, game))
+        assertEquals("你的「", warning.before)
+        assertTrue(warning.after, warning.after.startsWith("」已严重损坏"))
+        assertEquals(null, battleLogItem("You use Shield Bash."))
+        assertEquals(null, battleLogItem("[Mana Potion] casts Fire."))
+        assertEquals("Health Gem", battleLogItem("Fire drops a Health Gem power up!")?.name)
+        val english = GameTranslator(null)
+        val original = requireNotNull(logEquipmentContext("$name dropped [$name]", name, english))
+        assertEquals("$name dropped [", original.before)
+        assertEquals("]", original.after)
+        for (line in listOf("You use Mana Potion.", "Fire dropped [2x Crystal of Vigor]")) {
+            val item = requireNotNull(battleLogItem(line))
+            assertEquals(line, styledBattleLog(line, item, english, false).text)
+            assertTrue(line, styledBattleLog(line, item, game, false).spanStyles.isNotEmpty())
+        }
+    }
+
+    /** Checks report labels independently of the page opening the summary.
+     * No parameters. @return Unit. Callers: JUnit.
+     */
+    @Test fun reportVocabulary() {
+        val game = GameTranslator(translator, "https://hentaiverse.org/?s=Character&ss=ch")
+        val terms = com.mitahv.mobile.itemSprites.keys + listOf("Soul Fragments", "One-handed", "Two-handed",
+            "Dual Wielding", "Staff", "Cloth Armor", "Light Armor", "Heavy Armor", "Elemental", "Divine", "Forbidden",
+            "Deprecating", "Supportive", "Attack", "Defend", "Focus", "Spirit Stance", "Flee")
+        assertEquals("灵魂碎片", game.battleTerm("Soul Fragment"))
+        assertEquals(emptyList<String>(), terms.filter { game.battleTerm(it).any { c -> c in 'a'..'z' } })
+    }
+
     /** Verifies armory labels, composite options, conflict messages and untouched player names.
      * Parameters: none. @return Unit. Callers: JUnit test runner.
      */
@@ -323,6 +417,19 @@ class HvTextTranslatorTest {
         assertEquals("击败了 Fire and Power。", battle("Fire and Power has been defeated."))
         assertEquals("你施放了 治疗术。", battle("You cast Cure."))
         assertEquals("Fire and Power 送来了礼物！", page("Bazaar", "ml")("Fire and Power brought you a gift!"))
+    }
+
+    /** Checks both repair warnings on both worlds, including a custom name that must stay intact.
+     * No parameters. @return Unit. Callers: JUnit.
+     */
+    @Test fun equipmentConditionWarningsInBattleLog() {
+        for (url in listOf("https://hentaiverse.org/", "https://alt.hentaiverse.org/isekai/")) {
+            val log = translator.battleLogTranslatorFor(url)
+            assertEquals("你的「上等 动力盔甲 杀戮」已严重损坏，修复前无法使用！",
+                log("Your Superior Power Armor of Slaughter is critically damaged, and is unusable until repaired!"))
+            assertEquals("你的「My Custom Shield」已受损，请尽快修理。",
+                log("Your My Custom Shield is damaged, and should be repaired soon."))
+        }
     }
 
     @Test fun nativeBattleEventsPreserveNamesAndTranslateTheirSourceRendererTemplates() {

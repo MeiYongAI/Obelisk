@@ -37,4 +37,17 @@
     <string name="stats_count">戦闘数</string>
     <string name="stats_wins">勝利数</string>
     <string name="stats_ms">%1$dミリ秒</string>
+    <string name="stats_stamina">推定スタミナ消費</string>
+    <string name="stats_equipment">装備</string>
+    <string name="stats_consumable">消耗品</string>
+    <string name="stats_material">素材</string>
+    <string name="stats_token">トークンと欠片</string>
+    <string name="stats_food">食料</string>
+    <string name="stats_figurine">フィギュア</string>
+    <string name="stats_artifact">アーティファクト</string>
+    <string name="stats_trophy">戦利品</string>
+    <string name="stats_crystal">クリスタル</string>
+    <string name="stats_other">その他</string>
+    <string name="battle_log_export_recent">%1$d 件を書き出す</string>
+    <string name="battle_log_exported">戦闘ログを書き出しました</string>
 </resources>

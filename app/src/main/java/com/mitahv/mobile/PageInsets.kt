@@ -81,7 +81,7 @@ internal fun PaddingValues.withPageBottom(): PaddingValues = this + PaddingValue
  * Callers: CharacterScreen, EquipmentOverview, EquipmentSelection, AbilitiesScreen, MonsterOverview, MarketPage,
  * ArmoryEquipmentList, ArmorySelectionReview, MailScreen, MailFolderBrowser, MailFolderSearch,
  * LotteryScreen, LotteryHistorySearch, GameSettingsScreen, BattleProgramScreen, BattleSessionScreen,
- * BattleLayout, InventorySlotEditor, MailAttachmentPicker and ItemShopSheet.
+ * BattleLayout, InventorySlotEditor, MailAttachmentPicker, BattleStartSheet and ItemShopSheet.
  */
 @Composable
 internal fun PageWithActions(
@@ -159,7 +159,7 @@ private fun Modifier.actionBackdrop(clearance: Dp): Modifier {
  * @param content Sheet contents using [pageBottom] from this window.
  * @return Unit. Displays the modal sheet.
  * Callers: EquipmentReadoutSheet, MobileChoiceSheet, BattleLogSheet, RuleEditorSheet, OverviewStatSheet,
- * CustomColorSheet, game settings, inventory, mail, shop and armory selection sheets.
+ * CustomColorSheet, BattleStartSheet, game settings, inventory, mail, shop and armory selection sheets.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -136,7 +136,7 @@ data class BazaarSectionsField(
  * @receiver BazaarSectionsForm containing editable and hidden controls.
  * @param action NativeAction for the pressed button. @param values Map of control keys to entered strings.
  * @return NativeAction with submitted fields or query and the operation-specific confirmation.
- * Callers: ArmoryOperationSheet, ArmoryEquipmentList, ArmorySelectionReview, ArmoryFusionReview, BazaarOperationDialog,
+ * Callers: BattleCheck.quote, ArmoryOperationSheet, ArmoryEquipmentList, ArmorySelectionReview, ArmoryFusionReview, BazaarOperationDialog,
  * BazaarSectionsScreen, MarketPage and form submission tests.
  */
 fun BazaarSectionsForm.submit(action: NativeAction, values: Map<String, String>): NativeAction {
@@ -232,11 +232,18 @@ fun BazaarSectionsForm.validationError(action: NativeAction, values: Map<String,
 private fun BazaarSectionsForm.selectedEquipment(values: Map<String, String>): List<String> = fields
     .filter { it.name == "eqids[]" && !values[it.key].isNullOrBlank() }.map { it.value }
 
-private fun BazaarSectionsForm.equipmentMaterialTotals(values: Map<String, String>): Map<String, Long> {
+/** 军械库替换护符与护符袋使用的物品编号。 */
+internal val charmMaterialIds = 61900..64999
+
+/** 汇总选中装备消耗的材料，按表单选项排除护符替换。
+ * @receiver BazaarSectionsForm 军械库表单。@param values Map<String, String> 选中项。
+ * @return Map<String, Long> 材料编号及用量。Callers: validationError、equipmentSummary、BattleCheck.quote。
+ */
+internal fun BazaarSectionsForm.equipmentMaterialTotals(values: Map<String, String>): Map<String, Long> {
     val replaceCharms = fields.firstOrNull { it.name == "replace_charms" }?.let { !values[it.key].isNullOrBlank() } ?: true
     val totals = mutableMapOf<String, Long>()
     selectedEquipment(values).forEach { id -> equipmentCosts[id]?.items?.forEach { (item, count) ->
-        if (equipmentMode != "repair" || replaceCharms || item.toIntOrNull()?.let { it in 61900..64999 } != true) {
+        if (equipmentMode != "repair" || replaceCharms || item.toIntOrNull() !in charmMaterialIds) {
             totals[item] = (totals[item] ?: 0) + count
         }
     } }

@@ -4,6 +4,10 @@
     <string name="app_settings">设置</string>
     <string name="app_dismiss_error">关闭错误提示</string>
     <string name="app_site">访问站点</string>
+    <string name="site_test">测速</string>
+    <string name="site_testing">测速中…</string>
+    <string name="site_failed">失败</string>
+    <string name="site_latency">%1$d ms</string>
     <string name="app_appearance">外观</string>
     <string name="app_theme">主题</string>
     <string name="app_dynamic_color">动态取色</string>

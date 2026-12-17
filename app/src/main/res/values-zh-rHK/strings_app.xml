@@ -3,6 +3,10 @@
     <string name="app_settings">設定</string>
     <string name="app_dismiss_error">關閉錯誤提示</string>
     <string name="app_site">連線網站</string>
+    <string name="site_test">測速</string>
+    <string name="site_testing">測速中…</string>
+    <string name="site_failed">失敗</string>
+    <string name="site_latency">%1$d ms</string>
     <string name="app_appearance">外觀</string>
     <string name="app_theme">主題</string>
     <string name="app_dynamic_color">動態色彩</string>

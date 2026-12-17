@@ -43,7 +43,13 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.saveable.Saver
+import com.mitahv.mobile.data.BattleLogStore
 import com.mitahv.mobile.data.BattleJournal
+import com.mitahv.mobile.data.BackupStore
+import com.mitahv.mobile.data.siteLatency
+import com.mitahv.mobile.data.BackupScope
+import com.mitahv.mobile.data.WorldStores
+import com.mitahv.mobile.data.BattleCheckReader
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.AlertDialog
@@ -274,6 +280,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     var site by remember { mutableStateOf(preferences.site) }
     var theme by remember { mutableStateOf(preferences.appearance) }
     var faceAutoStart by remember { mutableStateOf(preferences.faceAutoStart) }
+    var saveBattleLog by remember { mutableStateOf(preferences.saveBattleLog) }
     var autoNextRound by remember { mutableStateOf(preferences.autoNextRound) }
     var showMonsterData by remember { mutableStateOf(preferences.showBattleMonsterData) }
     val dark = when (theme.mode) {
@@ -316,13 +323,16 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     var encounterOrigin by rememberSaveable(activeAccountId) { mutableStateOf<EncounterOrigin?>(null) }
     val world = if (encounterOrigin == null) selectedWorld else HvWorld.Persistent
     val journal = activeAccountId?.let { account ->
-        val scopeKey = "battle-stats-${site.name}-$account-${world.name}"
+        val scopeKey = BackupScope(account, site).journalKey(world)
         key(scopeKey) {
             val prefs = remember { context.getSharedPreferences(scopeKey, Context.MODE_PRIVATE) }
+            val logs = remember { BattleLogStore(context.filesDir.resolve("battle-logs/$scopeKey")) { preferences.saveBattleLog } }
             rememberSaveable(saver = Saver<BattleJournal, String>(save = { it.snapshot() },
-                restore = { BattleJournal(prefs, it) })) { BattleJournal(prefs) }
+                restore = { BattleJournal(prefs, it, logs) })) { BattleJournal(prefs, logs = logs) }
         }
     }
+    var showHistory by rememberSaveable(activeAccountId, site, world) { mutableStateOf(false) }
+    val openHistory: (() -> Unit)? = if (journal == null) null else ({ showHistory = true })
     val configLibrary = remember(activeAccountId, world) {
         activeAccountId?.let { BattleProgramStore(context, it, world.name) }
     }
@@ -500,6 +510,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
      * Returns Unit. Callers: battle mode, arena and encounter entry.
      */
     suspend fun prepareBattleEquipment(requestWorld: HvWorld) {
+        if (requestWorld == world) journal?.begin(navigation?.stamina?.value)
         entryIdentified = false
         val store = if (requestWorld == world) configLibrary else activeAccountId?.let { BattleProgramStore(context, it, requestWorld.name) }
         preparedSlots = preparedSlots - requestWorld.name
@@ -528,6 +539,28 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         } catch (failure: IOException) {
             Toast.makeText(context, resources.getString(R.string.tactic_equipment_unavailable, failureMessage(failure, context)), Toast.LENGTH_LONG).show()
         }
+    }
+
+    /** 结束遭遇战并重新加载进入前的页面。
+     * @param origin EncounterOrigin 开战前的导航状态。
+     * @return 等待来源页加载的状态。Callers: displayPage、leaveBattle。
+     */
+    fun returnFromEncounter(origin: EncounterOrigin): RequestState {
+        journal?.leave()
+        entryIdentified = false
+        encounterOrigin = null
+        battleSessionActive = false
+        battleReturnRoute = null
+        battleReturnUrl = null
+        route = origin.route
+        currentUrl = selectedWorld.urlAtSite(origin.url.toHttpUrl(), site).toString()
+        settingsPage = origin.settings
+        showProxy = origin.proxy
+        equipmentLinkState.value = origin.equipment
+        pageSource = null
+        forceRefresh = true
+        retryNonce++
+        return RequestState.Loading
     }
 
     /** 将当前请求的页面应用至当前世界，记录已确认的整页战斗日志。
@@ -569,24 +602,9 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             RequestState.BattleReady(encounter)
         } else received
         val combat = parsedPage is RequestState.BattleReady || parsedPage is RequestState.RiddleReady
-        if (!combat && battleSessionActive) journal?.leave()
         val origin = encounterOrigin
-        if (origin != null && !combat) {
-            entryIdentified = false
-            encounterOrigin = null
-            battleSessionActive = false
-            battleReturnRoute = null
-            battleReturnUrl = null
-            route = origin.route
-            currentUrl = selectedWorld.urlAtSite(origin.url.toHttpUrl(), site).toString()
-            settingsPage = origin.settings
-            showProxy = origin.proxy
-            equipmentLinkState.value = origin.equipment
-            pageSource = null
-            forceRefresh = true
-            retryNonce++
-            return RequestState.Loading
-        }
+        if (!combat && origin != null) return returnFromEncounter(origin)
+        if (!combat && battleSessionActive) journal?.leave()
         // A refresh resumes the battle using a regular GET; the entry key is single-use.
         val url = if (origin != null) HvRoute.Battle.url(HvWorld.Persistent, site) else snapshot.url
         if (combat) {
@@ -686,8 +704,6 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             if (arrival != null) {
                 enteredEncounter = null
                 requestState = displayPage(arrival)
-                battleReturnRoute = route
-                battleReturnUrl = currentUrl
             } else {
                 val response = client.fetchPage(requestWorld, requestedUrl, forceNetwork)
                 requestState = acceptPage(requestRoute, requestWorld, response.html, response.url, requestSerial = requestSerial)
@@ -1118,10 +1134,14 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     fun leaveBattle() {
         val page = (requestState as? RequestState.BattleReady)?.page ?: return
         if (pageLoading || nativeNeedsRefresh || nativeSubmissionUnconfirmed || !page.isComplete || page.continuation != null) return
+        encounterOrigin?.let { origin ->
+            requestState = returnFromEncounter(origin)
+            return
+        }
         val returnRoute = battleReturnRoute
         if (returnRoute != null) route = returnRoute
         currentUrl = battleReturnUrl ?: currentUrl
-        if (encounterOrigin == null) nativeBackStack = emptyList()
+        nativeBackStack = emptyList()
         requestState = RequestState.Loading
         retryPage()
     }
@@ -1288,6 +1308,16 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 settingsList = settingsList,
                 showBack = battleSessionActive,
                 configLibrary = configLibrary,
+                backup = remember(memberId, site, world, journal, configLibrary, monsterGifts) {
+                    val scope = BackupScope(memberId, site)
+                    val current = WorldStores(requireNotNull(journal), requireNotNull(configLibrary))
+                    BackupStore(scope, requireNotNull(monsterGifts)) { target ->
+                        if (target == world) current else WorldStores(
+                            BattleJournal(context.getSharedPreferences(scope.journalKey(target), Context.MODE_PRIVATE)),
+                            BattleProgramStore(context, memberId, target.name),
+                        )
+                    }
+                },
                 loadSlots = { persona ->
                     if (persona) client.fetchBattlePersonas(world)?.personaOptions.orEmpty().mapNotNull { option ->
                         option.id.toIntOrNull()?.let { it to option.name }
@@ -1296,6 +1326,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                         .mapNotNull { it.equipmentSet }.associateWith { "" }
                 },
                 siteIsAlt = site == HvSite.Alt,
+                measureSite = { networkClient.siteLatency(site) },
                 proxy = proxy,
                 onProxy = { showProxy = true },
                 onSiteChanged = { useAlt ->
@@ -1311,6 +1342,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 onLanguageChanged = changeLanguage,
                 appearance = theme,
                 onThemeChanged = { theme = it; preferences.appearance = it },
+                saveBattleLog = saveBattleLog,
+                onSaveBattleLogChanged = { saveBattleLog = it; preferences.saveBattleLog = it },
                 autoNextRound = autoNextRound,
                 onAutoNextRoundChanged = { autoNextRound = it; preferences.autoNextRound = it },
                 faceAutoStart = faceAutoStart,
@@ -1342,6 +1375,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         }
         val destination = when {
             !hasSession -> if (showWebLogin) AppPage.Forum else AppPage.Login
+            showHistory && journal != null -> AppPage.History
             battleSessionActive && activeSettings != null -> AppPage.BattleSettings
             battleSessionActive -> AppPage.Battle
             else -> AppPage.Game
@@ -1380,6 +1414,10 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                         onProxy = { showProxy = true },
                     )
                 }
+            } else if (showHistory && journal != null) {
+                ProvideGameTextScope(displayedUrl, battle = true) {
+                    BattleHistoryScreen(journal) { showHistory = false }
+                }
             } else if (battleSessionActive && activeSettings != null) {
                 settingsContent(activeSettings)
             } else {
@@ -1394,11 +1432,13 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     AssistantReader({ market, history -> client.fetchForgeSupply(world, market, history) }, overviewReader.abilities)
                 }
                 androidx.compose.runtime.CompositionLocalProvider(LocalEquipmentReader provides readEquipment,
+                    LocalBattleCheck provides remember(client, world) { BattleCheckReader(client, site, world) },
                     LocalAssistantReader provides assistantReader) {
                     ProvideGameTextScope(displayedUrl,
                         battle = requestState is RequestState.BattleReady || requestState is RequestState.BattleBusy) {
                         if (battleSessionActive) BattleSessionScreen(
                             journal = journal,
+                            onHistory = openHistory,
                             onOpenEquipmentLink = { equipmentLinkState.value = "" },
                             session = { BattleSessionState(requestState, pageLoading, nativeBusy || challengeBusy,
                                 nativeError, nativeNeedsRefresh || nativeSubmissionUnconfirmed) },
@@ -1427,7 +1467,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                             settingsPage = activeSettings,
                             settingsContent = settingsContent,
                             onCloseSettings = ::closeSettings,
-                            encounterControls = encounterControls, journal = journal,
+                            encounterControls = encounterControls, onHistory = openHistory,
                             clipboardHost = clipboardHost,
                             onOpenEquipmentLink = { equipmentLinkState.value = "" },
                             world = world,
@@ -1646,7 +1686,7 @@ internal fun parsePageResponse(route: HvRoute, world: HvWorld, site: HvSite, htm
     return ParsedPage(snapshot, if (cached == null) LoadedPageSource(snapshot, bodyDigest, world, document, scripts) else null)
 }
 
-private enum class AppPage(val depth: Int) { Login(0), Forum(1), Game(0), Battle(1), BattleSettings(2) }
+private enum class AppPage(val depth: Int) { Login(0), Forum(1), Game(0), Battle(1), BattleSettings(2), History(2) }
 
 internal sealed interface RequestState {
     data object Idle : RequestState
@@ -1741,7 +1781,7 @@ internal fun failureMessage(error: Exception, context: Context): String = when (
  * @param onRouteSelected Navigates to the root of the selected HvRoute.
  * @param onSettings Opens application settings.
  * @param onOpenEquipmentLink Opens URL entry from the app menu.
- * @param journal BattleJournal? for the selected world and account.
+ * @param onHistory 打开当前账号和世界的统计页面。
  * @param clipboardHost Displays clipboard actions above the active navigation bar.
  * @param onRetry Reloads the displayed game page.
  * @param characterActionBusy Boolean indicating an in-flight character action.
@@ -1769,7 +1809,7 @@ private fun GameShell(
     settingsContent: @Composable (SettingsPage) -> Unit,
     onCloseSettings: () -> Unit,
     encounterControls: EncounterControls?,
-    journal: BattleJournal?,
+    onHistory: (() -> Unit)?,
     clipboardHost: SnackbarHostState,
     onOpenEquipmentLink: () -> Unit,
     world: HvWorld,
@@ -1993,7 +2033,7 @@ private fun GameShell(
                             var walletOpen by rememberSaveable { mutableStateOf(false) }
                             val availableRoutes = navigation?.routes.orEmpty()
                             val walletEnabled = navigationEnabled && availableRoutes.isNotEmpty()
-                            GameActionMenu(journal, onOpenEquipmentLink,
+                            GameActionMenu(onHistory, onOpenEquipmentLink,
                                 refreshEnabled = navigationEnabled && !pageLoading && state !is RequestState.Loading,
                                 onRefresh = { navigate(onRetry) }, encounters = encounterControls, hasDraft = characterHasDraft,
                                 onWallet = { walletOpen = true }, walletEnabled = walletEnabled)

@@ -69,6 +69,7 @@
     <string name="face_presence_permission">Allow camera access to detect a face.</string>
     <string name="face_presence_unavailable">Face detection unavailable. Tap Auto to continue.</string>
     <string name="face_presence_unsupported">Front camera face detection is unsupported or unavailable.</string>
+    <string name="battle_save_log">Save battle logs</string>
     <string name="battle_auto_next_round">Auto-start the next round</string>
     <string name="battle_still_between_rounds">The next round hasn’t loaded yet.</string>
     <string name="block_import">Import</string>

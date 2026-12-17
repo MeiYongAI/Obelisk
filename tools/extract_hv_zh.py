@@ -230,6 +230,9 @@ BATTLE_ENTRY_RULES = {
     ],
 }
 
+# Capture the full item stack; the client handles quantities inside or outside brackets.
+BATTLE_STACK_END = r'((?:(?:an?|five|\d[\d,]*[x×]?) )?\[[^\[\]]+\])[.!]?$'
+
 BATTLE_RULES = [
     (r'^Time Bonus: Recovered ([\d,]+) HP, ([\d,]+) MP and ([\d,]+) SP\.$', '快速回答奖励：恢复 $1 点生命、$2 点法力和 $3 点灵力。', []),
     (r'^Your spike shield hits (.+) for ([\d,]+) points of (.+) damage\.$', '你的尖刺盾击中 $1，造成 $2 点$3伤害。', [3]),
@@ -280,13 +283,12 @@ BATTLE_RULES = [
     (r'^Initializing Grindfest \(Round (\d+) / (\d+)\) \.\.\.$', '初始化压榨界（第 $1 / $2 回合）...', []),
     (r'^Initializing Item World \(Round (\d+) / (\d+)\) \.\.\.$', '初始化道具界（第 $1 / $2 回合）...', []),
     (r'^Spawned Monster ([A-Z]): MID=(\d+) \((.+)\) LV=(\d+) HP=(\d+)$', '生成怪物 $1：MID=$2（$3）等级=$4 生命=$5', []),
-    (r'^You received (?:a |an )?\[(.+)\]$', '你获得了 [$1]', [1]),
-    (r'^(.+) dropped \[(.+)\]$', '$1 掉落 [$2]', [2]),
+    (r'^You (?:received|obtained|obtain|found|gain) ' + BATTLE_STACK_END, '你获得了 [$1]', [1]),
+    (r'^A traveling salesmoogle salvages it into ' + BATTLE_STACK_END, '旅行商人莫古力将其分解为 [$1]。', [1]),
     (r'^A traveling salesmoogle gives you \[([\d,]+) Credits\] for it\.$', '旅行商人莫古力给予了你 [$1 Credits]。', []),
-    (r'^Battle Clear Bonus! \[(.+)\]$', '战斗通关奖励！[$1]', [1]),
-    (r'^You obtained ([\dx,.]+) \[(.+)\]$', '你获得 $1 [$2]', [2]),
-    (r'^Arena Extra Bonus! You obtained ([\dx]+) \[(.+)\]$', '竞技场额外奖励！你获得 $1 [$2]', [2]),
-    (r'^Arena Token Bonus! \[(.+)\]$', '竞技场令牌奖励！[$1]', [1]),
+    (r'^Battle Clear Bonus! ' + BATTLE_STACK_END, '战斗通关奖励！[$1]', [1]),
+    (r'^Arena Extra Bonus! You obtained ' + BATTLE_STACK_END, '竞技场额外奖励！你获得 [$1]', [1]),
+    (r'^Arena Token Bonus! ' + BATTLE_STACK_END, '竞技场令牌奖励！[$1]', [1]),
     (r'^You gain ([\d,]+) EXP!$', '你获得 $1 经验！', []),
     (r'^You gain ([\d,]+) Credits!$', '你获得 $1 Credits！', []),
     (r'^You gain ([\d.]+) points of (.+) proficiency\.$', '你获得 $1 点$2熟练度。', [2]),
@@ -300,12 +302,15 @@ BATTLE_EVENT_RULES = [
     (r'^You cast (.+?), healing (you|.+?) for ([\d,]+) points of health[.!]?$', '你施放了 $1，为 $2 恢复了 $3 点生命。', [1], [2]),
     (r'^Your spirit shield absorbs ([\d,]+) damage from the attack into ([\d,]+) points of spirit(?: damage)?[.!]?$', '你的灵力盾吸收了 $1 点伤害，转化为 $2 点灵力损失。', [], []),
     (r'^(.+?) saves you from the brink of defeat!$', '$1让你从死亡的边缘复活了！', [1], []),
+    (r'^(.+?) (hits?|crits?|glances?|blasts) (.+?), which (partially parries|parries), (?:causing|dealing) ([\d,]+)(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1$2 $3，但对方$4，造成 $5 点$6伤害。', [2, 4, 6], [1, 3]),
+    (r'^(.+?) (\d+)x-(hits?|crits?|glances?|blasts) (.+?), which (partially parries|parries), (?:causing|dealing) ([\d,]+)(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1$2 倍$3 $4，但对方$5，造成 $6 点$7伤害。', [3, 5, 7], [1, 4]),
+    (r'^(.+?) resists, and was (\d+)x-(hit|crit|glanced|blasted) for ([\d,]+)(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1抵抗了部分法术，被$2 倍$3，受到 $4 点$5伤害。', [3, 5], [1]),
+    (r'^(.+?) resists, and was (hit|crit|glanced|blasted) for ([\d,]+)(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1抵抗了部分法术，被$2，受到 $3 点$4伤害。', [2, 4], [1]),
     (r'^(.+?) (\d+)x-(hits?|crits?|glances?|blasts) (.+?)(?:, causing | for )([\d,]+)(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1$2 倍$3 $4，造成 $5 点$6伤害。', [3, 6], [1, 4]),
     (r'^(.+?) (hits?|crits?|glances?|counter|blasts) (.+?)(?:, causing | for )([\d,]+)(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1$2 $3，造成 $4 点$5伤害。', [2, 5], [1, 3]),
     (r'^(.+?) (hits?|crits?|glances?|counter|blasts) (.+?)(?:, causing | for )([\d,]+) additional(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1$2 $3，额外造成 $4 点$5伤害。', [2, 5], [1, 3]),
     (r'^(.+?) (hits?|crits?|glances?|counter|blasts) (.+?)(?:, causing | for )([\d,]+) damage[.!]?$', '$1$2 $3，造成 $4 点伤害。', [2], [1, 3]),
     (r'^(.+?) was (hit|crit|glanced|blasted) for ([\d,]+)(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1被$2，受到 $3 点$4伤害。', [2, 4], [1]),
-    (r'^(.+?) resists, and was (hit|crit|glanced|blasted) for ([\d,]+)(?: points of)? ([A-Za-z]+) damage[.!]?$', '$1抵抗了部分法术，被$2，受到 $3 点$4伤害。', [2, 4], [1]),
     (r'^(.+?) (uses|casts) (.+?), but (?:it )?is absorbed[.!]?$', '$1$2 $3，但被吸收了。', [2, 3], [1]),
     (r'^(.+?) (uses|casts) (.+?), (?:but misses the attack|(?:in the general direction of a shadow, )?missing you completely)[.!]?$', '$1$2 $3，但没有命中你。', [2, 3], [1]),
     (r'^(.+?) explodes for ([\d,]+) ([A-Za-z]+) damage[.!]?$', '$1爆裂并受到 $2 点$3伤害。', [3], [1]),
@@ -322,7 +327,7 @@ BATTLE_EVENT_RULES = [
     (r'^You drain ([\d,]+) (HP|MP|SP|points of health|points of mana|points of spirit) from (.+?)[.!]?$', '你从 $3 身上吸取了 $1 点$2。', [2], [3]),
     (r'^(?:Recovered|You recover) ([\d,]+) (?:points of )?(health|mana|spirit|HP|MP|SP)[.!]?$', '你恢复了 $1 点$2。', [2], []),
     (r'^(.+?) restores ([\d,]+) (?:points of )?(health|mana|spirit)[.!]?$', '$1恢复了你 $2 点$3。', [1, 3], []),
-    (r'^(.+?) dropped \[(.+)\][.!]?$', '$1掉落了 $2。', [2], [1]),
+    (r'^(.+?) dropped ' + BATTLE_STACK_END, '$1掉落了 $2。', [2], [1]),
     (r'^(.+?) drops a (.+?) power ?up![.]?$', '$1掉落了 $2。', [2], [1]),
     (r'^Scanning (.+)$', '已扫描 $1', [], [1]),
     (r'^(?:Spawned Monster[^:\n]*:\s*)?MID=(\d+) \((.+)\) LV=(\d+) HP=([\d,]+)$', '生成怪物：MID=$1 ($2) 等级=$3 生命=$4', [], [2]),
@@ -633,7 +638,7 @@ def export(source, output):
             if group.get('sourceIndex') == 53 and pattern in (r'^Sell (\w+)$', r'^Salvage (\w+)$'):
                 rule['translateGroups'] = [1]
             if group['id'] in ('native-battle-sentences', 'native-battle-events') and any(
-                token in pattern for token in ('received', 'obtained', 'dropped', 'Clear Bonus', 'Token Bonus')
+                token in pattern for token in ('received', 'obtained', 'dropped', 'salvages it into', 'Clear Bonus', 'Token Bonus')
             ):
                 rule['compoundGroups'] = rule.get('translateGroups', [])
     compact_equipment_terms(result_groups)

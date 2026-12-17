@@ -203,7 +203,7 @@ class EquipmentScreenTest {
             sheetNode(context.getString(R.string.assist_simulate))
             sheetNode("传奇 虚空 西洋剑 杀戮")
             sheetNode("无双 钴石的 力场盾 偏转")
-            sheetNode("史诗 琥珀的 动力 头盔 杀戮")
+            sheetNode("史诗 琥珀的 动力头盔 杀戮")
             frame("slots")
             sheetNode(context.getString(R.string.assist_simulate), true)
             sheetNode(context.getString(R.string.assist_simulating))

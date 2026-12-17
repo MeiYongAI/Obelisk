@@ -71,6 +71,15 @@ internal class MonsterGiftStore(private val prefs: SharedPreferences) {
         totalState(world).value = emptyMap()
     }
 
+    /** Replaces only the cumulative counts, leaving unread notices untouched.
+     * @param world HvWorld selected for this import. @param gifts MonsterGifts validated totals.
+     * @return Unit. Callers: BackupStore.restore.
+     */
+    @Synchronized fun replaceTotals(world: HvWorld, gifts: MonsterGifts) {
+        prefs.edit().putString("gifts-${world.name}", JSONObject(gifts).toString()).apply()
+        totalState(world).value = gifts
+    }
+
     /** Adds newly received gifts to cumulative and unread counts together.
      * @param world HvWorld receiving the gifts. @param html String containing the response message box.
      * @return Unit. Callers: HentaiVerseClient, GiftStatisticsTest.

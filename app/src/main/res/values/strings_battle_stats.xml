@@ -37,4 +37,17 @@
     <string name="stats_count">Battles</string>
     <string name="stats_wins">Wins</string>
     <string name="stats_ms">%1$d ms</string>
+    <string name="stats_stamina">Est. stamina used</string>
+    <string name="stats_equipment">Equipment</string>
+    <string name="stats_consumable">Consumables</string>
+    <string name="stats_material">Materials</string>
+    <string name="stats_token">Tokens</string>
+    <string name="stats_food">Food</string>
+    <string name="stats_figurine">Figurines</string>
+    <string name="stats_artifact">Artifacts</string>
+    <string name="stats_trophy">Trophies</string>
+    <string name="stats_crystal">Crystals</string>
+    <string name="stats_other">Other</string>
+    <string name="battle_log_export_recent">Export %1$d lines</string>
+    <string name="battle_log_exported">Battle log exported</string>
 </resources>

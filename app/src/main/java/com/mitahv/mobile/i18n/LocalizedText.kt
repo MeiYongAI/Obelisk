@@ -119,11 +119,6 @@ internal fun equipmentTerm(text: String): String {
     return remember(translator, text) { translator.equipmentTerm(text) }
 }
 
-@Composable
-internal fun battleLogText(text: String): String {
-    val translator = LocalGameTranslator.current
-    return remember(translator, text) { translator.battleLog(text) }
-}
 
 @Composable
 internal fun messageText(text: String): String {

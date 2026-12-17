@@ -51,7 +51,7 @@ class FacePresenceCameraTest {
         val controller = FloatingBattleController
         val first = BattlePage("fixture", emptyList(), emptyList(), emptyList(), emptyList(), emptyList(),
             emptyList(), emptyList(), "", 0f, round = BattleRoundFacts(current = 1, total = 3))
-        val complete = first.copy(turnKey = Any(), isComplete = true, continuation = BattleContinuation("Next round"))
+        val complete = first.copy(turnKey = Any(), isComplete = true, completionControl = BattleContinuation("Next round"))
         val second = first.copy(turnKey = Any(), round = BattleRoundFacts(current = 2, total = 3))
         val runner = RuleRunner().apply { if (!entry) start(first) }
         val state = mutableStateOf<RequestState>(if (entry) RequestState.Loading else RequestState.BattleBusy(first))

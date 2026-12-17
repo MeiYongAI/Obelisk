@@ -1,5 +1,6 @@
 package com.mitahv.mobile.i18n
 
+import com.mitahv.mobile.data.battleStack
 import java.net.URI
 import java.util.Locale
 import org.json.JSONObject
@@ -177,13 +178,21 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
             val captured = match.groups[index]?.value.orEmpty()
             // Name captures remain sealed; only explicitly typed game terms recurse.
             when {
+                // Only the attack source can be a fixed game action; targets are always names.
+                index == 1 && index in rule.actorGroups && captured in attackSources &&
+                    match.value.contains(" damage") -> words[key(captured)] ?: captured
                 index in rule.actorGroups -> when (captured.lowercase(Locale.ROOT)) {
                     "you" -> "你"
                     "your" -> "你的"
                     "your offhand attack" -> region["你的副手攻击"] ?: "你的副手攻击"
                     else -> captured
                 }
-                index in rule.compoundGroups -> translateWords(captured) ?: captured
+                index in rule.compoundGroups -> {
+                    val stack = if ('[' in captured) battleStack(captured) else null
+                    val name = stack?.name ?: captured
+                    val label = translateWords(name)?.trim() ?: name
+                    stack?.quantity?.let { "$label ×$it" } ?: label
+                }
                 index in rule.translatedGroups -> words[key(captured)]?.trim() ?: gameTerm(captured)
                 else -> captured
             }
@@ -224,6 +233,7 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
     }
 
     private companion object {
+        val attackSources = setOf("Arcane Blow", "Fire Strike", "Cold Strike", "Elec Strike", "Wind Strike", "Holy Strike", "Dark Strike")
         val literalUnits = setOf("HP", "MP", "SP", "EXP", "AP", "GP", "C", "Credits", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
         val WHITESPACE = Regex("\\s+")
         val TOKENS = Regex("[A-Za-z0-9_]+|\\s+|(?s:.)", RegexOption.IGNORE_CASE)

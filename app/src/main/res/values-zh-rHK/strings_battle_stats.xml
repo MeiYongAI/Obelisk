@@ -37,4 +37,17 @@
     <string name="stats_count">戰鬥場數</string>
     <string name="stats_wins">勝場</string>
     <string name="stats_ms">%1$d 毫秒</string>
+    <string name="stats_stamina">預計精力消耗</string>
+    <string name="stats_equipment">裝備</string>
+    <string name="stats_consumable">消耗品</string>
+    <string name="stats_material">材料</string>
+    <string name="stats_token">令牌與碎片</string>
+    <string name="stats_food">食物</string>
+    <string name="stats_figurine">手辦</string>
+    <string name="stats_artifact">神器</string>
+    <string name="stats_trophy">戰利品</string>
+    <string name="stats_crystal">水晶</string>
+    <string name="stats_other">其他</string>
+    <string name="battle_log_export_recent">匯出 %1$d 條</string>
+    <string name="battle_log_exported">戰鬥日誌已匯出</string>
 </resources>

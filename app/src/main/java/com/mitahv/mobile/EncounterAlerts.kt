@@ -126,7 +126,7 @@ internal object EncounterAlerts {
         val intent = Intent(context, MainActivity::class.java).setAction(OPEN).putExtra(TICKET, ticket)
         val tap = PendingIntent.getActivity(context, ID, intent,
             PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT)
-        val note = Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_battle)
+        val note = Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_encounter)
             .setContentTitle(strings.getString(R.string.encounter_ready))
             .setContentText(strings.getString(R.string.encounter_alert_text))
             .setSubText(strings.getString(R.string.block_scene_encounter))

@@ -139,7 +139,7 @@ internal object BattlePageParser {
             playerEffects = effects(document.selectFirst("#pane_effects")),
             controls = controls(document),
             isComplete = completion?.let { it.attr("data-obelisk-complete") == "true" || it.html().isNotBlank() } == true,
-            continuation = completion?.let { continuation(it, world, currentUrl) },
+            completionControl = completion?.let { continuation(it, world, currentUrl) },
             completionLines = completion?.select("#btcp > div")?.map { it.hvText() }
                 .orEmpty().filter(String::isNotBlank).ifEmpty { listOfNotNull(completion.hvText().takeIf(String::isNotBlank)) },
             itemText = itemText,
@@ -389,7 +389,7 @@ internal object BattlePageParser {
             completion = completionText,
             completionLines = completion?.select("#btcp > div")?.map { it.hvText() }.orEmpty()
                 .filter(String::isNotBlank).ifEmpty { listOfNotNull(completionText.takeIf(String::isNotBlank)) },
-            continuation = completion?.let { continuation(it, world, currentUrl) },
+            completionControl = completion?.let { continuation(it, world, currentUrl) },
         ).also {
             it.parsedPaneHtml = paneHtml
             it.logTurns = turns

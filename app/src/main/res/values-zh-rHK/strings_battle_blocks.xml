@@ -69,6 +69,7 @@
     <string name="face_presence_permission">請授予相機權限以偵測人臉。</string>
     <string name="face_presence_unavailable">無法偵測人臉，請按「自動」繼續。</string>
     <string name="face_presence_unsupported">前置鏡頭不支援人臉偵測或暫時無法使用。</string>
+    <string name="battle_save_log">儲存戰鬥日誌</string>
     <string name="battle_auto_next_round">自動進入下一輪</string>
     <string name="battle_still_between_rounds">下一輪尚未載入。</string>
     <string name="block_import">導入</string>

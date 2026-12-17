@@ -1,0 +1,17 @@
+<resources>
+    <string name="check_stock">點選藥品購買</string>
+    <string name="check_gear">裝備資訊</string>
+    <string name="check_status">耐久 / 能量</string>
+    <string name="check_empty">空</string>
+    <string name="check_damage">護符或護符袋受損</string>
+    <string name="check_unusable">無法使用</string>
+    <string name="check_all">修理全部裝備</string>
+    <string name="check_one">修理單件裝備</string>
+    <string name="check_cost">修理材料 · 需要 / 持有</string>
+    <string name="check_healthy">裝備無需修理</string>
+    <string name="check_incomplete">部分裝備狀態不完整，請重新載入後再修理。</string>
+    <string name="check_confirm">確認消耗以下材料修理所列裝備？護符和護符袋維持不變。</string>
+    <string name="check_short">材料不足</string>
+    <string name="check_uncertain">修理結果未確認，請重新載入檢查裝備狀態。</string>
+    <string name="check_purchase_uncertain">購買結果未確認，請重新載入查看藥品庫存。</string>
+</resources>

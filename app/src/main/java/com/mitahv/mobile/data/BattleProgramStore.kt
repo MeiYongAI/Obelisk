@@ -195,6 +195,12 @@ internal class BattleProgramStore(context: Context, account: String, world: Stri
     /** Saves [next], [assignments], and the [manual] selection together. References to removed
      * or empty configurations are pruned. Returns Unit. Callers: save, remove, saveBindings, applyManually.
      */
+    /** Replaces the library and its selections in a single preferences edit.
+     * @param library ProgramBackup checked during preview.
+     * @return Unit. Callers: BackupStore.restore.
+     */
+    fun replace(library: ProgramBackup) = persist(library.programs, library.bindings, library.manual)
+
     private fun persist(next: List<BattleProgram>, assignments: Map<BindingScope, String> = bindings,
         manual: String? = manualId) {
         val usable = next.filter { it.canApply }.mapTo(mutableSetOf()) { it.id }

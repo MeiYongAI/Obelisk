@@ -75,8 +75,7 @@ internal class HentaiVerseClient(
         .cache(null)
         .retryOnConnectionFailure(false)
         .build()
-    // Dictionary scripts are immutable for the lifetime of an account/site client. Keep a
-    // small in-memory layer above OkHttp's disk cache so page switches avoid repeated I/O.
+    // Reuse dictionaries across page switches. A readiness check refreshes mutable equipment details.
     private val supplementalScriptMemoryCache = ConcurrentHashMap<HttpUrl, String>()
 
     suspend fun fetchHtml(route: HvRoute, world: HvWorld): String = withContext(Dispatchers.IO) {
@@ -282,12 +281,13 @@ internal class HentaiVerseClient(
      * @param world HvWorld selected by the player.
      * @param withBonuses Boolean requesting the equipment dictionaries.
      * @param withNavigation Boolean requesting the menu for an equipment page preview.
+     * @param refreshDetails Boolean requesting current condition and energy even for a known dictionary URL.
      * @return BattleEquipmentRead? or null during a battle or riddle.
-     * Callers: ObeliskApp overview, prepareBattleEquipment, OverviewReader and the slot picker.
+     * Callers: ObeliskApp overview, prepareBattleEquipment, OverviewReader, BattleCheckReader.load and the slot picker.
      */
     suspend fun fetchBattleEquipmentPage(world: HvWorld, withBonuses: Boolean,
-        withNavigation: Boolean = false): BattleEquipmentRead? = withContext(Dispatchers.Default) {
-        readEquipmentOverview(world, withBonuses) { doc, url, details ->
+        withNavigation: Boolean = false, refreshDetails: Boolean = false): BattleEquipmentRead? = withContext(Dispatchers.Default) {
+        readEquipmentOverview(world, withBonuses, refreshDetails) { doc, url, details ->
             val page = try {
                 CharacterSectionsParser.parse(doc, HvRoute.Equipment, world, url, details.scripts)
             } catch (_: IllegalArgumentException) {
@@ -301,10 +301,11 @@ internal class HentaiVerseClient(
     /** 读取装备概览和所需的官方装备字典，不操作装备。
      * @param world HvWorld，目标世界。
      * @param withBonuses Boolean，是否读取装备字典。
+     * @param refreshDetails Boolean，是否从服务器重新获取装备状态。
      * @param read 处理 Document、页面 HttpUrl 和字典读取结果 HvSupplementalScripts 的函数。
      * @return T?，战斗或谜题期间为空。Callers: fetchBattleEquipmentPage、fetchEquippedMemberName。
      */
-    private suspend fun <T> readEquipmentOverview(world: HvWorld, withBonuses: Boolean,
+    private suspend fun <T> readEquipmentOverview(world: HvWorld, withBonuses: Boolean, refreshDetails: Boolean = false,
         read: (Document, HttpUrl, HvSupplementalScripts) -> T): T? {
         val url = HvRoute.Equipment.url(world, site)
         val response = fetchPage(world, url, forceNetwork = true)
@@ -315,7 +316,7 @@ internal class HentaiVerseClient(
         val details = if (withBonuses) {
             val dictionaries = HvDataScriptRequests.fromPage(doc, world, site, response.url)
                 .filter { it.url.pathSegments.last().startsWith("equip-") }
-            fetchSupplementalScripts(dictionaries)
+            fetchSupplementalScripts(dictionaries, refreshDetails)
         } else HvSupplementalScripts(emptyList(), emptyList())
         return read(doc, response.url, details)
     }
@@ -329,15 +330,21 @@ internal class HentaiVerseClient(
     fun cachedSupplementalScripts(requests: List<Request>): List<String>? =
         requests.map { supplementalScriptMemoryCache[it.url] ?: return null }
 
-    suspend fun fetchSupplementalScripts(requests: List<Request>): HvSupplementalScripts =
+    /** 按请求顺序读取字典，强制刷新时只使用本次网络响应。
+     * @param requests List<Request> 已验证的字典请求。@param refresh Boolean 是否跳过缓存。
+     * @return HvSupplementalScripts 成功内容和读取错误。
+     * Callers: readEquipmentOverview、fetchSupplementalScripts、MainActivity.kt:ObeliskApp。
+     */
+    suspend fun fetchSupplementalScripts(requests: List<Request>, refresh: Boolean = false): HvSupplementalScripts =
         withContext(Dispatchers.IO) {
             val pending = requests.distinctBy { it.url }
-                .filterNot { supplementalScriptMemoryCache.containsKey(it.url) }
+                .filter { refresh || !supplementalScriptMemoryCache.containsKey(it.url) }
             val results = coroutineScope {
                 pending.map { request ->
                     async {
                         try {
-                            request.url to Result.success(scriptClient.newCall(request).awaitBody { response ->
+                            val read = if (refresh) request.newBuilder().cacheControl(CacheControl.FORCE_NETWORK).build() else request
+                            request.url to Result.success(scriptClient.newCall(read).awaitBody { response ->
                                 if (!response.isSuccessful) throw HvHttpException(response.code)
                                 HvEndpointPolicy.check(response.request)
                                 response.body?.string() ?: throw IOException("Empty HentaiVerse data dictionary")
@@ -349,15 +356,17 @@ internal class HentaiVerseClient(
                 }.awaitAll()
             }
             results.forEach { (url, result) ->
-                result.getOrNull()?.let { supplementalScriptMemoryCache.putIfAbsent(url, it) }
+                result.getOrNull()?.let { script ->
+                    if (refresh) supplementalScriptMemoryCache[url] = script else supplementalScriptMemoryCache.putIfAbsent(url, script)
+                }
             }
-            val failuresByUrl = results.toMap()
+            val fetched = results.toMap()
             HvSupplementalScripts(
-                scripts = requests.mapNotNull { supplementalScriptMemoryCache[it.url] },
-                failures = requests.mapNotNull { request ->
-                    if (supplementalScriptMemoryCache.containsKey(request.url)) null
-                    else failuresByUrl[request.url]?.exceptionOrNull() as? IOException
+                scripts = requests.mapNotNull { request ->
+                    val result = fetched[request.url]
+                    if (result != null) result.getOrNull() else supplementalScriptMemoryCache[request.url]
                 },
+                failures = requests.mapNotNull { fetched[it.url]?.exceptionOrNull() as? IOException },
             )
         }
 

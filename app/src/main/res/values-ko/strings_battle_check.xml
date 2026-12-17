@@ -1,0 +1,17 @@
+<resources>
+    <string name="check_stock">약품을 눌러 구매</string>
+    <string name="check_gear">장비 정보</string>
+    <string name="check_status">내구도 / 에너지</string>
+    <string name="check_empty">비어 있음</string>
+    <string name="check_damage">부적 또는 주머니 손상</string>
+    <string name="check_unusable">사용 불가</string>
+    <string name="check_all">장비 전체 수리</string>
+    <string name="check_one">개별 수리</string>
+    <string name="check_cost">수리 재료 · 필요 / 보유</string>
+    <string name="check_healthy">수리가 필요 없습니다</string>
+    <string name="check_incomplete">일부 장비 정보가 없습니다. 새로고침하세요.</string>
+    <string name="check_confirm">아래 재료로 장비를 수리할까요? 부적과 주머니는 교체하지 않습니다.</string>
+    <string name="check_short">재료 부족</string>
+    <string name="check_uncertain">수리 결과를 확인할 수 없습니다. 새로고침 후 장비를 확인하세요.</string>
+    <string name="check_purchase_uncertain">구매 결과를 확인할 수 없습니다. 새로고침 후 재고를 확인하세요.</string>
+</resources>

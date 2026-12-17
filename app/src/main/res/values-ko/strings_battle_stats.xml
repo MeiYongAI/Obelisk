@@ -37,4 +37,17 @@
     <string name="stats_count">전투 횟수</string>
     <string name="stats_wins">승리 횟수</string>
     <string name="stats_ms">%1$d밀리초</string>
+    <string name="stats_stamina">예상 스태미나 소모</string>
+    <string name="stats_equipment">장비</string>
+    <string name="stats_consumable">소모품</string>
+    <string name="stats_material">재료</string>
+    <string name="stats_token">토큰 및 조각</string>
+    <string name="stats_food">음식</string>
+    <string name="stats_figurine">피규어</string>
+    <string name="stats_artifact">유물</string>
+    <string name="stats_trophy">전리품</string>
+    <string name="stats_crystal">수정</string>
+    <string name="stats_other">기타</string>
+    <string name="battle_log_export_recent">%1$d개 내보내기</string>
+    <string name="battle_log_exported">전투 기록을 내보냈습니다</string>
 </resources>

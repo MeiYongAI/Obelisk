@@ -3,6 +3,10 @@
     <string name="app_settings">設定</string>
     <string name="app_dismiss_error">エラーを閉じる</string>
     <string name="app_site">接続先</string>
+    <string name="site_test">測定</string>
+    <string name="site_testing">測定中…</string>
+    <string name="site_failed">失敗</string>
+    <string name="site_latency">%1$d ms</string>
     <string name="app_appearance">外観</string>
     <string name="app_theme">テーマ</string>
     <string name="app_dynamic_color">ダイナミックカラー</string>

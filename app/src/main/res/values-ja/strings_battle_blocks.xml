@@ -69,6 +69,7 @@
     <string name="face_presence_permission">顔の検出にはカメラの許可が必要です。</string>
     <string name="face_presence_unavailable">顔を検出できません。「オート」を押してください。</string>
     <string name="face_presence_unsupported">インカメラの顔検出に対応していないか、現在利用できません。</string>
+    <string name="battle_save_log">戦闘ログを保存</string>
     <string name="battle_auto_next_round">次のラウンドを自動で開始</string>
     <string name="battle_still_between_rounds">次のラウンドを読み込んでいます。</string>
     <string name="block_import">インポート</string>

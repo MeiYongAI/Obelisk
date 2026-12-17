@@ -38,10 +38,10 @@ class BattleCompletionParserTest {
             skills = emptyList(), spells = emptyList(), items = emptyList(),
             log = listOf("Initializing Item World (Round 1 / 5) ..."), completion = "victory", experienceBarWidth = 0f,
             scene = BattleScene.Item, round = BattleRoundFacts(current = 1, total = 5, sawStart = true),
-            isComplete = true, continuation = BattleContinuation("下一轮"),
+            isComplete = true, completionControl = BattleContinuation("下一轮"),
         )
         val next = previous.copy(
-            log = emptyList(), isComplete = false, continuation = null,
+            log = emptyList(), isComplete = false, completionControl = null,
             round = BattleRoundFacts(), scene = null, encounterKey = Any(), turnKey = Any(),
         )
 
@@ -59,7 +59,7 @@ class BattleCompletionParserTest {
                 next.copy(round = BattleRoundFacts(total = 20)), next.copy(isComplete = true))) {
             assertSame(different, different.afterRoundContinuation(previous))
         }
-        assertSame(next, next.afterRoundContinuation(previous.copy(continuation = null)))
+        assertSame(next, next.afterRoundContinuation(previous.copy(completionControl = null)))
         assertSame(next, next.afterRoundContinuation(previous.copy(round = BattleRoundFacts(current = 5, total = 5))))
     }
 

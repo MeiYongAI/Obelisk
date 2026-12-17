@@ -37,6 +37,10 @@ import com.mitahv.mobile.i18n.messageText
 /** Challenge entries gain a second column when there is room for two readable cards. */
 internal val challengeColumns = GridCells.Adaptive(320.dp)
 
+/** 按可用宽度排列各战斗模式的挑战卡片。
+ * @param columns GridCells 挑战列布局。@param content LazyGridScope.() -> Unit 当前模式的挑战内容。
+ * @return Unit。Callers: ArenaScreen、BattleModesScreen。
+ */
 @Composable
 internal fun BattleEntryGrid(columns: GridCells, content: LazyGridScope.() -> Unit) {
     LazyVerticalGrid(
