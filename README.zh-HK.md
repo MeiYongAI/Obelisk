@@ -19,10 +19,10 @@
 Obelisk 用 Kotlin 和 Jetpack Compose 為手機和平板提供原生界面。你可以在永久區和異世界之間切換，管理角色、裝備與物品，在戰鬥中手動選擇動作，或按自己編排的規則執行當前輪次。
 
 <p align="center">
-  <img src="docs/images/zh-HK/character.webp" alt="角色概況" width="23%">
+  <img src="docs/images/zh-HK/battle-start.webp" alt="戰前檢查" width="23%">
   <img src="docs/images/zh-HK/battle.webp" alt="戰鬥全景" width="23%">
-  <img src="docs/images/zh-HK/rule-canvas-zh.png" alt="節點畫布" width="23%">
   <img src="docs/images/zh-HK/report.webp" alt="戰鬥結算" width="23%">
+  <img src="docs/images/zh-HK/battle-history.webp" alt="戰鬥統計" width="23%">
 </p>
 
 ## 開始使用

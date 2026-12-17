@@ -19,10 +19,10 @@
 Obelisk is an unofficial HentaiVerse client built with Kotlin and Jetpack Compose for Android phones and tablets. Switch between Persistent and Isekai, manage your character, gear and market orders, and play manually or run your own rules for the current round.
 
 <p align="center">
-  <img src="docs/images/en/character.webp" alt="Character overview" width="23%">
+  <img src="docs/images/en/battle-start.webp" alt="Pre-battle checks" width="23%">
   <img src="docs/images/en/battle.webp" alt="Battle screen" width="23%">
-  <img src="docs/images/en/rule-canvas-zh.png" alt="Rule canvas" width="23%">
   <img src="docs/images/en/report.webp" alt="Battle results" width="23%">
+  <img src="docs/images/en/battle-history.webp" alt="Battle statistics" width="23%">
 </p>
 
 ## Get started

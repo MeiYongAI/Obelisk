@@ -19,10 +19,10 @@
 Obelisk は Kotlin と Jetpack Compose で作られたスマートフォン・タブレット向けアプリです。通常世界と異世界を切り替え、キャラクター、装備、アイテム、市場の注文を管理できます。戦闘では自分で行動を選ぶことも、作成したルールで今のラウンドを進めることもできます。
 
 <p align="center">
-  <img src="docs/images/ja/character.webp" alt="キャラクター概要" width="23%">
+  <img src="docs/images/ja/battle-start.webp" alt="戦闘前の確認" width="23%">
   <img src="docs/images/ja/battle.webp" alt="戦闘画面" width="23%">
-  <img src="docs/images/ja/rule-canvas-zh.png" alt="ルールのキャンバス" width="23%">
   <img src="docs/images/ja/report.webp" alt="戦闘結果" width="23%">
+  <img src="docs/images/ja/battle-history.webp" alt="戦闘統計" width="23%">
 </p>
 
 ## 使い始める

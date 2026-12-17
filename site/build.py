@@ -33,8 +33,8 @@ DOCS = {
     'docs/skill/': (ROOT / 'docs/AI配置助手.md', 'ai-guide.md'),
     'docs/format/': (SKILL / 'references/format.md', 'format.md'),
 }
-SHOTS = ('battle.webp', 'spell.webp', 'rule-canvas-zh.png', 'binding.webp', 'report.webp',
-         'character.webp', 'equipment.webp', 'charm.webp', 'market.webp', 'theme.webp')
+SHOTS = ('battle-start.webp', 'battle.webp', 'spell.webp', 'rule-canvas-zh.png', 'binding.webp', 'report.webp',
+         'battle-history.webp', 'character.webp', 'equipment.webp', 'charm.webp', 'market.webp', 'theme.webp', 'backup.webp')
 PROFILES = {ROOT / 'docs/configs' / f'{slug}.obelisk.json': f'{slug}.obelisk.json' for slug in (
     'jpx-1h', 'jpx-1h-tower', 'jpx-2h', 'jpx-staff', 'isekai-2h-grindfest',
 )}

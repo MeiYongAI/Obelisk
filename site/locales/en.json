@@ -70,6 +70,10 @@
   ],
   "shots": [
     [
+      "Pre-battle checks",
+      "Stock up on potions and check equipment durability and repair materials before starting."
+    ],
+    [
       "Battle screen",
       "Check the round, action interval and enemy status. Play manually or start Auto for this round."
     ],
@@ -90,6 +94,10 @@
       "Review duration, turns, damage dealt, earnings and expenses."
     ],
     [
+      "Battle statistics",
+      "Filter by date and mode to review rewards, expenses and individual battles."
+    ],
+    [
       "Character overview",
       "Switch gear sets, allocate attribute points and check setup assignments."
     ],
@@ -108,6 +116,10 @@
     [
       "Appearance",
       "Choose a color, light or dark mode and a navigation layout."
+    ],
+    [
+      "Backup and restore",
+      "Back up one or both worlds to a local file or a WebDAV server."
     ]
   ],
   "examples": {

@@ -20,12 +20,15 @@ PROGRAMS = {
 }
 SCENES = {
     'PageNavigationTest#captureGuidePages': {
-        'market': 'market.webp', 'binding': 'binding.webp',
+        'market': 'market.webp', 'binding': 'binding.webp', 'backup': 'backup.webp',
         'canvas': 'rule-canvas-zh.png', 'library': 'staff-library.png',
     },
     'PageNavigationTest#overviewLayout': {'main': 'character.webp'},
     'PageNavigationTest#chineseArmoryEditors': {'zh-upgrade': 'equipment.webp', 'zh-charm': 'charm.webp'},
-    'PageNavigationTest#nativeBattleReportAndHistory': {'battle-report': 'report.webp'},
+    'PageNavigationTest#battleCheckRequiresConfirmation': {'battle-start': 'battle-start.webp'},
+    'PageNavigationTest#nativeBattleReportAndHistory': {
+        'battle-report': 'report.webp', 'battle-history': 'battle-history.webp',
+    },
     'PageNavigationTest#themeLayout': {'modes': 'theme.webp'},
     'BattleProgramScreenTest#battleFieldKeepsCommandsAndUsesLocalizedGameArt': {
         'field': 'battle.webp', 'magic': 'spell.webp',

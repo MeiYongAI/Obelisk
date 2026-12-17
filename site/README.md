@@ -35,7 +35,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt
 - 各语言入口是仓库根目录和 `site/` 下的 `README.<语言>.md`，文档索引为 `docs/<语言>/README.md`。简体中文保留原文件名。
 - 每个翻译目录包含 `quick-start.md`、`battle.md`、`configs.md`、`staff.md`、`ai-guide.md`、`format.md` 和 `CHANGELOG.md`。所有更新日志使用同一个正式版 APK 下载地址。
 - 更新 `SKILL.md`、`openai.yaml` 和 `messages.json` 时保持动作名、JSON 字段及占位符一致。构建时用各语言的说明、参考文档与提示打包，再用解压后的脚本逐一检查所有下载配置。
-- 截图放在 `docs/images/<语言>/`。每套 11 张，与简体中文版同名。`rule-canvas-zh.png` 的文件名固定，图片内容使用对应语言。检查画廊、主页和教程的图片是否一致。
+- 截图放在 `docs/images/<语言>/`。每套 14 张，与简体中文版同名。`rule-canvas-zh.png` 的文件名固定，图片内容使用对应语言。检查画廊、主页和教程的图片是否一致。
 
 ## 更新客户端截图
 
@@ -46,7 +46,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 .\.venv\Scripts\python.exe site/capture.py emulator-5554
 ```
 
-脚本采集简体中文界面，将本地调试包和测试包安装到指定模拟器。仪器测试使用模拟行情、离线战斗数据和站点提供的四份配置。每次运行会生成独立的 `build/docs…/` 目录，其中有原图、`run.log` 和 `images/`。测试通过后，检查本批次 `images/` 内的 11 张图，确认文字、主题、弹窗和个人信息无误，再把它们复制到 `docs/images/` 并重新构建站点。README、主页、画廊和教程共用这些图片。站点按图片内容更新缓存版本。
+脚本采集简体中文界面，将本地调试包和测试包安装到指定模拟器。仪器测试使用模拟行情、离线战斗数据和站点提供的四份配置。每次运行会生成独立的 `build/docs…/` 目录，其中有原图、`run.log` 和 `images/`。测试通过后，检查本批次 `images/` 内的 14 张图，确认文字、主题、弹窗和个人信息无误，再把它们复制到 `docs/images/` 并重新构建站点。README、主页、画廊和教程共用这些图片。站点按图片内容更新缓存版本。
 
 ## 验证示例
 

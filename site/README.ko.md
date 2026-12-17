@@ -27,7 +27,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 .\.venv\Scripts\python.exe site/capture.py emulator-5554
 ```
 
-`build/docs…/images/`의 11장을 확인하고 `docs/images/`에 복사합니다. 다른 언어는 해당 언어 화면을 캡처한 뒤 같은 파일명으로 `docs/images/<locale>/`에 저장합니다. 개인 정보나 로딩 중인 화면을 확인하세요. README, 갤러리, 홈페이지, 가이드가 이미지를 함께 사용합니다.
+`build/docs…/images/`의 14장을 확인하고 `docs/images/`에 복사합니다. 다른 언어는 해당 언어 화면을 캡처한 뒤 같은 파일명으로 `docs/images/<locale>/`에 저장합니다. 개인 정보나 로딩 중인 화면을 확인하세요. README, 갤러리, 홈페이지, 가이드가 이미지를 함께 사용합니다.
 
 ## 검사 및 배포
 

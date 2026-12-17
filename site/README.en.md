@@ -27,7 +27,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 .\.venv\Scripts\python.exe site/capture.py emulator-5554
 ```
 
-Review the 11 images in `build/docs…/images/` before copying them to `docs/images/`. For each other locale, capture the corresponding UI and place the reviewed set under `docs/images/<locale>/` with the same filenames. Check for personal information and incomplete dialogs. Images are shared between the README, gallery, homepage and guides.
+Review the 14 images in `build/docs…/images/` before copying them to `docs/images/`. For each other locale, capture the corresponding UI and place the reviewed set under `docs/images/<locale>/` with the same filenames. Check for personal information and incomplete dialogs. Images are shared between the README, gallery, homepage and guides.
 
 ## Verify and publish
 

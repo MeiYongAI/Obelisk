@@ -27,7 +27,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 .\.venv\Scripts\python.exe site/capture.py emulator-5554
 ```
 
-`build/docs…/images/` の 11 枚を確認して `docs/images/` にコピーします。他の言語は対応する画面を撮影し、同名で `docs/images/<locale>/` に保存します。個人情報や表示途中の画面がないことを確認します。README、ギャラリー、ホーム、ガイドで共用します。
+`build/docs…/images/` の 14 枚を確認して `docs/images/` にコピーします。他の言語は対応する画面を撮影し、同名で `docs/images/<locale>/` に保存します。個人情報や表示途中の画面がないことを確認します。README、ギャラリー、ホーム、ガイドで共用します。
 
 ## 検証と公開
 
