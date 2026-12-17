@@ -19,6 +19,29 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HvTextTranslatorTest {
+    /** 验证共用词组在不同访问顺序下保留页面优先级、完整标签及短语边界。
+     * 无参数。@return Unit。Callers: JUnit。
+     */
+    @Test fun sharedTermsKeepPagePriorityInBothOrders() {
+        val catalog = """{"groups":[
+            {"rules":[{"text":"Fire","value":"火"},{"text":"Fire Shield","value":"通用"},{"text":"A","value":"属性"}]},
+            {"priority":2,"routes":["Bazaar/am"],"rules":[{"text":"FIRE  SHIELD","value":"装备"}]},
+            {"priority":2,"routes":["Bazaar/mm"],"rules":[{"text":"Fire Shield","value":"附件"}]}
+        ]}"""
+        val pages = listOf("am" to "装备", "mm" to "附件")
+        for (order in listOf(pages, pages.reversed())) {
+            val local = HvTextTranslator(catalog)
+            for ((route, expected) in order) {
+                val translate = local.translatorFor("https://hentaiverse.org/?s=Bazaar&ss=$route")
+                assertEquals(expected, translate("fire\tshield"))
+                assertEquals("$expected / 火", translate("Fire Shield / Fire"))
+                assertEquals("属性", translate("A"))
+                assertEquals("A Fire", translate("A Fire"))
+            }
+            assertEquals("通用", local.translate("Fire Shield"))
+        }
+    }
+
     /** 检查真实战斗样本中被通用攻击模板误当成姓名的招架、抵抗和追击。
      * 无参数。@return Unit。Callers: JUnit。
      */

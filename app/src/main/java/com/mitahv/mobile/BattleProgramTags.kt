@@ -1,5 +1,11 @@
 package com.mitahv.mobile
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -16,7 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mitahv.mobile.data.BattleProgram
 import com.mitahv.mobile.data.ProgramField
 import com.mitahv.mobile.model.BattleEquipment
@@ -117,16 +125,25 @@ private fun sceneTagLabel(scene: BattleScene): String =
  */
 @Composable
 private fun TagChoice(label: String, selected: Boolean, toggle: () -> Unit) {
-    // Keep the check inside the label so its visibility cannot resize the chip or reflow other tags.
     FilterChip(
         selected = selected,
         onClick = toggle,
         shape = MaterialTheme.shapes.large,
         horizontalArrangement = Arrangement.Center,
         label = {
-            Box(contentAlignment = Alignment.CenterStart) {
-                Text(label, Modifier.padding(horizontal = 18.dp))
-                if (selected) Icon(Icons.Default.Check, null, Modifier.size(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Animate the gap with the check. Matching timings keep mutually exclusive tags in sync.
+                AnimatedVisibility(
+                    visible = selected,
+                    enter = expandHorizontally(tween(240), Alignment.Start) + fadeIn(tween(180)),
+                    exit = shrinkHorizontally(tween(240), Alignment.Start) + fadeOut(tween(150)),
+                    label = "Program tag check",
+                ) {
+                    Icon(Icons.Default.Check, null, Modifier.padding(end = 6.dp).size(18.dp))
+                }
+                // CJK glyphs sit slightly below the centre of the chip's text line.
+                val cjk = label.any { it in '\u3040'..'\u30ff' || it in '\u4e00'..'\u9fff' || it in '\uac00'..'\ud7a3' }
+                Text(label, if (cjk) Modifier.offset { IntOffset(0, -0.8.sp.roundToPx()) } else Modifier)
             }
         },
         colors = FilterChipDefaults.filterChipColors(

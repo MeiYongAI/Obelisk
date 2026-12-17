@@ -57,6 +57,7 @@ class HvDataScriptRequestsTest {
             val second = requireNotNull(secondPage.page.battleEquipment)
             assertEquals(2, secondPage.page.activeEquipmentSet)
             val overview = requireNotNull(client.fetchBattleEquipmentPage(HvWorld.Isekai, withBonuses = false)).page
+            assertEquals(second, overview.battleEquipment)
             assertEquals(2, overview.copy(groups = emptyList()).activeEquipmentSet)
             assertNull(overview.copy(navigation = overview.navigation.map { it.copy(selected = false) }).activeEquipmentSet)
             assertEquals("Katalox Staff", second.main?.base)

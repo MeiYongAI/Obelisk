@@ -36,10 +36,13 @@ import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
 
+// NumberFormat 会修改内部状态，各线程独立复用固定分组格式。
+private val gameIntegerFormat = ThreadLocal.withInitial { NumberFormat.getIntegerInstance(Locale.US) }
+
 /** Formats an integer [value] (Long) with the game's grouping separators.
- * @return String for display. Callers: displayAmount, CharacterScreen, AttributeGrid, AttributeDetails, AttributeTile, bonusLabel, LevelProgress, AssistantMaterials, EquipmentEstimates and DamageResults.
+ * @return String for display. Callers: displayAmount, CharacterScreen, AttributeGrid, AttributeDetails, AttributeTile, bonusLabel, LevelProgress, AssistantMaterials, EquipmentEstimates, DamageResults, ItemShopRow, ItemShopSheet, MailScreen, MailAttachmentPicker and MailAttachmentAmountEditor.
  */
-internal fun gameNumber(value: Long): String = NumberFormat.getIntegerInstance(Locale.US).format(value)
+internal fun gameNumber(value: Long): String = requireNotNull(gameIntegerFormat.get()).format(value)
 
 /** Provides accessible positive-value text for the active surface. No parameters.
  * @return Color. Callers: AttributeTile and SourceRow.

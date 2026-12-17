@@ -240,14 +240,14 @@ private fun OrderMenu(index: Int, count: Int, enabled: Boolean, move: (Int, Int)
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(enabled = enabled, onClick = { open = true }) {
-            Icon(if (handle) Icons.Default.DragHandle else Icons.Default.MoreVert, stringResource(R.string.block_order, index + 1))
+            Icon(if (handle) Icons.Default.DragIndicator else Icons.Default.MoreVert, stringResource(R.string.block_order, index + 1))
         }
         DropdownMenu(open, { open = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.block_up)) }, enabled = index > 0,
                 onClick = { open = false; move(index, index - 1) })
             DropdownMenuItem(text = { Text(stringResource(R.string.block_down)) }, enabled = index + 1 < count,
                 onClick = { open = false; move(index, index + 1) })
-            DropdownMenuItem(text = { Text(stringResource(R.string.block_remove_rule, index + 1), color = MaterialTheme.colorScheme.error) },
+            DropdownMenuItem(text = { Text(stringResource(R.string.block_remove), color = MaterialTheme.colorScheme.error) },
                 onClick = { open = false; remove(index) })
         }
     }

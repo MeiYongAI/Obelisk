@@ -14,15 +14,23 @@ private val trophies = setOf(
     "Bunny-Girl Costume", "Hinamatsuri Doll", "Broken Glasses", "Black T-Shirt", "Sapling", "Unicorn Horn", "Noodly Appendage",
 )
 
+/** 按游戏原名识别有专名的战利品和通用战利品。
+ * @param name String，未翻译的物品名。
+ * @return Boolean，是否属于战利品。
+ * Callers: BattleRewards.kt:rewardGroup、ItemArtwork.kt:itemDrawable。
+ */
+internal fun isTrophyName(name: String): Boolean =
+    name in trophies || name.endsWith(" Charm") || name.endsWith(" Trophy")
+
 /** 根据服务器原名归类，避免语言切换影响同名物品合并。
- * @param name 未翻译的物品名。@return 收支分组。Callers: BattleTotals.rewardGroups、battleLogItem。
+ * @param name 未翻译的物品名。@return 收支分组。Callers: BattleTotals.rewardGroups、battleLogItem、MailAttachmentPicker。
  */
 internal fun rewardGroup(name: String): RewardGroup = when {
     parseEquipmentName(name) != null -> RewardGroup.Equipment
     name.startsWith("Crystal of ") -> RewardGroup.Crystal
     name.endsWith(" Figurine") -> RewardGroup.Figurine
     name.endsWith(" Artifact") -> RewardGroup.Artifact
-    name in trophies || name.endsWith(" Charm") || name.endsWith(" Trophy") -> RewardGroup.Trophy
+    isTrophyName(name) -> RewardGroup.Trophy
     name == "Token of Blood" || name.endsWith(" Token") || name == "Soul Fragment" || name == "Soul Fragments" -> RewardGroup.Token
     name == "Monster Chow" || name == "Monster Edibles" || name == "Monster Cuisine" || name == "Happy Pills" -> RewardGroup.Food
     name.endsWith(" Potion") || name.endsWith(" Draught") || name.endsWith(" Elixir") || name.endsWith(" Shard") ||

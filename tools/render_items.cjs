@@ -370,6 +370,7 @@ for (const [key,tone,sign] of [['Silk','violet','spark'],['Kevlar','bronze','shi
 add('Figurine','pink',shape('M8 36L14 31H34L40 36V43H8Z',gold,ink,2.2)
     + shape('M13 19L9 5L21 11L29 10L37 5L36 20Q42 32 25 34Q6 33 13 19Z',jewel,ink,2.4)
     + dot(19,21,2.6,ink) + dot(30,21,2.6,ink) + shape('M21 26L25 29L28 26Z',ivory));
+require('./figurines.cjs')({add, shape, dot, symbol, gradient, group, ink, ivory, gold, jewel, tones});
 add('Trophy','sun',shape('M14 12H4Q5 28 18 27M34 12H44Q43 28 30 27','none',ink,5)
     + shape('M14 12H4Q5 28 18 27M34 12H44Q43 28 30 27','none',gold,2.4)
     + shape('M11 6H37Q37 27 27 30V36L35 38V43H13V38L21 36V30Q11 28 11 6Z',gold,ink,2.5)

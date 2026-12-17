@@ -12,11 +12,12 @@ data class CharacterSectionsPage(
     val trainingProgress: CharacterTrainingProgress? = null,
     val equipmentSelection: Boolean = false,
     val equipmentPlayerLevel: Int? = null,
+    val trainingCredits: Long? = null,
 ) {
     val activeEquipmentSet: Int? get() = navigation.singleOrNull { it.selected && it.equipmentSet != null }?.equipmentSet
 
     /** Returns the equipped hands and each observed spell bonus from a complete equipment overview.
-     * Callers: MainActivity.observeEquipment, ObeliskApp.prepareBattleEquipment and activeModifiers.
+     * Callers: BattleLoadoutStore.confirmEquipment, EquipmentEstimates and activeModifiers.
      */
     val battleEquipment: BattleEquipment? get() {
         if (route != HvRoute.Equipment || equipmentSelection) return null

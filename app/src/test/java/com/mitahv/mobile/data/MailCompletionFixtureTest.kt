@@ -52,6 +52,18 @@ class MailCompletionFixtureTest {
         assertTrue(claimed.sections.flatMap { it.facts }.any { it.first == "正文" })
     }
 
+    /** 用途：核对读信时的数量与图标键。入参：无。出参：无。Callers: JUnit。 */
+    @Test fun receivedStackKeepsItsTitleAndUsesTheBareItemNameForArtwork() {
+        val html = javaClass.getResource("/mail-completion/inbox-returned-unclaimed.html")!!.readText()
+            .replace("1x Health Draught", "1,200 × Health Draught")
+        val page = BazaarSectionsParser.parse(html, HvRoute.MoogleMail, HvWorld.Persistent,
+            (HvRoute.MoogleMail.url(HvWorld.Persistent).toString() + "&filter=inbox&mid=1001").toHttpUrl())
+        val entries = page.sections.single { it.title == "附件" }.entries
+        assertEquals(listOf("1 Credits", "1,200 × Health Draught"), entries.map { it.title })
+        assertEquals(listOf(null, "Health Draught"), entries.map { it.mailItemName })
+        assertEquals("道具", entries.last().category)
+    }
+
     @Test fun readMessageUsesRowLabelsAndKeepsBodySeparateFromItsParentText() {
         val page = page("read-message", "&filter=read&mid=1002")
         val facts = page.sections.single().facts
@@ -91,6 +103,11 @@ class MailCompletionFixtureTest {
         assertEquals(999999999L, cod.maximum)
         assertTrue(form.attachments.any { it.quantity?.action?.confirmation?.contains("受保护装备") == true })
         val attached = page.sections.single { it.title == "附件" }.entries
+        assertEquals(listOf(null, null, "Health Draught"), attached.map { it.mailItemName })
+        val candidates = form.attachments.filter { it.category == "道具" }
+        assertTrue(candidates.isNotEmpty())
+        assertTrue(candidates.all { it.mailItemName == it.title })
+        assertTrue(form.attachments.filterNot { it.category == "道具" }.all { it.mailItemName == null })
         assertEquals(listOf("1", "2", "3"), attached.map { it.action!!.fields.toMap()["action_value"] })
         assertTrue(attached.all { it.action!!.fields.toMap()["action"] == "attach_remove" })
         val mail = page.mail!!

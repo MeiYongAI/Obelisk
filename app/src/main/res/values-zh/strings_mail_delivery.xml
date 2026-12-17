@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mail_recent">历史收件人</string>
+    <string name="mail_empty_recent">暂无历史收件人</string>
+    <string name="mail_forget">从历史中移除</string>
+    <string name="mail_unit">单价（C）</string>
+    <string name="mail_subtotal">小计 · %1$s C</string>
+    <string name="mail_all_items">全部</string>
+    <string name="mail_collect">主世界收款</string>
+    <string name="mail_review">确认发信</string>
+    <string name="mail_two">先在主世界附 1 C 发收款信，再从异世界寄出物品，异世界不再收款。两封信的收件人、主题和正文相同，邮费分别计算。</string>
+    <string name="mail_invalid_due">到付金额须为 0 或 10–%1$s C</string>
+    <string name="mail_protected_item">受保护装备</string>
+    <string name="mail_occupied">主世界已有草稿或附件，未发送。</string>
+    <string name="mail_changed">草稿或库存未能核实，请先检查草稿。</string>
+    <string name="mail_partial">主世界收款信已发送，异世界发货未确认。请核对两边的已发送邮件，不要重复收款。</string>
+    <string name="mail_uncertain">请先核对主世界草稿和已发送邮件。异世界物品尚未寄出。</string>
+    <string name="mail_sent_refresh">邮件已发送，请刷新邮箱。</string>
+    <string name="mail_local">所选附件将在发送时添加。</string>
+    <string name="mail_price_error">请检查单价或小计</string>
+    <string name="mail_reset">清空所选</string>
+    <string name="mail_finish">完成 · 已选 %1$d 件</string>
+    <string name="mail_unconfirmed">发信结果未确认，请先核对已发送邮件，避免重复发送。</string>
+    <string name="mail_funds">主世界余额不足以支付 1 C 附件和邮费。</string>
+</resources>

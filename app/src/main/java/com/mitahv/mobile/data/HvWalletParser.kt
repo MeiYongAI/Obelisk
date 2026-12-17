@@ -20,7 +20,7 @@ internal object HvWalletParser {
      * @param route [HvRoute]，当前页面的游戏功能，用于定位对应的余额栏。
      * @param world [HvWorld]，决定本页可提供的币种和余额所属的世界。
      * @return [HvWallet]，该页声明的余额。
-     * Callers: HvNavigationParser.kt:HvNavigationParser.parse；BazaarSectionsParser.kt:Page.wallet。
+     * Callers: HvNavigationParser.kt:HvNavigationParser.parse；BazaarSectionsParser.kt:Page.wallet；CharacterSectionsParser.kt:training。
      */
     fun parse(document: Document, route: HvRoute, world: HvWorld): HvWallet = when (route) {
         HvRoute.MoogleMail -> HvWallet(

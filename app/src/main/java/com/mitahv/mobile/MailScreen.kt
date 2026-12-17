@@ -2,6 +2,12 @@ package com.mitahv.mobile
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Close
+import com.mitahv.mobile.data.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,41 +39,57 @@ import androidx.compose.ui.unit.dp
 import com.mitahv.mobile.i18n.messageText
 import com.mitahv.mobile.model.*
 import okhttp3.HttpUrl
-import java.text.NumberFormat
-import java.util.Locale
 
 /** Displays the selected mail folder, message or draft.
  * @param page BazaarSectionsPage containing mail. @param access PageInteraction permissions. @param responseRevision Int page revision.
  * @param loadList suspend (HttpUrl) -> MailPageInfo reading an archive page. @param onAction (NativeAction) -> Unit applying an action.
  * @param onBack (NativeAction) -> Unit returning to the list. @param onDraftChanged (Boolean) -> Unit reporting unsaved edits.
- * @return Unit. Callers: GameShell.
+ * @param desk MailDesk binding the current world, recipient history and send callback.
+ * @return Unit. Callers: GameShell, FirstRenderActivity and PageFrameTest.
  */
 @Composable
 internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, responseRevision: Int,
     loadList: suspend (HttpUrl) -> MailPageInfo,
-    onAction: (NativeAction) -> Unit, onBack: (NativeAction) -> Unit, onDraftChanged: (Boolean) -> Unit) {
+    onAction: (NativeAction) -> Unit, onBack: (NativeAction) -> Unit, onDraftChanged: (Boolean) -> Unit, desk: MailDesk) {
     val busy = !access.canSubmit
     val mail = page.mail ?: return
     val folders = mail.folders.filter { it.action.url.queryParameter("filter") in setOf("inbox", "read", "sent") }
-    val form = page.forms.firstOrNull { it.validation == "mail" }
-    val initialValues = remember(form) { form?.fields?.associate { it.key to it.value }.orEmpty() }
-    val snapshot = remember(page, initialValues) { bazaarDraftSnapshot(page, initialValues) }
+    val form = page.draftSource.form
+    val initialValues = page.draftSource.initialValues
+    val snapshot = page.draftSource.snapshot
     var savedDraft by rememberSaveable(snapshot, stateSaver = BazaarDraftSaver) {
         mutableStateOf(BazaarDraft(snapshot, "", initialValues))
     }
     val draft = if (savedDraft.snapshot == snapshot) savedDraft else remember(snapshot) { BazaarDraft(snapshot, "", initialValues) }
     SideEffect { if (savedDraft !== draft) savedDraft = draft }
     val values = draft.values.toMap()
-    val dirty = mail.mode == MailViewMode.Compose && values != initialValues
+    var lines by rememberSaveable(snapshot) { mutableStateOf<Map<String, MailLine>>(emptyMap()) }
+    var manual by rememberSaveable(snapshot) { mutableStateOf<Long?>(null) }
+    var persistent by rememberSaveable(snapshot) { mutableStateOf(false) }
+    var editing by rememberSaveable(snapshot) { mutableStateOf<String?>(null) }
+    var pricing by rememberSaveable(snapshot) { mutableStateOf<String?>(null) }
+    var review by remember(snapshot) { mutableStateOf(false) }
+    val priced = lines.values.any { it.price.isNotEmpty() }
+    val planned = lines.isNotEmpty() || manual != null || persistent
+    val dirty = mail.mode == MailViewMode.Compose && (values != initialValues || planned)
     val draftCallback by rememberUpdatedState(onDraftChanged)
     LaunchedEffect(dirty, responseRevision) { draftCallback(dirty) }
     DisposableEffect(Unit) { onDispose { draftCallback(false) } }
-    var attachmentsOpen by remember { mutableStateOf(false) }
+    var attachmentsOpen by rememberSaveable(snapshot) { mutableStateOf(false) }
     var codOpen by remember { mutableStateOf(false) }
     var moreOpen by remember { mutableStateOf(false) }
-    val attached = page.sections.firstOrNull { it.title == "附件" }?.entries.orEmpty()
+    val attached = page.mailAttached
+    val additions = remember(form, lines) { form?.attachments.orEmpty().filter { it.key in lines } }
+    val count = attached.size + additions.size
+    val full = mail.attachmentLimit?.let { count >= it } == true
+    val total = lines.values.sumOf { requireNotNull(it.subtotal) }
+    val due = if (priced) total else manual ?: mail.cod ?: 0L
+    if (due == 0L && persistent) SideEffect { persistent = false }
+    val cross = desk.world == HvWorld.Isekai && persistent && due > 0 && count > 0
     val send = form?.actions?.firstOrNull { it.mailOperation == "send" }
     val codEntry = form?.attachments?.firstOrNull { it.key == "mail-cod" }
+    val maximum = minOf(MAIL_MAX_COD, codEntry?.quantity?.maximum ?: MAIL_MAX_COD)
+    val valid = (due == 0L || count > 0 && due in 10..maximum) && (mail.attachmentLimit == null || count <= mail.attachmentLimit)
     val claimAll = page.actions.firstOrNull { it.mailOperation == "attach_remove" && it.fields.toMap()["action_value"] == "0" }
     val otherActions = if (mail.mode == MailViewMode.Compose) form?.actions.orEmpty().filterNot { it == send }
         else page.actions.filterNot { it.mailOperation == "attach_remove" }
@@ -75,6 +97,9 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
         it.action?.mailOperation == "attach_remove" && it.action.fields.toMap()["action_value"] == "0"
     }?.action
     val listStates = rememberSaveableStateHolder()
+    /** 将本次编辑的正文和地址一并提交到当前表单。
+     * @param action NativeAction 页面操作。@return Unit。Callers: MailScreen 的附件和草稿菜单。
+     */
     fun submit(action: NativeAction) { if (!busy) onAction(if (form != null) form.submit(action, values) else action) }
     BackHandler(enabled = mail.mode != MailViewMode.List && mail.listAction != null) {
         if (access.canNavigate) onBack(mail.listAction!!)
@@ -84,16 +109,26 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
     val hasActions = mail.mode != MailViewMode.List && (composeActions || claimAll != null || mail.replyAction != null)
     PageWithActions(showActions = hasActions, tonalElevation = 3.dp, actions = {
         if (composeActions) {
+            if (desk.world == HvWorld.Isekai && count > 0 && due > 0) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(persistent, enabled = !busy, role = Role.Switch) { persistent = it }
+                    .padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.mail_collect), Modifier.weight(1f))
+                    Switch(persistent, onCheckedChange = null, enabled = !busy)
+                }
+            }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (form.attachments.any { it.quantity?.action?.mailOperation == "attach_add" }) IconButton(
-                    onClick = { attachmentsOpen = true }, enabled = !busy) {
+                    onClick = { editing = null; attachmentsOpen = true }, enabled = !busy && !full) {
                     Icon(Icons.Default.AttachFile, stringResource(R.string.mail_add_attachment))
                 }
-                if (mail.postage != null) Text(stringResource(R.string.mail_postage, mailNumber(mail.postage)),
-                    Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else Spacer(Modifier.weight(1f))
-                send?.let { action -> Button(onClick = { submit(action) }, enabled = !busy && form.validationError(action, values) == null,
+                Column(Modifier.weight(1f)) {
+                    if (due > 0) Text(stringResource(R.string.mail_cod_amount, gameNumber(due)),
+                        style = MaterialTheme.typography.labelLarge, color = if (valid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                    if (mail.postage != null) Text(stringResource(R.string.mail_postage, gameNumber(mail.postage)),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                send?.let { action -> Button(onClick = { review = true }, enabled = !busy && valid && form.validationError(action, values) == null,
                     modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -112,7 +147,7 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
                 }
                 claimAll?.let { action -> Button(onClick = { onAction(action) }, enabled = !busy,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(if ((mail.cod ?: 0) > 0) stringResource(R.string.mail_pay_and_claim, mailNumber(mail.cod!!))
+                    Text(if ((mail.cod ?: 0) > 0) stringResource(R.string.mail_pay_and_claim, gameNumber(mail.cod!!))
                         else stringResource(R.string.mail_claim_all))
                 } }
             }
@@ -167,7 +202,7 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
                         (otherActions + listOfNotNull(removeAll)).forEach { action ->
                             DropdownMenuItem(text = { Text(messageText(action.label)) },
                                 onClick = { moreOpen = false; submit(action) },
-                                enabled = !busy && (form == null || form.validationError(action, values) == null))
+                                enabled = !busy && !planned && (form == null || form.validationError(action, values) == null))
                         }
                     }
                 }
@@ -178,7 +213,7 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
                     if (page.messages.isNotEmpty()) item { MailNotices(page.messages) }
                     if (mail.mode == MailViewMode.Compose && form != null) {
                         items(form.fields, key = { it.key }) { field ->
-                            MailComposeField(field, values[field.key].orEmpty(), busy) { draft.values[field.key] = it }
+                            MailComposeField(field, values[field.key].orEmpty(), busy, desk.recipients) { draft.values[field.key] = it }
                         }
                     } else mail.detail?.let { detail ->
                         item {
@@ -196,41 +231,84 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
                             SelectionContainer { Text(detail.body, Modifier.fillMaxWidth().padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge) }
                         }
                     }
-                    if (attached.isNotEmpty()) {
+                    if (count > 0) {
                         item {
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(R.string.game_ui_attachments), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-                                Text(if (mail.attachmentLimit != null) "${mail.attachmentCount ?: attached.size} / ${mail.attachmentLimit}"
-                                    else (mail.attachmentCount ?: attached.size).toString(),
+                                Text(if (mail.attachmentLimit != null) "$count / ${mail.attachmentLimit}"
+                                    else count.toString(),
                                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (planned) {
+                                    Spacer(Modifier.weight(1f))
+                                    TextButton(enabled = !busy, onClick = { lines = emptyMap(); manual = null; persistent = false }) {
+                                        Text(stringResource(R.string.mail_reset))
+                                    }
+                                }
                             }
                         }
                         items(attached, key = { it.key }) { entry ->
-                            MailAttachmentRow(entry, busy, mail.mode == MailViewMode.Compose, ::submit)
+                            MailAttachmentRow(entry, busy || planned, composeActions, lines[entry.key],
+                                if (composeActions && !busy && entry.mailStockKey != "attach-credits") ({ pricing = entry.key }) else null, ::submit)
+                        }
+                        items(additions, key = { it.key }) { entry ->
+                            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f).clickable(enabled = !busy) { editing = entry.key; attachmentsOpen = true }
+                                        .padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        MailAttachmentName(entry)
+                                        Text(mailLineSummary(lines.getValue(entry.key)), style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary)
+                                    }
+                                    IconButton(onClick = { lines = lines - entry.key; if (count == 1) { manual = null; persistent = false } }, enabled = !busy) {
+                                        Icon(Icons.Default.Close, stringResource(R.string.mail_attach_remove))
+                                    }
+                                }
+                            }
+                        }
+                        if (additions.isNotEmpty()) item {
+                            Text(stringResource(R.string.mail_local), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    if (codEntry != null || (mail.cod ?: 0) > 0) item {
+                    if ((composeActions && count > 0 && !priced) || (!composeActions && due > 0)) item {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.mail_cod_amount, mailNumber(mail.cod ?: 0)), Modifier.weight(1f),
+                            Text(stringResource(R.string.mail_cod_amount, gameNumber(due)), Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (codEntry != null) TextButton(onClick = { codOpen = true }, enabled = !busy) {
+                            if (composeActions && !priced && (codEntry != null || additions.isNotEmpty())) TextButton(onClick = { codOpen = true }, enabled = !busy) {
                                 Text(stringResource(R.string.mail_edit))
                             }
                         }
+                    }
+                    if (composeActions && !valid) item {
+                        Text(stringResource(R.string.mail_invalid_due, gameNumber(maximum)), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
         }
     }
-    if (attachmentsOpen && form != null) MailAttachmentPicker(form, busy, onDismiss = { attachmentsOpen = false },
-        onAction = { attachmentsOpen = false; submit(it) })
-    if (codOpen && codEntry != null) MailAttachmentAmountDialog(codEntry, busy, onDismiss = { codOpen = false },
-        onAction = { codOpen = false; submit(it) })
+    if (attachmentsOpen && form != null) MailAttachmentPicker(form, busy, lines, editing, full,
+        onDismiss = { attachmentsOpen = false }) { key, line ->
+        lines = lines + (key to line)
+        if (line.price.isNotEmpty()) manual = null
+    }
+    if (codOpen && send != null) MailAttachmentAmountDialog(due, maximum, busy, onDismiss = { codOpen = false }) { manual = it; codOpen = false }
+    attached.firstOrNull { it.key == pricing }?.let { entry ->
+        var price by rememberSaveable(entry.key) { mutableStateOf(lines[entry.key]?.price.orEmpty()) }
+        val line = MailLine(entry.mailCount, price)
+        AlertDialog(onDismissRequest = { pricing = null }, title = { MailAttachmentName(entry) },
+            text = { MailUnitPrice(price, line, busy) { price = it } },
+            confirmButton = { TextButton(enabled = !busy && line.subtotal != null, onClick = {
+                lines = if (price.isEmpty()) lines - entry.key else lines + (entry.key to line)
+                manual = null
+                pricing = null
+            }) { Text(stringResource(R.string.mail_attach_apply)) } },
+            dismissButton = { TextButton(onClick = { pricing = null }) { Text(stringResource(R.string.game_ui_cancel)) } })
+    }
+    if (review && !busy && valid) {
+        val order = MailOrder(values, lines, due, cross)
+        MailReview(order, attached + additions, mail.postage, { review = false }) { review = false; desk.send(order) }
+    }
 }
-
-private val NativeAction.mailOperation: String? get() = fields.firstOrNull { it.first == "action" }?.second
-private fun mailNumber(value: Long): String = NumberFormat.getIntegerInstance(Locale.US).format(value)
 
 @Composable
 private fun mailFolderLabel(folder: String): String = stringResource(when (folder) {
@@ -283,8 +361,14 @@ private fun MailAddress(label: String, address: String) {
     }
 }
 
+/** 编辑邮件字段并在收件人栏提供本机历史。
+ * @param field BazaarSectionsField 服务器控件。@param value String 当前内容。@param busy Boolean 是否提交中。
+ * @param history MailRecipients 当前账号历史。@param onChange 字段编辑回调。@return Unit。Callers: MailScreen。
+ */
 @Composable
-private fun MailComposeField(field: BazaarSectionsField, value: String, busy: Boolean, onChange: (String) -> Unit) {
+private fun MailComposeField(field: BazaarSectionsField, value: String, busy: Boolean, history: MailRecipients, onChange: (String) -> Unit) {
+    var showRecent by remember { mutableStateOf(false) }
+    if (showRecent) RecipientDialog(history, onChange) { showRecent = false }
     val body = field.name == "message_body"
     val label = when (field.name) {
         "message_to_name" -> stringResource(R.string.mail_to)
@@ -294,7 +378,10 @@ private fun MailComposeField(field: BazaarSectionsField, value: String, busy: Bo
     }
     OutlinedTextField(value, { if (field.maxLength == null || it.length <= field.maxLength) onChange(it) },
         Modifier.fillMaxWidth(), label = { Text(label) }, enabled = !busy,
-        singleLine = !body, minLines = if (body) 8 else 1,
+        trailingIcon = if (field.name == "message_to_name") ({ IconButton(enabled = !busy, onClick = { showRecent = true }) {
+            Icon(Icons.Default.History, stringResource(R.string.mail_recent))
+        } }) else null,
+        singleLine = !body, minLines = if (body) 4 else 1,
         keyboardOptions = KeyboardOptions(capitalization = if (body) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
             imeAction = if (body) ImeAction.Default else ImeAction.Next))
 }

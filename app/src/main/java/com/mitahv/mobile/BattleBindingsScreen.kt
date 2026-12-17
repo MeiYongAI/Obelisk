@@ -85,12 +85,6 @@ internal fun BattleBindingsScreen(library: BattleProgramStore, loadSlots: suspen
             BoxWithConstraints(Modifier.widthIn(max = 720.dp).fillMaxWidth().weight(1f).padding(horizontal = 16.dp)) {
                 val stacked = maxWidth < 328.dp * LocalDensity.current.fontScale
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
-                    library.manualProgram?.let { manual ->
-                        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.binding_manual, manual.name), Modifier.weight(1f), style = type.bodyMedium)
-                            TextButton(onClick = { library.applyManually(null) }) { Text(stringResource(R.string.rule_resume_auto)) }
-                        }
-                    }
                     FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (stacked) 1 else 2,
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SlotSelector(Modifier.weight(1f), Icons.Outlined.Person,

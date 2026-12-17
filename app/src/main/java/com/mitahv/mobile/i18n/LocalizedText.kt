@@ -25,6 +25,7 @@ internal class GameTranslator(
     private val translateGame = catalog?.translatorFor(pageUrl, battle) ?: { text: String -> text }
     private val translateLog by lazy { catalog?.battleLogTranslatorFor(pageUrl) ?: { text: String -> text } }
     private val battleTerms by lazy { catalog?.translatorFor(HvRoute.Battle.url(HvWorld.Persistent).toString(), battle = true) }
+    private val itemTerms by lazy { catalog?.translatorFor(HvRoute.ItemInventory.url(HvWorld.Persistent).toString()) }
     private val equipmentTerms by lazy { catalog?.translatorFor(HvRoute.Equipment.url(HvWorld.Persistent).toString()) }
 
     /** Returns the battle-screen label for a known game [text]. Callers: gameActionText. */
@@ -32,6 +33,11 @@ internal class GameTranslator(
 
     /** Returns the equipment-screen label for a known game [text]. Callers: equipmentTerm. */
     fun equipmentTerm(text: String): String = equipmentTerms?.invoke(text)?.trim() ?: text
+
+    /** 按背包词条翻译原始道具名，不把数量、邮件正文或自定义装备名送入词典。
+     * @param text String 道具原名。@return String 当前语言名称。Callers: MailAttachmentPicker、mailItemTitle。
+     */
+    fun itemTerm(text: String): String = region[text] ?: itemTerms?.invoke(text) ?: text
 
     fun translate(text: String): String = region[text] ?: translateGame(text)
     fun translateActionLabel(text: String): String = catalog?.translate(text) ?: text
@@ -58,6 +64,27 @@ internal fun rememberGalleryText(pageUrl: String): (String) -> String {
     }
 }
 
+/** 从应用资源加载当前语言的游戏词典，供页面及后台通知使用。
+ * @param assets AssetManager 应用资源。@param locale Locale 显示语言。
+ * @return GameTranslator 该语言的翻译器。Callers: ProvideLocalizedText、TrainingNotifications.refresh。
+ */
+internal fun loadGameTranslator(assets: android.content.res.AssetManager, locale: java.util.Locale): GameTranslator {
+    if (locale.language !in setOf("zh", "ja", "ko")) return GameTranslator(null)
+    val regionCode = when (AppLanguage.fromTag(locale.toLanguageTag())) {
+        AppLanguage.Taiwan -> "tw"
+        AppLanguage.HongKong -> "hk"
+        else -> null
+    }
+    val region = if (regionCode == null) emptyMap() else assets.open("terms_$regionCode.json").bufferedReader().use {
+        val data = org.json.JSONObject(it.readText())
+        data.keys().asSequence().associateWith(data::getString)
+    }
+    val catalog = assets.open("hv_${locale.language}.json").bufferedReader().use {
+        HvTextTranslator(it.readText(), region = region)
+    }
+    return GameTranslator(catalog, chinese = locale.language == "zh", region = region)
+}
+
 /** Prepare the game's dictionary alongside the first page request. Only publish a fully built translator.
  * @param loading Composable shown while the selected catalog is being parsed.
  * @param content Composable content under the selected locale. @return Unit. Callers: ObeliskApp and UI tests.
@@ -70,19 +97,7 @@ internal fun ProvideLocalizedText(loading: @Composable () -> Unit = {}, content:
     else key(locale) {
         produceState<GameTranslator?>(null) {
             value = withContext(Dispatchers.Default) {
-                val regionCode = when (AppLanguage.fromTag(locale.toLanguageTag())) {
-                    AppLanguage.Taiwan -> "tw"
-                    AppLanguage.HongKong -> "hk"
-                    else -> null
-                }
-                val region = if (regionCode == null) emptyMap() else assets.open("terms_$regionCode.json").bufferedReader().use {
-                    val data = org.json.JSONObject(it.readText())
-                    data.keys().asSequence().associateWith(data::getString)
-                }
-                val catalog = assets.open("hv_${locale.language}.json").bufferedReader().use {
-                    HvTextTranslator(it.readText(), region = region)
-                }
-                GameTranslator(catalog, chinese = locale.language == "zh", region = region)
+                loadGameTranslator(assets, locale)
             }
         }.value
     } ?: return loading()

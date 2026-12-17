@@ -267,7 +267,7 @@ internal class HentaiVerseClient(
     }
 
     /** Reads the persona selector for [world]. Returns null if a fight or riddle prevents lookup.
-     * Callers: ObeliskApp.prepareBattleEquipment and the configuration editor.
+     * Callers: ObeliskApp configuration editor and HvDataScriptRequestsTest.
      */
     suspend fun fetchBattlePersonas(world: HvWorld): com.mitahv.mobile.model.CharacterPage? = withContext(Dispatchers.Default) {
         val response = fetchPage(world, HvRoute.Character.url(world, site), forceNetwork = true)
@@ -283,7 +283,7 @@ internal class HentaiVerseClient(
      * @param withNavigation Boolean requesting the menu for an equipment page preview.
      * @param refreshDetails Boolean requesting current condition and energy even for a known dictionary URL.
      * @return BattleEquipmentRead? or null during a battle or riddle.
-     * Callers: ObeliskApp overview, prepareBattleEquipment, OverviewReader, BattleCheckReader.load and the slot picker.
+     * Callers: ObeliskApp overview, OverviewReader, BattleCheckReader.load and the slot picker.
      */
     suspend fun fetchBattleEquipmentPage(world: HvWorld, withBonuses: Boolean,
         withNavigation: Boolean = false, refreshDetails: Boolean = false): BattleEquipmentRead? = withContext(Dispatchers.Default) {

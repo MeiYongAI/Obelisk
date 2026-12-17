@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_target">Target level</string>
+    <string name="plan_range">Level range: %1$d–%2$d</string>
+    <string name="plan_limit">Spend up to %1$s C</string>
+    <string name="plan_budget">Next level exceeds the approved budget. Review the cost.</string>
+    <string name="plan_uncertain">Submission unconfirmed. Refresh and verify before restarting.</string>
+    <string name="plan_shortfall">Short by %1$s C. Training pauses when the next level is unaffordable.</string>
+    <string name="training_begin">Start training</string>
+    <string name="training_continue">Set target</string>
+    <string name="training_stop_auto">Stop auto-training</string>
+    <string name="training_auto_note">Auto-training runs in the background and charges per level. Battery restrictions may delay it.</string>
+    <string name="training_channel">Training progress</string>
+    <string name="training_job_failed">Could not schedule background training. Open the app to continue.</string>
+    <string name="plan_funds">Insufficient credits. Auto-training stopped.</string>
+    <string name="plan_unavailable">Training or cost unavailable. Refresh to check.</string>
+    <string name="plan_interrupted">Training changed. Check the current level.</string>
+    <string name="plan_read_error">Could not read training progress. Auto-training stopped.</string>
+</resources>

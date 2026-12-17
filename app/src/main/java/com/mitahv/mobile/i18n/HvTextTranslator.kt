@@ -20,13 +20,21 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
         val actorGroups: Set<Int>,
         val compoundGroups: Set<Int>,
     )
-    private data class Group(
+    private class Term(val text: String, val value: String) {
+        val normalized = key(text)
+        val token = firstToken(text)
+    }
+    private class Group(
         val priority: Int,
         val conditions: List<Regex>,
         val routes: List<String>,
         val battleOnly: Boolean,
-        val rules: List<Rule>,
-    )
+        rules: List<Rule>,
+    ) {
+        val sentences = rules.filter { it.pattern != null }
+        // 同一组可供多个页面使用。仅在首次匹配时处理固定词条，不缓存用户文本。
+        val terms by lazy { rules.mapNotNull { rule -> rule.text?.let { Term(it, rule.value) } } }
+    }
     private data class Span(val text: String, val translated: Boolean = false)
     private data class Translations(val text: (String) -> String, val battleLog: (String) -> String)
 
@@ -88,35 +96,37 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
             }
         }
         return pageTranslations.getOrPut(matching) {
-            val scoped = ScopedTranslator(matching.flatMap { groups[it].rules }, battle, gameTerm, region)
+            val scoped = ScopedTranslator(matching.map { groups[it] }, battle, gameTerm, region)
             Translations(scoped::translate, scoped::translateBattleLog)
         }
     }
 
-    private class ScopedTranslator(rules: List<Rule>, private val battle: Boolean, private val gameTerm: (String) -> String,
+    private class ScopedTranslator(groups: List<Group>, private val battle: Boolean, private val gameTerm: (String) -> String,
         private val region: Map<String, String>) {
         private val words: Map<String, String>
         private val singleLetterLabels: Map<String, String>
         private val phrases: Map<String, Lazy<Regex>>
-        private val sentences = rules.filter { it.pattern != null }
+        private val sentences = groups.flatMap { it.sentences }
         private val wholeSentences = sentences.filter { it.pattern!!.pattern.startsWith('^') && it.pattern.pattern.endsWith('$') }
 
         init {
-            val byText = linkedMapOf<String, Pair<String, String>>()
-            val byLetter = linkedMapOf<String, String>()
-            rules.forEach { rule ->
-                rule.text?.let { text ->
-                    // Attribute initials are complete, case-sensitive field labels.
-                    // They must not rewrite English a/I, units, or the A in N/A.
-                    if (text.length == 1 && text[0] in 'A'..'Z') byLetter.putIfAbsent(text, rule.value)
-                    else byText.putIfAbsent(key(text), text to rule.value)
+            val byText = HashMap<String, String>()
+            val byLetter = HashMap<String, String>()
+            val byToken = HashMap<String, MutableList<String>>()
+            for (group in groups) for (term in group.terms) {
+                val text = term.text
+                // Attribute initials are complete, case-sensitive field labels.
+                // They must not rewrite English a/I, units, or the A in N/A.
+                if (text.length == 1 && text[0] in 'A'..'Z') byLetter.putIfAbsent(text, term.value)
+                else if (byText.putIfAbsent(term.normalized, term.value) == null) {
+                    byToken.getOrPut(term.token) { mutableListOf() }.add(text)
                 }
             }
             singleLetterLabels = byLetter
-            words = byText.mapValues { it.value.second }
+            words = byText
             // Only phrases starting with the current token can match. Exact labels use words directly.
             // Compile each small set on first use, preserving the original longest-first alternatives.
-            phrases = byText.values.map { it.first }.groupBy { firstToken(it) }.mapValues { (_, terms) ->
+            phrases = byToken.mapValues { (_, terms) ->
                 lazy {
                     Regex(terms.sortedByDescending(String::length).joinToString("|") { text ->
                         val start = if (text.first().isAsciiWord()) "(?<![A-Za-z0-9_-])" else ""

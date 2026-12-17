@@ -83,14 +83,14 @@ private fun ArmoryEquipmentList(page: BazaarSectionsPage, access: PageInteractio
     onBack: () -> Unit, onAction: (NativeAction) -> Unit) {
     val armory = page.armory ?: return
     val busy = !access.canSubmit
-    val form = page.forms.firstOrNull { f -> f.armoryStatFusion != null || f.fields.any { it.name == "eqids[]" } }
+    val form = page.draftSource.form
     val fusion = form?.armoryStatFusion
     val donors = remember(fusion) { fusion?.candidates?.associateBy { it.id }.orEmpty() }
     var donorId by rememberSaveable(armory.currentUrl, responseRevision) { mutableStateOf<String?>(null) }
     val managing = armory.screen == "organize" && form != null
     val inlineOperation = armory.screen in setOf("repair", "soulbind", "purchase", "sell", "salvage")
-    val initial = remember(form) { form?.fields?.associate { it.key to if (it.kind == "checkbox" && !it.checked) "" else it.value }.orEmpty() }
-    val snapshot = remember(page, initial) { bazaarDraftSnapshot(page, initial) }
+    val initial = page.draftSource.initialValues
+    val snapshot = page.draftSource.snapshot
     var savedDraft by rememberSaveable(snapshot, if (managing || inlineOperation) responseRevision else 0, stateSaver = BazaarDraftSaver) {
         mutableStateOf(BazaarDraft(snapshot, "", initial))
     }

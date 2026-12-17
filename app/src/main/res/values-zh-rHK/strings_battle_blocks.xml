@@ -82,7 +82,6 @@
     <string name="block_file_io">檔案讀寫失敗，請重新選擇檔案或儲存位置。</string>
     <string name="block_default_name">我的配置</string>
     <string name="block_enter_name">請輸入配置名稱</string>
-    <string name="block_remove_rule">刪除規則 %1$d</string>
     <string name="block_named_action">%1$s「%2$s」</string>
     <string name="tactic_stance">切換靈動架勢</string>
     <string name="tactic_build">戰鬥流派</string>
@@ -90,7 +89,6 @@
     <string name="tactic_empty_hand">空手</string>
     <string name="tactic_wait_reason">手動接管原因</string>
     <string name="tactic_scene">戰鬥場景</string>
-    <string name="tactic_equipment_unavailable">未能讀取戰鬥裝備 · %1$s</string>
     <string-array name="tactic_builds">
         <item>全部流派</item>
         <item>單手</item>

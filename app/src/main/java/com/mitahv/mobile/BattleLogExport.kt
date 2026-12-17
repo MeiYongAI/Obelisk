@@ -6,7 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.mitahv.mobile.i18n.LocalGameTranslator
@@ -42,7 +42,8 @@ internal fun BattleLogExport(lines: List<String>, live: Boolean) {
     val game = LocalGameTranslator.current
     val scope = rememberCoroutineScope()
     var writing by remember { mutableStateOf(false) }
-    var snapshot by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
+    // 文件选择期间只保留不可变快照的引用，不复制列表，也不把整场日志写入 Bundle。
+    var snapshot by retain { mutableStateOf<List<String>?>(null) }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         val entries = snapshot ?: lines
         snapshot = null
@@ -65,7 +66,7 @@ internal fun BattleLogExport(lines: List<String>, live: Boolean) {
         }
     }
     TextButton(enabled = !writing, onClick = {
-        if (live) snapshot = ArrayList(lines)
+        if (live) snapshot = lines
         val date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
         create.launch("Obelisk-battle-$date.txt")
     }) {

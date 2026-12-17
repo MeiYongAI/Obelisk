@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_target">目標等級</string>
+    <string name="plan_range">可選等級：%1$d–%2$d</string>
+    <string name="plan_limit">扣款上限：%1$s C</string>
+    <string name="plan_budget">下一級費用超出預算，請重新確認。</string>
+    <string name="plan_uncertain">無法確認扣款結果，請重新整理並核對後再開始。</string>
+    <string name="plan_shortfall">還差 %1$s C，餘額不足以訓練下一級時將暫停。</string>
+    <string name="training_begin">開始訓練</string>
+    <string name="training_continue">設定續練</string>
+    <string name="training_stop_auto">停止續練</string>
+    <string name="training_auto_note">在背景逐級續練並扣款，系統省電限制可能延遲續練。</string>
+    <string name="training_channel">訓練進度</string>
+    <string name="training_job_failed">無法安排背景續練，請開啟應用程式繼續。</string>
+    <string name="plan_funds">餘額不足，已停止續練。</string>
+    <string name="plan_unavailable">課程或費用無法取得，請重新整理。</string>
+    <string name="plan_interrupted">訓練狀態已變更，請確認目前等級。</string>
+    <string name="plan_read_error">讀取訓練進度失敗，已停止續練。</string>
+</resources>

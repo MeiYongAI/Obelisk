@@ -35,6 +35,7 @@ data class MailPageInfo(
     val attachmentCount: Long? = null,
     val attachmentLimit: Long? = null,
     val cod: Long? = null,
+    val draftUrl: okhttp3.HttpUrl? = null,
 ) {
     val pageNumber: Int get() = (listAction?.url?.queryParameter("page")?.toIntOrNull() ?: 0)
         .coerceIn(0, Int.MAX_VALUE - 1) + 1

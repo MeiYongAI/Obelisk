@@ -233,6 +233,7 @@ Second line</textarea></form><div id=mmail_showbuttons><img src=/y/mmail/returnm
         val rows = page.sections.single().entries
         assertFalse(rows[0].enabled)
         assertTrue(rows[1].enabled)
+        assertEquals(listOf("Trophy", "Trophy", ""), rows.map { it.category })
         assertEquals("13", rows[1].choices.first().fields.toMap()["select_reward_slot"])
         assertEquals("armor_cloth", rows[1].choices.first().fields.toMap()["select_reward_type"])
         assertEquals("", rows[2].action!!.fields.toMap()["select_reward_type"])

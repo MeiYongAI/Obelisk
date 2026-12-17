@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_target">목표 레벨</string>
+    <string name="plan_range">레벨 범위: %1$d–%2$d</string>
+    <string name="plan_limit">지출 한도: %1$s C</string>
+    <string name="plan_budget">다음 레벨 비용이 예산을 초과합니다. 다시 확인하세요.</string>
+    <string name="plan_uncertain">결제 결과를 확인할 수 없습니다. 새로고침 후 확인하고 다시 시작하세요.</string>
+    <string name="plan_shortfall">%1$s C 부족합니다. 다음 레벨 비용이 부족하면 일시 정지됩니다.</string>
+    <string name="training_begin">훈련 시작</string>
+    <string name="training_continue">목표 설정</string>
+    <string name="training_stop_auto">자동 훈련 중지</string>
+    <string name="training_auto_note">백그라운드에서 레벨마다 비용이 차감됩니다. 절전 설정에 따라 훈련이 지연될 수 있습니다.</string>
+    <string name="training_channel">훈련 진행 상황</string>
+    <string name="training_job_failed">백그라운드 훈련을 예약할 수 없습니다. 앱을 열어 계속하세요.</string>
+    <string name="plan_funds">잔액이 부족하여 자동 훈련을 중지했습니다.</string>
+    <string name="plan_unavailable">훈련 또는 비용을 확인할 수 없습니다. 새로고침하세요.</string>
+    <string name="plan_interrupted">훈련 상태가 변경되었습니다. 현재 레벨을 확인하세요.</string>
+    <string name="plan_read_error">훈련 진행 상황을 읽지 못해 자동 훈련을 중지했습니다.</string>
+</resources>

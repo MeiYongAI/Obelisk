@@ -34,7 +34,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.mitahv.mobile.model.*
-import java.security.MessageDigest
 
 internal class BazaarDraft(val snapshot: String, query: String, initialValues: Map<String, String>) {
     val query = mutableStateOf(query)
@@ -47,41 +46,6 @@ internal val BazaarDraftSaver = mapSaver<BazaarDraft>(
     restore = { saved -> BazaarDraft(saved.getValue("snapshot") as String, saved.getValue("query") as String,
         saved.filterKeys { it.startsWith("field:") }.mapKeys { it.key.removePrefix("field:") }.mapValues { it.value as String }) },
 )
-
-/** Bind restored edits to the server form and world, while keeping hidden controls out of saved state. */
-internal fun bazaarDraftSnapshot(page: BazaarSectionsPage, initialValues: Map<String, String>): String {
-    val digest = MessageDigest.getInstance("SHA-256")
-    fun add(value: String) {
-        val bytes = value.toByteArray(Charsets.UTF_8)
-        digest.update(bytes.size.toString().toByteArray(Charsets.UTF_8))
-        digest.update(0.toByte())
-        digest.update(bytes)
-    }
-    fun addAction(action: NativeAction) {
-        add(action.url.toString())
-        add(action.method)
-        action.fields.filterNot { it.first.contains("token", ignoreCase = true) }
-            .forEach { (name, value) -> add(name); add(value) }
-    }
-    fun addEntry(entry: BazaarSectionsEntry) {
-        add(entry.key)
-        entry.action?.let(::addAction)
-        entry.quantity?.action?.let(::addAction)
-        entry.choices.forEach(::addAction)
-    }
-    add(page.route.name)
-    page.forms.forEach { form ->
-        add(form.key)
-        form.actions.forEach(::addAction)
-        form.attachments.forEach(::addEntry)
-        form.fields.forEach { field -> add(field.key); add(field.name); add(field.kind); add(field.value) }
-    }
-    initialValues.toSortedMap().forEach { (name, value) -> add(name); add(value) }
-    page.links.forEach { addAction(it.action) }
-    page.actions.forEach(::addAction)
-    page.sections.forEach { it.entries.forEach(::addEntry) }
-    return digest.digest().joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
-}
 
 /**
  * Renders the monster lab or lottery beneath the selected destination.
@@ -101,12 +65,8 @@ internal fun BazaarSectionsScreen(page: BazaarSectionsPage, access: PageInteract
     val busy = !access.canSubmit
     val translator = LocalMessageTranslator.current
     val listState = rememberLazyListState()
-    val initialValues = remember(page) { buildMap {
-        page.forms.forEach { form -> form.fields.forEach { field ->
-            put("${form.key}/${field.key}", if (field.kind == "checkbox" && !field.checked) "" else field.value)
-        } }
-    } }
-    val snapshot = remember(page, initialValues) { bazaarDraftSnapshot(page, initialValues) }
+    val initialValues = page.draftSource.initialValues
+    val snapshot = page.draftSource.snapshot
     // Keep UI selections across detail enrichment, and resolve their data from the current page.
     var selected by remember(snapshot, responseRevision) { mutableStateOf<BazaarSelection?>(null) }
     var savedDraft by rememberSaveable(snapshot, stateSaver = BazaarDraftSaver) {
@@ -379,6 +339,7 @@ private fun BazaarEntry(entry: BazaarSectionsEntry, busy: Boolean, preserveTitle
  * @param equipmentName Boolean applying equipment name styling to the dialog title.
  * @param originalEquipmentName String? canonical title of a renamed item.
  * @param readout EquipmentReadout? containing structured attributes for inspection.
+ * @param itemName String? original item name without the attachment count, used for artwork.
  * @param onDismiss () -> Unit closing the details.
  * @return Unit. Callers: BazaarEntry, BazaarField, MonsterActionRow, BazaarOperationDialog,
  * ItemWorldEquipmentRow, LotteryScreen, MailAttachmentRow and ShrineScreen.
@@ -386,7 +347,7 @@ private fun BazaarEntry(entry: BazaarSectionsEntry, busy: Boolean, preserveTitle
 @Composable
 internal fun BazaarDetailsDialog(title: String, facts: List<Pair<String, String>>, preserveTitle: Boolean = false,
     equipmentName: Boolean = false, originalEquipmentName: String? = null, readout: EquipmentReadout? = null,
-    onDismiss: () -> Unit) {
+    itemName: String? = null, onDismiss: () -> Unit) {
     if (readout != null) {
         EquipmentReadoutSheet(title, originalEquipmentName, readout, onDismiss)
         return
@@ -396,7 +357,11 @@ internal fun BazaarDetailsDialog(title: String, facts: List<Pair<String, String>
         title = {
             if (equipmentName) EquipmentNameText(title, originalName = originalEquipmentName,
                 preserveName = preserveTitle, showOriginal = true)
-            else Text(if (preserveTitle) title else messageText(title))
+            else if (itemName != null) Row(verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ItemArtwork(itemName, "道具", Modifier.size(32.dp))
+                Text(mailItemTitle(title, itemName))
+            } else Text(if (preserveTitle) title else messageText(title))
         },
         text = {
             Column(

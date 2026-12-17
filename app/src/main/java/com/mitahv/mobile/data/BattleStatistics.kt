@@ -162,7 +162,8 @@ internal class BattleTotals {
 internal class BattleProgress(private val openingStamina: Int? = null) {
     var report: BattleReport? = null
         private set
-    private var previousLog = emptyList<String>()
+    var previousLog = emptyList<String>()
+        private set
     private var waitingForRound = false
     @Transient private var lastTurn: Any? = null
 
@@ -195,7 +196,7 @@ internal class BattleProgress(private val openingStamina: Int? = null) {
         var skip = overlap
         for ((index, turn) in turns.withIndex()) {
             if (skip < turn.size) {
-                val complete = skip == 0 && (!full || index > 0 || round.sawStart || fresh.size < 100)
+                val complete = skip == 0 && (!full || index > 0 || round.sawStart || fresh.size < BattlePageParser.LOG_WINDOW)
                 val unseen = if (skip == 0) turn else turn.drop(skip)
                 totals.record(unseen, complete)
                 onLines?.invoke(base.id, unseen)

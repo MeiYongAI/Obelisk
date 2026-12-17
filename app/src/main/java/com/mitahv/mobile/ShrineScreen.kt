@@ -27,6 +27,12 @@ import com.mitahv.mobile.model.BazaarSectionsEntry
 import com.mitahv.mobile.model.ShrineOrder
 import com.mitahv.mobile.model.shrineField
 
+/** 显示献祭物品、持有数量和可选奖励。
+ * @param page BazaarSectionsPage，当前献祭页面。@param access PageInteraction，操作权限。
+ * @param onOffer (ShrineOrder) -> Unit，提交献祭。@param responseRevision Int，响应版本。
+ * @param progress String?，批量献祭进度。@param onStop (() -> Unit)?，停止批量操作。
+ * @return Unit，无返回值。Callers: MainActivity.kt:GameShell。
+ */
 @Composable
 internal fun ShrineScreen(page: BazaarSectionsPage, access: PageInteraction,
     onOffer: (ShrineOrder) -> Unit, responseRevision: Int, progress: String?, onStop: (() -> Unit)?) {
@@ -82,6 +88,7 @@ internal fun ShrineScreen(page: BazaarSectionsPage, access: PageInteraction,
                 rewardFor = entry.key
             }.heightIn(min = 52.dp).padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ItemArtwork(entry.title, entry.category, Modifier.size(32.dp))
                 Text(messageText(entry.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
                     color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(entry.details.firstOrNull()?.second.orEmpty(), style = MaterialTheme.typography.bodyMedium,
@@ -136,7 +143,10 @@ private fun ShrineOfferSheet(entry: BazaarSectionsEntry, access: PageInteraction
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp).padding(bottom = pageBottom + 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ItemArtwork(entry.title, entry.category, Modifier.size(36.dp))
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            }
             if (groups.size > 1) MotionSegments(groups.keys.map { stringResource(it) }, groups.keys.indexOf(category)) {
                 category = groups.keys.elementAt(it)
             }

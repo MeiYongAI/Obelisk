@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mitahv.mobile.data.Move
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -30,6 +31,40 @@ class ItemArtworkTest {
         icon.draw(Canvas(bitmap))
         assertTrue(bitmap.getPixel(96, 96) != bitmap.getPixel(24, 96))
         bitmap.recycle()
+    }
+
+    /** Check every named figurine in the item dictionary against the inventory and loot icon lookup.
+     * No parameters. @return Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun figurinePortraits() {
+        val catalog = context.assets.open("hv_zh.json").bufferedReader().use { it.readText() }
+        val groups = JSONObject(catalog).getJSONArray("groups")
+        val names = mutableSetOf<String>()
+        for (i in 0 until groups.length()) {
+            val rules = groups.getJSONObject(i).getJSONArray("rules")
+            for (j in 0 until rules.length()) {
+                val name = rules.getJSONObject(j).optString("text")
+                if (name.endsWith(" Figurine")) names.add(name)
+            }
+        }
+        assertTrue(names.isNotEmpty())
+        assertEquals(names, itemSprites.keys.filter { it.endsWith(" Figurine") }.toSet())
+        for (name in names) {
+            val portrait = itemSprites.getValue(name)
+            assertEquals(name, portrait, itemDrawable(name, "Figurine"))
+            assertEquals(name, portrait, itemDrawable(name, ""))
+        }
+        assertEquals(R.drawable.item_figurine, itemDrawable("Unknown Figurine", ""))
+    }
+
+    /** Checks market names without inventory categories against the shared artwork.
+     * No parameters. @return Unit. Callers: AndroidJUnit4.
+     */
+    @Test fun marketItemArtworkUsesOriginalNames() {
+        assertEquals(R.drawable.item_precursor_artifact, itemDrawable("Precursor Artifact", ""))
+        assertEquals(R.drawable.item_trophy, itemDrawable("Broken Glasses", ""))
+        assertEquals(R.drawable.item_health_potion, itemDrawable("Health Potion", ""))
+        assertEquals(R.drawable.item_satchel, itemDrawable("Unknown Item", ""))
     }
 
     /** Verifies all combat items resolve consistently and the small exported illustrations are distinct.

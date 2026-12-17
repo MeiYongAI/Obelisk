@@ -82,7 +82,6 @@
     <string name="block_file_io">Can’t access this file. Try a different location.</string>
     <string name="block_default_name">My setup</string>
     <string name="block_enter_name">Enter a name for this setup</string>
-    <string name="block_remove_rule">Delete rule %1$d</string>
     <string name="block_named_action">%1$s %2$s</string>
     <string name="tactic_stance">Toggle Spirit Stance</string>
     <string name="tactic_build">Build</string>
@@ -90,7 +89,6 @@
     <string name="tactic_empty_hand">Empty</string>
     <string name="tactic_wait_reason">Reason for pausing</string>
     <string name="tactic_scene">Battle mode</string>
-    <string name="tactic_equipment_unavailable">Couldn’t load your battle gear · %1$s</string>
     <string-array name="tactic_builds"><item>Any build</item><item>One-handed</item><item>1H Mage</item><item>Two-handed</item><item>2H Mage</item><item>Dual wield</item><item>DW Mage</item><item>Niten Ichiryu</item><item>NI Mage</item><item>Staff</item><item>Unarmed</item></string-array>
     <string name="battle_monster_display">Show monster details</string>
     <string name="battle_monster_summary">%1$s · %2$s · PL %3$d</string>

@@ -166,7 +166,7 @@ internal class BattleProgramStore(context: Context, account: String, world: Stri
     }
 
     /** Applies a usable program by [id] (String?) or resumes automatic selection with null.
-     * Returns Unit. Callers: BattleProgramScreen and BattleBindingsScreen.
+     * Returns Unit. Callers: BattleProgramScreen.
      */
     fun applyManually(id: String?) {
         require(id == null || canSelect(id))

@@ -30,15 +30,30 @@ private val groups = linkedMapOf(
 internal val ruleTermKeys = groups.values.flatten()
 private val categories = groups.keys.toList()
 private val actionNames = Move.entries.flatMap { it.choices.ifEmpty { listOf(it.name) } }
-internal val ruleEffectNames = listOf("Stunned","Asleep","Penetrated Armor","Bleeding Wound","Weakened","Imperiled","Slowed","Confused",
-    "Blinded","Silenced","Immobilized","Coalesced Mana","Channeling","Cloak of the Fallen","Spirit Stance") + Move.Spell.choices
+private val commonEnemyEffects = listOf(
+    "Stunned", "Asleep", "Penetrated Armor", "Bleeding Wound", "Weakened", "Imperiled", "Slowed", "Confused",
+    "Blinded", "Silenced", "Immobilized", "Coalesced Mana",
+)
+private val enemyEffectNames = commonEnemyEffects + listOf(
+    "Magically Snared", "Spreading Poison",
+    "Vital Theft", "Ether Theft", "Spirit Theft", "Searing Skin", "Freezing Limbs", "Turbulent Air", "Deep Burns",
+    "Breached Defense", "Blunted Attack", "Burning Soul", "Ripened Soul", "Fury of the Sisters",
+    "Lamentations of the Future", "Screams of the Past", "Wails of the Present", "Absorbing Ward",
+)
+private val ruleEffectNames = (commonEnemyEffects + listOf("Channeling", "Cloak of the Fallen", "Spirit Stance") + Move.Spell.choices).distinct()
 private val zero = TacticExpr.Number(0.0)
 private val comparisons = listOf(">=", "<", ">", "<=", "==", "!=")
 private val booleanTerms = setOf("true","false","boss","stance","listed","ready","world","scene","difficulty","name","matches",
     "contains","family","attackType","category","style","build","element","mainHand","offHand","icon","and","or","not",
     "known","between") + comparisons
 
-/** Returns the picker choices for observation [key] in [variables]. Callers: ExpressionEditor. */
+/**
+ * Lists stored keys for one observation. Enemy status names and spell names can share a translated label.
+ * @param key String observation function.
+ * @param variables RuleVariables available to the expression.
+ * @return List of selectable keys in display order.
+ * Callers: ExpressionEditor, BattleRuleLabels.kt:namedLabel, BattleProgramScreenTest, OneHandedImperilTest.
+ */
 internal fun namedChoices(key: String, variables: RuleVariables): List<String> = when (key) {
     "damage","element" -> BattleEquipment.schools.toList()
     "mainHand","offHand" -> WeaponBases.all.toList() + "Empty"
@@ -50,7 +65,8 @@ internal fun namedChoices(key: String, variables: RuleVariables): List<String> =
     "world" -> HvWorld.entries.map { it.name }
     "difficulty" -> listOf("Normal","Hard","Nightmare","Hell","Nintendo","IWBTH","PFUDOR")
     "category" -> listOf("Normal","Rare","Legendary","Ultimate","Arena300","Arena400","Arena500")
-    "effect","layers","buff","timer","stacks","icon" -> ruleEffectNames.distinct()
+    "effect", "layers" -> enemyEffectNames
+    "buff", "timer", "stacks", "icon" -> ruleEffectNames
     "prior","percentile" -> variables.registers.toList()
     "name","contains","matches" -> emptyList()
     else -> actionNames

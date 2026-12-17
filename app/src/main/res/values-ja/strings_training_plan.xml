@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_target">目標レベル</string>
+    <string name="plan_range">設定範囲：%1$d–%2$d</string>
+    <string name="plan_limit">支払い上限：%1$s C</string>
+    <string name="plan_budget">次の費用が予算を超えます。再確認してください。</string>
+    <string name="plan_uncertain">支払い結果が不明です。更新して確認後に再開してください。</string>
+    <string name="plan_shortfall">あと %1$s C 必要です。次のレベルの費用が不足すると一時停止します。</string>
+    <string name="training_begin">トレーニング開始</string>
+    <string name="training_continue">目標を設定</string>
+    <string name="training_stop_auto">自動継続を停止</string>
+    <string name="training_auto_note">バックグラウンドでレベルごとに支払います。省電力設定により再開が遅れる場合があります。</string>
+    <string name="training_channel">トレーニングの進捗</string>
+    <string name="training_job_failed">バックグラウンド実行を予約できません。アプリを開いて続けてください。</string>
+    <string name="plan_funds">残高不足のため自動継続を停止しました。</string>
+    <string name="plan_unavailable">項目または費用を取得できません。更新してください。</string>
+    <string name="plan_interrupted">トレーニングの状態が変わりました。現在のレベルを確認してください。</string>
+    <string name="plan_read_error">進捗を取得できないため自動継続を停止しました。</string>
+</resources>

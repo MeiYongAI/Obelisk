@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mail_recent">最近の宛先</string>
+    <string name="mail_empty_recent">履歴はありません</string>
+    <string name="mail_forget">履歴から削除</string>
+    <string name="mail_unit">単価（C）</string>
+    <string name="mail_subtotal">小計 · %1$s C</string>
+    <string name="mail_all_items">すべて</string>
+    <string name="mail_collect">通常世界で集金</string>
+    <string name="mail_review">送信確認</string>
+    <string name="mail_two">通常世界で 1 C を添付した請求を送り、異世界で代引きなしの品物を送ります。宛先・件名・本文は共通で、送料は別々です。</string>
+    <string name="mail_invalid_due">代引きは 0 または 10–%1$s C</string>
+    <string name="mail_protected_item">保護装備</string>
+    <string name="mail_occupied">通常世界に下書きがあります。未送信です。</string>
+    <string name="mail_changed">下書きまたは在庫を確認してください。</string>
+    <string name="mail_partial">通常世界の請求は送信済み。異世界の送信は未確認です。両方の送信済みを確認し、再請求しないでください。</string>
+    <string name="mail_uncertain">通常世界の下書きと送信済みを確認してください。異世界の品物は未送信です。</string>
+    <string name="mail_sent_refresh">送信済みです。更新してください。</string>
+    <string name="mail_local">選択した品は送信時に添付されます。</string>
+    <string name="mail_price_error">単価または小計を確認してください</string>
+    <string name="mail_reset">選択を解除</string>
+    <string name="mail_finish">完了 · %1$d 件選択中</string>
+    <string name="mail_unconfirmed">送信を確認できません。再送する前に送信済みメールを確認してください。</string>
+    <string name="mail_funds">主世界の残高が添付の 1 C と郵送料に足りません。</string>
+</resources>

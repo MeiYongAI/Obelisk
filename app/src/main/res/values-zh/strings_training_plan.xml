@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_target">目标等级</string>
+    <string name="plan_range">可选等级：%1$d–%2$d</string>
+    <string name="plan_limit">扣费上限：%1$s C</string>
+    <string name="plan_budget">下一级费用超出预算，请重新确认。</string>
+    <string name="plan_uncertain">未能确认扣费结果，请刷新核实后再开始。</string>
+    <string name="plan_shortfall">还差 %1$s C，余额不足以训练下一级时将暂停。</string>
+    <string name="training_begin">开始训练</string>
+    <string name="training_continue">设置续练</string>
+    <string name="training_stop_auto">停止续练</string>
+    <string name="training_auto_note">后台逐级续练并扣费，系统省电限制可能延迟续练。</string>
+    <string name="training_channel">训练进度</string>
+    <string name="training_job_failed">无法安排后台续练，请打开应用继续。</string>
+    <string name="plan_funds">余额不足，已停止续练。</string>
+    <string name="plan_unavailable">课程或费用不可用，请刷新核实。</string>
+    <string name="plan_interrupted">训练状态已变化，请核实当前等级。</string>
+    <string name="plan_read_error">读取训练进度失败，已停止续练。</string>
+</resources>

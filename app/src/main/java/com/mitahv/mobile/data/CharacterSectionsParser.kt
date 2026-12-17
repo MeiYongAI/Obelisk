@@ -47,7 +47,7 @@ internal object CharacterSectionsParser {
      */
     fun equippedId(slot: Element): String? = slot.children().getOrNull(1)?.attr("data-eid")?.takeIf { it.toLongOrNull() != null }
         ?: slot.select("[onmouseover]").firstNotNullOfOrNull {
-            Regex("""(?:equips\.set|hover_equip)\(\s*(\d+)""").find(it.attr("onmouseover"))?.groupValues?.get(1)
+            EQUIPMENT_HOVER.find(it.attr("onmouseover"))?.groupValues?.get(1)
         }
 
     /** 读取装备和套装，共用本页各表单的初始控件。
@@ -62,11 +62,11 @@ internal object CharacterSectionsParser {
         val forms = mutableListOf<CharacterSectionForm>()
         val links = mutableListOf<CharacterSectionLink>()
         val currentEquipmentId = doc.select("script").firstNotNullOfOrNull {
-            Regex("\\bshowequipped_eqid\\s*=\\s*(\\d+)").find(it.data())?.groupValues?.get(1)
+            EQUIPPED_ID.find(it.data())?.groupValues?.get(1)
         }
         val setForm = doc.selectFirst("#setform")?.let { formTemplate(it, url) }
         doc.select("#eqsl img").forEach { image ->
-            val set = Regex("set(\\d+)_").find(image.attr("src"))?.groupValues?.get(1) ?: return@forEach
+            val set = SET_IMAGE.find(image.attr("src"))?.groupValues?.get(1) ?: return@forEach
             val active = image.attr("src").contains("_on.")
             val action = if (image.attr("onclick").contains("change_set(") && setForm != null)
                 setForm.action("Set $set", listOf("equip_set" to set)) else null
@@ -127,7 +127,7 @@ internal object CharacterSectionsParser {
             equipmentSelection = doc.selectFirst("#equipselect_outer") != null, equipmentPlayerLevel = doc.hvPlayerLevel())
     }
 
-    /** 读取训练项目和进度，共用训练表单。
+    /** 读取训练项目、余额和进度，共用训练表单。
      * @param doc Document，当前响应文档。
      * @param url HttpUrl，用于解析表单地址的当前页面地址。
      * @return CharacterSectionsPage，当前角色子页。Callers: CharacterSectionsParser.parse。
@@ -176,7 +176,8 @@ internal object CharacterSectionsParser {
                 reload?.let { NativeAction(it, "GET", label = "刷新训练") }, cancel)
         }
         return CharacterSectionsPage(HvRoute.Training, summary = listOf(doc.selectFirst("#networth").hvText()).filter { it.isNotBlank() },
-            groups = listOf(CharacterSectionGroup("", rows)), trainingProgress = progress)
+            groups = listOf(CharacterSectionGroup("", rows)), trainingProgress = progress,
+            trainingCredits = HvWalletParser.parse(doc, HvRoute.Training, HvWorld.Persistent).credits)
     }
 
     /** 读取物品与物品栏，为物品和槽位生成独立操作。
@@ -340,7 +341,7 @@ internal object CharacterSectionsParser {
         val currentLevel = doc.hvPlayerLevel()
         val availableAbilityPoints = abilityPointsIn(summary)
         val links = doc.select("#ability_treelist img").mapNotNull { image ->
-            val sprite = Regex("/t([ad])([a-z0-9]+)\\.png").find(image.attr("src")) ?: return@mapNotNull null
+            val sprite = ABILITY_TREE_IMAGE.find(image.attr("src")) ?: return@mapNotNull null
             val (state, tree) = sprite.destructured
             val target = location(image.attr("onclick"), url)
             val title = abilityTreeName(tree)
@@ -415,7 +416,7 @@ internal object CharacterSectionsParser {
                     equippedSlotIds = abilitySlots.map { it.second }.filter {
                         it.equippedName.isNotBlank() && it.equippedName == name && it.family == family
                     }.map { it.id },
-                    upgradeCost = Regex("^Cost:\\s*(.+)$", RegexOption.IGNORE_CASE)
+                    upgradeCost = ABILITY_COST
                         .matchEntire(cost)?.groupValues?.get(1).orEmpty(),
                     description = fragmentText(hover.getOrNull(1).orEmpty()),
                     tiers = abilityTiers(row, current, next),
@@ -535,7 +536,7 @@ internal object CharacterSectionsParser {
         }
 
     private fun location(call: String, url: HttpUrl): HttpUrl? =
-        Regex("document\\.location\\s*=\\s*['\"]([^'\"]+)['\"]").find(call)?.groupValues?.get(1)?.let(url::resolve)
+        LOCATION.find(call)?.groupValues?.get(1)?.let(url::resolve)
     /** 提取已知数值调用的首个参数。
      * @param call String，事件文本。
      * @param pattern Regex，对应函数的匹配规则。
@@ -550,7 +551,7 @@ internal object CharacterSectionsParser {
     private fun numericCall(name: String) = Regex(Regex.escape(name) + "\\(\\s*([0-9]+(?:\\s*,\\s*[0-9]+)*)\\s*\\)")
 
     private fun abilityFamily(slot: Element): String =
-        Regex("/ab/([rgbp])[ul]\\.png").find(slot.parent()?.attr("style").orEmpty())?.groupValues?.get(1).orEmpty()
+        ABILITY_FAMILY.find(slot.parent()?.attr("style").orEmpty())?.groupValues?.get(1).orEmpty()
 
     // Slot families are identified by the original slot backgrounds and their empty-slot titles.
     private val SLOT_FAMILIES = mapOf("r" to "Major", "g" to "Supportive", "b" to "Protection Augment", "p" to "Drain Augment")
@@ -563,6 +564,13 @@ internal object CharacterSectionsParser {
         "supportive1" to setOf("g"), "supportive2" to setOf("g", "b"),
         "deprecating1" to setOf("g"), "deprecating2" to setOf("g", "p"),
     )
+    private val EQUIPMENT_HOVER = Regex("""(?:equips\.set|hover_equip)\(\s*(\d+)""")
+    private val EQUIPPED_ID = Regex("\\bshowequipped_eqid\\s*=\\s*(\\d+)")
+    private val SET_IMAGE = Regex("set(\\d+)_")
+    private val ABILITY_TREE_IMAGE = Regex("/t([ad])([a-z0-9]+)\\.png")
+    private val ABILITY_COST = Regex("^Cost:\\s*(.+)$", RegexOption.IGNORE_CASE)
+    private val LOCATION = Regex("document\\.location\\s*=\\s*['\"]([^'\"]+)['\"]")
+    private val ABILITY_FAMILY = Regex("/ab/([rgbp])[ul]\\.png")
     private val START_TRAINING = numericCall("training.start_training")
     private val SET_ITEM = numericCall("itemselector.set_item")
     private val COMMIT_SLOT = numericCall("itemselector.commit_slot")

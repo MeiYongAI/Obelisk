@@ -2,6 +2,30 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.5 · Training plans, cross-world mail and battle configurations
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.5/Obelisk-1.0.5.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.5)
+
+### Features and improvements
+
+- **Training plans** Set a target level and confirm the spending limit to continue training one level at a time in the background. Notifications show progress. Training stops if funds run short, the next level would exceed the budget or a charge cannot be confirmed.
+
+- **Mail** Pick a recent recipient, enter quantities and unit prices, then review subtotals and the cash-on-delivery amount. With “Collect in Persistent”, a payment request with 1 C attached goes out in Persistent first. A second message delivers the items in Isekai without a charge. Each message incurs postage.
+
+- **Battle configurations** View and change scene bindings for the current persona and equipment set in the character overview. After applying a configuration manually, resume automatic matching at the top of the configuration list.
+
+- **Item icons** Distinct portraits for 34 figurines make them easier to identify in the market, mail attachments, shrine and battle results.
+
+- **Page performance** Reduced repeated work when parsing the Monster Lab, abilities and mail composition pages.
+
+### Bug fixes
+
+- **Battle logs** View and export all entries recorded during the current battle, not just the last 100.
+
+- **Rule editor** Enemy status choices no longer include spell names, so the `Imperiled` status is distinct from the `Imperil` spell.
+
+- **Text fields** Fixed an issue where the bottom action bar could cover the focused field when the keyboard opened.
+
 ## 1.0.4 · Pre-battle checks, battle statistics and backups for both worlds
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.4/Obelisk-1.0.4.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.4)

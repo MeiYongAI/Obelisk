@@ -21,7 +21,7 @@ class GiftStatisticsTest {
     /** Isolates test runs and waits for outstanding asynchronous writes before removing the fixture.
      * @param name String identifying a test-only preferences file.
      * @param run (SharedPreferences) -> Unit exercising the empty store.
-     * @return Unit. Callers: resetOnlySelectedWorld, journalSurvivesRecreation, selectiveRestore, bothWorlds.
+     * @return Unit. Callers: resetOnlySelectedWorld, journalSurvivesRecreation, liveLogBeyondWindow, selectiveRestore, bothWorlds.
      */
     private fun withEmptyStore(name: String, run: (SharedPreferences) -> Unit) {
         val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -78,6 +78,46 @@ class GiftStatisticsTest {
             journal.leave()
             journal.accept(BattlePageParser.parseBattle(html), true)
             assertEquals(2, BattleJournal(prefs).history().map { it.id }.distinct().size)
+        }
+    }
+
+    /** 验证关闭保存时整场仍可查看，快照不随新回合变化，重建和刷新不重记，退出后释放。
+     * 无参数。@return Unit。Callers: AndroidJUnit4。
+     */
+    @Test fun liveLogBeyondWindow() = withEmptyStore("battle-live-log-test") { prefs ->
+        val retained = androidx.compose.runtime.mutableStateListOf<String>()
+        var journal = BattleJournal(prefs, sessionLines = retained)
+        val initial = BattlePageParser.parseBattle("""<script>var battle_token='fixture'</script><div id=battle_main>
+            <table id=textlog><tr><td>First line</td></tr></table></div>""")
+        journal.accept(initial, true)
+        val first = journal.liveLog()
+        var window = initial.log
+        repeat(5_000) { turn ->
+            val lines = List(10) { "Event ${turn * 10 + it}" }
+            window = (lines.asReversed() + window).take(BattlePageParser.LOG_WINDOW)
+            val next = initial.copy(turnKey = Any(), log = window).also { it.logTurns = listOf(lines) }
+            journal.accept(next, false)
+            journal.accept(next, false)
+            if (turn == 2500) journal = BattleJournal(prefs, journal.snapshot(), sessionLines = retained)
+        }
+        val state = journal.snapshot()
+        assertFalse(state.contains("First line"))
+        assertEquals(window, BattleJournal(prefs, state).liveLog())
+        journal.accept(initial.copy(turnKey = Any(), log = window).also { it.logTurns = listOf(window.asReversed()) }, true)
+        val all = journal.liveLog()
+        assertEquals(50_001, all.size)
+        assertEquals("Event 49999", all.first())
+        assertEquals("First line", all.last())
+        assertEquals(listOf("First line"), first)
+        assertTrue(prefs.all.isEmpty())
+        journal.leave()
+        assertTrue(journal.liveLog().isEmpty())
+        val out = java.io.ByteArrayOutputStream()
+        writeBattleLog(out, all) { it }
+        out.toString("UTF-8").reader().buffered().use { reader ->
+            assertEquals("First line", reader.readLine())
+            repeat(50_000) { assertEquals("Event $it", reader.readLine()) }
+            assertNull(reader.readLine())
         }
     }
 

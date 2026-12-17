@@ -12,7 +12,10 @@ data class BazaarSectionsPage(
     val mail: MailPageInfo? = null,
     val armory: ArmoryPageInfo? = null,
     val lottery: LotteryDraw? = null,
-)
+) {
+    // 只在使用草稿时计算。新响应或 copy 产生的页面会独立校验。
+    internal val draftSource by lazy { BazaarDraftSource(this) }
+}
 
 data class LotteryDraw(val base: okhttp3.HttpUrl, val number: Int, val previous: Int?, val historic: Boolean,
     val prize: String, val winners: List<String>) {
@@ -53,6 +56,10 @@ data class BazaarSectionsEntry(
     val shopItem: BazaarShopItem? = null,
     val offering: ShrineStock? = null,
     val monsterUpgrade: MonsterUpgrade? = null,
+    val mailItemName: String? = null,
+    val mailStockKey: String? = null,
+    val mailCount: Long = 1,
+    val mailProtected: Boolean = false,
 )
 
 data class ShrineStock(val owned: Long, val perOffering: Long) {

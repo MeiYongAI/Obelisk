@@ -16,6 +16,7 @@ import com.mitahv.mobile.model.MonsterUpgrade
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.select.Selector
 
 /** Forms and handlers from the supplied Monster Lab list, creation, stats and skills pages. */
 object MonsterLabParser {
@@ -77,10 +78,11 @@ object MonsterLabParser {
 
         private fun overview(): BazaarSectionsPage {
             val entries = doc.select("#slot_pane > div[onclick]").mapIndexedNotNull { index, node ->
-                val cells = node.children().map { it.hvText() }
-                val name = cells.getOrNull(1).orEmpty().ifBlank { "Slot ${cells.firstOrNull().orEmpty()}" }
+                val cells = node.children()
+                val slot = cells.firstOrNull().hvText()
+                val name = cells.getOrNull(1).hvText().ifBlank { "Slot $slot" }
                 val action = get(node, name) ?: return@mapIndexedNotNull null
-                BazaarSectionsEntry("monster-$index", name, slotFacts(node), action)
+                BazaarSectionsEntry("monster-$index", name, slotFacts(cells, slot), action)
             }
             val actions = doc.select("#monster_actions img[onclick]").filter(::enabled).mapNotNull { node ->
                 val click = handler(node)
@@ -158,21 +160,33 @@ object MonsterLabParser {
         }
 
         private fun summary(): BazaarSectionsGroup? = doc.selectFirst("#monster_head > .msl")?.let { row ->
-            BazaarSectionsGroup(row.children().getOrNull(1).hvText(), facts = slotFacts(row))
+            val cells = row.children()
+            BazaarSectionsGroup(cells.getOrNull(1).hvText(), facts = slotFacts(cells, cells.firstOrNull().hvText()))
         }
 
-        private fun slotFacts(row: Element): List<Pair<String, String>> {
-            val cells = row.children().map { it.hvText() }
-            return listOf("Slot" to cells.getOrNull(0).orEmpty(), "Level" to cells.getOrNull(2).orEmpty().removePrefix("Lvl "),
-                "Species" to cells.getOrNull(3).orEmpty()).filter { it.second.isNotBlank() } +
-                listOfNotNull(monsterBar(row, 4, "Hunger"), monsterBar(row, 5, "Morale"))
-        }
+        /**
+         * 从列表或详情标题的同一行提取槽位信息。
+         * @param cells List<Element>，按页面顺序排列的单元格。
+         * @param slot String，已解码的槽位编号。
+         * @return List<Pair<String, String>>，页面中可读取的槽位属性。
+         * Callers: MonsterLabParser.kt:overview、summary。
+         */
+        private fun slotFacts(cells: List<Element>, slot: String): List<Pair<String, String>> =
+            listOf("Slot" to slot, "Level" to cells.getOrNull(2).hvText().removePrefix("Lvl "),
+                "Species" to cells.getOrNull(3).hvText()).filter { it.second.isNotBlank() } +
+                listOfNotNull(monsterBar(cells.getOrNull(4), "Hunger"), monsterBar(cells.getOrNull(5), "Morale"))
 
-        private fun monsterBar(row: Element, index: Int, label: String): Pair<String, String>? {
-            val cell = row.children().getOrNull(index)?.takeIf { it.hasClass("msn") } ?: return null
-            val image = cell.selectFirst("div > img") ?: return null
-            val width = Regex("(?:^|;)\\s*width\\s*:\\s*([\\d.]+)px(?:\\s*;|\\s*$)")
-                .find(image.attr("style"))?.groupValues?.get(1)?.toDoubleOrNull() ?: return null
+        /**
+         * 根据进度条的有效像素宽度读取百分比。
+         * @param cell Element?，饥饿值或士气单元格，缺失时为空。
+         * @param label String，属性名称。
+         * @return Pair<String, String>?，名称与百分比；缺失或无效时为空。
+         * Callers: MonsterLabParser.kt:slotFacts。
+         */
+        private fun monsterBar(cell: Element?, label: String): Pair<String, String>? {
+            if (cell == null || !cell.hasClass("msn")) return null
+            val image = cell.selectFirst(BAR_IMAGE) ?: return null
+            val width = BAR_WIDTH.find(image.attr("style"))?.groupValues?.get(1)?.toDoubleOrNull() ?: return null
             // hvo.css positions the fill at x=64; hungerbar/moralebar PNGs have
             // their 120-pixel interior at x=64..183 (the frame starts at x=62).
             if (width !in 0.0..120.0) return null
@@ -340,6 +354,8 @@ object MonsterLabParser {
         return Jsoup.parseBodyFragment(match.groupValues[2]).hvText()
     }
 
+    private val BAR_IMAGE = Selector.evaluatorOf("div > img")
+    private val BAR_WIDTH = Regex("(?:^|;)\\s*width\\s*:\\s*([\\d.]+)px(?:\\s*;|\\s*$)")
     private val LOCATION = Regex("""\s*document\.location(?:\.href)?\s*=\s*(['"`])([\s\S]*?)\1\s*;?\s*""")
     private val SELECT_CLASS = Regex("""\s*select_class\(\s*(\d+)\s*\)\s*;?\s*""")
     private val CREATE_MONSTER = Regex("""\s*create_monster\(\s*['"]([a-z]+)['"]\s*\)\s*;?\s*""")

@@ -41,5 +41,10 @@ internal class PageSnapshotCache {
         }
     }
 
+    /** 移除指定页面的全部预览，保留正在浏览的其他页面。
+     * @param route HvRoute 已变化的页面。@return Unit。Callers: ObeliskApp.checkTraining。
+     */
+    fun invalidate(route: HvRoute) { pages.values.removeAll { it.route == route } }
+
     fun clear() = pages.clear()
 }

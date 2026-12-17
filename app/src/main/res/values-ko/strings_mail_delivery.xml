@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mail_recent">최근 수신자</string>
+    <string name="mail_empty_recent">최근 수신자 없음</string>
+    <string name="mail_forget">기록에서 삭제</string>
+    <string name="mail_unit">단가(C)</string>
+    <string name="mail_subtotal">소계 · %1$s C</string>
+    <string name="mail_all_items">전체</string>
+    <string name="mail_collect">일반 세계에서 수금</string>
+    <string name="mail_review">발송 확인</string>
+    <string name="mail_two">일반 세계에서 1 C를 첨부한 청구서를 먼저 보낸 뒤 이세계에서 착불 없이 물품을 보냅니다. 수신자, 제목, 본문은 같고 우편료는 각각 부과됩니다.</string>
+    <string name="mail_invalid_due">착불 금액은 0 또는 10–%1$s C</string>
+    <string name="mail_protected_item">보호 장비</string>
+    <string name="mail_occupied">일반 세계에 초안이 있습니다. 발송하지 않았습니다.</string>
+    <string name="mail_changed">초안 또는 재고를 확인하세요.</string>
+    <string name="mail_partial">일반 세계 청구서를 보냈습니다. 이세계 발송은 미확인입니다. 두 세계의 보낸 편지함을 확인하고 중복 청구하지 마세요.</string>
+    <string name="mail_uncertain">일반 세계 초안과 보낸 편지함을 확인하세요. 이세계 물품은 발송하지 않았습니다.</string>
+    <string name="mail_sent_refresh">발송했습니다. 새로고침하세요.</string>
+    <string name="mail_local">선택한 물품은 발송 시 첨부됩니다.</string>
+    <string name="mail_price_error">단가 또는 소계를 확인하세요</string>
+    <string name="mail_reset">선택 해제</string>
+    <string name="mail_finish">완료 · %1$d개 선택</string>
+    <string name="mail_unconfirmed">발송 여부가 확인되지 않았습니다. 다시 보내기 전에 보낸 편지함을 확인하세요.</string>
+    <string name="mail_funds">주 세계 잔액이 1 C 첨부금과 우편 요금보다 적습니다.</string>
+</resources>

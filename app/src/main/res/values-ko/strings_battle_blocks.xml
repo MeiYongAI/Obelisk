@@ -82,7 +82,6 @@
     <string name="block_file_io">파일을 열 수 없어요. 다른 위치를 선택해 주세요.</string>
     <string name="block_default_name">내 설정</string>
     <string name="block_enter_name">설정 이름을 입력해 주세요</string>
-    <string name="block_remove_rule">규칙 %1$d 삭제</string>
     <string name="block_named_action">%1$s %2$s</string>
     <string name="tactic_stance">영혼 태세 전환</string>
     <string name="tactic_build">빌드</string>
@@ -90,7 +89,6 @@
     <string name="tactic_empty_hand">비어 있음</string>
     <string name="tactic_wait_reason">정지 이유</string>
     <string name="tactic_scene">전투 모드</string>
-    <string name="tactic_equipment_unavailable">전투 장비를 불러오지 못했어요 · %1$s</string>
     <string-array name="tactic_builds">
         <item>모든 빌드</item>
         <item>한손</item>

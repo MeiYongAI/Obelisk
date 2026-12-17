@@ -7,6 +7,7 @@ import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.select.Selector
 
 /** Native Bazaar controls decoded from the supplied official HTML and hvc.js. */
 object BazaarSectionsParser {
@@ -182,7 +183,8 @@ object BazaarSectionsParser {
                 }
                 BazaarSectionsEntry(id, name, listOf("持有 / 需要" to "$count / $required"),
                     action = actions.singleOrNull(), choices = if (actions.size > 1) actions else emptyList(),
-                    enabled = count >= required && required > 0, offering = ShrineStock(count, required))
+                    enabled = count >= required && required > 0, category = if (trophy) "Trophy" else "",
+                    offering = ShrineStock(count, required))
             }
             val rules = doc.select("#shrine_artifact p, #shrine_artifact li, #shrine_trophy p, #shrine_collectible p")
                 .map { it.hvText() }.filter(String::isNotBlank)
@@ -505,7 +507,7 @@ object BazaarSectionsParser {
                         val match = MAIL_ITEM.find(node.attr("onclick")) ?: return@forEach
                         if (node.attr("data-locked") == "1") return@forEach
                         val id = match.groupValues[1]
-                        val count = if (pane == "equip") 1 else number(node.closest("tr")?.select("td")?.lastOrNull().hvText()) ?: return@forEach
+                        val count = if (pane == "equip") 1 else number(node.closest(MAIL_ROW)?.getElementsByTag("td")?.lastOrNull().hvText()) ?: return@forEach
                         val data = if (pane == "equip") equipment(id) else null
                         val originalName = data?.optString("n")?.takeIf(String::isNotBlank)
                         val title = data?.optString("t")?.takeIf { originalName != null && it.isNotBlank() } ?: node.hvText()
@@ -517,6 +519,7 @@ object BazaarSectionsParser {
                             else itemDescriptions.optJSONObject(id)?.optString("q")?.takeIf(String::isNotBlank)?.let { listOf("" to fragmentText(it, decodeGlyphs = true)) }.orEmpty()
                         attachments += BazaarSectionsEntry("attach-$pane-$id", title, listOf("持有" to count.toString()), quantity = BazaarSectionsQuantity(action, "select_count", count), enabled = count > 0,
                             moreDetails = moreDetails, category = if (pane == "equip") "装备" else "道具",
+                            mailItemName = title.takeIf { pane == "item" }, mailProtected = protected,
                             originalEquipmentName = originalName, readout = readout)
                     }
                 }
@@ -542,8 +545,29 @@ object BazaarSectionsParser {
                     else itemId?.let { itemDescriptions.optJSONObject(it)?.optString("q") }
                         ?.takeIf(String::isNotBlank)?.let { listOf("" to fragmentText(it, decodeGlyphs = true)) }.orEmpty()
                     val title = data?.optString("t")?.takeIf { originalName != null && it.isNotBlank() } ?: node.hvText()
+                    val stack = MAIL_ITEM_COUNT.matchEntire(title)
+                    val currency = MAIL_CURRENCY.matchEntire(title)
+                    val stockKey = when {
+                        equipId != null -> "attach-equip-$equipId"
+                        currency != null -> "attach-" + currency.groupValues[2].lowercase()
+                        itemId != null -> "attach-item-$itemId"
+                        else -> null
+                    }
+                    val itemName = when {
+                        equipId != null -> null
+                        currency != null -> null
+                        stack != null -> stack.groupValues[2]
+                        itemId != null -> title
+                        else -> null
+                    }
                     BazaarSectionsEntry("attached-$index", title, action = attachmentActions[node], moreDetails = details,
-                        category = if (equipId != null) "装备" else "", originalEquipmentName = originalName, readout = readout)
+                        category = when {
+                            equipId != null -> "装备"
+                            itemName != null -> "道具"
+                            else -> ""
+                        }, mailItemName = itemName, mailStockKey = stockKey,
+                        mailCount = if (equipId != null) 1 else (currency ?: stack)?.groupValues?.get(1)?.replace(",", "")?.toLong() ?: 1,
+                        originalEquipmentName = originalName, readout = readout)
                 }
                 val attachmentFacts = listOf("#mmail_attachcount", "#mmail_currentcod")
                     .map { "" to doc.selectFirst(it).hvText() }.filter { it.second.isNotBlank() }
@@ -600,6 +624,7 @@ object BazaarSectionsParser {
                 listAction = listAction, composeAction = composeAction,
                 replyAction = links("#mmail_showbuttons [onclick]").firstOrNull { it.action.url.queryParameter("reply") != null }?.action,
                 rows = rows, detail = detail, postage = variable("send_cost"),
+                draftUrl = current.takeIf { mode == MailViewMode.Compose },
                 attachmentCount = variable("attach_count") ?: counts?.groupValues?.get(1)?.replace(",", "")?.toLongOrNull(),
                 attachmentLimit = counts?.groupValues?.get(2)?.replace(",", "")?.toLongOrNull(), cod = variable("attach_cod"))
         }
@@ -812,6 +837,9 @@ object BazaarSectionsParser {
     private val SHOP = Regex("itemshop\\.set_item\\('([^']+)',\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)")
     private val SHRINE = Regex("snowflake\\.set_shrine_item\\(\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)")
     private val REWARD = Regex("snowflake\\.submit_shrine_reward\\('([^']*)','([^']*)'\\)")
+    private val MAIL_ROW = Selector.evaluatorOf("tr")
+    private val MAIL_ITEM_COUNT = Regex("""(\d[\d,]*)\s*[x×]\s*(.+)""", RegexOption.IGNORE_CASE)
+    private val MAIL_CURRENCY = Regex("""(\d[\d,]*)\s*(?:[x×]\s*)?(Credits|Hath)""", RegexOption.IGNORE_CASE)
     private val MAIL_ITEM = Regex("mooglemail\\.set_mooglemail_item\\(\\s*(\\d+)")
     private val MAIL_REMOVE = Regex("mooglemail\\.remove_attachment\\(\\s*(\\d+)\\s*\\)")
     private val MAIL_EQUIPMENT = Regex("equips\\.set\\(\\s*(\\d+)")

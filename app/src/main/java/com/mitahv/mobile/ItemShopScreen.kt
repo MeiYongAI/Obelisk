@@ -30,8 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.mitahv.mobile.i18n.gameText
 import com.mitahv.mobile.i18n.messageText
 import com.mitahv.mobile.model.*
-import java.text.NumberFormat
-import java.util.Locale
 
 /**
  * Displays shop stock and personal inventory for the selected category.
@@ -85,15 +83,13 @@ internal fun ItemShopScreen(page: BazaarSectionsPage, access: PageInteraction,
             }
         }
     }
-    entries.firstOrNull { it.key == selectedKey }?.let { entry ->
+    selectedKey?.let { key -> entries.firstOrNull { it.key == key } }?.let { entry ->
         ItemShopSheet(entry, buying, busy, page.shopBalance, onDismiss = { selectedKey = null }, onSubmit = { action ->
             selectedKey = null
             onAction(action)
         })
     }
 }
-
-private fun shopNumber(value: Long): String = NumberFormat.getIntegerInstance(Locale.US).format(value)
 
 @Composable
 private fun ItemShopRow(entry: BazaarSectionsEntry, buying: Boolean, busy: Boolean, onClick: () -> Unit) {
@@ -105,12 +101,12 @@ private fun ItemShopRow(entry: BazaarSectionsEntry, buying: Boolean, busy: Boole
                 ItemArtwork(entry.title, entry.category, Modifier.size(32.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(gameText(entry.title), style = MaterialTheme.typography.bodyLarge)
-                    if (item != null) Text(if (buying) stringResource(R.string.shop_owned, shopNumber(item.owned))
-                        else "× ${shopNumber(item.stock)}", style = MaterialTheme.typography.bodySmall,
+                    if (item != null) Text(if (buying) stringResource(R.string.shop_owned, gameNumber(item.owned))
+                        else "× ${gameNumber(item.stock)}", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(if (item?.stock == 0L) stringResource(R.string.shop_out_of_stock)
-                    else entry.quantity?.unitCost?.let { "${shopNumber(it)} C" }.orEmpty(),
+                    else entry.quantity?.unitCost?.let { "${gameNumber(it)} C" }.orEmpty(),
                     style = MaterialTheme.typography.titleSmall,
                     color = if (entry.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp),
@@ -143,7 +139,7 @@ internal fun ItemShopSheet(entry: BazaarSectionsEntry, buying: Boolean, busy: Bo
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.semantics { paneTitle = title }) {
         PageWithActions(modifier = Modifier.fillMaxWidth().imePadding(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow, actions = {
             val action = stringResource(if (buying) R.string.game_ui_shop_buy else R.string.game_ui_shop_sell)
-            val total = if (valid && quantity?.unitCost != null) shopNumber(count!! * quantity.unitCost) else null
+            val total = if (valid && quantity?.unitCost != null) gameNumber(count!! * quantity.unitCost) else null
             Button(onClick = { if (!busy && entry.enabled && valid) onSubmit(quantity!!.submit(count!!).copy(confirmation = null)) }, enabled = !busy && entry.enabled && valid,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).heightIn(min = 52.dp)) {
                 Text(when {
@@ -163,13 +159,13 @@ internal fun ItemShopSheet(entry: BazaarSectionsEntry, buying: Boolean, busy: Bo
                 if (entry.moreDetails.isNotEmpty()) Text(gameText(entry.moreDetails.joinToString("\n") { it.second }),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    quantity?.unitCost?.let { ShopStat(stringResource(R.string.shop_unit_price), "${shopNumber(it)} C", Modifier.weight(1f)) }
+                    quantity?.unitCost?.let { ShopStat(stringResource(R.string.shop_unit_price), "${gameNumber(it)} C", Modifier.weight(1f)) }
                     entry.shopItem?.let { item ->
-                        ShopStat(stringResource(R.string.shop_owned_label), shopNumber(item.owned), Modifier.weight(1f))
-                        if (buying) ShopStat(stringResource(R.string.shop_stock), shopNumber(item.stock), Modifier.weight(1f))
+                        ShopStat(stringResource(R.string.shop_owned_label), gameNumber(item.owned), Modifier.weight(1f))
+                        if (buying) ShopStat(stringResource(R.string.shop_stock), gameNumber(item.stock), Modifier.weight(1f))
                     }
                 }
-                if (buying && balance != null) Text(stringResource(R.string.shop_balance, shopNumber(balance)),
+                if (buying && balance != null) Text(stringResource(R.string.shop_balance, gameNumber(balance)),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (maximum > 0 && quantity != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -181,7 +177,7 @@ internal fun ItemShopSheet(entry: BazaarSectionsEntry, buying: Boolean, busy: Bo
                             OutlinedTextField(value, { if (it.all(Char::isDigit)) value = it }, Modifier.weight(1f),
                                 label = { Text(stringResource(R.string.game_ui_quantity)) }, singleLine = true,
                                 enabled = !busy, isError = value.isNotBlank() && !valid,
-                                supportingText = { Text(stringResource(R.string.shop_maximum, shopNumber(maximum))) },
+                                supportingText = { Text(stringResource(R.string.shop_maximum, gameNumber(maximum))) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                                 keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                                 textStyle = MaterialTheme.typography.titleMedium.copy(textAlign = TextAlign.Center))
@@ -193,7 +189,7 @@ internal fun ItemShopSheet(entry: BazaarSectionsEntry, buying: Boolean, busy: Bo
                         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(1L, 10L, 100L).filter { it < maximum }.forEach { amount ->
                                 OutlinedButton(onClick = { value = amount.toString(); focusManager.clearFocus() }, enabled = !busy,
-                                    contentPadding = PaddingValues(horizontal = 16.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text(shopNumber(amount)) }
+                                    contentPadding = PaddingValues(horizontal = 16.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text(gameNumber(amount)) }
                             }
                             OutlinedButton(onClick = { value = maximum.toString(); focusManager.clearFocus() }, enabled = !busy,
                                 modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.shop_max)) }

@@ -51,6 +51,11 @@ internal val pageFrameInsets: WindowInsets
 internal val navigationMargin = 20.dp
 internal val navigationGap = 8.dp
 
+/** 键盘展开时，滚动视口要排除底部控件，保证聚焦输入框能自动滚动到控件上方。 */
+@OptIn(ExperimentalLayoutApi::class)
+internal val keyboardVisible: Boolean
+    @Composable get() = WindowInsets.isImeVisible
+
 /** Clearance for in-app controls, or null when the window supplies its own safe bottom edge. */
 internal val LocalPageBottom = compositionLocalOf<Dp?> { null }
 
@@ -122,8 +127,10 @@ internal fun PageWithActions(
             }
         },
     ) { padding ->
-        CompositionLocalProvider(LocalPageBottom provides padding.calculateBottomPadding()) {
-            Column(Modifier.fillMaxSize(), content = content)
+        val bottom = padding.calculateBottomPadding()
+        val reserve = keyboardVisible
+        CompositionLocalProvider(LocalPageBottom provides if (reserve) 0.dp else bottom) {
+            Column(Modifier.fillMaxSize().padding(bottom = if (reserve) bottom else 0.dp), content = content)
         }
     }
 }

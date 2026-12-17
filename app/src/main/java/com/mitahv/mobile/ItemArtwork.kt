@@ -20,7 +20,7 @@ internal fun itemDrawable(name: String, category: String): Int = itemSprites[nam
     name.endsWith(" Vase") -> R.drawable.item_flower_vase
     name.endsWith(" Artifact") || category == "Artifact" -> R.drawable.item_precursor_artifact
     name.endsWith(" Box") || name.endsWith(" Present") || name.endsWith(" Gift") -> R.drawable.item_gift
-    category == "Trophy" -> R.drawable.item_trophy
+    category == "Trophy" || isTrophyName(name) -> R.drawable.item_trophy
     category == "Scrolls" -> R.drawable.item_scroll_of_the_gods
     category == "Infusions" -> R.drawable.item_infusion_of_gaia
     else -> R.drawable.item_satchel
@@ -30,7 +30,8 @@ internal fun itemDrawable(name: String, category: String): Int = itemSprites[nam
  * @param name String original game name. @param category String inventory or action group.
  * @param modifier Modifier for layout and accessibility. @return Unit.
  * Callers: InventoryCategoryTile, InventoryItemRow, InventoryItemDetails, InventorySlotTile,
- * InventorySlotEditor, ItemShopRow, BattleActionArtwork, BattleEffectImage and ActionTile.
+ * InventorySlotEditor, ItemShopRow, ItemWorldMaterials, BattleLogRow, rewardRows,
+ * MarketItemRow, MarketItemLabel, MailAttachmentName, BazaarDetailsDialog, ShrineScreen, ShrineOfferSheet, BattleActionArtwork, BattleEffectImage and ActionTile.
  */
 @Composable
 internal fun ItemArtwork(name: String, category: String, modifier: Modifier = Modifier) {

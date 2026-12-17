@@ -81,7 +81,6 @@
     <string name="block_file_io">文件读写失败，请重新选择文件或保存位置。</string>
     <string name="block_default_name">我的配置</string>
     <string name="block_enter_name">请输入配置名称</string>
-    <string name="block_remove_rule">删除规则 %1$d</string>
     <string name="block_named_action">%1$s「%2$s」</string>
     <string name="tactic_stance">切换灵动架势</string>
     <string name="tactic_build">战斗流派</string>
@@ -89,7 +88,6 @@
     <string name="tactic_empty_hand">空手</string>
     <string name="tactic_wait_reason">手动接管原因</string>
     <string name="tactic_scene">战斗场景</string>
-    <string name="tactic_equipment_unavailable">未能读取战斗装备 · %1$s</string>
     <string-array name="tactic_builds"><item>全部流派</item><item>单手</item><item>单手战法</item><item>双手</item><item>双手战法</item><item>双持</item><item>双持战法</item><item>二天一流</item><item>二天战法</item><item>杖法</item><item>徒手</item></string-array>
     <string name="battle_monster_display">显示怪物详情</string>
     <string name="battle_monster_summary">%1$s · %2$s · 战力 %3$d</string>

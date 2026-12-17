@@ -82,7 +82,6 @@
     <string name="block_file_io">ファイルを開けません。別の場所をお試しください。</string>
     <string name="block_default_name">マイ設定</string>
     <string name="block_enter_name">設定名を入力してください</string>
-    <string name="block_remove_rule">ルール%1$dを削除</string>
     <string name="block_named_action">%1$s %2$s</string>
     <string name="tactic_stance">スピリットスタンス切り替え</string>
     <string name="tactic_build">ビルド</string>
@@ -90,7 +89,6 @@
     <string name="tactic_empty_hand">空き</string>
     <string name="tactic_wait_reason">停止理由</string>
     <string name="tactic_scene">戦闘モード</string>
-    <string name="tactic_equipment_unavailable">戦闘装備を読み込めませんでした · %1$s</string>
     <string-array name="tactic_builds">
         <item>すべてのビルド</item>
         <item>片手</item>

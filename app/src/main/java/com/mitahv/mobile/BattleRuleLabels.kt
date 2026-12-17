@@ -3,6 +3,7 @@ package com.mitahv.mobile
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import com.mitahv.mobile.data.emptyVariables
 import com.mitahv.mobile.i18n.equipmentTerm
 import com.mitahv.mobile.i18n.gameActionText
 import com.mitahv.mobile.i18n.gameText
@@ -58,7 +59,8 @@ internal fun namedLabel(fn: String, key: String): String = when (fn) {
     }
     "world", "difficulty" -> gameText(key)
     "attackType" -> gameActionText(key)
-    "effect", "layers", "buff", "timer", "stacks", "icon" -> if (key in ruleEffectNames) battleRuleActionLabel(key) else key
+    "effect", "layers", "buff", "timer", "stacks", "icon" ->
+        if (key in namedChoices(fn, emptyVariables)) battleRuleActionLabel(key) else key
     "listed", "ready", "cooldown", "uses", "totalUses", "recent", "lastTimed", "lastCombat", "seenAt" -> battleRuleActionLabel(key)
     else -> key
 }

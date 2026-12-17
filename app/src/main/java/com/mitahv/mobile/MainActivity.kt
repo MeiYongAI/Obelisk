@@ -64,8 +64,12 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -100,7 +104,7 @@ import com.mitahv.mobile.data.EncounterStore
 import com.mitahv.mobile.data.GalleryAccountClient
 import com.mitahv.mobile.data.GalleryDestination
 import com.mitahv.mobile.data.BattleProgramStore
-import com.mitahv.mobile.data.BattleSlot
+import com.mitahv.mobile.data.BattleLoadoutStore
 import com.mitahv.mobile.data.AppPreferences
 import com.mitahv.mobile.data.BattlePageParser
 import com.mitahv.mobile.data.afterRoundContinuation
@@ -122,10 +126,17 @@ import com.mitahv.mobile.data.HvNavigationParser
 import com.mitahv.mobile.data.HvDataScriptRequests
 import com.mitahv.mobile.data.CharacterSectionsParser
 import com.mitahv.mobile.data.BazaarSectionsParser
+import com.mitahv.mobile.data.TrainingStop
+import com.mitahv.mobile.data.MailOrder
+import com.mitahv.mobile.data.MailStage
+import com.mitahv.mobile.data.MailSendUnconfirmed
+import com.mitahv.mobile.data.MailFundsInsufficient
+import com.mitahv.mobile.data.MailDraftOccupied
+import com.mitahv.mobile.data.MailDraftChanged
+import com.mitahv.mobile.data.deliverMail
 import com.mitahv.mobile.data.BattleModesParser
 import com.mitahv.mobile.model.ArenaChallenge
 import com.mitahv.mobile.model.BattleAction
-import com.mitahv.mobile.model.BattleEquipment
 import com.mitahv.mobile.model.BattleContinuation
 import com.mitahv.mobile.model.BattlePage
 import com.mitahv.mobile.model.BattleScene
@@ -238,7 +249,7 @@ class MainActivity : AppCompatActivity() {
 }
 
 /**
- * Hosts the session, forum identity, primary tabs and settings shared with the battle screen.
+ * Hosts the session, account training target, forum identity, primary tabs and settings shared with the battle screen.
  *
  * @param cookieJar PersistentCookieJar holding the active session cookies.
  * @param window Window whose system bars follow the selected theme.
@@ -270,7 +281,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val clipboardHost = remember { SnackbarHostState() }
     val controls by remember(preferences) { preferences.observeBattleControls() }
         .collectAsState(initial = preferences.battleControls)
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
     val floatingBattleState by FloatingBattleController.state.collectAsState()
     val proxyStore = remember(context) { AppProxyStore(context) }
     var proxy by remember(proxyStore) { mutableStateOf(proxyStore.read()) }
@@ -327,8 +339,11 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         key(scopeKey) {
             val prefs = remember { context.getSharedPreferences(scopeKey, Context.MODE_PRIVATE) }
             val logs = remember { BattleLogStore(context.filesDir.resolve("battle-logs/$scopeKey")) { preferences.saveBattleLog } }
+            val sessionLines = retain(scopeKey) { mutableStateListOf<String>() }
             rememberSaveable(saver = Saver<BattleJournal, String>(save = { it.snapshot() },
-                restore = { BattleJournal(prefs, it, logs) })) { BattleJournal(prefs, logs = logs) }
+                restore = { BattleJournal(prefs, it, logs, sessionLines) })) {
+                BattleJournal(prefs, logs = logs, sessionLines = sessionLines)
+            }
         }
     }
     var showHistory by rememberSaveable(activeAccountId, site, world) { mutableStateOf(false) }
@@ -336,11 +351,12 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val configLibrary = remember(activeAccountId, world) {
         activeAccountId?.let { BattleProgramStore(context, it, world.name) }
     }
-    var entryScene by rememberSaveable(activeAccountId, world) { mutableStateOf<String?>(null) }
-    var entrySlot by rememberSaveable(activeAccountId, world) { mutableStateOf<BattleSlot?>(null) }
-    var preparedSlots by rememberSaveable(site, activeAccountId) { mutableStateOf(mapOf<String, BattleSlot>()) }
-    var entryIdentified by rememberSaveable(activeAccountId, world) { mutableStateOf(false) }
-    var entryEquipment by rememberSaveable(activeAccountId, world) { mutableStateOf<BattleEquipment?>(null) }
+    val battleLoadout = remember(activeAccountId, site, world) {
+        activeAccountId?.let { account -> BattleLoadoutStore(context.getSharedPreferences(
+            "battle-loadout-${site.name}-$account-${world.name}", Context.MODE_PRIVATE)) }
+    }
+    var entryScene by rememberSaveable(activeAccountId, site, world) { mutableStateOf<String?>(null) }
+    var entryIdentified by rememberSaveable(activeAccountId, site, world) { mutableStateOf(false) }
     var route by rememberSaveable { mutableStateOf(HvRoute.Character) }
     var previousSectionPages by rememberSaveable(selectedWorld, activeAccountId) { mutableStateOf(mapOf<HvSection, HvRoute>()) }
     var battleSessionActive by rememberSaveable(selectedWorld) { mutableStateOf(false) }
@@ -405,7 +421,6 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     }
     var battleReturnUrl by rememberSaveable(world) { mutableStateOf<String?>(null) }
     var observedLevel by rememberSaveable(world, site, activeAccountId) { mutableStateOf<Int?>(null) }
-    var battleGear by rememberSaveable(site, activeAccountId) { mutableStateOf(mapOf<String, BattleEquipment>()) }
     var battleReturnRoute by rememberSaveable(world) { mutableStateOf<HvRoute?>(null) }
     var currentUrl by rememberSaveable(selectedWorld, site) { mutableStateOf(route.url(world, site).toString()) }
     var nativeBackStack by rememberSaveable(selectedWorld, site, activeAccountId) { mutableStateOf(listOf<String>()) }
@@ -452,14 +467,16 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val currentLoadout = loadout?.takeIf { it.personaId == overviewPersona && it.revision == characterRevision }
     val readOverview = hasSession && route == HvRoute.Character && !overviewPersona.isNullOrBlank() &&
         !battleSessionActive && !characterActionBusy && !staminaBusy && !nativeNeedsRefresh && characterActionError == null
-    LaunchedEffect(client, world, overviewPersona, loadSerial, readOverview) {
-        if (!readOverview || (!pageLoading && currentLoadout != null)) return@LaunchedEffect
-        val serial = loadSerial
-        val persona = requireNotNull(overviewPersona)
+    /** 将角色概况的装备响应同时交给套装选择器和战斗配置，仅接受仍属于该人格的结果。
+     * @param persona String，当前人格编号。@param serial Int，角色请求序号。
+     * @return Unit。Callers: 角色概况加载、updateCharacter。
+     */
+    suspend fun loadOverviewEquipment(persona: String, serial: Int) {
         val url = HvRoute.Equipment.url(world, site)
         var errorMessage: String? = null
         val overview = try {
-            client.fetchBattleEquipmentPage(world, withBonuses = false, withNavigation = true)
+            client.fetchBattleEquipmentPage(world, withBonuses = configLibrary?.needsEquipmentDetails == true ||
+                battleLoadout?.current?.equipment == null, withNavigation = true)
         } catch (error: IOException) {
             errorMessage = failureMessage(error, context)
             null
@@ -467,12 +484,17 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         // A cached persona lets both reads run together. Only publish after the character response confirms it.
         if (pageLoading) snapshotFlow { pageLoading && serial == loadSerial }.first { !it }
         val confirmed = (requestState as? RequestState.CharacterReady)?.page
-        if (serial != loadSerial || nativeNeedsRefresh || confirmed?.personaId != persona || route != HvRoute.Character) return@LaunchedEffect
+        if (serial != loadSerial || nativeNeedsRefresh || confirmed?.personaId != persona || route != HvRoute.Character) return
+        overview?.page?.let { battleLoadout?.confirmEquipment(it) }
         overview?.navigation?.let { menu ->
-            // A preview omits detail scripts. Leave the digest unset so the foreground read resolves them.
+            // Leave the digest unset so the foreground read can resolve any missing scripts.
             pageSnapshots.put(PageSnapshot(HvRoute.Equipment, url, menu, RequestState.CharacterSectionReady(overview.page)))
         }
         loadout = OverviewLoadout(characterRevision, persona, overview?.page, errorMessage)
+    }
+    LaunchedEffect(client, world, overviewPersona, loadSerial, readOverview) {
+        if (!readOverview || (!pageLoading && currentLoadout != null)) return@LaunchedEffect
+        loadOverviewEquipment(requireNotNull(overviewPersona), loadSerial)
     }
     val scope = rememberCoroutineScope()
     LaunchedEffect(floatingBattleState.pendingReturnToBattle) {
@@ -497,48 +519,13 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             }
         }
     }
-    /** Records equipped hands and spell bonuses from the current verified equipment [state].
-     * Returns Unit. Callers: displayPage and the supplemental equipment response.
+    /** 开启本场战斗日志，记录入场前的精力。
+     * @param requestWorld HvWorld，本场战斗所在的世界。
+     * @return Unit。Callers: executeNativeAction、enterEncounter、ObeliskApp 的竞技场入场回调。
      */
-    fun observeEquipment(state: RequestState) {
-        val page = (state as? RequestState.CharacterSectionReady)?.page ?: return
-        if (page.route != HvRoute.Equipment || page.equipmentSelection) return
-        page.battleEquipment?.let { battleGear = battleGear + (world.name to it) }
-    }
-
-    /** Reads the active persona and set for matching in [requestWorld] (HvWorld), and equipment details for rules.
-     * Returns Unit. Callers: battle mode, arena and encounter entry.
-     */
-    suspend fun prepareBattleEquipment(requestWorld: HvWorld) {
+    fun beginBattle(requestWorld: HvWorld) {
         if (requestWorld == world) journal?.begin(navigation?.stamina?.value)
         entryIdentified = false
-        val store = if (requestWorld == world) configLibrary else activeAccountId?.let { BattleProgramStore(context, it, requestWorld.name) }
-        preparedSlots = preparedSlots - requestWorld.name
-        val matchSlots = store != null && store.bindings.isNotEmpty()
-        val details = store?.needsEquipmentDetails == true
-        if (!matchSlots && !details) return
-        battleGear = battleGear - requestWorld.name
-        val persona = if (matchSlots) {
-            try {
-                client.fetchBattlePersonas(requestWorld)?.personaId?.toIntOrNull()
-            } catch (failure: IOException) {
-                Toast.makeText(context, failureMessage(failure, context), Toast.LENGTH_LONG).show()
-                null
-            }
-        } else null
-        try {
-            val overview = client.fetchBattleEquipmentPage(requestWorld, withBonuses = details) ?: return
-            val set = overview.page.activeEquipmentSet
-            if (persona != null && persona > 0 && set != null && set > 0) {
-                preparedSlots = preparedSlots + (requestWorld.name to BattleSlot(persona, set))
-            }
-            if (overview.detailFailure != null) {
-                Toast.makeText(context, resources.getString(R.string.tactic_equipment_unavailable,
-                    failureMessage(overview.detailFailure, context)), Toast.LENGTH_LONG).show()
-            } else overview.page.battleEquipment?.let { battleGear = battleGear + (requestWorld.name to it) }
-        } catch (failure: IOException) {
-            Toast.makeText(context, resources.getString(R.string.tactic_equipment_unavailable, failureMessage(failure, context)), Toast.LENGTH_LONG).show()
-        }
     }
 
     /** 结束遭遇战并重新加载进入前的页面。
@@ -573,7 +560,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         val responseRoute = snapshot.route
         val received = snapshot.state
         snapshot.playerLevel?.let { observedLevel = it }
-        observeEquipment(received)
+        if (received is RequestState.CharacterReady) battleLoadout?.confirmPersona(received.page.personaId)
+        if (received is RequestState.CharacterSectionReady) battleLoadout?.confirmEquipment(received.page)
         val parsedPage = if (received is RequestState.BattleReady) {
             val scene = if (entryIdentified) entryScene?.let(BattleScene::valueOf)
                 else if (encounterOrigin != null) BattleScene.Encounter
@@ -587,14 +575,10 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 }
             val battle = if (nextRoundFrom == null) received.page else received.page.afterRoundContinuation(nextRoundFrom)
             val encounter = battle.copy(playerLevel = battle.playerLevel ?: observedLevel,
-                equipment = (if (entryIdentified) entryEquipment else battleGear[battle.world.name]) ?: battle.currentEquipment,
+                equipment = battleLoadout?.current?.equipment ?: battle.currentEquipment,
                 scene = scene ?: battle.scene)
             if (!entryIdentified) {
                 entryScene = encounter.scene?.name
-                entryEquipment = encounter.currentEquipment
-                entrySlot = preparedSlots[encounter.world.name]
-                preparedSlots = preparedSlots - encounter.world.name
-                battleGear = battleGear - encounter.world.name
                 entryIdentified = true
             }
             encounter.logTurns = received.page.logTurns
@@ -611,8 +595,6 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             pageSnapshots.clear()
             battleSessionActive = true
         } else if (battleSessionActive) {
-            preparedSlots = preparedSlots - world.name
-            battleGear = battleGear - world.name
             entryIdentified = false
             battleSessionActive = false
             battleReturnUrl = null
@@ -636,11 +618,12 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
      * @param url 跟随重定向后的地址。
      * @param requestSerial 本次页面请求序号。
      * @param nextRoundFrom 换轮前的战斗页面。
+     * @param trainingObserved Boolean 续练执行器是否已处理本次训练通知。
      * @return 可供显示的 RequestState。Callers: ObeliskApp 页面加载、提交与战斗操作。
      */
     suspend fun acceptPage(requestRoute: HvRoute, requestWorld: HvWorld, html: String,
         url: HttpUrl = requestRoute.url(requestWorld, site),
-        requestSerial: Int = loadSerial, nextRoundFrom: BattlePage? = null): RequestState {
+        requestSerial: Int = loadSerial, nextRoundFrom: BattlePage? = null, trainingObserved: Boolean = false): RequestState {
         val section = url.queryParameterValues("s").singleOrNull()
         val subsection = url.queryParameterValues("ss").singleOrNull()
         val responseRoute = HvRoute.entries.firstOrNull {
@@ -651,7 +634,12 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             parsePageResponse(responseRoute, requestWorld, site, html, url, previous, client)
         }
         if (requestSerial != loadSerial) throw CancellationException("Page superseded")
-        return displayPage(parsed, nextRoundFrom)
+        val result = displayPage(parsed, nextRoundFrom)
+        val sectionPage = (result as? RequestState.CharacterSectionReady)?.page
+        if (!trainingObserved && requestWorld == HvWorld.Persistent && sectionPage?.route == HvRoute.Training) {
+            TrainingNotifications.observe(context, sectionPage)
+        }
+        return result
     }
     LaunchedEffect(pageSource, client) {
         val source = pageSource ?: return@LaunchedEffect
@@ -667,7 +655,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     val before = (requestState as? RequestState.BattleReady)?.page
                     val ready = if (before != null && enriched is RequestState.BattleReady)
                         RequestState.BattleReady(before.copy(items = enriched.page.items, itemText = enriched.page.itemText)) else enriched
-                    observeEquipment(ready)
+                    if (ready is RequestState.CharacterSectionReady) battleLoadout?.confirmEquipment(ready.page)
                     requestState = ready
                     pageSnapshots.put(source.snapshot.copy(state = ready, bodyDigest = source.bodyDigest.takeIf { details.failures.isEmpty() }))
                 }
@@ -698,7 +686,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         if (requestState is RequestState.Idle || requestState is RequestState.Failed) requestState = RequestState.Loading
         val started = SystemClock.elapsedRealtime()
         try {
-            val forceNetwork = battleSessionActive || forceRefresh
+            val forceNetwork = battleSessionActive || forceRefresh || requestRoute == HvRoute.Training
             forceRefresh = false
             val arrival = enteredEncounter
             if (arrival != null) {
@@ -805,13 +793,12 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         val requestWorld = world
         val requestRoute = route
         val advanceId = if (requestRoute == HvRoute.Abilities) action.fields.firstOrNull { it.first == "unlock_ability" }?.second else null
-        if (requestRoute == HvRoute.Equipment) battleGear = battleGear - requestWorld.name
         advancingAbilityId = advanceId
         nativeBusy = true
         nativeError = null
         scope.launch {
             try {
-                if (startsBattle) prepareBattleEquipment(requestWorld)
+                if (startsBattle) beginBattle(requestWorld)
                 val response = client.executeNativeAction(requestWorld, action)
                 requestState = acceptPage(requestRoute, requestWorld, response.html, response.url)
                 if (route != requestRoute && requestState !is RequestState.Loading) nativeBackStack = emptyList()
@@ -830,6 +817,64 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     else failureMessage(error, context)
             } finally {
                 advancingAbilityId = null
+                nativeBusy = false
+            }
+        }
+    }
+
+    var mailSentRevision by rememberSaveable(activeAccountId) { mutableStateOf(0) }
+    val recipients = remember(activeAccountId) { activeAccountId?.let { MailRecipients(context, it) } }
+
+    /** 处理已确认的邮件，沿用页面提交互斥、快照失效和未确认请求保护。
+     * @param order MailOrder 已确认收件人、附件和收款计划。@return Unit。Callers: MailDesk.send。
+     */
+    fun sendMail(order: MailOrder) {
+        if (route != HvRoute.MoogleMail || !pageInteraction().canSubmit) return
+        val initial = (requestState as? RequestState.BazaarSectionReady)?.page ?: return
+        val history = requireNotNull(recipients)
+        val account = requireNotNull(activeAccountId)
+        val requestWorld = world
+        val serial = ++loadSerial
+        pageSource = null
+        pageSnapshots.clear()
+        nativeBusy = true
+        nativeError = null
+        scope.launch {
+            var stage = MailStage.Checking
+            try {
+                val response = withContext(Dispatchers.Default) {
+                    deliverMail(requestWorld, initial, order, read = { target ->
+                        val url = if (target == requestWorld && stage == MailStage.Checking) requireNotNull(initial.mail?.draftUrl)
+                            else HvRoute.MoogleMail.url(target, site).newBuilder().setQueryParameter("filter", "new").build()
+                        client.fetchPage(target, url, forceNetwork = true)
+                    }, post = { target, action ->
+                        check(cookieJar.memberId() == account && action.method == "POST")
+                        client.executeNativeAction(target, action)
+                    }, progress = { stage = it })
+                }
+                if (stage == MailStage.Sent) {
+                    mailSentRevision++
+                    history.record(order.recipient)
+                }
+                requestState = acceptPage(HvRoute.MoogleMail, requestWorld, response.html, response.url, serial)
+                characterRevision++
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                nativeSubmissionUnconfirmed = stage != MailStage.Checking
+                val explanation = when {
+                    stage == MailStage.Sent -> resources.getString(R.string.mail_sent_refresh)
+                    stage == MailStage.Billed -> resources.getString(R.string.mail_partial)
+                    stage == MailStage.Billing -> resources.getString(R.string.mail_uncertain)
+                    stage == MailStage.Sending && error is MailSendUnconfirmed -> resources.getString(R.string.mail_unconfirmed)
+                    error is MailFundsInsufficient -> resources.getString(R.string.mail_funds)
+                    error is MailDraftOccupied -> resources.getString(R.string.mail_occupied)
+                    error is MailDraftChanged -> resources.getString(R.string.mail_changed)
+                    nativeSubmissionUnconfirmed -> resources.getString(R.string.app_submission_unconfirmed, failureMessage(error, context))
+                    else -> failureMessage(error, context)
+                }
+                nativeError = (listOf(explanation) + (error as? MailSendUnconfirmed)?.notices.orEmpty()).joinToString("\n")
+            } finally {
                 nativeBusy = false
             }
         }
@@ -920,8 +965,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                         return@launch
                     }
                 }
-                prepareBattleEquipment(HvWorld.Persistent)
-                if (serial != loadSerial) return@launch
+                beginBattle(HvWorld.Persistent)
                 val response = client.enterEncounter(encounterKey)
                 val arrival = withContext(Dispatchers.Default) {
                     val document = Jsoup.parse(response.html, response.url.toString())
@@ -975,8 +1019,6 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         val requestWorld = world
         if (action is CharacterAction.Switch || action is CharacterAction.Equip || action is CharacterAction.Create) {
             loadout = null
-            preparedSlots = preparedSlots - requestWorld.name
-            battleGear = battleGear - requestWorld.name
         }
         characterActionBusy = true
         characterActionError = null
@@ -995,7 +1037,14 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                             requestState = displayPage(result)
                             return@launch
                         }
-                        confirmed = (state as? RequestState.CharacterSectionReady)?.page ?: throw PageParseException()
+                        val page = (state as? RequestState.CharacterSectionReady)?.page ?: throw PageParseException()
+                        val source = result.source
+                        confirmed = if (source == null || page.activeEquipmentSet != action.set) page else {
+                            val details = client.fetchSupplementalScripts(source.scripts.filter { it.url.pathSegments.last().startsWith("equip-") })
+                            withContext(Dispatchers.Default) {
+                                CharacterSectionsParser.parse(source.document, HvRoute.Equipment, requestWorld, response.url, details.scripts)
+                            }
+                        }
                         client.fetchPage(requestWorld, HvRoute.Character.url(requestWorld, site), forceNetwork = true).html
                     }
                     is CharacterAction.Switch -> client.submitPersonaForm(requestWorld, action.personaId)
@@ -1008,10 +1057,15 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     characterActionError = action.verify(before, loaded.page, confirmed?.activeEquipmentSet)
                     characterRevision++
                     if (confirmed != null && characterActionError == null) {
+                        battleLoadout?.confirmEquipment(confirmed)
                         loadout = OverviewLoadout(characterRevision, loaded.page.personaId, confirmed)
                     }
                 }
                 requestState = loaded
+                if (loaded is RequestState.CharacterReady && characterActionError == null &&
+                    loaded.page.personaId != before.personaId && loaded.page.personaId.isNotBlank()) {
+                    loadOverviewEquipment(loaded.page.personaId, serial)
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -1250,6 +1304,64 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val tap = encounterTap.value
     val ready = !pageLoading && requestState !is RequestState.Idle && requestState !is RequestState.Loading
     val requested = tap != null && encounters?.ticket == tap && encounters.alerts && encounters.history.pending != null
+    val planner = remember(activeAccountId) { activeAccountId?.let { TrainingBackground.store(context, it) } }
+
+    /** 让系统任务与前台计时器共用当前会话，且只更新仍在显示的训练页。
+     * @param trainer TrainingPlanner 当前账号的唯一执行器。@return Unit。Callers: ObeliskApp、TrainingJob.onStartJob。
+     */
+    suspend fun checkTraining(trainer: TrainingPlanner) {
+        if (!trainer.plan.running || trainer.checking || !ready || requested || requestState is RequestState.Failed ||
+            !pageInteraction().canSubmit || battleSessionActive || world != HvWorld.Persistent ||
+            trainer.account != cookieJar.memberId() || SystemClock.elapsedRealtime() < trainer.due) return
+        val serial = loadSerial
+        val trainingSite = site
+        nativeBusy = true
+        try {
+            val response = trainer.checkLevel(client, trainingSite) {
+                site == trainingSite && selectedWorld == HvWorld.Persistent &&
+                    serial == loadSerial && !battleSessionActive && !FloatingBattleController.state.value.battleActive &&
+                    trainer === TrainingBackground.current && trainer.account == activeAccountId &&
+                    trainer.account == cookieJar.memberId() && lifecycle.currentState != Lifecycle.State.DESTROYED
+            } ?: return
+            if (serial == loadSerial && trainer.account == activeAccountId) {
+                pageSnapshots.invalidate(HvRoute.Training)
+                if (route == HvRoute.Training) {
+                    requestState = acceptPage(HvRoute.Training, HvWorld.Persistent, response.html, response.url, serial, trainingObserved = true)
+                    characterRevision++
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (trainer.plan.stop == TrainingStop.Unconfirmed && route == HvRoute.Training) nativeSubmissionUnconfirmed = true
+            val reason = trainer.plan.stop?.let { resources.getString(it.message) }
+            val message = listOfNotNull(reason, failureMessage(error, context)).joinToString("\n")
+            if (route == HvRoute.Training) nativeError = message
+            else if (lifecycle.currentState == Lifecycle.State.RESUMED) Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        } finally {
+            nativeBusy = false
+        }
+    }
+
+    if (planner != null) {
+        val latestCheck by rememberUpdatedState<suspend () -> Unit> { checkTraining(planner) }
+        DisposableEffect(planner) {
+            val attached: suspend () -> Unit = { latestCheck() }
+            planner.attachedCheck = attached
+            planner.schedule()
+            onDispose { if (planner.attachedCheck === attached) planner.attachedCheck = null }
+        }
+        if (planner.plan.running && !planner.checking && selectedWorld == HvWorld.Persistent && ready &&
+            lifecycleState == Lifecycle.State.RESUMED && !battleSessionActive && !floatingBattleState.battleActive &&
+            requestState !is RequestState.Failed && !requested && !showProxy && settingsPage == null &&
+            galleryDestination == null && pageInteraction().canSubmit) {
+            val due = planner.due
+            LaunchedEffect(planner, due, client) {
+                delay((due - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+                if (lifecycle.currentState == Lifecycle.State.RESUMED) scope.launch { latestCheck() }
+            }
+        }
+    }
     // JobScheduler can defer periodic work. While visible, also check when this account becomes eligible.
     if (encounters != null && encounters.alerts && lifecycleState == Lifecycle.State.RESUMED && ready &&
         requestState !is RequestState.Failed && !battleSessionActive && !requested && !encounters.checking && !encounters.entering) {
@@ -1359,6 +1471,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 accountLabel = forumName ?: memberId,
                 onSignOut = {
                     if (cookieJar.logout()) {
+                        TrainingBackground.logout(context)
                         encounters?.let { EncounterAlerts.configure(context, it, false) }
                         android.webkit.CookieManager.getInstance().removeAllCookies { android.webkit.CookieManager.getInstance().flush() }
                         settingsPage = null
@@ -1436,6 +1549,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     LocalAssistantReader provides assistantReader) {
                     ProvideGameTextScope(displayedUrl,
                         battle = requestState is RequestState.BattleReady || requestState is RequestState.BattleBusy) {
+                        val entrySlot = battleLoadout?.current?.slot
                         if (battleSessionActive) BattleSessionScreen(
                             journal = journal,
                             onHistory = openHistory,
@@ -1491,6 +1605,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                             access = pageInteraction(),
                             onNativeAction = { executeNativeAction(it) },
                             onShrineOffer = ::offerAtShrine,
+                            trainingPlanner = requireNotNull(planner),
+                            mailDesk = MailDesk(world, requireNotNull(recipients), mailSentRevision, ::sendMail),
                             monsterLab = remember(client, world) {
                                 MonsterLabSession(client, world, monsterGifts,
                                     context.getSharedPreferences("monster-calculator-${site.name}-$activeAccountId-${world.name}", Context.MODE_PRIVATE)) {
@@ -1568,7 +1684,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                                 scope.launch {
                                     requestState = RequestState.Loading
                                     try {
-                                        prepareBattleEquipment(requestWorld)
+                                        beginBattle(requestWorld)
                                         val html = client.startArenaChallenge(requestRoute, requestWorld, challengeId, arena.postToken)
                                         requestState = acceptPage(requestRoute, requestWorld, html)
                                     } catch (cancelled: CancellationException) {
@@ -1698,7 +1814,13 @@ internal sealed interface RequestState {
     data class BattleBusy(val page: BattlePage) : RequestState
     data class RiddleReady(val page: RiddlePage) : RequestState
     data class CharacterSectionReady(val page: CharacterSectionsPage) : RequestState
-    data class BazaarSectionReady(val page: BazaarSectionsPage) : RequestState
+    data class BazaarSectionReady(val page: BazaarSectionsPage) : RequestState {
+        init {
+            // 在后台构建待显示的响应时完成长列表和邮件附件的草稿校验。
+            // 不影响仅供后台操作使用的解析结果，也不提前创建可编辑状态。
+            if (page.route == HvRoute.Market || page.route == HvRoute.MoogleMail) page.draftSource
+        }
+    }
     data class BattleModeReady(val page: BattleModesPage) : RequestState
 }
 
@@ -1769,6 +1891,8 @@ internal fun failureMessage(error: Exception, context: Context): String = when (
  * @param onReturnToPage Navigates to the supplied parent-page NativeAction.
  * @param loadAbilityTree Loads a CharacterSectionsPage from the supplied HttpUrl.
  * @param loadArmoryCharm Reads the BazaarSectionsForm for one charm slot without navigating.
+ * @param trainingPlanner TrainingPlanner for the active account on the Persistent world.
+ * @param mailDesk MailDesk holding the active world, recipient history and order handler.
  * @param loadMailList Reads the MailPageInfo for a mailbox folder.
  * @param loadLottery Reads the LotteryDraw for a selected draw.
  * @param hasNativeBack Boolean indicating an available page history entry.
@@ -1828,6 +1952,8 @@ private fun GameShell(
     access: PageInteraction,
     onNativeAction: (NativeAction) -> Unit,
     onShrineOffer: (ShrineOrder) -> Unit,
+    trainingPlanner: TrainingPlanner,
+    mailDesk: MailDesk,
     monsterLab: MonsterLabSession,
     shrineProgress: String?,
     stopShrine: (() -> Unit)?,
@@ -2006,7 +2132,7 @@ private fun GameShell(
             vertical = vertical,
         )
     }
-    val floating = LocalFloatingBar.current && !sideNavigation
+    val overlayNavigation = LocalFloatingBar.current && !sideNavigation && !keyboardVisible
     GameScaffold(
         sideNavigation = sideNavigation,
         showNavigation = !focusedSubpage,
@@ -2093,7 +2219,7 @@ private fun GameShell(
                         submitting = nativeBusy)
                     HvRoute.Settings -> GameSettingsScreen(state.page, access, ::nativeAction,
                         { characterHasDraft = it }, characterRevision)
-                    else -> CharacterSectionsScreen(state.page,
+                    else -> CharacterSectionsScreen(state.page, trainingPlanner,
                         access = access, onAction = ::nativeAction, responseRevision = characterRevision)
                 }
                 is RequestState.BazaarSectionReady -> {
@@ -2107,10 +2233,11 @@ private fun GameShell(
                     else if (state.page.route == HvRoute.Shrine) ShrineScreen(state.page,
                         access = access, onOffer = onShrineOffer, responseRevision = characterRevision,
                         progress = shrineProgress, onStop = stopShrine)
-                    else if (state.page.route == HvRoute.MoogleMail) MailScreen(state.page,
-                        access = access, onAction = ::nativeAction, responseRevision = characterRevision, loadList = loadMailList,
-                        onBack = ::nativeBack,
-                        onDraftChanged = { characterHasDraft = it })
+                    else if (state.page.route == HvRoute.MoogleMail) key(mailDesk.sentRevision) {
+                        MailScreen(state.page, desk = mailDesk, access = access, onAction = ::nativeAction,
+                            responseRevision = characterRevision, loadList = loadMailList, onBack = ::nativeBack,
+                            onDraftChanged = { characterHasDraft = it })
+                    }
                     else if (state.page.route == HvRoute.Armory) ArmoryScreen(state.page,
                         loadCharm = loadArmoryCharm, access = access, onAction = ::nativeAction, responseRevision = characterRevision,
                         onBack = ::nativeBack)
@@ -2132,9 +2259,8 @@ private fun GameShell(
                 RequestState.Idle -> Unit
             }
         }
-        // Let lists draw through the open space around the floating bar. Only the last
-        // item needs to clear its measured height, including the system gesture area.
-        val frame = if (floating) remember(padding) {
+        // 键盘收起时允许内容从悬浮栏后方滚过，输入时按底栏实测高度缩小视口。
+        val frame = if (overlayNavigation) remember(padding) {
             object : PaddingValues by padding {
                 /** Leaves the bottom edge open while delegating dynamic safe edges to Scaffold.
                  * No parameters. @return Dp equal to zero. Callers: padding and consumeWindowInsets during layout.
@@ -2145,7 +2271,7 @@ private fun GameShell(
         val clearance = when {
             focusedSubpage -> null
             sideNavigation -> pageBottom
-            floating -> padding.calculateBottomPadding()
+            overlayNavigation -> padding.calculateBottomPadding()
             else -> 0.dp
         }
         Box(Modifier.fillMaxSize().padding(frame).consumeWindowInsets(frame)) {

@@ -26,6 +26,9 @@ import org.jsoup.select.Selector
 import org.json.JSONObject
 
 internal object BattlePageParser {
+    // 仅用于与服务器整页刷新对齐，不限制本场可查看、导出的日志条数。
+    const val LOG_WINDOW = 100
+
     private val difficultyReadout = Regex("""\b(Normal|Hard|Nightmare|Hell|Nintendo|IWBTH|PFUDOR)\s+Lv\.""")
     fun isBattlePage(html: String): Boolean = isBattlePage(Jsoup.parse(html))
 
@@ -339,7 +342,10 @@ internal object BattlePageParser {
             1 -> turns.first().asReversed()
             else -> turns.flatten().asReversed()
         }
-        val log = if (additions.isEmpty()) current.log else (additions + current.log).take(100)
+        val log = if (additions.isEmpty()) current.log else buildList(minOf(LOG_WINDOW, additions.size + current.log.size)) {
+            for (i in 0 until minOf(LOG_WINDOW, additions.size)) add(additions[i])
+            for (i in 0 until minOf(LOG_WINDOW - size, current.log.size)) add(current.log[i])
+        }
         val round = current.round.observe(additions)
         val pane = changedPane("pane_monster")
         val monsters = when {
@@ -425,7 +431,7 @@ internal object BattlePageParser {
                     row.appendChild(cell)
                     logBody.prependChild(row)
                 }
-                while (logBody.childrenSize() > 100) logBody.children().last()?.remove()
+                while (logBody.childrenSize() > LOG_WINDOW) logBody.children().last()?.remove()
             }
         }
         if (!response.has("pane_completion")) document.selectFirst("#pane_completion")?.empty()

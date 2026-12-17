@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,12 +79,8 @@ private fun MarketPage(
     val itemName = links?.currentItem.orEmpty()
     val detail = itemName.isNotBlank()
     val listState = rememberLazyListState()
-    val initialValues = remember(page) {
-        page.forms.flatMap { form -> form.fields.map { field ->
-            "${form.key}/${field.key}" to if (field.kind == "checkbox" && !field.checked) "" else field.value
-        } }.toMap()
-    }
-    val snapshot = remember(page, initialValues) { bazaarDraftSnapshot(page, initialValues) }
+    val initialValues = page.draftSource.initialValues
+    val snapshot = page.draftSource.snapshot
     var savedDraft by rememberSaveable(snapshot, stateSaver = BazaarDraftSaver) {
         mutableStateOf(BazaarDraft(snapshot, "", initialValues))
     }
@@ -151,8 +148,7 @@ private fun MarketPage(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.game_ui_market_return_to_list))
                     }
                 }
-                Text(messageText(itemName), Modifier.weight(1f).padding(horizontal = 8.dp),
-                    style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                MarketItemLabel(itemName, MaterialTheme.typography.titleMedium, Modifier.weight(1f), maxLines = 2)
                 orderForms.firstOrNull()?.batchSize?.takeIf { it > 1 }?.let { batch ->
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.small) {
                         Text(stringResource(R.string.game_ui_market_batch_quantity, batch),
@@ -286,7 +282,7 @@ private fun MarketPage(
                 onDismiss = { dialog = null }, onSubmit = { submit(form, it) })
         }
     }
-    page.sections.flatMap { it.entries }.firstOrNull { it.key == recordKey }?.let { record ->
+    recordKey?.let { key -> page.sections.firstNotNullOfOrNull { group -> group.entries.firstOrNull { it.key == key } } }?.let { record ->
         val priceHistory = page.sections.any { it.title == "Price History" && record in it.entries }
         BazaarDialog(onDismissRequest = { recordKey = null }, title = { Text(if (priceHistory) messageText(record.title) else record.title) },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) { MarketRecordFacts(record.details) } },
@@ -339,18 +335,54 @@ private fun MarketColumns(first: String, second: String, third: String, header: 
     }
 }
 
+/**
+ * 在商品详情、挂单表单和成交记录中并排显示物品图标与本地化名称。
+ * @param name String，服务器返回的物品原名。
+ * @param style TextStyle，所在区域的文字样式。
+ * @param modifier Modifier，整行的布局约束。
+ * @param count String?，成交数量，仅在记录提供数量时显示。
+ * @param maxLines Int，名称允许占用的最大行数。
+ * @return Unit，无返回值。
+ * Callers: MarketScreen.kt:MarketPage、MarketFormDialog、MarketRecordRow、MarketRecordFacts。
+ */
+@Composable
+private fun MarketItemLabel(
+    name: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    count: String? = null,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (name.isNotBlank()) ItemArtwork(name, "", Modifier.size(24.dp))
+        val title = messageText(name)
+        Text(if (count.isNullOrBlank()) title else "$title × $count", style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * 在商品列内显示图标、物品名称和持有量，保持报价列与表头对齐。
+ * @param entry BazaarSectionsEntry，商品或个人挂单。
+ * @param busy Boolean，当前是否禁止打开商品。
+ * @param onClick 点击可访问的商品时调用的无参回调。
+ * @return Unit，无返回值。
+ * Callers: MarketScreen.kt:MarketPage。
+ */
 @Composable
 private fun MarketItemRow(entry: BazaarSectionsEntry, busy: Boolean, onClick: () -> Unit) {
     val facts = entry.details.toMap()
     Column(Modifier.fillMaxWidth().clickable(enabled = !busy && entry.enabled && entry.action != null, onClick = onClick)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 12.dp), verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1.6f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(messageText(entry.title), style = MaterialTheme.typography.titleSmall)
-                facts["Your Stock"]?.let { owned -> Text(stringResource(R.string.game_ui_market_owned, owned),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                facts["Order Count"]?.let { count ->
-                    Text("$count × ${facts["Order Price"].orEmpty()}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Row(Modifier.weight(1.6f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ItemArtwork(entry.title, entry.category, Modifier.size(28.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(messageText(entry.title), style = MaterialTheme.typography.titleSmall)
+                    facts["Your Stock"]?.let { owned -> Text(stringResource(R.string.game_ui_market_owned, owned),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    facts["Order Count"]?.let { count ->
+                        Text("$count × ${facts["Order Price"].orEmpty()}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
             Text(facts["Market Bid"] ?: "—", Modifier.weight(1f), textAlign = TextAlign.End,
@@ -397,7 +429,7 @@ private fun MarketRecordRow(entry: BazaarSectionsEntry, group: String, onClick: 
                 }
             }
         } else if (detail["Item"] != null) {
-            Text("${messageText(detail.getValue("Item"))} × ${detail["Count"].orEmpty()}", style = MaterialTheme.typography.bodyMedium)
+            MarketItemLabel(detail.getValue("Item"), MaterialTheme.typography.bodyMedium, count = detail["Count"])
         } else if (detail["Info"] != null) Text(messageText(detail.getValue("Info")), style = MaterialTheme.typography.bodyMedium)
         else {
             val quantity = detail["Sold"] ?: detail["Count"]
@@ -422,7 +454,8 @@ private fun MarketRecordFacts(facts: List<Pair<String, String>>) {
         facts.filterNot { it.first.isBlank() }.forEach { (label, value) ->
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(marketRecordLabel(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(if (label in setOf("Seller", "Buyer")) value else messageText(value), style = MaterialTheme.typography.bodyMedium)
+                if (label == "Item") MarketItemLabel(value, MaterialTheme.typography.bodyMedium)
+                else Text(if (label in setOf("Seller", "Buyer")) value else messageText(value), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -523,7 +556,7 @@ private fun MarketFormDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (order) {
-                    Text(messageText(itemName), style = MaterialTheme.typography.titleMedium)
+                    MarketItemLabel(itemName, MaterialTheme.typography.titleMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.game_ui_market_batch_quantity, form.batchSize), style = MaterialTheme.typography.labelMedium)
                         if (form.validation == "market_buy") form.balance?.let {

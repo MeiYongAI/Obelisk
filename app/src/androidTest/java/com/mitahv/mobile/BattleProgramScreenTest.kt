@@ -162,13 +162,13 @@ class BattleProgramScreenTest {
         find(context.getString(R.string.block_save))
     }
 
-    /** Records every measured row width while selecting and clearing a scene tag.
+    /** Checks that the row grows and shrinks without reversing direction or overshooting.
      * No inputs. Returns Unit. Callers: AndroidJUnit4.
      */
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    @Test fun togglingProgramTagsKeepsRowWidthStable() {
+    @Test fun togglingProgramTagsExpandsAndRestoresRowWidth() {
         val draft = mutableStateOf(BattleProgram("test", "Tags", emptyList()))
-        val widths = java.util.concurrent.CopyOnWriteArraySet<Int>()
+        val widths = java.util.concurrent.CopyOnWriteArrayList<Int>()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent {
                 ProvideLocalizedText {
@@ -184,11 +184,18 @@ class BattleProgramScreenTest {
                 }
             } }
             val general = context.getString(R.string.block_scene_general)
+            find(general)
+            val initial = widths.last()
             for (selected in listOf(true, false)) {
+                val start = widths.lastIndex
                 click(general)
                 await { checked(general) == selected }
                 instrument.uiAutomation.waitForIdle(350, 5000)
-                assertEquals("Tag row widths with selected=$selected: $widths", 1, widths.size)
+                val frames = widths.drop(start)
+                assertTrue("Tag widths with selected=$selected: $frames", frames.zipWithNext().all { (a, b) ->
+                    if (selected) a <= b else a >= b
+                })
+                if (selected) assertTrue(frames.last() > initial) else assertEquals(initial, frames.last())
             }
         }
     }
@@ -335,7 +342,7 @@ class BattleProgramScreenTest {
                 find(context.getString(R.string.block_discard))
                 click(context.getString(R.string.app_cancel))
                 click(context.getString(R.string.block_order, 1))
-                click(context.getString(R.string.block_remove_rule, 1))
+                click(context.getString(R.string.block_remove))
                 find(context.getString(R.string.block_add))
                 click(back)
                 find(new)
@@ -352,11 +359,7 @@ class BattleProgramScreenTest {
         val account = UUID.randomUUID().toString()
         val library = BattleProgramStore(context, account, "Isekai")
         val names = (0 until 24).map { "Pinned $it" }
-        names.forEach { name ->
-            library.save(BattleProgram(UUID.randomUUID().toString(), name, emptyList(),
-                worldTags = setOf(HvWorld.Persistent), buildTags = setOf("OneHandedMage"),
-                sceneTags = setOf(BattleScene.General)))
-        }
+        names.forEach { library.save(potionAndAttackFixture(it)) }
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
@@ -364,16 +367,31 @@ class BattleProgramScreenTest {
                 } } } }
                 val new = context.getString(R.string.block_new)
                 val autoMatch = context.getString(R.string.binding_title)
-                find(new)
-                find(autoMatch)
+                val resume = context.getString(R.string.rule_resume_auto)
+                val tag = context.getString(R.string.block_scene_general)
+                val card = generateSequence(find(names.first())) { it.parent }.first { it.isClickable }
+                assertEquals(card, generateSequence(find(tag)) { it.parent }.first { it.isClickable })
+                click(tag)
+                find(context.getString(R.string.block_rule, 1))
+                click(context.getString(R.string.app_back))
+                fun buttonBounds(label: String) = android.graphics.Rect().also { bounds ->
+                    generateSequence(find(label)) { it.parent }.first { it.isClickable }.getBoundsInScreen(bounds)
+                }
+                val matchBounds = buttonBounds(autoMatch)
+                click(namedAction(R.string.block_apply, names.first()))
+                assertEquals(matchBounds, buttonBounds(resume))
                 val list = generateSequence(find(names.first())) { it.parent }.first { it.isScrollable }
                 assertTrue("Configuration list should scroll", list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
                 await {
                     val visible = instrument.uiAutomation.rootInActiveWindow?.let { root ->
                         flattened(root).filter { it.isVisibleToUser }.mapNotNull { it.text?.toString() }.toSet()
                     }.orEmpty()
-                    names.first() !in visible && new in visible && autoMatch in visible
+                    names.first() !in visible && new in visible && autoMatch !in visible && resume in visible
                 }
+                click(resume)
+                await { library.manualId == null }
+                find(new)
+                assertEquals(matchBounds, buttonBounds(autoMatch))
                 click(autoMatch)
                 find(context.getString(R.string.binding_select_persona))
                 instrument.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
@@ -420,7 +438,9 @@ class BattleProgramScreenTest {
                 val firstName = library.programs.single().name
                 assertTrue(library.programs.single().blocks.isEmpty())
                 val applyButton = find(namedAction(R.string.block_apply, firstName))
-                assertFalse(generateSequence(applyButton) { it.parent }.any { it.isEnabled && it.isClickable })
+                // The disabled Apply control is nested in the enabled editor card.
+                val applyControl = generateSequence(applyButton) { it.parent }.first { !it.isEnabled || it.isClickable }
+                assertFalse("Empty program must have a disabled Apply control: $applyControl", applyControl.isEnabled)
                 addRule(firstName, Move.Attack)
                 val first = library.programs.single()
                 assertNull(library.forBattle(null, null))
@@ -442,7 +462,8 @@ class BattleProgramScreenTest {
                 assertEquals(listOf(Move.Defend), second.blocks.map { it.move })
                 find(namedAction(R.string.block_apply, firstName))
                 val applied = find(namedAction(R.string.block_applied, secondName))
-                assertFalse(generateSequence(applied) { it.parent }.any { it.isEnabled && it.isClickable })
+                assertEquals(generateSequence(find(secondName)) { it.parent }.first { it.isClickable },
+                    generateSequence(applied) { it.parent }.first { it.isClickable })
 
                 click(context.getString(R.string.block_options, first.name))
                 click(context.getString(R.string.block_rename))
@@ -680,10 +701,9 @@ class BattleProgramScreenTest {
                 val persona2 = resources.getString(R.string.rule_persona_number, 2)
                 val set1 = resources.getString(R.string.rule_set_number, 1)
                 val set2 = resources.getString(R.string.rule_set_number, 2)
-                click(auto)
-                find(resources.getString(R.string.binding_manual, other.name))
                 click(resources.getString(R.string.rule_resume_auto))
                 await { library.manualId == null }
+                click(auto)
                 click(resources.getString(R.string.binding_select_persona)); click("$persona1 · 甲")
                 click(resources.getString(R.string.binding_select_set)); click(set1)
                 scenes.forEach { find(it) }
@@ -1182,6 +1202,12 @@ class BattleProgramScreenTest {
             find(localized.getString(R.string.flow_toggle, 2))
             instrument.uiAutomation.waitForIdle(400, 5000)
             frame("order")
+            click(localized.getString(R.string.block_order, 2))
+            find(localized.getString(R.string.block_remove))
+            instrument.uiAutomation.waitForIdle(250, 5000)
+            frame("menu")
+            instrument.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            instrument.uiAutomation.waitForIdle(250, 5000)
             val first = grip(1)
             val step = grip(2).centerY() - first.centerY()
             val height = localized.resources.displayMetrics.heightPixels
@@ -1333,12 +1359,12 @@ class BattleProgramScreenTest {
                 click(program.name)
                 click(context.getString(R.string.block_rule, 2))
                 click(context.getString(R.string.block_order, 2))
-                click(context.getString(R.string.block_remove_rule, 2))
+                click(context.getString(R.string.block_remove))
                 await { instrument.uiAutomation.rootInActiveWindow?.let { root -> flattened(root).none {
-                    it.contentDescription == context.getString(R.string.block_remove_rule, 2)
+                    it.contentDescription?.toString() == context.getString(R.string.block_rule, 2)
                 } } == true }
                 click(context.getString(R.string.block_order, 1))
-                click(context.getString(R.string.block_remove_rule, 1))
+                click(context.getString(R.string.block_remove))
                 find(context.getString(R.string.block_add))
                 click(context.getString(R.string.block_save))
                 find(context.getString(R.string.block_title))
@@ -1707,6 +1733,12 @@ class BattleProgramScreenTest {
             listOf(R.string.game_ui_attack, R.string.game_ui_skills, R.string.game_ui_magic, R.string.game_ui_items)
                 .forEach { find(context.getString(it)) }
             find(context.getString(R.string.block_auto_run))
+            click(context.getString(R.string.tactic_equipment))
+            find("—")
+            click(context.getString(R.string.game_ui_close))
+            click(context.getString(R.string.game_ui_battle_log))
+            find(context.getString(R.string.game_ui_battle_log_empty))
+            click(context.getString(R.string.game_ui_close))
             click(context.getString(R.string.game_ui_skills)); find("Fixture skill")
             click(context.getString(R.string.game_ui_items)); find("Fixture item")
         }
@@ -2141,23 +2173,41 @@ class BattleProgramScreenTest {
         }
     }
 
+    /** 验证装备分组、材料不足时仍可查属性，以及只有确认后才提交对应的装备编号。
+     * 无参数。@return Unit。Callers: AndroidJUnit4。
+     */
     @Test fun switchingItemWorldEquipmentUsesTheSelectedEntry() {
         val action = NativeAction(HvRoute.ItemWorld.url(HvWorld.Persistent), label = "Fixture entry",
-            fields = listOf("eqids[]" to "2"), confirmation = "Enter second fixture")
-        val first = BattleModesEquipment("1", "Fixture A", "", "", "8", "10", "30", "Hard",
-            emptyList(), true, "Fixture C", null)
-        val second = first.copy(id = "2", name = "Fixture B", unavailableReason = null, start = action)
-        val page = BattleModesPage.ItemWorld(emptyList(), listOf(first, second), emptyList())
+            fields = listOf("eqids[]" to "2"))
+        val first = BattleModesEquipment("1", "Fixture A", "Fixture group", "0 / 6 / 25", "7", "11", "30", "Hard",
+            listOf(BattleModesMaterial("World Seed", 3, 2)), true, "Fixture shortage", null, equipmentDetails = "Fixture stats")
+        val second = first.copy(id = "2", name = "Fixture B", unavailableReason = null, start = action,
+            materials = listOf(BattleModesMaterial("World Seed", 3, 74)))
+        val filter = NativeAction(action.url, method = "GET", label = "Fixture filter")
+        val page = BattleModesPage.ItemWorld(listOf(BattleModesFilter(filter.label, false, filter)), listOf(first, second), emptyList())
         val submissions = java.util.concurrent.CopyOnWriteArrayList<NativeAction>()
+        val navigations = java.util.concurrent.CopyOnWriteArrayList<NativeAction>()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
-                Box(Modifier.safeDrawingPadding()) { BattleModesScreen(page, PageInteraction(true, true), {}, { submissions.add(it) }) }
+                Box(Modifier.safeDrawingPadding()) {
+                    BattleModesScreen(page, PageInteraction(true, true), { navigations.add(it) }, { submissions.add(it) })
+                }
             } } } }
-            click(first.name)
+            find(first.group)
             find(requireNotNull(first.unavailableReason))
-            click(second.name)
-            click(context.getString(R.string.game_ui_enter))
-            find(requireNotNull(action.confirmation))
+            click(first.name)
+            find(first.equipmentDetails)
+            click(context.getString(R.string.game_ui_close))
+            click(filter.label)
+            await { navigations.toList() == listOf(filter) }
+            val enter = context.getString(R.string.game_ui_enter)
+            click(enter)
+            find(action.label)
+            find(second.name)
+            find("IW 6/25")
+            click(context.getString(R.string.app_cancel))
+            click(enter)
+            find(action.label)
             assertTrue(submissions.isEmpty())
             click(context.getString(R.string.app_confirm))
             await { submissions.toList() == listOf(action) }
@@ -2365,7 +2415,7 @@ class BattleProgramScreenTest {
         context.getString(R.string.block_named_action, context.getString(action), name)
 
     /** Returns true if the choice with [label] (String) is selected.
-     * Callers: chooseTags, togglingProgramTagsKeepsRowWidthStable, autoMatchUsesDirectChoiceEvenForLongLists,
+     * Callers: chooseTags, togglingProgramTagsExpandsAndRestoresRowWidth, autoMatchUsesDirectChoiceEvenForLongLists,
      * autoMatchEmptyAndFailedRostersStayDismissible, editMultipleSceneTablesAndClearOneAssignment and exportAndImportCreateAnIndependentProgram.
      */
     private fun checked(label: String): Boolean = generateSequence(find(label)) { it.parent }.any { it.isSelected || it.isChecked }

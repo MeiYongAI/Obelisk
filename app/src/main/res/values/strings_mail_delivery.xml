@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mail_recent">Recent recipients</string>
+    <string name="mail_empty_recent">No recent recipients</string>
+    <string name="mail_forget">Remove from history</string>
+    <string name="mail_unit">Unit price (C)</string>
+    <string name="mail_subtotal">Subtotal · %1$s C</string>
+    <string name="mail_all_items">All</string>
+    <string name="mail_collect">Collect in Persistent</string>
+    <string name="mail_review">Review delivery</string>
+    <string name="mail_two">Send a separate payment request with 1 C in Persistent first, then deliver the items in Isekai without CoD. Both messages use the same recipient, subject and body. Postage is separate.</string>
+    <string name="mail_invalid_due">CoD must be 0 or 10–%1$s C</string>
+    <string name="mail_protected_item">Protected equipment</string>
+    <string name="mail_occupied">Persistent already has a draft or attachments. Nothing was sent.</string>
+    <string name="mail_changed">Draft or stock could not be verified. Check your drafts before continuing.</string>
+    <string name="mail_partial">Persistent request sent. Isekai delivery is unconfirmed. Check Sent in both worlds. Do not send another request.</string>
+    <string name="mail_uncertain">Check the Persistent draft and Sent folder before retrying. Isekai items were not sent.</string>
+    <string name="mail_sent_refresh">Sent. Refresh to reload the mailbox.</string>
+    <string name="mail_local">Selected attachments will be added when you send.</string>
+    <string name="mail_price_error">Check the unit price or subtotal</string>
+    <string name="mail_reset">Clear selection</string>
+    <string name="mail_finish">Done · %1$d selected</string>
+    <string name="mail_unconfirmed">Delivery not confirmed. Check Sent Mail before trying again.</string>
+    <string name="mail_funds">Not enough Credits in Persistent for the 1 C attachment and postage.</string>
+</resources>

@@ -116,7 +116,6 @@ import com.mitahv.mobile.model.BattleAction
 import com.mitahv.mobile.model.BattleActionOption
 import com.mitahv.mobile.model.BattlePage
 import com.mitahv.mobile.data.BattleJournal
-import com.mitahv.mobile.data.BattleReport
 import com.mitahv.mobile.model.BattleContinuation
 import com.mitahv.mobile.model.BattleEnemy
 import com.mitahv.mobile.model.BattleEffect
@@ -257,7 +256,7 @@ internal fun BattleSessionScreen(
                             else -> error("Expected battle state")
                         }
                         BattleScreen(
-                            report = journal?.current,
+                            journal = journal,
                             settingsButton = settingsButton,
                             page = page,
                             busy = loading || nativeBusy || needsRefresh || state is RequestState.BattleBusy ||
@@ -382,7 +381,7 @@ internal fun ArenaScreen(
  * @param notice RuleTurn? 规则提示。@param onFinish () -> Unit 进入下一轮或返回。
  *@param keepActionColors Boolean 短请求期间保持控件色彩。
  * @param monsterLookup BattleMonsterLookup? 怪物资料。@param settingsButton 可组合的设置入口。
- * @param report BattleReport? 当前战斗的统计。
+ * @param journal BattleJournal? 当前战斗的统计和实时日志。
  * @return Unit。Callers: BattleSessionScreen、BattleProgramScreenTest。
  */
 @Composable
@@ -400,7 +399,7 @@ internal fun BattleScreen(
     keepActionColors: Boolean = false,
     monsterLookup: BattleMonsterLookup? = null,
     settingsButton: @Composable () -> Unit = {},
-    report: BattleReport? = null,
+    journal: BattleJournal? = null,
 ) {
     var panel by remember(page.encounterKey, page.round.current, page.round.floor) { mutableStateOf(BattlePanel.Attack) }
     var pendingOption by remember(page.turnKey) { mutableStateOf<BattleActionOption?>(null) }
@@ -459,6 +458,8 @@ internal fun BattleScreen(
             settingsButton()
         }
     }
+    if (showLog) BattleLogSheet(journal?.liveLog() ?: page.log) { showLog = false }
+    val report = journal?.current
     if (page.isFinalResult && report != null) {
         Column(Modifier.fillMaxSize().padding(bottom = pageBottom).pageArrival(report.id)) {
             CompositionLocalProvider(LocalPageBottom provides 0.dp) {
@@ -466,7 +467,6 @@ internal fun BattleScreen(
             }
             finishControls()
         }
-        if (showLog) BattleLogSheet(page.log) { showLog = false }
         return
     }
     val playerStatus: @Composable () -> Unit = { BattlePlayerStatus(field, onOpenEffects = { showEffects = true }) }
@@ -576,7 +576,6 @@ internal fun BattleScreen(
             }
         },
     )
-    if (showLog) BattleLogSheet(page.log, onDismiss = { showLog = false })
     if (showEffects) BattleEffectsDialog(page.playerEffects, onDismiss = { showEffects = false })
     enemyDetail?.let { enemy ->
         AlertDialog(
@@ -707,20 +706,21 @@ private fun BattleHud(page: BattlePage, pendingOption: BattleActionOption?, busy
                     else stringResource(R.string.game_ui_enemy_targets, page.enemies.size, page.enemies.count { it.targetable }),
                     style = type.labelMedium, color = colors.onSurfaceVariant)
             }
-            if (equipment != null) TextButton(onClick = { showEquipment = true }, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                Text(stringResource(R.string.tactic_equipment))
+            TextButton(onClick = { showEquipment = true }, modifier = Modifier.widthIn(max = 140.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp)) {
+                Text(stringResource(R.string.tactic_equipment), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             androidx.compose.material3.IconButton(onClick = onOpenLog) {
                 Icon(Icons.Filled.History, stringResource(R.string.game_ui_battle_log))
             }
         }
     }
-    if (showEquipment && equipment != null) AlertDialog(onDismissRequest = { showEquipment = false },
+    if (showEquipment) AlertDialog(onDismissRequest = { showEquipment = false },
         title = { Text(stringResource(R.string.tactic_equipment)) }, text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val build = BattleEquipment.builds.indexOf(page.battleBuild)
                 if (build >= 0) Text(stringArrayResource(R.array.tactic_builds)[build + 1], style = MaterialTheme.typography.titleSmall)
-                listOf("Main Hand" to equipment.main, "Off Hand" to equipment.off).forEach { (label, hand) ->
+                listOf("Main Hand" to equipment?.main, "Off Hand" to equipment?.off).forEach { (label, hand) ->
                     Text(gameText(label), style = MaterialTheme.typography.labelMedium)
                     when {
                         hand == null -> Text("—")
@@ -728,7 +728,7 @@ private fun BattleHud(page: BattlePage, pendingOption: BattleActionOption?, busy
                         else -> EquipmentNameText(hand.name)
                     }
                 }
-                for (school in BattleEquipment.schools) equipment.bonuses[school]?.let { value ->
+                for (school in BattleEquipment.schools) equipment?.bonuses?.get(school)?.let { value ->
                     Text(gameText(school) + "  " + value + "%")
                 }
             }
@@ -936,6 +936,10 @@ private fun BattleEnemyCard(
     }
 }
 
+/** 仅为可见行排版和翻译，战斗中与结算时共用同一份日志快照。
+ * @param log List<String> 最新在前的本场日志。@param onDismiss 关闭窗口的回调。
+ * @return Unit。Callers: BattleScreen。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BattleLogSheet(log: List<String>, onDismiss: () -> Unit) {

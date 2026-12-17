@@ -69,15 +69,21 @@ internal fun characterLabel(text: String): String {
     }
 }
 
+/** 显示训练或物品栏。
+ * @param page CharacterSectionsPage 当前角色子页。@param planner TrainingPlanner 账号续练状态。
+ * @param access PageInteraction 可用操作。@param onAction (NativeAction) -> Unit 手动操作。
+ * @param responseRevision Int 最新响应序号。@return Unit。Callers: MainActivity.kt:GameShell。
+ */
 @Composable
 internal fun CharacterSectionsScreen(
     page: CharacterSectionsPage,
+    planner: TrainingPlanner,
     access: PageInteraction,
     onAction: (NativeAction) -> Unit,
     responseRevision: Int = 0,
 ) {
     when (page.route) {
-        HvRoute.Training -> TrainingScreen(page, !access.canSubmit, responseRevision, onAction)
+        HvRoute.Training -> TrainingScreen(page, planner, !access.canSubmit, responseRevision, onAction)
         HvRoute.ItemInventory -> InventoryScreen(page, access, onAction)
         else -> Unit
     }

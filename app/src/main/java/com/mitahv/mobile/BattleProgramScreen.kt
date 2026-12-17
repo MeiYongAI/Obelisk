@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -148,10 +147,15 @@ internal fun BattleProgramScreen(library: BattleProgramStore, loadSlots: suspend
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.block_new))
                             }
-                            FilledTonalButton(onClick = { showBindings = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                                Icon(Icons.Default.Tune, null, Modifier.size(18.dp))
+                            val manual = library.manualId != null
+                            FilledTonalButton(
+                                onClick = { if (manual) library.applyManually(null) else showBindings = true },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                            ) {
+                                Icon(if (manual) Icons.Default.Restore else Icons.Default.Tune, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.binding_title))
+                                Text(stringResource(if (manual) R.string.rule_resume_auto else R.string.binding_title))
                             }
                         }
                     }
@@ -185,10 +189,11 @@ internal fun BattleProgramScreen(library: BattleProgramStore, loadSlots: suspend
                             val description = stringResource(R.string.block_named_action, label, program.name)
                             var menu by rememberSaveable { mutableStateOf(false) }
                             val colors = MaterialTheme.colorScheme
-                            Surface(shape = MaterialTheme.shapes.large, color = if (applied) colors.primaryContainer else colors.surfaceContainerLow) {
+                            Surface(onClick = { draft = program }, shape = MaterialTheme.shapes.large,
+                                color = if (applied) colors.primaryContainer else colors.surfaceContainerLow) {
                                 Column {
                                     Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f).clickable { draft = program }.heightIn(min = 60.dp)
+                                        Column(Modifier.weight(1f).heightIn(min = 60.dp)
                                             .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp), verticalArrangement = Arrangement.Center) {
                                             Text(program.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                             val count = if (program.enabledCount == program.blocks.size)
@@ -232,12 +237,8 @@ internal fun BattleProgramScreen(library: BattleProgramStore, loadSlots: suspend
                                             }
                                         }
                                     }
-                                    ProgramTags(program, Modifier.fillMaxWidth().clickable { draft = program }
-                                        .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = if (applied) 0.dp else 14.dp))
-                                    if (applied) TextButton(onClick = { library.applyManually(null) },
-                                        modifier = Modifier.align(Alignment.End).padding(end = 8.dp)) {
-                                        Text(stringResource(R.string.rule_resume_auto))
-                                    }
+                                    ProgramTags(program, Modifier.fillMaxWidth()
+                                        .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 14.dp))
                                 }
                             }
                         }

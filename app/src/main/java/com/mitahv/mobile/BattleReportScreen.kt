@@ -199,6 +199,10 @@ private fun LazyListScope.rewardRows(stats: BattleTotals, groups: Map<RewardGrou
             val gained = stats.loot[name] ?: 0L
             val used = stats.consumed[name] ?: 0L
             Row(Modifier.fillMaxWidth().heightIn(min = 38.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (group == RewardGroup.Figurine) {
+                    ItemArtwork(name, group.name, Modifier.size(24.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
                 if (group == RewardGroup.Equipment) EquipmentNameText(name, Modifier.weight(1f).padding(end = 8.dp),
                     style = MaterialTheme.typography.bodyMedium)
                 else Text(gameActionText(name), Modifier.weight(2f), style = MaterialTheme.typography.bodyMedium)
