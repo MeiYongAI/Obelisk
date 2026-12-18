@@ -2,6 +2,20 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.7 · 전투 정보와 다국어 화면 개선
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.7/Obelisk-1.0.7.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.7)
+
+### 새 기능 및 개선 사항
+
+- **전투 정보** 화면 상단에서 전투 스타일을 약칭으로 바로 확인할 수 있습니다. 마법 피해 보너스가 있으면 ‘지팡이 · 바람’처럼 보너스가 가장 높은 속성을 함께 표시합니다. 팝업을 열 필요가 없으며 보너스 수치는 표시하지 않습니다.
+
+- **좁은 화면과 큰 글자** 로그 버튼과 턴 간격 표시의 위치를 맞췄습니다. 자동 매칭과 캐릭터 개요에서는 전투 유형과 설정 이름의 길이에 맞춰 표시 폭을 조절하고, 공간이 부족하면 설정 이름을 다음 줄에 표시합니다.
+
+- **다국어 표시** 전투 전 보급품과 테마 옵션의 이름을 줄였습니다. 구매 확인 화면에서는 아이템 이름을 그대로 보여 줍니다. 한국어와 일본어의 전투 조건을 자연스러운 어순으로 바꿨습니다.
+
+- **공식 사이트** 6개 언어 모두 홈페이지, 갤러리, 사용 가이드의 스크린샷을 1.0.7 화면으로 교체했습니다.
+
 ## 1.0.6 · APK 용량 절감 및 데이터 호환성
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.6/Obelisk-1.0.6.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.6)

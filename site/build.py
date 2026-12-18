@@ -1,5 +1,6 @@
 """构建 Obelisk GitHub Pages 和当前版本的 GitHub Release 说明。"""
 
+import argparse
 import hashlib
 import json
 import re
@@ -35,6 +36,7 @@ DOCS = {
 }
 SHOTS = ('battle-start.webp', 'battle.webp', 'spell.webp', 'rule-canvas-zh.png', 'binding.webp', 'report.webp',
          'battle-history.webp', 'character.webp', 'equipment.webp', 'charm.webp', 'market.webp', 'theme.webp', 'backup.webp')
+SCREENSHOTS = frozenset((*SHOTS, 'staff-library.png'))
 PROFILES = {ROOT / 'docs/configs' / f'{slug}.obelisk.json': f'{slug}.obelisk.json' for slug in (
     'jpx-1h', 'jpx-1h-tower', 'jpx-2h', 'jpx-staff', 'isekai-2h-grindfest',
 )}
@@ -109,6 +111,8 @@ def render_article(source: Path, base: str, output: Path, routes: dict[Path, str
         link.set('class', 'download')
     for image in body.iter('img'):
         target = (source.parent / image.attrib['src']).resolve()
+        if target.parent != ROOT / 'docs/images' / prefix or target.name not in SCREENSHOTS:
+            raise ValueError(f'{source} 未使用本语言的正式截图：{target}')
         image.set('src', root + publish_asset(target, ROOT / 'docs', output))
         image.set('loading', 'lazy')
     return ET.tostring(body, encoding='unicode', method='html'), md.toc
@@ -202,11 +206,12 @@ def latest_release(source: Path) -> tuple[str, str, str]:
     return version, apk, notes.strip()
 
 
-def build(output: Path) -> tuple[str, str]:
+def build(output: Path, *, approve_screenshots: bool = False) -> tuple[str, str]:
     """检查样例，生成站点、离线 Skill 和独立的发布说明。
 
     Args:
         output (Path): 保存站点文件的空目录。
+        approve_screenshots (bool): 仅在人工核对后指定，构建成功时更新正式截图摘要。
     Returns:
         tuple[str, str]: GitHub Release 的标签和 Markdown 正文，不写入公开站点目录。
     Callers:
@@ -219,6 +224,12 @@ def build(output: Path) -> tuple[str, str]:
         raise ValueError(f'语言资源与客户端不一致：{catalogs ^ supported}')
     if set(LANGUAGES) != supported:
         raise ValueError(f'客户端与文档的语言不一致：{supported ^ set(LANGUAGES)}')
+    images_root = ROOT / 'docs/images'
+    expected = {prefix + name for prefix in PREFIX.values() for name in SCREENSHOTS}
+    actual = {file.relative_to(images_root).as_posix() for file in images_root.rglob('*')
+              if file.is_file() and file.suffix.lower() in {'.png', '.webp', '.jpeg', '.jpg', '.gif', '.avif'}}
+    if actual != expected:
+        raise ValueError(f'正式截图缺失：{sorted(expected - actual)}；未登记的图片：{sorted(actual - expected)}')
     assets = {name: publish_asset(SITE / 'assets' / name, SITE, output)
               for name in ('obelisk.svg', 'site.css', 'site.js')}
     env = Environment(loader=FileSystemLoader(SITE / 'templates'), autoescape=True, undefined=StrictUndefined)
@@ -234,6 +245,9 @@ def build(output: Path) -> tuple[str, str]:
         for index in [readme, directory / 'README.md']:
             if not index.is_file():
                 raise FileNotFoundError(index)
+        previews = re.findall(r'<img\b[^>]*\bsrc="docs/images/([^"]+)"', readme.read_text(encoding='utf-8'))
+        if not previews or not set(previews) <= {prefix + name for name in SCREENSHOTS}:
+            raise ValueError(f'{readme} 请使用本语言的正式截图：{previews}')
         changes = directory / 'CHANGELOG.md' if prefix else changelog
         if prefix and latest_release(changes)[0] != version:
             raise ValueError(f'{lang} 的更新日志首个版本应为 {version}')
@@ -243,7 +257,7 @@ def build(output: Path) -> tuple[str, str]:
                 for (route, (source, filename)), label in zip(DOCS.items(), t['chapters'], strict=True)}
         routes = {file: route for route, (_, file) in docs.items()}
         shots = [(name, *caption) for name, caption in zip(SHOTS, t['shots'], strict=True)]
-        images = {name: publish_asset(ROOT / 'docs/images' / prefix / name, ROOT / 'docs', output)
+        images = {name: publish_asset(images_root / prefix / name, ROOT / 'docs', output)
                   for name in SHOTS}
         pages = {'': (t['tagline'], None), 'screenshots/': (nav['screenshots/'], None),
                  'changelog/': (nav['changelog/'], changes), **docs}
@@ -265,14 +279,26 @@ def build(output: Path) -> tuple[str, str]:
             destination.write_text(html, encoding='utf-8')
     release = env.get_template('release.md.j2').render(
         tag=tag, changes=notes, public=PUBLIC, project=REPO.removeprefix('https://github.com/'), anchors=anchors)
+    manifest = SITE / 'screenshots.json'
+    digests = {name: hashlib.sha256((output / 'images' / name).read_bytes()).hexdigest() for name in sorted(expected)}
+    if approve_screenshots:
+        manifest.write_text(json.dumps({'reviewedFor': tag, 'sha256': digests}, indent=2) + '\n', encoding='utf-8', newline='\n')
+    else:
+        approved = json.loads(manifest.read_text(encoding='utf-8'))['sha256']
+        changed = sorted(name for name in approved.keys() | digests.keys() if approved.get(name) != digests.get(name))
+        if changed:
+            raise ValueError(f'截图与审核记录不符：{changed}。请核对截图来源，参阅 site/README.md。')
     return tag, release
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--approve-screenshots', action='store_true', help='人工核对全部正式截图后更新 SHA-256 清单')
+    args = parser.parse_args()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUTPUT.parent) as temp:
         staging = Path(temp)
-        tag, release = build(staging)
+        tag, release = build(staging, approve_screenshots=args.approve_screenshots)
         if OUTPUT.exists():
             if OUTPUT.resolve() != OUTPUT or not (OUTPUT / 'index.html').is_file():
                 raise ValueError(f'请先核实输出目录 {OUTPUT}')

@@ -2,6 +2,20 @@
 
 從 `1.0.0` 起，版本號依序表示主版本、次版本與修訂號。[檢視所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.7 · 戰鬥資訊列與多語言排版
+
+[下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.7/Obelisk-1.0.7.apk) · [發行說明與校驗檔案](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.7)
+
+### 新增與改進
+
+- **戰鬥資訊列** 直接顯示流派簡稱。有法傷加成時，旁邊會顯示加成最高的屬性，例如「杖法 · 風」。不用再開啟彈出視窗，也不顯示加成百分比。
+
+- **窄螢幕與大字體** 調整了日誌按鈕與回合間隔的對齊方式。自動匹配與角色概況會依場景名稱和設定檔名稱的長度分配空間，放不下時將設定檔名稱移到下一行。
+
+- **多語言** 戰前補給和主題選項改用簡稱，確認購買時仍會顯示藥品全名。日文和韓文的戰鬥條件改用更自然的語序。
+
+- **官網截圖** 首頁、截圖集與教學已換上 1.0.7 的實際畫面，六種語言都有對應截圖。
+
 ## 1.0.6 · 縮小安裝檔與維持資料相容性
 
 [下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.6/Obelisk-1.0.6.apk) · [發行說明與校驗檔案](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.6)

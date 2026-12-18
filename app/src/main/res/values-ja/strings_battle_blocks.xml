@@ -85,7 +85,6 @@
     <string name="block_named_action">%1$s %2$s</string>
     <string name="tactic_stance">スピリットスタンス切り替え</string>
     <string name="tactic_build">ビルド</string>
-    <string name="tactic_equipment">武器と魔法ダメージ</string>
     <string name="tactic_empty_hand">空き</string>
     <string name="tactic_wait_reason">停止理由</string>
     <string name="tactic_scene">戦闘モード</string>
@@ -113,4 +112,5 @@
     <string name="rule_elemental_tier">最強属性 · ランク%1$d</string>
     <string name="rule_common">共通</string>
     <string name="rule_arena_boss">%1$sのアリーナボス</string>
+    <string name="block_condition_summary">%1$s %3$s%2$s</string>
 </resources>

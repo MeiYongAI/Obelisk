@@ -36,4 +36,5 @@
     <string name="theme_red">コーラル</string>
     <string name="theme_pink">ローズ</string>
     <string name="theme_slate">スレート</string>
+    <string name="theme_system_short">システム</string>
 </resources>

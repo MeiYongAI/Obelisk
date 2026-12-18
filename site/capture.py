@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from PIL import Image
 
-from build import ROOT, SHOTS, SKILL
+from build import ROOT, SCREENSHOTS, SKILL
 
 PACKAGE = 'com.mitahv.mobile'
 REMOTE = f'/sdcard/Android/data/{PACKAGE}/files'
@@ -52,8 +52,8 @@ def capture(serial: str) -> Path:
     if subprocess.check_output([*adb, 'shell', 'getprop', 'ro.kernel.qemu']).strip() != b'1':
         raise ValueError(f'{serial} 未确认是模拟器')
     frames = {frame: name for scene in SCENES.values() for frame, name in scene.items()}
-    if set(frames.values()) != set(SHOTS) | {'staff-library.png'}:
-        raise ValueError('截图清单与站点不一致，请核对 SCENES 和 SHOTS')
+    if set(frames.values()) != SCREENSHOTS:
+        raise ValueError('截图清单与站点不一致，请核对 SCENES 和 SCREENSHOTS')
     subprocess.run([ROOT / 'gradlew.bat', ':app:assembleDebug', ':app:assembleDebugAndroidTest'], cwd=ROOT, check=True)
     apk = ROOT / 'app/build/outputs/apk'
     for package in ('debug/app-debug.apk', 'androidTest/debug/app-debug-androidTest.apk'):

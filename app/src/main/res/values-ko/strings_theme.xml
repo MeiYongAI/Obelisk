@@ -36,4 +36,5 @@
     <string name="theme_red">산호색</string>
     <string name="theme_pink">장미색</string>
     <string name="theme_slate">청회색</string>
+    <string name="theme_system_short">시스템</string>
 </resources>

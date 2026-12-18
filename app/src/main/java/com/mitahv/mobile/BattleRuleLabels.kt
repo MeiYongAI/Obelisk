@@ -36,7 +36,7 @@ internal fun battleRuleActionLabel(key: String): String = when (key) {
 }
 
 /** Labels a built-in value [key] from observation [fn] while preserving user-entered names and patterns.
- * Returns display text. Callers: expression UI, binding settings and battle monster details.
+ * Returns display text. Callers: expression UI, binding settings, BattleHudBuild and battle monster details.
  */
 @Composable
 internal fun namedLabel(fn: String, key: String): String = when (fn) {

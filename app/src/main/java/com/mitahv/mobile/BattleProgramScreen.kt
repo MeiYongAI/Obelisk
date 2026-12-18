@@ -287,11 +287,11 @@ internal fun BattleProgramScreen(library: BattleProgramStore, loadSlots: suspend
     }
 }
 
-/** Returns this numeric predicate in the UI language, including the unit used by its reading. No arguments. Returns String. Callers: RuleCanvas and RuleOrder. */
+/** Returns this numeric predicate in the UI language, including the unit used by its reading. No arguments. Returns String. Callers: RuleCanvas, RuleOrderRow and BattleProgramScreenTest.localizedPreparationAndSceneLabelsFit. */
 @Composable
 internal fun Predicate.label(): String {
     val threshold = value.toString() + if (reading.vital == null) "" else "%"
-    return listOf(stringResource(reading.label), stringResource(comparison.label), threshold).joinToString(" ")
+    return stringResource(R.string.block_condition_summary, stringResource(reading.label), stringResource(comparison.label), threshold)
 }
 
 /** Renders a tappable, labeled block socket. [label] identifies its role, [value] its content, [color] its group,

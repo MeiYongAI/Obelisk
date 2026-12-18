@@ -20,7 +20,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt
 
 ## スクリーンショット
 
-未ログインの専用 Android SDK エミュレーターを 1080 × 2400、420 dpi、標準の文字サイズ、ライトテーマにします。[撮影ツール](capture.py)はデバッグ版とテスト用 APK をインストールし、オフラインデータで簡体字中国語の画面を撮影します。
+未ログインの専用 Android SDK エミュレーターを 1080 × 2400、420 dpi、標準の文字サイズ、ダークテーマにします。[撮影ツール](capture.py)はデバッグ版とテスト用 APK をインストールし、オフラインデータで簡体字中国語の画面を撮影します。
 
 ```powershell
 uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pillow
@@ -28,6 +28,10 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 ```
 
 `build/docs…/images/` の 14 枚を確認して `docs/images/` にコピーします。他の言語は対応する画面を撮影し、同名で `docs/images/<locale>/` に保存します。個人情報や表示途中の画面がないことを確認します。README、ギャラリー、ホーム、ガイドで共用します。
+
+`docs/images/` には確認済みの公開用画像だけを置きます。更新前の画像は撮影単位でリポジトリの外に保管し、原本と確認用の画像は `build/` に残します。ビルド時に各言語の画像一覧と参照先を確認します。
+
+6 言語の画像を現在のアプリと照合したら、`site/build.py --approve-screenshots` を実行し、画像と [SHA-256 一覧](screenshots.json) を一緒にコミットします。通常のビルドではこのオプションを省き、同名の古い画像への差し替えを検出します。
 
 ## 検証と公開
 

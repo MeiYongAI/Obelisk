@@ -56,6 +56,7 @@ import com.mitahv.mobile.model.NativeAction
 import com.mitahv.mobile.model.RiddleChoice
 import com.mitahv.mobile.model.RiddleImage
 import com.mitahv.mobile.model.RiddlePage
+import com.mitahv.mobile.model.BattleEquipment
 import com.mitahv.mobile.model.BattleScene
 import com.mitahv.mobile.data.BazaarSectionsParser
 import com.mitahv.mobile.model.HvWorld
@@ -1469,7 +1470,7 @@ class PageNavigationTest {
      */
     @Test fun notificationEncounterOpensOnlyAfterTap() = encounterEntry(true)
 
-    /** Check entry, single-round settlement and world-specific history with an isolated encounter.
+    /** Check entry, confirmed build and equipment, single-round settlement and world-specific history with an isolated encounter.
      * @param notify Boolean choosing the system notification route. @return Unit.
      * Callers: manualEncounterOpensOnlyAfterEntry, notificationEncounterOpensOnlyAfterTap.
      */
@@ -1626,10 +1627,11 @@ class PageNavigationTest {
                 back()
                 activate("Rarity")
                 activate(strings.getString(R.string.game_ui_submit_answer))
-                activate(strings.getString(R.string.tactic_equipment))
-                find("Willow Staff")
-                find("Wind  150.0%")
-                activate(strings.getString(R.string.game_ui_close))
+                find(strings.getStringArray(R.array.battle_hud_builds)[BattleEquipment.builds.indexOf("Staff")])
+                val loadout = BattleLoadoutStore(context.getSharedPreferences(
+                    "battle-loadout-${preferences.site.name}-$member-Persistent", Context.MODE_PRIVATE)).current
+                assertEquals("Willow Staff", loadout.equipment?.main?.name)
+                assertEquals(150.0, loadout.equipment?.bonuses?.get("Wind"))
                 activate("Fixture foe")
                 find(strings.getString(R.string.stats_victory))
                 find("12,345")

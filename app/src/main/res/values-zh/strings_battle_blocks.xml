@@ -84,7 +84,6 @@
     <string name="block_named_action">%1$s「%2$s」</string>
     <string name="tactic_stance">切换灵动架势</string>
     <string name="tactic_build">战斗流派</string>
-    <string name="tactic_equipment">武器与法伤</string>
     <string name="tactic_empty_hand">空手</string>
     <string name="tactic_wait_reason">手动接管原因</string>
     <string name="tactic_scene">战斗场景</string>
@@ -100,4 +99,5 @@
     <string name="rule_elemental_tier">最高法伤元素 · %1$d 阶法术</string>
     <string name="rule_common">普通</string>
     <string name="rule_arena_boss">%1$s 级竞技场首领</string>
+    <string name="block_condition_summary">%1$s %2$s %3$s</string>
 </resources>

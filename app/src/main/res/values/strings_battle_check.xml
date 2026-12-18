@@ -14,4 +14,7 @@
     <string name="check_short">Insufficient materials</string>
     <string name="check_uncertain">Repair result unknown. Refresh to check your equipment.</string>
     <string name="check_purchase_uncertain">Purchase result unknown. Refresh to check your inventory.</string>
+    <string name="check_draught_short">%1$s Draught</string>
+    <string name="check_potion_short">%1$s Potion</string>
+    <string name="check_elixir_short">%1$s Elixir</string>
 </resources>

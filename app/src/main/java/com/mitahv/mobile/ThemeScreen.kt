@@ -120,10 +120,10 @@ private fun ThemeGroup(title: Int, content: @Composable ColumnScope.() -> Unit) 
 
 /** Compares both palettes and a split preview for system mode using equal radio targets.
  * @param value AppAppearance including the navigation and black canvas options.
- * @param change (AppAppearance) -> Unit applying a mode. @return Unit. Callers: ThemeScreen.
+ * @param change (AppAppearance) -> Unit applying a mode. @return Unit. Callers: ThemeScreen, BattleProgramScreenTest.
  */
 @Composable
-private fun ThemeModePreviews(value: AppAppearance, change: (AppAppearance) -> Unit) {
+internal fun ThemeModePreviews(value: AppAppearance, change: (AppAppearance) -> Unit) {
     val light = rememberAppColors(value, false, prepareStyles = true)
     val dark = rememberAppColors(value, true, prepareStyles = true)
     val colors = MaterialTheme.colorScheme
@@ -148,7 +148,8 @@ private fun ThemeModePreviews(value: AppAppearance, change: (AppAppearance) -> U
                     if (selected) Icon(Icons.Default.Check, null, Modifier.align(Alignment.TopEnd).padding(6.dp)
                         .background(colors.primary, CircleShape).size(21.dp).padding(3.dp), tint = colors.onPrimary)
                 }
-                Text(mode.title, color = if (selected) colors.primary else colors.onSurfaceVariant,
+                Text(if (mode == AppThemeMode.System) stringResource(R.string.theme_system_short) else mode.title,
+                    color = if (selected) colors.primary else colors.onSurfaceVariant,
                     style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
             }
         }

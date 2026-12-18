@@ -36,4 +36,5 @@
     <string name="theme_red">Coral</string>
     <string name="theme_pink">Rose</string>
     <string name="theme_slate">Slate</string>
+    <string name="theme_system_short">System</string>
 </resources>

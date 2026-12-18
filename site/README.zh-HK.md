@@ -35,11 +35,11 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt
 - 各語言入口是倉庫根目錄和 `site/` 下的 `README.<语言>.md`，文檔索引為 `docs/<语言>/README.md`。簡體中文保留原文件名。
 - 每個翻譯目錄包含 `quick-start.md`、`battle.md`、`configs.md`、`staff.md`、`ai-guide.md`、`format.md` 和 `CHANGELOG.md`。所有更新日誌使用同一個正式版 APK 下載地址。
 - 更新 `SKILL.md`、`openai.yaml` 和 `messages.json` 時保持動作名、JSON 字段及佔位符一致。構建時用各語言的説明、參考文檔與提示打包，再用解壓後的腳本逐一檢查所有下載檔案。
-- 截圖放在 `docs/images/<语言>/`。每套 14 張，與簡體中文版同名。`rule-canvas-zh.png` 的文件名固定，圖片內容使用對應語言。檢查畫廊、主頁和教程的圖片是否一致。
+- 截圖放在 `docs/images/<locale>/`。每套 14 張，與簡體中文版同名。`rule-canvas-zh.png` 的文件名固定，圖片內容使用對應語言。檢查畫廊、主頁和教程的圖片是否一致。
 
 ## 更新客戶端截圖
 
-在項目根目錄運行 [capture.py](capture.py)。準備一個已解鎖、未登入帳號的 Android SDK 測試模擬器。站點使用 1080 × 2400 豎屏原圖，建議設置 420 dpi、默認字號和淺色主題。用 `adb devices` 確認模擬器序列號。
+在項目根目錄運行 [capture.py](capture.py)。準備一個已解鎖、未登入帳號的 Android SDK 測試模擬器。站點使用 1080 × 2400 豎屏原圖，建議設置 420 dpi、默認字號和深色主題。用 `adb devices` 確認模擬器序列號。
 
 ```powershell
 uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pillow
@@ -47,6 +47,10 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 ```
 
 腳本採集簡體中文界面，將本地調試包和測試包安裝到指定模擬器。儀器測試使用模擬行情、離線戰鬥數據和站點提供的四份配置。每次運行會生成獨立的 `build/docs…/` 目錄，其中有原圖、`run.log` 和 `images/`。測試通過後，檢查本批次 `images/` 內的 14 張圖，確認文字、主題、彈窗和個人信息無誤，再把它們複製到 `docs/images/` 並重新構建站點。README、主頁、畫廊和教程共用這些圖片。站點按圖片內容更新緩存版本。
+
+`docs/images/` 只存放已審核的正式截圖。更新前先將舊圖按批次封存到儲存庫外，原圖和待審圖保留在 `build/`。構建時會檢查各語言的截圖清單和引用路徑。
+
+核對六種語言的截圖與目前客戶端一致後，執行 `site/build.py --approve-screenshots`，將 [SHA-256 清單](screenshots.json) 與圖片一起提交。一般構建時不加此參數，以免誤用同名舊圖。
 
 ## 驗證範例
 

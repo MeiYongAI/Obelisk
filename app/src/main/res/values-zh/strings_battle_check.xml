@@ -14,4 +14,7 @@
     <string name="check_short">材料不足</string>
     <string name="check_uncertain">修理结果未确认，请刷新检查装备状态。</string>
     <string name="check_purchase_uncertain">购买结果未确认，请刷新查看药品库存。</string>
+    <string name="check_draught_short">%1$s饮剂</string>
+    <string name="check_potion_short">%1$s药水</string>
+    <string name="check_elixir_short">%1$s秘药</string>
 </resources>

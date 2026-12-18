@@ -15,9 +15,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mitahv.mobile.data.*
 import com.mitahv.mobile.i18n.gameActionText
@@ -162,6 +164,40 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
     }
 }
 
+private val supplyStats = mapOf("Health" to R.string.game_ui_hp, "Mana" to R.string.game_ui_mp, "Spirit" to R.string.game_ui_sp)
+private val supplyKinds = mapOf("Draught" to R.string.check_draught_short, "Potion" to R.string.check_potion_short,
+    "Elixir" to R.string.check_elixir_short)
+
+/** 按补给类型显示三列库存。仅网格使用短名，读屏和购买保留完整物品名称。
+ * @param supplies List<Supply> 战前检查按药品类型排列的补给。@param busy Boolean 是否禁止购买。
+ * @param buy (Supply) -> Unit 查询所选药品的报价。@return Unit。Callers: BattleCheckContent、BattleProgramScreenTest。
+ */
+@Composable
+internal fun BattleSupplyGrid(supplies: List<Supply>, busy: Boolean, buy: (Supply) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainer) {
+        Column(Modifier.padding(8.dp)) {
+            for (tier in supplies.chunked(3)) Row(Modifier.fillMaxWidth()) {
+                for (item in tier) Column(Modifier.weight(1f)
+                    .clickable(enabled = !busy, onClickLabel = stringResource(R.string.game_ui_shop_buy)) { buy(item) }
+                    .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Image(painterResource(itemSprites.getValue(item.name)), null, Modifier.size(20.dp))
+                        Text(item.owned.toString(), style = type.titleMedium, fontWeight = FontWeight.Bold,
+                            color = if (item.owned < item.minimum) colors.error else colors.onSurface)
+                    }
+                    val fullName = gameActionText(item.name)
+                    val stat = supplyStats.getValue(item.name.substringBefore(' '))
+                    val kind = supplyKinds.getValue(item.name.substringAfter(' '))
+                    Text(stringResource(kind, stringResource(stat)), Modifier.semantics { contentDescription = fullName },
+                        style = type.labelMedium, color = colors.primary, textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}
+
 /** 显示九种消耗品、穿戴状态、单件和整套修理用量。
  * @param check BattleCheck 同一世界的检查结果。@param busy Boolean 正在报价或交易。
  * @param repair (NativeAction) -> Unit 执行已确认的修理。@param buy (Supply) -> Unit 查询选中药品的报价。
@@ -174,22 +210,7 @@ private fun BattleCheckContent(check: BattleCheck, busy: Boolean, repair: (Nativ
     var selected by remember(check) { mutableStateOf<String?>(null) }
     val quote = remember(check, selected) { check.quote(selected) }
     var confirm by remember(quote) { mutableStateOf(false) }
-    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainer) {
-        Column(Modifier.padding(8.dp)) {
-            for (tier in check.supplies.chunked(3)) Row(Modifier.fillMaxWidth()) {
-                for (item in tier) Column(Modifier.weight(1f)
-                    .clickable(enabled = !busy, onClickLabel = stringResource(R.string.game_ui_shop_buy)) { buy(item) }
-                    .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Image(painterResource(itemSprites.getValue(item.name)), null, Modifier.size(20.dp))
-                        Text(item.owned.toString(), style = type.titleMedium, fontWeight = FontWeight.Bold,
-                            color = if (item.owned < item.minimum) colors.error else colors.onSurface)
-                    }
-                    Text(gameActionText(item.name), style = type.labelMedium, color = colors.primary)
-                }
-            }
-        }
-    }
+    BattleSupplyGrid(check.supplies, busy, buy)
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.check_gear), Modifier.weight(1f), style = type.titleMedium)
         Text(stringResource(R.string.check_status), style = type.labelMedium, color = colors.onSurfaceVariant)

@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -658,21 +659,20 @@ private fun BattleLayout(
     }
 }
 
-/** 显示 [page]（BattlePage）的轮次、回合间隔、可选目标数与装备。选择目标期间将回合间隔和取消操作收在技能提示栏内。
+/** 显示 [page]（BattlePage）的轮次、已确认的流派和法伤属性、目标数和回合间隔。选择目标时优先显示技能与取消操作。
  * [pendingOption] 为 BattleActionOption? 待选动作，[busy] 为 Boolean 提交锁。
  * [onCancelPending] 为 () -> Unit 取消选择，[onOpenLog] 为 () -> Unit 日志入口。
  * 返回 Unit。Callers: BattleScreen。
  */
 @Composable
 private fun BattleHud(page: BattlePage, pendingOption: BattleActionOption?, busy: Boolean, onCancelPending: () -> Unit, onOpenLog: () -> Unit) {
-    var showEquipment by remember(page.encounterKey) { mutableStateOf(false) }
-    val equipment = page.currentEquipment
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
     val hudHeight = with(LocalDensity.current) {
         maxOf(48.dp, type.titleMedium.lineHeight.toDp() + type.labelMedium.lineHeight.toDp() + 8.dp)
     }
-    Column(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(horizontal = 14.dp)) {
+    // 日志按钮的触控区已包含图标末端的留白，外层只保留起始边距。
+    Column(Modifier.fillMaxWidth().background(colors.surfaceContainerLow).padding(start = 14.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = hudHeight), verticalAlignment = Alignment.CenterVertically) {
             val round = page.round
             val interval = stringResource(R.string.battle_turn_interval, page.turnIntervalMs?.toString() ?: "—")
@@ -683,8 +683,7 @@ private fun BattleHud(page: BattlePage, pendingOption: BattleActionOption?, busy
                     BattleActionArtwork(pendingOption, Modifier.size(30.dp))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.game_ui_choose_target, pendingOption.displayName()),
-                            style = type.labelLarge, color = colors.onSecondaryContainer,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            style = type.labelLarge, color = colors.onSecondaryContainer)
                         Text(interval, style = type.labelMedium.copy(fontFeatureSettings = "tnum"),
                             color = colors.onSecondaryContainer)
                     }
@@ -693,46 +692,45 @@ private fun BattleHud(page: BattlePage, pendingOption: BattleActionOption?, busy
                     }
                 }
             } else Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically) {
                     Text(if (round.floor != null && round.current == null && round.total == null)
                         stringResource(R.string.game_ui_battle_floor, round.floor)
                     else stringResource(R.string.game_ui_battle_round, round.current?.toString() ?: "—", round.total?.toString() ?: "—"),
-                        style = type.titleMedium, fontWeight = FontWeight.Bold, color = colors.primary, maxLines = 1,
-                        modifier = Modifier.weight(1f, fill = false), overflow = TextOverflow.Ellipsis)
-                    Text(interval, style = type.labelLarge.copy(fontFeatureSettings = "tnum"), color = colors.onSurface,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        modifier = Modifier.padding(end = 8.dp), style = type.titleMedium,
+                        fontWeight = FontWeight.Bold, color = colors.primary)
+                    page.battleBuild?.let { BattleHudBuild(it, page.currentEquipment) }
                 }
-                Text(if (page.isComplete) stringResource(R.string.game_ui_enemy_count, page.enemies.size)
-                    else stringResource(R.string.game_ui_enemy_targets, page.enemies.size, page.enemies.count { it.targetable }),
-                    style = type.labelMedium, color = colors.onSurfaceVariant)
-            }
-            TextButton(onClick = { showEquipment = true }, modifier = Modifier.widthIn(max = 140.dp),
-                contentPadding = PaddingValues(horizontal = 6.dp)) {
-                Text(stringResource(R.string.tactic_equipment), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(if (page.isComplete) stringResource(R.string.game_ui_enemy_count, page.enemies.size)
+                        else stringResource(R.string.game_ui_enemy_targets, page.enemies.size, page.enemies.count { it.targetable }),
+                        modifier = Modifier.padding(end = 8.dp), style = type.labelMedium, color = colors.onSurfaceVariant)
+                    Text(interval, style = type.labelMedium.copy(fontFeatureSettings = "tnum"), color = colors.onSurfaceVariant)
+                }
             }
             androidx.compose.material3.IconButton(onClick = onOpenLog) {
                 Icon(Icons.Filled.History, stringResource(R.string.game_ui_battle_log))
             }
         }
     }
-    if (showEquipment) AlertDialog(onDismissRequest = { showEquipment = false },
-        title = { Text(stringResource(R.string.tactic_equipment)) }, text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val build = BattleEquipment.builds.indexOf(page.battleBuild)
-                if (build >= 0) Text(stringArrayResource(R.array.tactic_builds)[build + 1], style = MaterialTheme.typography.titleSmall)
-                listOf("Main Hand" to equipment?.main, "Off Hand" to equipment?.off).forEach { (label, hand) ->
-                    Text(gameText(label), style = MaterialTheme.typography.labelMedium)
-                    when {
-                        hand == null -> Text("—")
-                        hand.empty -> Text(stringResource(R.string.tactic_empty_hand))
-                        else -> EquipmentNameText(hand.name)
-                    }
-                }
-                for (school in BattleEquipment.schools) equipment?.bonuses?.get(school)?.let { value ->
-                    Text(gameText(school) + "  " + value + "%")
-                }
-            }
-        }, confirmButton = { TextButton(onClick = { showEquipment = false }) { Text(stringResource(R.string.game_ui_close)) } })
+}
+
+/** 显示流派简称和最高正法伤属性。属性与自动选法术共用同一判定，读屏保留全称。
+ * @param build String 已判定的流派键。@param equipment BattleEquipment? 与当前武器相符的装备。
+ * @return Unit。Callers: BattleHud。
+ */
+@Composable
+private fun BattleHudBuild(build: String, equipment: BattleEquipment?) {
+    val element = equipment?.element?.takeIf { equipment.bonuses.getValue(it) > 0 }
+    val shortBuild = stringArrayResource(R.array.battle_hud_builds)[BattleEquipment.builds.indexOf(build)]
+    val fullBuild = namedLabel("build", build)
+    val label = if (element == null) shortBuild else {
+        val shortElement = stringArrayResource(R.array.battle_hud_elements)[BattleEquipment.schools.indexOf(element)]
+        "$shortBuild · $shortElement"
+    }
+    val spoken = if (element == null) fullBuild else "$fullBuild · ${namedLabel("element", element)}"
+    Text(label, Modifier.semantics { contentDescription = spoken },
+        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
 }
 
 /** 展示 [page]（BattlePage）中的生命、魔力、灵力、斗气、状态和经验进度。
@@ -827,7 +825,7 @@ private fun battleResourceColor(label: Int?): Color {
     }
 }
 
-/** 显示 [vital]（BattleVital）的数值和已测进度。[inline] 为 Boolean，决定标签与数值是否并排。
+/** 显示 [vital]（BattleVital）的数值和已测进度，斗气使用短标签并保留读屏全称。[inline] 为 Boolean，决定标签与数值是否并排。
  * [modifier] 为 Modifier 等宽约束。返回 Unit。Callers: BattlePlayerStatus。
  */
 @Composable
@@ -840,14 +838,16 @@ private fun BattleVitalCell(vital: BattleVital, inline: Boolean, modifier: Modif
         else -> null
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        val name = label?.let { stringResource(it) } ?: gameText(vital.name)
+        val fullName = label?.let { stringResource(it) } ?: gameText(vital.name)
+        val name = if (label == R.string.game_ui_overcharge) stringResource(R.string.game_ui_overcharge_short) else fullName
+        val labelModifier = if (name == fullName) Modifier else Modifier.clearAndSetSemantics { contentDescription = fullName }
         val colors = MaterialTheme.colorScheme
         val type = MaterialTheme.typography
-        if (!inline) Text(name, color = colors.onSurfaceVariant, style = type.labelMedium,
+        if (!inline) Text(name, labelModifier, color = colors.onSurfaceVariant, style = type.labelMedium,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            if (inline) Text(name, modifier = Modifier.weight(1f, fill = false), color = colors.onSurfaceVariant,
+            if (inline) Text(name, labelModifier.weight(1f, fill = false), color = colors.onSurfaceVariant,
                 style = type.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(vital.value, Modifier.weight(1f), style = if (inline) type.titleMedium else type.titleLarge,
                 textAlign = if (inline) TextAlign.End else TextAlign.Start, fontWeight = FontWeight.SemiBold, maxLines = 1,
@@ -1193,7 +1193,7 @@ private fun BattleEnemyBar(label: Int, value: Float?, style: androidx.compose.ui
 @Composable
 private fun BattleEffectChips(effects: List<com.mitahv.mobile.model.BattleEffect>, onDetail: (BattleDetail) -> Unit) {
     if (effects.isEmpty()) return
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         effects.forEach { effect ->
             val detail = effect.detail()
             androidx.compose.material3.AssistChip(onClick = { onDetail(detail) },

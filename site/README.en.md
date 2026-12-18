@@ -20,7 +20,7 @@ Update `docs/<locale>/` with the index, five guides, changelog, `SKILL.md`, `ope
 
 ## Screenshots
 
-Use a dedicated, signed-out Android SDK emulator at 1080 × 2400, 420 dpi, default font and light theme. The [capture tool](capture.py) installs the debug and test APKs and captures Simplified Chinese using offline data.
+Use a dedicated, signed-out Android SDK emulator at 1080 × 2400, 420 dpi, default font and dark theme. The [capture tool](capture.py) installs the debug and test APKs and captures Simplified Chinese using offline data.
 
 ```powershell
 uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pillow
@@ -28,6 +28,10 @@ uv pip install --python .\.venv\Scripts\python.exe -r site/requirements.txt Pill
 ```
 
 Review the 14 images in `build/docs…/images/` before copying them to `docs/images/`. For each other locale, capture the corresponding UI and place the reviewed set under `docs/images/<locale>/` with the same filenames. Check for personal information and incomplete dialogs. Images are shared between the README, gallery, homepage and guides.
+
+Keep only approved screenshots in `docs/images/`. Archive previous batches outside the repository and keep raw captures and review copies in `build/`. The build checks the screenshot inventory and references for each locale.
+
+After reviewing all six locales against the current app, run `site/build.py --approve-screenshots` and commit the [SHA-256 manifest](screenshots.json) with the images. Omit this option for routine builds to detect unreviewed replacements, even under the same filename.
 
 ## Verify and publish
 

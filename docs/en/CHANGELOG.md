@@ -2,6 +2,20 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.7 · Battle HUD and multilingual layouts
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.7/Obelisk-1.0.7.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.7)
+
+### Features and improvements
+
+- **Battle HUD** See your build at a glance. If you have a spell damage bonus, the element with the highest bonus appears alongside it, as in “Staff · Wind”. No pop-up or bonus percentage.
+
+- **Narrow screens and larger text** The log button and turn interval now line up with the rest of the HUD. Auto-match and the character overview give scene and setup names the space they need, moving the setup name to the next line when necessary.
+
+- **Languages** Pre-battle supplies and theme options use shorter labels. Purchase confirmations still show full item names. Battle conditions now follow natural Japanese and Korean word order.
+
+- **Website** The home page, gallery and guides now show screenshots from 1.0.7 in all six languages.
+
 ## 1.0.6 · Smaller APK and data compatibility
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.6/Obelisk-1.0.6.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.6)

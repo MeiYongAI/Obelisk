@@ -38,7 +38,7 @@ import com.mitahv.mobile.model.WeaponBases
  * @param context 装备名前后的日志原文片段，随装备共同换行。@param contextColor 日志正文颜色。
  * Callers: BattleLogRow。
  * @return Unit。Callers: EquipmentSlot、EquipmentComparisonDialog、EquipmentCandidateName、ArmoryFusionReview、
- * ArmoryEquipmentList、ItemWorldEquipmentRow、BattleHud、BazaarSectionsScreen、BazaarEntry、BazaarDetailsDialog、
+ * ArmoryEquipmentList、ItemWorldEquipmentRow、BazaarSectionsScreen、BazaarEntry、BazaarDetailsDialog、
  * BazaarField、BazaarQuantityDialog、LotteryScreen、LotteryPrizeDetails、LotteryHistorySearch、MailAttachmentName、EquipmentNameText。
  */
 @Composable

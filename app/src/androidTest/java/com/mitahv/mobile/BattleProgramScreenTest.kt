@@ -14,6 +14,20 @@ import java.io.File
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -592,16 +606,20 @@ class BattleProgramScreenTest {
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 lateinit var resources: android.content.res.Resources
+                val ready = java.util.concurrent.CountDownLatch(1)
                 scenario.onActivity { activity ->
                     resources = activity.resources
                     activity.setContent { ProvideLocalizedText { MaterialTheme(
                         colorScheme = if (androidx.compose.foundation.isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
                     ) {
-                        BattleBindingsScreen(library, { persona ->
-                            (1..14).associateWith { if (persona) "Frost $it" else "" }
-                        }) {}
+                        Box(Modifier.onSizeChanged { ready.countDown() }) {
+                            BattleBindingsScreen(library, { persona ->
+                                (1..14).associateWith { if (persona) "Frost $it" else "" }
+                            }) {}
+                        }
                     } } }
                 }
+                assertTrue("Scene picker layout", ready.await(30, java.util.concurrent.TimeUnit.SECONDS))
                 val persona = resources.getString(R.string.rule_persona_number, 1)
                 val equipment = resources.getString(R.string.rule_set_number, 1)
                 val arena = if (resources.configuration.locales[0].language == "zh") "竞技场" else HvRoute.Battle.label
@@ -935,7 +953,7 @@ class BattleProgramScreenTest {
                 find(program.name)
                 find(tower)
                 assertFalse(flattened(instrument.uiAutomation.rootInActiveWindow).any {
-                    it.text == context.getString(R.string.tactic_build) || it.text == context.getString(R.string.tactic_equipment)
+                    it.text == context.getString(R.string.tactic_build)
                 })
                 click(context.getString(R.string.app_back))
                 click(namedAction(R.string.block_apply, program.name))
@@ -960,7 +978,7 @@ class BattleProgramScreenTest {
         val library = BattleProgramStore(context, account, "Isekai")
         val original = potionAndAttackFixture("回合补给")
         library.save(original)
-        val health = listOf(context.getString(R.string.block_health), context.getString(R.string.block_below), "40%").joinToString(" ")
+        val health = context.getString(R.string.block_condition_summary, context.getString(R.string.block_health), context.getString(R.string.block_below), "40%")
         val output = context.getString(R.string.flow_output, health)
         val action = if (context.resources.configuration.locales[0].language == "zh") "生命药水" else "Health Potion"
         val input = context.getString(R.string.flow_add_input, action)
@@ -1327,7 +1345,7 @@ class BattleProgramScreenTest {
                 click(context.getString(R.string.block_rule, 2))
                 find(context.getString(R.string.rule_all_targets))
                 click(context.getString(R.string.block_rule, 1))
-                find(listOf(context.getString(R.string.block_health), context.getString(R.string.block_below), "40%").joinToString(" "))
+                find(context.getString(R.string.block_condition_summary, context.getString(R.string.block_health), context.getString(R.string.block_below), "40%"))
                 await { flattened(instrument.uiAutomation.rootInActiveWindow).none {
                     it.isVisibleToUser && it.text?.toString() == context.getString(R.string.rule_all_targets)
                 } }
@@ -1335,7 +1353,7 @@ class BattleProgramScreenTest {
                 click(context.getString(R.string.block_enemies))
                 click(context.getString(R.string.block_at_least))
                 click(context.getString(R.string.block_ok))
-                find(listOf(context.getString(R.string.block_enemies),context.getString(R.string.block_at_least),"1").joinToString(" "))
+                find(context.getString(R.string.block_condition_summary, context.getString(R.string.block_enemies), context.getString(R.string.block_at_least), "1"))
                 click(context.getString(R.string.flow_all_inputs))
                 click(context.getString(R.string.block_wait))
                 assertNull(library.forBattle(null, null))
@@ -1717,6 +1735,7 @@ class BattleProgramScreenTest {
         }
     }
 
+    /** 检查流派未知时不误报流派，日志、战斗和自动操作仍可用。无参数，返回 Unit。Callers: AndroidJUnit4。 */
     @Test fun battleActionsRemainAccessibleBesideAutoControl() {
         val page = BattlePage(
             token = "fixture", playerVitals = emptyList(), enemies = emptyList(), quickActions = emptyList(),
@@ -1733,9 +1752,8 @@ class BattleProgramScreenTest {
             listOf(R.string.game_ui_attack, R.string.game_ui_skills, R.string.game_ui_magic, R.string.game_ui_items)
                 .forEach { find(context.getString(it)) }
             find(context.getString(R.string.block_auto_run))
-            click(context.getString(R.string.tactic_equipment))
-            find("—")
-            click(context.getString(R.string.game_ui_close))
+            val builds = context.resources.getStringArray(R.array.battle_hud_builds)
+            assertFalse(flattened(instrument.uiAutomation.rootInActiveWindow).any { it.text?.toString()?.substringBefore(" · ") in builds })
             click(context.getString(R.string.game_ui_battle_log))
             find(context.getString(R.string.game_ui_battle_log_empty))
             click(context.getString(R.string.game_ui_close))
@@ -2234,7 +2252,180 @@ class BattleProgramScreenTest {
         assertEquals(listOf("/y/a/sample.png", "/y/e/sample.png", "/y/e/missing.png"), calls)
     }
 
-    /** 在中文界面检查十个目标的不同描边、快捷栏、法术与道具切换及取消选择。无参数，返回 Unit。Callers: AndroidJUnit4。 */
+    /** 用实际补给、场景和主题组件核对六语言的窄屏排版和条件语序。无参数，返回 Unit。Callers: AndroidJUnit4。 */
+    @Test fun localizedPreparationAndSceneLabelsFit() {
+        val supplies = listOf("Draught", "Potion", "Elixir").flatMap { kind ->
+            listOf("Health", "Mana", "Spirit").map { stat -> Supply("$stat $kind", 282, 100) }
+        }
+        val appearance = AppAppearance()
+        val icons = BattleIcons { error("Unexpected artwork: $it") }
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            for (tag in listOf("ja", "ko", "en", "zh-CN", "zh-TW", "zh-HK")) for (scale in listOf(1f, 1.3f)) {
+                val locale = java.util.Locale.forLanguageTag(tag)
+                val config = android.content.res.Configuration(context.resources.configuration).apply {
+                    setLocale(locale)
+                    fontScale = scale
+                }
+                val localized = context.createConfigurationContext(config)
+                val rendered = java.util.concurrent.CountDownLatch(1)
+                val width = if (scale == 1f) 400 else 320
+                val preset = "竞技场单手 · 低血手动接管"
+                lateinit var root: RootForTest
+                scenario.onActivity { activity -> activity.setContent {
+                    val view = LocalView.current
+                    root = view as RootForTest
+                    CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config,
+                        LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                        ProvideLocalizedText { ObeliskTheme(appearance, rememberStylePalettes(appearance, dark = true), icons) {
+                            androidx.compose.runtime.key(tag, scale) {
+                                androidx.compose.material3.Surface(Modifier.safeDrawingPadding().width(width.dp)) {
+                                    Column(Modifier.padding(horizontal = 16.dp).onSizeChanged {
+                                        if (android.os.Build.VERSION.SDK_INT >= 29 && view.isHardwareAccelerated) {
+                                            view.viewTreeObserver.registerFrameCommitCallback { rendered.countDown() }
+                                        } else view.postOnAnimation { rendered.countDown() }
+                                    }) {
+                                        androidx.compose.material3.Text(Predicate().label())
+                                        androidx.compose.material3.Text(Predicate(Reading.Enemies, Comparison.AtLeast, 3).label())
+                                        BattleSupplyGrid(supplies, false) { error("Unexpected purchase") }
+                                        SceneAssignment(overviewScenes[1].second, battleSceneLabel(BattleScene.Battle1000), null, width == 320, true) {}
+                                        SceneAssignment(overviewScenes[0].second, battleSceneLabel(BattleScene.Arena), preset, width == 320, true) {}
+                                        ThemeModePreviews(appearance) {}
+                                    }
+                                }
+                            }
+                        } }
+                    }
+                } }
+                assertTrue("$tag $scale: frame", rendered.await(30, java.util.concurrent.TimeUnit.SECONDS))
+                instrument.waitForIdleSync()
+                battleFrame("labels-$tag-$scale")
+                scenario.onActivity {
+                    val lines = mutableMapOf<String, Int>()
+                    for (node in root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)) {
+                        val read = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action ?: continue
+                        val layouts = mutableListOf<TextLayoutResult>()
+                        read(layouts)
+                        for (layout in layouts) {
+                            val text = layout.layoutInput.text.text
+                            lines[text] = layout.lineCount
+                            assertTrue("$tag $scale $text", (0 until layout.lineCount).none { layout.isLineEllipsized(it) })
+                        }
+                    }
+                    val r = localized.resources
+                    val labels = listOf(R.string.check_draught_short, R.string.check_potion_short, R.string.check_elixir_short).flatMap { kind ->
+                        listOf(R.string.game_ui_hp, R.string.game_ui_mp, R.string.game_ui_sp).map { r.getString(kind, r.getString(it)) }
+                    }
+                    assertEquals(9, labels.distinct().size)
+                    for (label in labels + r.getString(R.string.theme_system_short)) {
+                        assertEquals("$tag $scale $label: $lines", 1, lines[label])
+                    }
+                    if (scale == 1f) assertEquals("$tag: $lines", 1, lines[preset])
+                    when (tag) {
+                        "ja" -> assertTrue(lines.toString(), lines.keys.containsAll(listOf("HP 40%未満", "残りの敵 3以上", "グラインドフェスト")) && lines["グラインドフェスト"] == 1)
+                        "ko" -> assertTrue(lines.toString(), lines.keys.containsAll(listOf("HP 40% 미만", "남은 적 3 이상")))
+                        "en" -> assertTrue(lines.toString(), "HP below 40%" in lines)
+                    }
+                }
+            }
+        }
+    }
+
+    /** 按需保存稳定后的战场截图。[name] 是 String 文件名后缀，返回 Unit。
+     * Callers: localizedPreparationAndSceneLabelsFit、narrowBattleHudKeepsLocalizedTextVisible、battleFieldKeepsCommandsAndUsesLocalizedGameArt。
+     */
+    private fun battleFrame(name: String) {
+        val capture = InstrumentationRegistry.getArguments().getString("capture") ?: return
+        instrument.uiAutomation.waitForIdle(450, 5000)
+        val bitmap = requireNotNull(instrument.uiAutomation.takeScreenshot())
+        File(context.getExternalFilesDir(null), "$capture-$name.png").outputStream().use {
+            check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+        }
+        bitmap.recycle()
+    }
+
+    /** 在 320 dp 战场检查六种语言的流派、属性、长轮次和间隔。默认字号排两行且流派与间隔右对齐，大字号换行不截断。
+     * 无参数。返回 Unit。Callers: AndroidJUnit4。
+     */
+    @Test fun narrowBattleHudKeepsLocalizedTextVisible() {
+        val enemies = (1..10).map { BattleEnemy(it, "Enemy $it", "20", .75f, targetable = true) }
+        val equipment = BattleEquipment(EquippedHand("Club", "1", false), EquippedHand("Axe", "2", false),
+            BattleEquipment.schools.associateWith { if (it == "Wind") 150.0 else 20.0 })
+        val page = BattlePage("fixture", listOf(BattleVital("Health", "22412", .8f), BattleVital("Mana", "5005", .7f),
+            BattleVital("Spirit", "2168", .9f), BattleVital("Overcharge", "125%", .5f)), enemies,
+            emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), "", 0f,
+            equipment = equipment, round = BattleRoundFacts(current = 1000, total = 1000))
+        val previous = page.copy().apply { recordConfirmedTurn(page, 1000L, null) }
+        page.recordConfirmedTurn(previous, 2234L, null)
+        val appearance = AppAppearance()
+        val icons = BattleIcons { error("Unexpected artwork: $it") }
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            for (tag in listOf("en", "ja", "ko", "zh-CN", "zh-TW", "zh-HK")) for (scale in listOf(1f, 1.3f)) {
+                val config = android.content.res.Configuration(context.resources.configuration).apply {
+                    setLocale(java.util.Locale.forLanguageTag(tag))
+                    fontScale = scale
+                }
+                val localized = context.createConfigurationContext(config)
+                val strings = localized.resources
+                val builds = strings.getStringArray(R.array.battle_hud_builds)
+                val elements = strings.getStringArray(R.array.battle_hud_elements)
+                assertEquals(BattleEquipment.builds.size, builds.distinct().size)
+                assertEquals(BattleEquipment.schools.size, elements.distinct().size)
+                val build = builds[BattleEquipment.builds.indexOf("DualWieldMage")]
+                val element = elements[BattleEquipment.schools.indexOf("Wind")]
+                val expected = listOf(strings.getString(R.string.game_ui_battle_round, "1000", "1000"), "$build · $element",
+                    strings.getString(R.string.game_ui_enemy_targets, 10, 10), strings.getString(R.string.battle_turn_interval, "1234"))
+                val measured = java.util.concurrent.CountDownLatch(1)
+                lateinit var root: RootForTest
+                scenario.onActivity { activity -> activity.setContent {
+                    root = LocalView.current as RootForTest
+                    CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config,
+                        LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                        ProvideLocalizedText { ObeliskTheme(appearance, rememberStylePalettes(appearance, dark = true), icons) {
+                            androidx.compose.runtime.key(tag, scale) {
+                                Box(Modifier.safeDrawingPadding().width(320.dp).onSizeChanged { measured.countDown() }) {
+                                    BattleScreen(page, false, {}, false, false, false, false, {}, null, {})
+                                }
+                            }
+                        } }
+                    }
+                } }
+                assertTrue("$tag $scale: layout", measured.await(30, java.util.concurrent.TimeUnit.SECONDS))
+                instrument.waitForIdleSync()
+                find(expected[1])
+                battleFrame("$tag-$scale")
+                scenario.onActivity {
+                    val seen = mutableMapOf<String, androidx.compose.ui.geometry.Rect>()
+                    for (node in root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)) {
+                        val read = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action ?: continue
+                        val layouts = mutableListOf<TextLayoutResult>()
+                        read(layouts)
+                        for (layout in layouts) {
+                            val label = layout.layoutInput.text.text
+                            if (label !in expected) continue
+                            val bounds = node.boundsInRoot
+                            seen[label] = bounds
+                            // 语义中的段落宽度是布局约束，实际文字宽度由每一行的左右边界决定。
+                            assertEquals(scale, layout.layoutInput.density.fontScale)
+                            assertTrue("$tag $scale: $label $bounds", layout.multiParagraph.height <= bounds.height + 1 &&
+                                (0 until layout.lineCount).all { line ->
+                                    !layout.isLineEllipsized(line) && layout.getLineRight(line) - layout.getLineLeft(line) <= bounds.width + 1
+                                })
+                        }
+                    }
+                    assertEquals("$tag $scale", expected.toSet(), seen.keys)
+                    if (scale == 1f) assertEquals("$tag: build / interval", seen.getValue(expected[1]).right,
+                        seen.getValue(expected[3]).right, 1f)
+                    if (scale == 1f) for ((left, right) in expected.chunked(2)) {
+                        val first = seen.getValue(left)
+                        val second = seen.getValue(right)
+                        assertTrue("$tag: $left / $right", first.right < second.left && second.center.y in first.top..first.bottom)
+                    }
+                }
+            }
+        }
+    }
+
+    /** 在中文界面检查流派与属性、十个目标的描边、快捷栏、法术与道具切换及取消选择。无参数，返回 Unit。Callers: AndroidJUnit4。 */
     @Test fun battleFieldKeepsCommandsAndUsesLocalizedGameArt() {
         val effects = listOf("regen", "protection", "haste", "shadowveil", "spiritshield", "sparklife", "arcanemeditation", "riddlemaster")
             .mapIndexed { i, key -> BattleEffect(key, "", if (i < 4) (3 + i * 7).toString() else "autocast", key) }
@@ -2259,23 +2450,15 @@ class BattleProgramScreenTest {
             listOf(BattleActionOption("skill-1", "FUS RO DAH", "magic", 1, true, iconKey = "sfus")), spells,
             listOf("Health Draught", "Mana Potion", "Spirit Elixir").mapIndexed { i, name -> BattleActionOption("item-$i", name, "items", i, false) },
             emptyList(), "", 643f, round = BattleRoundFacts(current = 8, total = 25), playerEffects = effects,
+            equipment = BattleEquipment(EquippedHand("Willow Staff", "1", false), EquippedHand("", null, true),
+                BattleEquipment.schools.associateWith { if (it == "Wind") 150.0 else 0.0 }),
             controls = listOf("attack", "skill", "items", "spirit", "defend", "focus").map { BattleControl(it, true, it == "spirit") },
             remainingCooldowns = mapOf("Blizzard" to 3))
         val previous = page.copy().apply { recordConfirmedTurn(page, 1_000L, null) }
         page.recordConfirmedTurn(previous, 1_362L, null)
         val currentField = mutableStateOf(page)
         val checkingFace = mutableStateOf(false)
-        val capture = InstrumentationRegistry.getArguments().getString("capture")
-        /** 按需保存当前界面。[name] 为 String 文件名后缀，返回 Unit。Callers: battleFieldKeepsCommandsAndUsesLocalizedGameArt。 */
-        fun frame(name: String) {
-            if (capture == null) return
-            instrument.uiAutomation.waitForIdle(450, 5000)
-            val bitmap = requireNotNull(instrument.uiAutomation.takeScreenshot())
-            File(context.getExternalFilesDir(null), "$capture-$name.png").outputStream().use {
-                check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
-            }
-            bitmap.recycle()
-        }
+        val measured = java.util.concurrent.CountDownLatch(1)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val config = android.content.res.Configuration(activity.resources.configuration).apply { setLocale(java.util.Locale.SIMPLIFIED_CHINESE) }
@@ -2292,7 +2475,8 @@ class BattleProgramScreenTest {
                                 AppThemeMode.System -> androidx.compose.foundation.isSystemInDarkTheme()
                             }
                             ObeliskTheme(appearance, rememberStylePalettes(appearance, dark), icons) {
-                                androidx.compose.material3.Surface(Modifier.windowInsetsPadding(pageFrameInsets)) {
+                                androidx.compose.material3.Surface(Modifier.windowInsetsPadding(pageFrameInsets)
+                                    .onSizeChanged { measured.countDown() }) {
                                     androidx.compose.foundation.layout.Column {
                                         BattleTopBar({}, true, false, {}, {},
                                             onCancelFaceCheck = if (checkingFace.value) ({ checkingFace.value = false }) else null)
@@ -2307,9 +2491,12 @@ class BattleProgramScreenTest {
                     }
                 }
             }
+            assertTrue("Battle layout", measured.await(30, java.util.concurrent.TimeUnit.SECONDS))
+            instrument.waitForIdleSync()
             find(enemies.first().name)
             find("自动")
-            frame("field")
+            find("杖法 · 风")
+            battleFrame("field")
             find("94%")
             find("62%")
             find("47%")
@@ -2320,39 +2507,40 @@ class BattleProgramScreenTest {
             }
             find("状态效果（0）")
             assertEquals(baseline, battleBounds(*anchors))
-            frame("plain")
+            battleFrame("plain")
             scenario.onActivity {
                 currentField.value = page.copy(enemies = enemies.map { it.copy(effects = effects) })
                 checkingFace.value = true
             }
             find("正在检测人脸")
             assertEquals(baseline, battleBounds(*anchors))
-            frame("check")
+            battleFrame("check")
             click("取消")
             scenario.onActivity { currentField.value = page }
             assertEquals(baseline, battleBounds(*anchors))
             click("法术")
             find("攻击法术")
-            frame("magic")
+            battleFrame("magic")
             click("道具")
             find("生命饮剂")
-            frame("items")
+            battleFrame("items")
             instrument.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
             find(enemies.first().name)
             click("陷危")
             find("陷危 · 选择目标")
             find("取消选择")
-            frame("target")
+            battleFrame("target")
             instrument.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
             find("轮次 8 / 25")
             assertFalse(flattened(instrument.uiAutomation.rootInActiveWindow).any {
                 it.isVisibleToUser && (it.contentDescription?.toString() == "取消选择" || it.text?.toString() == "陷危 · 选择目标")
             })
             find(enemies.first().name)
-            frame("cancelled")
+            battleFrame("cancelled")
         }
     }
 
+    /** 检查拥挤战场的轮次、只读流派、目标与状态详情。无参数，返回 Unit。Callers: AndroidJUnit4。 */
     @Test fun crowdedBattleShowsRoundAndTargetsBeforeExpandingPlayerEffects() {
         val slow = BattleEffect("Freezing Limbs", "Reduces attack speed", "3", "coldslow")
         val longName = "Enemy with a very long name that exceeds the available width"
@@ -2366,19 +2554,24 @@ class BattleProgramScreenTest {
             log = emptyList(), completion = "", experienceBarWidth = 0f,
             round = BattleRoundFacts(current = 3, total = 12), playerEffects = effects,
             equipment = BattleEquipment(EquippedHand("Willow Staff", "1", false), EquippedHand("", null, true),
-                BattleEquipment.schools.associateWith { if (it == "Wind") 150.0 else 0.0 }),
+                BattleEquipment.schools.associateWith { 0.0 }),
             controls = listOf("attack", "skill", "items", "spirit", "defend", "focus").map { BattleControl(it, true) },
         )
+        val measured = java.util.concurrent.CountDownLatch(1)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
-                Box(Modifier.safeDrawingPadding()) { BattleScreen(page, false, {}, false, false, false, false, {}, null, {}) }
+                Box(Modifier.safeDrawingPadding().onSizeChanged { measured.countDown() }) {
+                    BattleScreen(page, false, {}, false, false, false, false, {}, null, {})
+                }
             } } } }
+            assertTrue("Battle layout", measured.await(30, java.util.concurrent.TimeUnit.SECONDS))
+            instrument.waitForIdleSync()
             find(context.getString(R.string.game_ui_battle_round, "3", "12"))
             find(context.getString(R.string.game_ui_enemy_targets, 10, 7))
-            click(context.getString(R.string.tactic_equipment))
-            find("Willow Staff")
-            find(context.getString(R.string.tactic_empty_hand))
-            click(context.getString(R.string.game_ui_close))
+            val staff = context.resources.getStringArray(R.array.battle_hud_builds)[BattleEquipment.builds.indexOf("Staff")]
+            val visibleBuild = find(staff)
+            assertEquals(staff, visibleBuild.text?.toString())
+            assertFalse(generateSequence(visibleBuild) { it.parent }.any { it.isClickable })
             find("Enemy 1")
             find("Enemy 4")
             fun nameHeight(label: String): Int = android.graphics.Rect().let { bounds ->

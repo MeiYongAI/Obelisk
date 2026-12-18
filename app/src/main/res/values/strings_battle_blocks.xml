@@ -85,7 +85,6 @@
     <string name="block_named_action">%1$s %2$s</string>
     <string name="tactic_stance">Toggle Spirit Stance</string>
     <string name="tactic_build">Build</string>
-    <string name="tactic_equipment">Weapons and spell damage</string>
     <string name="tactic_empty_hand">Empty</string>
     <string name="tactic_wait_reason">Reason for pausing</string>
     <string name="tactic_scene">Battle mode</string>
@@ -101,4 +100,5 @@
     <string name="rule_elemental_tier">Strongest element · Tier %1$d</string>
     <string name="rule_common">Common</string>
     <string name="rule_arena_boss">%1$s arena boss</string>
+    <string name="block_condition_summary">%1$s %2$s %3$s</string>
 </resources>

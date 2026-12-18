@@ -14,4 +14,7 @@
     <string name="check_short">材料不足</string>
     <string name="check_uncertain">修理結果未確認，請重新整理檢查裝備狀態。</string>
     <string name="check_purchase_uncertain">購買結果未確認，請重新整理查看藥品庫存。</string>
+    <string name="check_draught_short">%1$s飲劑</string>
+    <string name="check_potion_short">%1$s藥水</string>
+    <string name="check_elixir_short">%1$s秘藥</string>
 </resources>

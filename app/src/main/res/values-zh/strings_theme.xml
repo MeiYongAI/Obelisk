@@ -36,4 +36,5 @@
     <string name="theme_red">珊瑚红</string>
     <string name="theme_pink">玫瑰粉</string>
     <string name="theme_slate">灰蓝</string>
+    <string name="theme_system_short">跟随系统</string>
 </resources>

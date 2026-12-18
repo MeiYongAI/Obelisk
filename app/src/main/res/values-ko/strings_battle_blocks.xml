@@ -85,7 +85,6 @@
     <string name="block_named_action">%1$s %2$s</string>
     <string name="tactic_stance">영혼 태세 전환</string>
     <string name="tactic_build">빌드</string>
-    <string name="tactic_equipment">무기와 마법 피해</string>
     <string name="tactic_empty_hand">비어 있음</string>
     <string name="tactic_wait_reason">정지 이유</string>
     <string name="tactic_scene">전투 모드</string>
@@ -113,4 +112,5 @@
     <string name="rule_elemental_tier">최강 속성 · %1$d단계</string>
     <string name="rule_common">공통</string>
     <string name="rule_arena_boss">%1$s 투기장 보스</string>
+    <string name="block_condition_summary">%1$s %3$s %2$s</string>
 </resources>

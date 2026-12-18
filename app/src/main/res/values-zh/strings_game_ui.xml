@@ -128,6 +128,26 @@
     <string name="game_ui_battle_log">战斗日志</string>
     <string name="game_ui_battle_round">轮次 %1$s / %2$s</string>
     <string name="game_ui_battle_floor">第 %1$d 层</string>
+    <string-array name="battle_hud_builds">
+        <item>单手</item>
+        <item>单手法</item>
+        <item>双手</item>
+        <item>双手法</item>
+        <item>双持</item>
+        <item>双持法</item>
+        <item>二天</item>
+        <item>二天法</item>
+        <item>杖法</item>
+        <item>徒手</item>
+    </string-array>
+    <string-array name="battle_hud_elements">
+        <item>火</item>
+        <item>冰</item>
+        <item>雷</item>
+        <item>风</item>
+        <item>圣</item>
+        <item>暗</item>
+    </string-array>
     <string name="game_ui_enemy_targets">敌人 %1$d · 可选 %2$d</string>
     <string name="game_ui_enemy_count">敌人 %1$d</string>
     <string name="game_ui_player_effect_count">状态效果（%1$d）</string>
@@ -137,6 +157,7 @@
     <string name="game_ui_mp">魔力</string>
     <string name="game_ui_sp">灵力</string>
     <string name="game_ui_overcharge">斗气</string>
+    <string name="game_ui_overcharge_short">@string/game_ui_overcharge</string>
     <string name="game_ui_battle_complete">战斗已结束</string>
     <string name="game_ui_return_to_challenge">返回挑战页</string>
     <string name="game_ui_battle_log_empty">暂无战斗日志</string>

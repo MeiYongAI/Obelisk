@@ -14,4 +14,7 @@
     <string name="check_short">素材不足</string>
     <string name="check_uncertain">修理結果が不明です。更新して装備を確認してください。</string>
     <string name="check_purchase_uncertain">購入結果が不明です。更新して在庫を確認してください。</string>
+    <string name="check_draught_short">%1$s持続薬</string>
+    <string name="check_potion_short">%1$s回復薬</string>
+    <string name="check_elixir_short">%1$s霊薬</string>
 </resources>

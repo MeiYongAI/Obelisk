@@ -127,7 +127,27 @@
     <string name="game_ui_battle_log">戦闘ログ</string>
     <string name="game_ui_battle_round">ラウンド %1$s / %2$s</string>
     <string name="game_ui_battle_floor">%1$d階</string>
-    <string name="game_ui_enemy_targets">敵 %1$d体 · 選択可能 %2$d体</string>
+    <string-array name="battle_hud_builds">
+        <item>片手</item>
+        <item>片手魔</item>
+        <item>両手</item>
+        <item>両手魔</item>
+        <item>二刀流</item>
+        <item>二刀魔</item>
+        <item>二天</item>
+        <item>二天魔</item>
+        <item>杖</item>
+        <item>素手</item>
+    </string-array>
+    <string-array name="battle_hud_elements">
+        <item>火</item>
+        <item>氷</item>
+        <item>雷</item>
+        <item>風</item>
+        <item>聖</item>
+        <item>闇</item>
+    </string-array>
+    <string name="game_ui_enemy_targets">敵 %1$d体 · 選択可 %2$d体</string>
     <string name="game_ui_enemy_count">敵 %1$d体</string>
     <string name="game_ui_player_effect_count">効果（%1$d）</string>
     <string name="game_ui_all">すべて</string>
@@ -136,6 +156,7 @@
     <string name="game_ui_mp">MP</string>
     <string name="game_ui_sp">SP</string>
     <string name="game_ui_overcharge">オーバーチャージ</string>
+    <string name="game_ui_overcharge_short">OC</string>
     <string name="game_ui_battle_complete">戦闘終了</string>
     <string name="game_ui_return_to_challenge">挑戦に戻る</string>
     <string name="game_ui_battle_log_empty">戦闘ログはまだありません</string>

@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mitahv.mobile.data.*
@@ -174,7 +174,7 @@ internal fun BattleBindingsScreen(library: BattleProgramStore, loadSlots: suspen
  * @param key BindingScope identifying the exact scene, persona and set.
  * @param available List<BattleProgram> of runnable configurations. @param assignments Map<BindingScope, String> of program IDs.
  * @param dismiss () -> Unit closing the sheet. @param save (Map<BindingScope, String>) -> Unit receiving the edited table.
- * @return Unit. Callers: BattleBindingsScreen and OverviewHeader.
+ * @return Unit. Callers: BattleBindingsScreen, OverviewHeader and BattleProgramScreenTest.localizedPreparationAndSceneLabelsFit.
  */
 @Composable
 internal fun AssignmentSheet(key: BindingScope, available: List<BattleProgram>, assignments: Map<BindingScope, String>,
@@ -213,11 +213,11 @@ private fun SlotSelector(modifier: Modifier, icon: ImageVector, label: String, e
     }
 }
 
-/** Displays a scene and the draft configuration, with a stacked layout for narrow screens.
+/** Fits the scene and assignment by content, moving the whole assignment below the scene when needed.
  * @param icon ImageVector for this scene. @param title String, localized scene name.
  * @param program String?, the assigned name. @param stacked Boolean placing the name below the scene.
  * @param enabled Boolean controlling access. @param open Callback opening the configuration list.
- * @return Unit. Callers: BattleBindingsScreen and OverviewHeader.
+ * @return Unit. Callers: BattleBindingsScreen, OverviewHeader and BattleProgramScreenTest.localizedPreparationAndSceneLabelsFit.
  */
 @Composable
 internal fun SceneAssignment(icon: ImageVector, title: String, program: String?, stacked: Boolean, enabled: Boolean, open: () -> Unit) {
@@ -228,11 +228,10 @@ internal fun SceneAssignment(icon: ImageVector, title: String, program: String?,
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(icon, null, Modifier.size(24.dp), tint = if (enabled) colors.primary else colors.onSurfaceVariant)
             FlowRow(Modifier.weight(1f), maxItemsInEachRow = if (stacked) 1 else 2, itemVerticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, Modifier.weight(1f), style = type.titleMedium)
-                Text(program ?: stringResource(R.string.binding_unset), Modifier.weight(1.3f),
-                    style = if (program == null) type.bodyMedium else type.titleSmall,
-                    textAlign = if (stacked) TextAlign.Start else TextAlign.End,
+                horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, Modifier.padding(end = if (stacked) 0.dp else 8.dp), style = type.titleMedium)
+                Text(program ?: stringResource(R.string.binding_unset),
+                    style = if (program == null) type.bodyMedium else type.titleSmall.copy(lineBreak = LineBreak.Heading),
                     color = if (program == null) colors.onSurfaceVariant else colors.primary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
