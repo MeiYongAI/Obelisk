@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.node.RootForTest
@@ -2475,9 +2476,9 @@ class BattleProgramScreenTest {
                                 AppThemeMode.System -> androidx.compose.foundation.isSystemInDarkTheme()
                             }
                             ObeliskTheme(appearance, rememberStylePalettes(appearance, dark), icons) {
-                                androidx.compose.material3.Surface(Modifier.windowInsetsPadding(pageFrameInsets)
-                                    .onSizeChanged { measured.countDown() }) {
-                                    androidx.compose.foundation.layout.Column {
+                                // 与 BattleSessionScreen 一致：背景延伸到系统栏，只有内容避开安全区域。
+                                androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                                    Column(Modifier.windowInsetsPadding(pageFrameInsets).onSizeChanged { measured.countDown() }) {
                                         BattleTopBar({}, true, false, {}, {},
                                             onCancelFaceCheck = if (checkingFace.value) ({ checkingFace.value = false }) else null)
                                         BattleScreen(currentField.value, false, { fail("Unexpected action") }, false, true, false, true, {}, null, {},
