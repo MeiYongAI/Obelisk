@@ -1,0 +1,73 @@
+{
+  "format": "obelisk-battle-program",
+  "version": 5,
+  "program": {
+    "name": "杖法 • 塔楼",
+    "worldTags": [
+      "Persistent"
+    ],
+    "buildTags": [
+      "Staff"
+    ],
+    "sceneTags": [
+      "Tower"
+    ],
+    "variables": {
+      "回复": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "急救",
+            "value": "hp <= 35"
+          }
+        ],
+        "guards": [
+          "known(hp)"
+        ]
+      }
+    },
+    "blocks": [
+      {
+        "conditions": [
+          [
+            "Mana",
+            "Below",
+            15
+          ]
+        ],
+        "move": "Item",
+        "choice": "Mana Draught",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Cure",
+        "aim": "First",
+        "group": "回复",
+        "when": "急救",
+        "scores": [],
+        "reason": "",
+        "enabled": true
+      },
+      {
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [
+          "boss",
+          "-targetHP"
+        ],
+        "reason": "",
+        "target": "known(targetHP)"
+      }
+    ]
+  }
+}

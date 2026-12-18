@@ -1,6 +1,7 @@
 {
   "help": "檢查 Obelisk 原生戰鬥設定檔的檔案結構，使用標準庫，無需聯網。",
   "duplicate": "重複欄位 {key!r}",
+  "unknown": "下列欄位不屬於匯出格式，匯入後可能遺失：{keys}",
   "rule": "規則 {index}",
   "object": "應為物件",
   "string": "必須是字串",

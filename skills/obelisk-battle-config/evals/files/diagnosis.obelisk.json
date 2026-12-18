@@ -1,0 +1,49 @@
+{
+  "format": "obelisk-battle-program",
+  "version": 5,
+  "program": {
+    "name": "首领",
+    "worldTags": [
+      "Persistent"
+    ],
+    "buildTags": [
+      "OneHanded"
+    ],
+    "sceneTags": [
+      "Arena"
+    ],
+    "variables": {
+      "": {
+        "values": [],
+        "guards": [
+          "known(hp)"
+        ]
+      }
+    },
+    "blocks": [
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "not known(hp)",
+        "scores": [],
+        "reason": "无法读取生命，请手动确认。"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "First",
+        "group": "",
+        "when": "true",
+        "scores": [],
+        "reason": "",
+        "targets": "boss"
+      }
+    ]
+  }
+}

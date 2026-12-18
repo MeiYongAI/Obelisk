@@ -1,6 +1,7 @@
 {
   "help": "檢查 Obelisk 原生戰鬥配置的文件結構，使用標準庫，無需聯網。",
   "duplicate": "重複字段 {key!r}",
+  "unknown": "以下字段不屬於導出格式，導入後可能遺失：{keys}",
   "rule": "規則 {index}",
   "object": "應為對象",
   "string": "必須是字符串",

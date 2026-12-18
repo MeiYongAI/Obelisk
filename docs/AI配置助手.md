@@ -41,7 +41,7 @@ Obelisk 的 AI Skill 是一组给 AI 助手读取的说明、示例和检查工�
 python scripts/check.py my.obelisk.json
 ```
 
-脚本只检查文件结构、标签、阈值和动作名称。表达式语法由客户端在导入时检查。导入成功后还需要核对角色是否拥有相应的道具、法术和技能。详细字段见[战斗配置文件格式](../skills/obelisk-battle-config/references/format.md)。
+脚本检查文件结构、字段名、变量名、标签、阈值和动作名称。它比客户端的导入检查更严格，会指出导入时可能丢失的额外字段。脚本不解析表达式，语法由客户端在导入时检查。导入后请核对角色的道具、法术和技能。详细字段见[战斗配置文件格式](../skills/obelisk-battle-config/references/format.md)。
 
 ## 在手机上导入
 

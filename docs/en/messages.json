@@ -1,6 +1,7 @@
 {
   "help": "Check the structure of Obelisk battle setups offline.",
   "duplicate": "Duplicate field {key!r}",
+  "unknown": "Fields outside the export format may be lost on import: {keys}",
   "rule": "Rule {index} —",
   "object": "Expected an object",
   "string": "must be a string",

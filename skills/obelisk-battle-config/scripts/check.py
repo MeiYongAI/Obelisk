@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 MESSAGES = json.loads(Path(__file__).with_name('messages.json').read_text(encoding='utf-8'))
@@ -11,6 +12,14 @@ BUILDS = {'OneHanded', 'OneHandedMage', 'TwoHanded', 'TwoHandedMage', 'DualWield
           'DualWieldMage', 'Niten', 'NitenMage', 'Staff', 'Unarmed'}
 SCENES = {'General', 'Arena', 'Encounter', 'Colosseum', 'Battle1000', 'Item', 'Tower'}
 PERCENT = {'Health', 'Mana', 'Spirit', 'Charge'}
+
+# BattleProgramStore.readProgramDraft excludes TacticSyntax.fields and logical operators.
+RESERVED = set(("hp mp sp oc health mana spirit maxHealth maxMana maxSpirit alive enemies defeated level "
+                "round rounds left floor stance slot enemyLevel targetHP targetMP targetSP targetHealth targetMax "
+                "power age boss bosses activeBosses defeatedBosses lastSlot timed monsterLevel bonus true false "
+                "and or not").split())
+BLOCK_KEYS = {'enabled', 'conditions', 'move', 'choice', 'aim', 'group', 'when', 'scores', 'reason',
+              'target', 'scope', 'scene'}
 
 
 def require(valid: bool, message: str) -> None:
@@ -22,10 +31,26 @@ def require(valid: bool, message: str) -> None:
     Returns:
         None: 满足约束时返回。
     Callers:
-        check.py 的 validate、check_block、unique_object。
+        check.py 的 validate、check_block、unique_object、check_keys。
     """
     if not valid:
         raise ValueError(message)
+
+
+def check_keys(obj: dict, allowed: set[str], path: str) -> None:
+    """定位不属于交换格式、导入后可能丢失的字段。
+
+    Args:
+        obj (dict): 已确认类型的配置对象。
+        allowed (set[str]): 当前层级可导出的字段名。
+        path (str): 对象路径或规则编号。
+    Returns:
+        None: 所有字段均属于交换格式时返回。
+    Callers:
+        check.py:validate、check_block。
+    """
+    extra = obj.keys() - allowed
+    require(not extra, f'{path}: ' + MESSAGES['unknown'].format(keys=', '.join(sorted(extra))))
 
 
 def unique_object(pairs: list) -> dict:
@@ -73,9 +98,11 @@ def check_block(row: dict, index: int, version: int, groups: dict) -> None:
     """
     label = MESSAGES['rule'].format(index=index) + ' '
     require(isinstance(row, dict), label + MESSAGES['object'])
+    check_keys(row, BLOCK_KEYS, label.rstrip())
     for key in ('move', 'choice', 'aim', 'group', 'when', 'reason'):
         require(isinstance(row.get(key), str), label + key + ' ' + MESSAGES['string'])
-    require(row['choice'] in ACTIONS.get(row['move'], []), label + MESSAGES['action'])
+    require(row['choice'] in ACTIONS.get(row['move'], []),
+            label + f"{row['move']!r} / {row['choice']!r}: " + MESSAGES['action'])
     require(row['aim'] in ('First', 'Last', 'Lowest'), label + MESSAGES['aim'])
     require(row['group'] == '' or row['group'] in groups, label + MESSAGES['group'])
     require(row['when'].strip() != '' and expressions(row.get('scores')), label + MESSAGES['expression'])
@@ -87,12 +114,13 @@ def check_block(row: dict, index: int, version: int, groups: dict) -> None:
     else:
         require(row.get('enabled', True) is True, label + MESSAGES['disabled'])
     require(isinstance(row.get('conditions'), list), label + MESSAGES['array'])
-    for test in row['conditions']:
-        require(isinstance(test, list) and len(test) == 3, label + MESSAGES['triple'])
+    for pos, test in enumerate(row['conditions']):
+        field = f'{label}conditions[{pos}]: '
+        require(isinstance(test, list) and len(test) == 3, field + MESSAGES['triple'])
         reading, op, n = test
-        require(isinstance(reading, str) and reading in PERCENT | {'Enemies', 'Round'}, label + MESSAGES['reading'])
-        require(op in ('Below', 'AtLeast'), label + MESSAGES['operator'])
-        require(type(n) is int and 0 <= n <= (100 if reading in PERCENT else 2147483647), label + MESSAGES['threshold'])
+        require(isinstance(reading, str) and reading in PERCENT | {'Enemies', 'Round'}, field + MESSAGES['reading'])
+        require(op in ('Below', 'AtLeast'), field + MESSAGES['operator'])
+        require(type(n) is int and 0 <= n <= (100 if reading in PERCENT else 2147483647), field + MESSAGES['threshold'])
 
 
 def validate(path: Path) -> int:
@@ -108,10 +136,12 @@ def validate(path: Path) -> int:
     require(path.stat().st_size <= 1048576, MESSAGES['size'])
     root = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_object)
     require(isinstance(root, dict) and root.get('format') == 'obelisk-battle-program', MESSAGES['format'])
+    check_keys(root, {'format', 'version', 'program'}, '$')
     version = root.get('version')
     require(type(version) is int and version in (5, 6), MESSAGES['version'])
     data = root.get('program')
     require(isinstance(data, dict) and expressions([data.get('name')]), MESSAGES['name'])
+    check_keys(data, {'name', 'worldTags', 'buildTags', 'sceneTags', 'variables', 'blocks'}, 'program')
     for key, allowed in [('worldTags', WORLDS), ('buildTags', BUILDS), ('sceneTags', SCENES)]:
         tags = data.get(key)
         require(expressions(tags) and len(tags) > 0 and len(set(tags)) == len(tags) and set(tags) <= allowed,
@@ -122,12 +152,20 @@ def validate(path: Path) -> int:
     for group, obj in groups.items():
         require(isinstance(obj, dict) and expressions(obj.get('guards')) and isinstance(obj.get('values'), list),
                 MESSAGES['values'].format(group=group))
+        prefix = f'program.variables[{group!r}]'
+        check_keys(obj, {'guards', 'values'}, prefix)
         names = set()
-        for entry in obj['values']:
+        for pos, entry in enumerate(obj['values']):
+            field = f'{prefix}.values[{pos}]'
             require(isinstance(entry, dict) and entry.get('scope') in ('let', 'wave', 'fight', 'slotvar')
-                    and expressions([entry.get('name'), entry.get('value')]), MESSAGES['declaration'].format(group=group))
-            require(entry['name'] not in names, MESSAGES['repeated'].format(group=group))
-            names.add(entry['name'])
+                    and expressions([entry.get('name'), entry.get('value')]),
+                    f'{field}: ' + MESSAGES['declaration'].format(group=group))
+            check_keys(entry, {'scope', 'name', 'value'}, field)
+            name = entry['name']
+            require((name[0].isalpha() or name[0] == '_') and re.fullmatch(r'\w+', name) is not None
+                    and name not in RESERVED, f'{field}.name: {name!r} ' + MESSAGES['invalid'])
+            require(name not in names, f'{field}.name: {name!r} ' + MESSAGES['repeated'].format(group=group))
+            names.add(name)
     rows = data.get('blocks')
     require(isinstance(rows, list) and len(rows) > 0, MESSAGES['empty'])
     for index, row in enumerate(rows, 1):

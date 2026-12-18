@@ -1,4 +1,4 @@
 interface:
   display_name: "Obelisk 戰鬥配置"
-  short_description: "根據流派、可用資源與回合優先級生成和檢查可導入的戰鬥配置"
-  default_prompt: "請用 $obelisk-battle-config 為我建立一份永久區單手配置，生命低於 40% 時喝生命藥水，藥水不可用時等我操作，其他時候攻擊首個敵人。"
+  short_description: "生成或局部修改戰鬥配置，檢查導入錯誤並解釋每回合的動作選擇"
+  default_prompt: "請用 $obelisk-battle-config 為永久區單手競技場建立配置。生命低於 40% 時使用 Health Potion，藥水不可用或生命未知時交還手動，其餘時候攻擊已知生命比例最低的敵人。"

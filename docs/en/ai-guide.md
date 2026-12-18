@@ -39,7 +39,7 @@ Check that the file contains one setup and that the attack comes after healing a
 python scripts/check.py my.obelisk.json
 ```
 
-The checker verifies structure, tags, thresholds and action names. Obelisk checks expressions on import. Verify your character's skills, items and cooldowns separately.
+The checker verifies structure, field and variable names, tags, thresholds and actions. It is stricter than the importer: it flags extra fields that may be lost on import. Obelisk checks expression syntax on import. Verify your character’s skills, items and cooldowns separately.
 
 ## Import and start
 
