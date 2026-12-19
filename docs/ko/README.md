@@ -4,7 +4,7 @@
 
 [시작하기](quick-start.md) · [전투 설정 만들기](battle.md) · [지팡이 설정 예시](staff.md) · [AI 설정 도우미](ai-guide.md) · [파일 형식](format.md)
 
-[JPX 기본 설정과 이세계 양손 설정 다운로드](configs.md)
+[JPX 기본 설정, 양손 철퇴 설정, 이세계 그라인드 페스트 설정 다운로드](configs.md)
 
 ## 설정 예시
 

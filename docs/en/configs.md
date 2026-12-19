@@ -13,10 +13,11 @@ Four default profiles in JPX 2026.11.11 contain rules. The other seven slots are
 | [JPX Two-handed](https://meiyongai.github.io/Obelisk/en/downloads/jpx-2h.obelisk.json) | 45 | Persistent and Isekai |
 | [JPX Staff](https://meiyongai.github.io/Obelisk/en/downloads/jpx-staff.obelisk.json) | 34 | Persistent and Isekai |
 
-## Isekai two-handed
+## Two-handed weapon setups
 
 | Download | Rules | Use for |
 | --- | ---: | --- |
+| [Two-handed Mace · General (JPX)](https://meiyongai.github.io/Obelisk/en/downloads/jpx-2h-mace.obelisk.json) | 107 | Persistent and Isekai. Uses Penetrated Armor stacks to choose between Rending Blow and Great Cleave. |
 | [Isekai 2H · Grindfest](https://meiyongai.github.io/Obelisk/en/downloads/isekai-2h-grindfest.obelisk.json) | 43 | Grindfest, with level-based supplies and skills chosen by enemy status |
 
 ## Conversion notes

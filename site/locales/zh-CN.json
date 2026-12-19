@@ -131,6 +131,7 @@
     "jpx-1h-tower.obelisk.json": "JPX 单手塔楼",
     "jpx-2h.obelisk.json": "JPX 双手通用",
     "jpx-staff.obelisk.json": "JPX 杖法通用",
+    "jpx-2h-mace.obelisk.json": "双手锤 · 通用（JPX）",
     "isekai-2h-grindfest.obelisk.json": "异世界双手 · 压榨界"
   },
   "wait": [

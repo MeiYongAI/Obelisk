@@ -34,7 +34,7 @@ Go to **Settings → Battle → Battle setups** or tap the gear in battle. You c
 
 **Settings → Battle → Start auto-battle on face detection** is off by default and requires front camera support for system face detection. Grant camera access and enter a battle. The selected rules start as soon as the camera detects a single face, without tapping **Auto**. Each subsequent round requires a new check. A check lasts up to 10 seconds and never starts a round without a match. After you cancel or pause, tap **Auto** to resume manually. Checks run in the foreground by default. Obelisk uses local detection results only and does not track gaze, save images or upload them.
 
-[Download JPX defaults and Isekai two-handed setups](configs.md)
+[Download JPX defaults, the two-handed mace setup and the Isekai Grindfest setup](configs.md)
 
 ## Background controls
 

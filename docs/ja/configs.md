@@ -13,10 +13,11 @@ JPX 2026.11.11 の初期設定のうち、ルールが入っているのは 4 �
 | [JPX 両手・汎用](https://meiyongai.github.io/Obelisk/ja/downloads/jpx-2h.obelisk.json) | 45 | 通常世界と異世界 |
 | [JPX 杖・汎用](https://meiyongai.github.io/Obelisk/ja/downloads/jpx-staff.obelisk.json) | 34 | 通常世界と異世界 |
 
-## 異世界の両手設定
+## 両手武器の設定
 
 | ダウンロード | ルール数 | 用途 |
 | --- | ---: | --- |
+| [両手メイス・汎用（JPX）](https://meiyongai.github.io/Obelisk/ja/downloads/jpx-2h-mace.obelisk.json) | 107 | 通常世界と異世界。敵の防具貫通の累積数に応じて Rending Blow と Great Cleave を使い分けます。 |
 | [異世界両手・グラインドフェスト](https://meiyongai.github.io/Obelisk/ja/downloads/isekai-2h-grindfest.obelisk.json) | 43 | グラインドフェスト。レベルに応じて補給し、敵の状態に合わせてスキルを選択 |
 
 ## 変換について

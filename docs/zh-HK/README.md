@@ -4,7 +4,7 @@
 
 第一次使用時，先讀[快速開始](quick-start.md)，再按[節點畫布教程](battle.md)完成一次配置。需要生成文件時，可以查看 [AI 配置助手](ai-guide.md)和[配置檔案格式](format.md)。
 
-[下載 JPX 默認配置與異世界雙手策略](configs.md)
+[下載 JPX 默認配置、雙手錘通用配置與異世界壓榨界配置](configs.md)
 
 ## 示例配置
 

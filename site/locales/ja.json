@@ -131,6 +131,7 @@
     "jpx-1h-tower.obelisk.json": "JPX 片手・塔",
     "jpx-2h.obelisk.json": "JPX 両手・汎用",
     "jpx-staff.obelisk.json": "JPX 杖・汎用",
+    "jpx-2h-mace.obelisk.json": "両手メイス・汎用（JPX）",
     "isekai-2h-grindfest.obelisk.json": "異世界両手・グラインドフェスト"
   },
   "wait": [

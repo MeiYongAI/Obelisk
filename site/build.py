@@ -38,7 +38,7 @@ SHOTS = ('battle-start.webp', 'battle.webp', 'spell.webp', 'rule-canvas-zh.png',
          'battle-history.webp', 'character.webp', 'equipment.webp', 'charm.webp', 'market.webp', 'theme.webp', 'backup.webp')
 SCREENSHOTS = frozenset((*SHOTS, 'staff-library.png'))
 PROFILES = {ROOT / 'docs/configs' / f'{slug}.obelisk.json': f'{slug}.obelisk.json' for slug in (
-    'jpx-1h', 'jpx-1h-tower', 'jpx-2h', 'jpx-staff', 'isekai-2h-grindfest',
+    'jpx-1h', 'jpx-1h-tower', 'jpx-2h', 'jpx-staff', 'jpx-2h-mace', 'isekai-2h-grindfest',
 )}
 DOWNLOADS = {
     **PROFILES,

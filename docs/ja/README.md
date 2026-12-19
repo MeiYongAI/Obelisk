@@ -4,7 +4,7 @@
 
 [はじめに](quick-start.md) · [戦闘設定の作成](battle.md) · [杖の設定例](staff.md) · [AI の使い方](ai-guide.md) · [ファイル形式](format.md)
 
-[JPX の初期設定と異世界の両手設定をダウンロード](configs.md)
+[JPX の初期設定、両手メイス用の設定、異世界グラインドフェスト用の設定をダウンロード](configs.md)
 
 ## 設定例
 

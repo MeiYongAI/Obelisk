@@ -131,6 +131,7 @@
     "jpx-1h-tower.obelisk.json": "JPX 한손 탑",
     "jpx-2h.obelisk.json": "JPX 양손 기본",
     "jpx-staff.obelisk.json": "JPX 지팡이 기본",
+    "jpx-2h-mace.obelisk.json": "양손 철퇴 · 범용 (JPX)",
     "isekai-2h-grindfest.obelisk.json": "이세계 양손 · 그라인드 페스트"
   },
   "wait": [

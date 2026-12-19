@@ -13,10 +13,11 @@ JPX 2026.11.11 有四個預設方案包含規則。其餘七個流派槽位為�
 | [JPX 雙手通用](https://meiyongai.github.io/Obelisk/zh-TW/downloads/jpx-2h.obelisk.json) | 45 | 永久區和異世界 |
 | [JPX 杖法通用](https://meiyongai.github.io/Obelisk/zh-TW/downloads/jpx-staff.obelisk.json) | 34 | 永久區和異世界 |
 
-## 異世界雙手
+## 雙手武器設定檔
 
 | 下載 | 規則數 | 適用範圍 |
 | --- | ---: | --- |
+| [雙手錘 · 通用（JPX）](https://meiyongai.github.io/Obelisk/zh-TW/downloads/jpx-2h-mace.obelisk.json) | 107 | 永久區和異世界，依敵人破甲層數選擇破甲或橫掃 |
 | [異世界雙手 · 壓榨界](https://meiyongai.github.io/Obelisk/zh-TW/downloads/isekai-2h-grindfest.obelisk.json) | 43 | 壓榨界，按角色等級補給，按敵人狀態選擇技能 |
 
 ## 轉換說明

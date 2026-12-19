@@ -4,7 +4,7 @@
 
 [Quick start](quick-start.md) · [Create a battle setup](battle.md) · [Staff builds](staff.md) · [AI setup assistant](ai-guide.md) · [File format](format.md)
 
-[Download JPX defaults and Isekai two-handed setups](configs.md)
+[Download JPX defaults, the two-handed mace setup and the Isekai Grindfest setup](configs.md)
 
 ## Examples
 

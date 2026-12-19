@@ -1,0 +1,1559 @@
+{
+  "format": "obelisk-battle-program",
+  "version": 6,
+  "program": {
+    "name": "双手锤 · 通用（JPX）",
+    "worldTags": [
+      "Persistent",
+      "Isekai"
+    ],
+    "buildTags": [
+      "TwoHanded"
+    ],
+    "sceneTags": [
+      "General"
+    ],
+    "variables": {
+      "补给与恢复": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "魔力百分比",
+            "value": "floorOf(mp * 10 + 0.5) / 10"
+          },
+          {
+            "scope": "let",
+            "name": "灵力百分比",
+            "value": "floorOf(sp * 10 + 0.5) / 10"
+          },
+          {
+            "scope": "let",
+            "name": "生命百分比",
+            "value": "floorOf(hp * 10 + 0.5) / 10"
+          }
+        ],
+        "guards": []
+      },
+      "单体法术": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "魔力百分比",
+            "value": "floorOf(mp * 10 + 0.5) / 10"
+          }
+        ],
+        "guards": []
+      },
+      "群体减益": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "魔力百分比",
+            "value": "floorOf(mp * 10 + 0.5) / 10"
+          },
+          {
+            "scope": "let",
+            "name": "生命百分比",
+            "value": "floorOf(hp * 10 + 0.5) / 10"
+          },
+          {
+            "scope": "let",
+            "name": "重点敌人",
+            "value": "boss and not category(\"Rare\")"
+          }
+        ],
+        "guards": []
+      },
+      "友情炮": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "友情炮候选75",
+            "value": "best((true) and (contains(\"Yggdrasil\")), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "友情炮候选76",
+            "value": "best((cooldown(\"Orbital Friendship Cannon\") == 0) and (true), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "友情炮位置",
+            "value": "default(友情炮候选75, 友情炮候选76)"
+          },
+          {
+            "scope": "let",
+            "name": "斗气格",
+            "value": "floorOf(oc * 100 + 0.5) / 1000"
+          }
+        ],
+        "guards": []
+      },
+      "破甲": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "斗气格",
+            "value": "floorOf(oc * 100 + 0.5) / 1000"
+          },
+          {
+            "scope": "let",
+            "name": "重点敌人",
+            "value": "boss and not category(\"Rare\")"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选78",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 2, true) == 5 and near(-2, 2, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 5 and between(near(-2, 2, 重点敌人), 1, 10)), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选79",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 2, true) == 5 and near(-2, 2, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 5), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选80",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 2, true) == 4 and near(-2, 2, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 4 and between(near(-2, 2, 重点敌人), 1, 10)), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选81",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 2, true) == 4 and near(-2, 2, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 4), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选82",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 2, true) == 3 and near(-2, 2, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 3 and between(near(-2, 2, 重点敌人), 1, 10)), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选83",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 2, true) == 3 and near(-2, 2, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 3), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选84",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 1, true) == 3 and near(-2, 1, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 3 and between(near(-2, 1, 重点敌人), 1, 10)), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选85",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 1, true) == 3 and near(-2, 0, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 3), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选86",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 0, true) == 3 and near(-2, 0, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 3 and between(near(-2, 0, 重点敌人), 1, 10)), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲候选87",
+            "value": "best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (near(-2, 0, true) == 3 and near(-2, 0, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 3), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲位置",
+            "value": "default(破甲候选78, default(破甲候选79, default(破甲候选80, default(破甲候选81, default(破甲候选82, default(破甲候选83, default(破甲候选84, default(破甲候选85, default(破甲候选86, 破甲候选87)))))))))"
+          },
+          {
+            "scope": "let",
+            "name": "敌方血量百分比",
+            "value": "floorOf(targetHP + 0.5)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲时机92",
+            "value": "(between(斗气格, 2, 10)) and (between(near(-2, 2, default(between(敌方血量百分比, 50, 100), false)), 1, 10))"
+          },
+          {
+            "scope": "let",
+            "name": "破甲时机93",
+            "value": "(between(斗气格, 2, 10) and between(alive, 0, 5) and between(enemies, 6, 10)) and (between(near(-2, 2, default(between(敌方血量百分比, 90, 100), false)), 1, 10))"
+          },
+          {
+            "scope": "let",
+            "name": "破甲时机94",
+            "value": "(between(斗气格, 2, 10) and between(alive, 6, 10) and default(uses(\"Rending Blow\"), 0) == 0)"
+          },
+          {
+            "scope": "let",
+            "name": "破甲时机95",
+            "value": "(between(斗气格, 2, 10) and between(alive, 6, 10) and between(defeated, 3, 10))"
+          },
+          {
+            "scope": "let",
+            "name": "破甲时机96",
+            "value": "(between(斗气格, 2, 10) and between(enemies, 0, 5))"
+          },
+          {
+            "scope": "let",
+            "name": "破甲时机97",
+            "value": "(between(斗气格, 2, 10) and between(defeatedBosses, 1, 10))"
+          },
+          {
+            "scope": "let",
+            "name": "破甲时机98",
+            "value": "(between(斗气格, 2, 10) and (difficulty(\"Normal\") or difficulty(\"Hard\") or difficulty(\"Nightmare\") or difficulty(\"Nintendo\") or difficulty(\"IWBTH\") or difficulty(\"Hell\")))"
+          },
+          {
+            "scope": "let",
+            "name": "可释放破甲",
+            "value": "破甲时机92 or 破甲时机93 or 破甲时机94 or 破甲时机95 or 破甲时机96 or 破甲时机97 or 破甲时机98"
+          }
+        ],
+        "guards": []
+      },
+      "横扫": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "敌方血量百分比",
+            "value": "floorOf(targetHP + 0.5)"
+          },
+          {
+            "scope": "let",
+            "name": "当前生命值",
+            "value": "default(targetMax * 敌方血量百分比 / 100, 0)"
+          },
+          {
+            "scope": "let",
+            "name": "横扫候选99",
+            "value": "best((cooldown(\"Great Cleave\") == 0) and (contains(\"Yggdrasil\") and default(layers(\"Penetrated Armor\") == 3, true)), -slot)"
+          },
+          {
+            "scope": "let",
+            "name": "重点敌人",
+            "value": "boss and not category(\"Rare\")"
+          },
+          {
+            "scope": "let",
+            "name": "横扫候选100",
+            "value": "best(((scene(\"Arena\")) and between(left, 1, 1000) and cooldown(\"Great Cleave\") == 0) and (重点敌人 and default(layers(\"Penetrated Armor\") == 3, true)), 当前生命值)"
+          },
+          {
+            "scope": "let",
+            "name": "斗气格",
+            "value": "floorOf(oc * 100 + 0.5) / 1000"
+          },
+          {
+            "scope": "let",
+            "name": "横扫候选101",
+            "value": "best((cooldown(\"Great Cleave\") == 0 and between(斗气格, 4, 10) and between(alive, 3, 10)) and (重点敌人 and default(layers(\"Penetrated Armor\") == 3, true) and between(敌方血量百分比, 30, 100)), 当前生命值)"
+          },
+          {
+            "scope": "let",
+            "name": "横扫候选102",
+            "value": "best((cooldown(\"Great Cleave\") == 0 and between(斗气格, 6, 10) and between(alive, 1, 2)) and (重点敌人 and default(layers(\"Penetrated Armor\") == 3, true) and between(敌方血量百分比, 30, 100)), 当前生命值)"
+          },
+          {
+            "scope": "let",
+            "name": "横扫候选103",
+            "value": "best((cooldown(\"Great Cleave\") == 0 and between(斗气格, 9, 10)) and (default(layers(\"Penetrated Armor\") == 3, true)), 当前生命值)"
+          },
+          {
+            "scope": "let",
+            "name": "横扫位置",
+            "value": "default(横扫候选99, default(横扫候选100, default(横扫候选101, default(横扫候选102, 横扫候选103))))"
+          }
+        ],
+        "guards": []
+      },
+      "普攻": {
+        "values": [
+          {
+            "scope": "let",
+            "name": "重点敌人",
+            "value": "boss and not category(\"Rare\")"
+          }
+        ],
+        "guards": []
+      }
+    },
+    "blocks": [
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(魔力百分比, 0, 50) and between(level, 0, 159)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(魔力百分比, 0, 58) and between(level, 160, 259)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(魔力百分比, 0, 60) and between(level, 260, 378)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(魔力百分比, 0, 62.5) and between(level, 380, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Potion",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(魔力百分比, 0, 50) and between(level, 200, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(灵力百分比, 0, 90) and (scene(\"Arena\") or scene(\"Colosseum\") or scene(\"Encounter\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Potion",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(灵力百分比, 0, 60) and between(level, 100, 1000) and (scene(\"Item\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Potion",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(灵力百分比, 0, 60) and between(level, 100, 249)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Potion",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(灵力百分比, 0, 50) and between(level, 250, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Potion",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(灵力百分比, 0, 20)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(灵力百分比, 0, 40) and between(level, 100, 1000)",
+        "scores": [],
+        "reason": "灵力不足"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Potion",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(魔力百分比, 0, 30)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of the Avatar",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "(scene(\"Tower\")) and (difficulty(\"PFUDOR\")) and between(round, 15, 45) and default(between(buff(\"Protection\"), -1, 3), true) and between(floor, 56, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of the Gods",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "(scene(\"Tower\")) and (difficulty(\"PFUDOR\")) and between(round, 15, 45) and default(between(buff(\"Shadow Veil\"), -1, 3), true) and between(floor, 56, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of the Avatar",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "(scene(\"Battle1000\")) and (difficulty(\"PFUDOR\")) and between(round, 830, 900) and default(between(buff(\"Protection\"), -1, 3), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of the Gods",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Shadow Veil\"), -1, 3), true) and (scene(\"Battle1000\")) and (difficulty(\"PFUDOR\")) and between(round, 950, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Life",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "(difficulty(\"PFUDOR\")) and default(between(buff(\"Spark of Life\"), -1, 2), true) and (scene(\"Battle1000\")) and default(between(buff(\"Shadow Veil\"), 0, 999), true) and not default(between(buff(\"Shadow Veil\"), 9000, 9999), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Life",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "(difficulty(\"PFUDOR\")) and (scene(\"Tower\") or scene(\"Item\")) and default(between(buff(\"Spark of Life\"), -1, 2), true) and not default(between(buff(\"Shadow Veil\"), 9000, 9999), true) and default(between(buff(\"Shadow Veil\"), 0, 999), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Absorption",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "(difficulty(\"PFUDOR\")) and not default(between(buff(\"Shadow Veil\"), 9000, 9999), true) and default(between(buff(\"Absorbing Ward\"), -1, 2), true) and (scene(\"Battle1000\") or scene(\"Item\") or scene(\"Tower\")) and default(between(buff(\"Shadow Veil\"), 0, 999), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Absorption",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "(difficulty(\"PFUDOR\")) and default(between(buff(\"Absorbing Ward\"), -1, 2), true) and (scene(\"Tower\")) and between(floor, 50, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Shadows",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Shadow Veil\"), 0, 2), true) and (difficulty(\"IWBTH\") or difficulty(\"PFUDOR\")) and not default(between(buff(\"Shadow Veil\"), 3, 999), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Protection",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Protection\"), 0, 2), true) and (scene(\"Battle1000\") or scene(\"Item\") or scene(\"Tower\") or scene(\"Arena\")) and not default(between(buff(\"Protection\"), 3, 999), true) and (difficulty(\"IWBTH\") or difficulty(\"PFUDOR\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Scroll of Swiftness",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Hastened\"), 0, 2), true) and (scene(\"Battle1000\") or scene(\"Item\") or scene(\"Tower\") or scene(\"Arena\")) and not default(between(buff(\"Hastened\"), 3, 999), true) and (difficulty(\"IWBTH\") or difficulty(\"PFUDOR\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Draught",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Regeneration\"), -1, 0), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mana Draught",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Replenishment\"), -1, 0), true) and between(魔力百分比, 0, 75) and (scene(\"Arena\") or scene(\"Colosseum\") or scene(\"Battle1000\") or scene(\"Item\") or scene(\"Tower\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Draught",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Refreshment\"), -1, 0), true) and between(灵力百分比, 0, 85) and between(level, 50, 1000) and (scene(\"Item\") or scene(\"Battle1000\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Draught",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Refreshment\"), -1, 0), true) and between(灵力百分比, 0, 75) and between(level, 50, 249) and (scene(\"Arena\") or scene(\"Encounter\") or scene(\"Colosseum\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Spirit Draught",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Refreshment\"), -1, 0), true) and between(灵力百分比, 0, 70) and between(level, 250, 1000) and (scene(\"Arena\") or scene(\"Encounter\") or scene(\"Colosseum\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "not default(between(buff(\"Channeling\"), 0, 999), true) and between(alive, 0, 3) and not default(between(buff(\"Heartseeker\"), 200, 1000), true) and between(level, 100, 199)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "not default(between(buff(\"Channeling\"), 0, 999), true) and between(alive, 0, 3) and not default(between(buff(\"Heartseeker\"), 500, 1000), true) and between(level, 200, 299)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "not default(between(buff(\"Channeling\"), 0, 999), true) and between(alive, 0, 3) and not default(between(buff(\"Heartseeker\"), 700, 1000), true) and between(level, 300, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "not default(between(buff(\"Channeling\"), 0, 999), true) and between(alive, 0, 3) and not default(between(buff(\"Regen\"), 100, 1000), true) and between(level, 0, 99)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "not default(between(buff(\"Channeling\"), 0, 999), true) and between(alive, 0, 3) and not default(between(buff(\"Regen\"), 200, 1000), true) and between(level, 100, 199)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Mystic Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "not default(between(buff(\"Channeling\"), 0, 999), true) and between(alive, 0, 3) and not default(between(buff(\"Regen\"), 300, 1000), true) and between(level, 200, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 100) and (scene(\"Arena\") or scene(\"Colosseum\") or scene(\"Encounter\")) and between(level, 200, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 40) and between(alive, 8, 10)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Potion",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 40) and between(alive, 8, 10) and (scene(\"Item\") or scene(\"Tower\")) and (difficulty(\"PFUDOR\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Full-Cure",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 40) and between(alive, 8, 10) and (scene(\"Item\") or scene(\"Tower\")) and (difficulty(\"PFUDOR\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Cure",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 40)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Cure",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 40) and between(level, 200, 249) and (difficulty(\"PFUDOR\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Full-Cure",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 40)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Potion",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 40)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Gem",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 100) and between(level, 250, 1000) and (scene(\"Arena\") or scene(\"Encounter\") or scene(\"Colosseum\") or scene(\"Battle1000\") or scene(\"Item\"))",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Item",
+        "choice": "Health Elixir",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 30) and (scene(\"Battle1000\") or scene(\"Tower\")) and between(level, 300, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 30)",
+        "scores": [],
+        "reason": "无法治疗"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Wait",
+        "choice": "",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(魔力百分比, 0, 10)",
+        "scores": [],
+        "reason": "魔力不足"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Cure",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "between(生命百分比, 0, 60) and between(alive, 0, 1)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Heartseeker",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Channeling\"), 0, 999), true) and default(between(buff(\"Heartseeker\"), -1, 200), true) and between(level, 100, 199) and between(alive, 0, 3)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Heartseeker",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Channeling\"), 0, 999), true) and default(between(buff(\"Heartseeker\"), -1, 500), true) and between(level, 200, 299) and between(alive, 0, 3)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Heartseeker",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Channeling\"), 0, 999), true) and default(between(buff(\"Heartseeker\"), -1, 700), true) and between(level, 300, 1000) and between(alive, 0, 3)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Heartseeker",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Heartseeker\"), -1, 40), true) and between(alive, 0, 1) and between(魔力百分比, 70, 100)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Channeling\"), 0, 999), true) and default(between(buff(\"Regen\"), -1, 100), true) and between(level, 0, 99) and between(alive, 0, 3)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Channeling\"), 0, 999), true) and default(between(buff(\"Regen\"), -1, 200), true) and between(level, 100, 299) and between(alive, 0, 3)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Channeling\"), 0, 999), true) and default(between(buff(\"Regen\"), -1, 300), true) and between(level, 300, 1000) and between(alive, 0, 3)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Regen\"), -1, 15), true) and between(alive, 0, 3) and between(level, 50, 144)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Regen\"), -1, 23), true) and between(alive, 0, 3) and between(level, 145, 499)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Regen\"), -1, 40), true) and between(alive, 0, 3) and between(level, 500, 1000)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Regen",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Regen\"), -1, 0), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Heartseeker",
+        "aim": "First",
+        "group": "补给与恢复",
+        "when": "default(between(buff(\"Heartseeker\"), -1, 0), true)",
+        "scores": [],
+        "reason": ""
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Weaken",
+        "aim": "First",
+        "group": "单体法术",
+        "when": "(scene(\"Encounter\") or scene(\"Arena\") or scene(\"Colosseum\")) and between(alive, 0, 1) and between(level, 150, 165) and default(uses(\"Weaken\"), 0) == 0 and between(魔力百分比, 20, 100)",
+        "scores": [],
+        "reason": "",
+        "target": "true"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Corruption",
+        "aim": "First",
+        "group": "单体法术",
+        "when": "(scene(\"Encounter\") or scene(\"Arena\") or scene(\"Colosseum\")) and between(alive, 0, 1) and between(level, 300, 303) and default(uses(\"Corruption\"), 0) == 0 and between(魔力百分比, 20, 100)",
+        "scores": [],
+        "reason": "",
+        "target": "true"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Smite",
+        "aim": "First",
+        "group": "单体法术",
+        "when": "(scene(\"Encounter\") or scene(\"Arena\") or scene(\"Colosseum\")) and between(alive, 0, 1) and between(level, 304, 306) and default(uses(\"Smite\"), 0) == 0 and between(魔力百分比, 20, 100)",
+        "scores": [],
+        "reason": "",
+        "target": "true"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Fiery Blast",
+        "aim": "First",
+        "group": "单体法术",
+        "when": "(scene(\"Encounter\") or scene(\"Arena\") or scene(\"Colosseum\")) and between(alive, 0, 1) and between(level, 307, 309) and default(uses(\"Fiery Blast\"), 0) == 0 and between(魔力百分比, 20, 100)",
+        "scores": [],
+        "reason": "",
+        "target": "true"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Silence",
+        "aim": "First",
+        "group": "单体法术",
+        "when": "true and between(level, 215, 1000)",
+        "scores": [],
+        "reason": "",
+        "target": "contains(\"Yggdrasil\") and not default(between(effect(\"Silenced\"), 5, 999), true)"
+      },
+      {
+        "enabled": false,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Sleep",
+        "aim": "First",
+        "group": "群体减益",
+        "when": "(scene(\"Battle1000\") or scene(\"Encounter\") or scene(\"Arena\")) and between(alive, 7, 10) and between(魔力百分比, 20, 100) and (difficulty(\"PFUDOR\")) and between(count(default(effect(\"Asleep\") < 0, false)), 6, 10) and between(level, 200, 309) and if(defeated <= 1, default(uses(\"Sleep\"), 0) < 3, alive <= 4)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == spread(3, 0, true, not default(between(effect(\"Asleep\"), 1, 9999), true))"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Weaken",
+        "aim": "First",
+        "group": "群体减益",
+        "when": "(scene(\"Item\") or scene(\"Tower\")) and between(rounds, 15, 51) and between(alive, 3, 10) and between(生命百分比, 0, 65) and between(魔力百分比, 20, 100) and if(defeated <= 1, default(uses(\"Weaken\"), 0) < 3, alive <= 4)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == spread(3, 0, false, not default(between(effect(\"Weakened\"), 1, 9999), true))"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Weaken",
+        "aim": "First",
+        "group": "群体减益",
+        "when": "between(魔力百分比, 20, 100) and if(defeated <= 1, default(uses(\"Weaken\"), 0) < 10, alive <= 10)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == spread(3, 0, false, (category(\"Arena400\") or category(\"Arena500\") or category(\"Ultimate\")) and not default(between(effect(\"Weakened\"), 1, 9999), true))"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "群体减益",
+        "when": "between(魔力百分比, 20, 100) and between(level, 310, 1000) and if(defeated <= 1, default(uses(\"Imperil\"), 0) < 5, alive <= 7)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == spread(3, 0, false, not default(between(effect(\"Imperiled\"), 1, 9999), true) and 重点敌人 and between(near(-10, 10, (category(\"Ultimate\") or category(\"Arena300\") or category(\"Arena400\") or category(\"Arena500\"))), 1, 10))"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Spell",
+        "choice": "Imperil",
+        "aim": "First",
+        "group": "群体减益",
+        "when": "between(魔力百分比, 20, 100) and between(level, 225, 1000) and if(defeated <= 1, default(uses(\"Imperil\"), 0) < 5, alive <= 7)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == spread(2, 0, false, not default(between(effect(\"Imperiled\"), 1, 9999), true) and 重点敌人 and between(near(-10, 10, (category(\"Ultimate\") or category(\"Arena300\") or category(\"Arena400\") or category(\"Arena500\"))), 1, 10))"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Orbital Friendship Cannon",
+        "aim": "First",
+        "group": "友情炮",
+        "when": "between(alive, 6, 10) and between(斗气格, 9, 10) and stance and known(友情炮位置)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == 友情炮位置"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Rending Blow",
+        "aim": "First",
+        "group": "破甲",
+        "when": "known(破甲位置)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == 破甲位置 and 可释放破甲"
+      },
+      {
+        "enabled": false,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Rending Blow",
+        "aim": "First",
+        "group": "破甲",
+        "when": "not known(破甲位置)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (between(near(-2, 2, true), 1, 2) and near(-2, 2, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 1), -slot) and 可释放破甲"
+      },
+      {
+        "enabled": false,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Rending Blow",
+        "aim": "First",
+        "group": "破甲",
+        "when": "not known(破甲位置)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (between(near(-2, 1, true), 1, 2) and near(-2, 1, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 1), -slot) and 可释放破甲"
+      },
+      {
+        "enabled": false,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Rending Blow",
+        "aim": "First",
+        "group": "破甲",
+        "when": "not known(破甲位置)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (between(near(-2, 0, true), 1, 2) and near(-2, 0, default(between(layers(\"Penetrated Armor\"), -1, 2), true)) == 1), -slot) and 可释放破甲"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Rending Blow",
+        "aim": "First",
+        "group": "破甲",
+        "when": "not known(破甲位置)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == best((between(斗气格, 2, 10) and cooldown(\"Rending Blow\") == 0) and (between(near(-2, 0, true), 1, 3) and between(near(-2, 0, default(between(layers(\"Penetrated Armor\"), -1, 2), true)), 1, 3)), -slot) and 可释放破甲"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Great Cleave",
+        "aim": "First",
+        "group": "横扫",
+        "when": "between(斗气格, 4, 10) and between(alive, 3, 10) and cooldown(\"Great Cleave\") == 0",
+        "scores": [],
+        "reason": "",
+        "target": "slot == 横扫位置 and 重点敌人 and default(layers(\"Penetrated Armor\") == 3, true)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Great Cleave",
+        "aim": "First",
+        "group": "横扫",
+        "when": "between(斗气格, 6, 10) and between(alive, 1, 2)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == 横扫位置 and 重点敌人 and default(layers(\"Penetrated Armor\") == 3, true)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Skill",
+        "choice": "Great Cleave",
+        "aim": "First",
+        "group": "横扫",
+        "when": "between(斗气格, 9, 10)",
+        "scores": [],
+        "reason": "",
+        "target": "slot == 横扫位置 and default(layers(\"Penetrated Armor\") == 3, true)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 7 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 7 and between(near(-3, 3, 重点敌人), 1, 7) and between(near(-3, 3, contains(\"Yggdrasil\")), 1, 10)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 7 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 7 and between(near(-3, 3, 重点敌人), 1, 7)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 7 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 7 and between(near(-3, 3, 重点敌人), 1, 7)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 6 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 6 and between(near(-3, 3, 重点敌人), 1, 6)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 6 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 6"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 5 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 5 and between(near(-3, 3, 重点敌人), 1, 5)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 5 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 5"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 4 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 4 and between(near(-3, 3, 重点敌人), 1, 4) and between(near(-3, 3, contains(\"Yggdrasil\")), 1, 10)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 4 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 4 and between(near(-3, 3, 重点敌人), 1, 4)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 4 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 4"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 3 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 3 and between(near(-3, 3, 重点敌人), 1, 3) and between(near(-3, 3, contains(\"Yggdrasil\")), 1, 10)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 3 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 3 and between(near(-3, 3, 重点敌人), 1, 3)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 3 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 3"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 2 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 2 and between(near(-3, 3, 重点敌人), 1, 2)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "between(level, 150, 1000)",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-3, 3, true) == 2 and near(-3, 3, default(layers(\"Penetrated Armor\") == 3, true)) == 2"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 5 and near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)) == 5 and between(near(-2, 2, 重点敌人), 1, 5)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 5 and near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)) == 5"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 4 and near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)) == 4 and between(near(-2, 2, 重点敌人), 1, 4)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 4 and near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)) == 4"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 3 and near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)) == 3 and between(near(-2, 2, 重点敌人), 1, 3)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 3 and near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)) == 3"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 2 and near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)) == 2 and between(near(-2, 2, 重点敌人), 1, 2)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 2 and near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)) == 2"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "between(near(-2, 2, true), 1, 2) and between(near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)), 1, 2) and between(near(-2, 2, 重点敌人), 1, 2)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "between(near(-2, 2, true), 1, 2) and between(near(-2, 2, default(layers(\"Penetrated Armor\") == 3, true)), 1, 2)"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 5"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 4"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "near(-2, 2, true) == 3"
+      },
+      {
+        "enabled": true,
+        "conditions": [],
+        "move": "Attack",
+        "choice": "",
+        "aim": "Last",
+        "group": "普攻",
+        "when": "true",
+        "scores": [
+          "slot"
+        ],
+        "reason": "",
+        "target": "between(near(-2, 2, true), 1, 2)"
+      }
+    ]
+  }
+}

@@ -131,6 +131,7 @@
     "jpx-1h-tower.obelisk.json": "JPX One-handed · Tower",
     "jpx-2h.obelisk.json": "JPX Two-handed",
     "jpx-staff.obelisk.json": "JPX Staff",
+    "jpx-2h-mace.obelisk.json": "Two-handed Mace · General (JPX)",
     "isekai-2h-grindfest.obelisk.json": "Isekai 2H · Grindfest"
   },
   "wait": [

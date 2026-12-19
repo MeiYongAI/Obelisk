@@ -13,10 +13,11 @@ JPX 2026.11.11의 기본 설정 중 네 가지에 규칙이 있으며 나머지 
 | [JPX 양손 기본](https://meiyongai.github.io/Obelisk/ko/downloads/jpx-2h.obelisk.json) | 45 | 일반 세계와 이세계 |
 | [JPX 지팡이 기본](https://meiyongai.github.io/Obelisk/ko/downloads/jpx-staff.obelisk.json) | 34 | 일반 세계와 이세계 |
 
-## 이세계 양손 설정
+## 양손 무기 설정
 
 | 다운로드 | 규칙 수 | 사용 범위 |
 | --- | ---: | --- |
+| [양손 철퇴 · 범용 (JPX)](https://meiyongai.github.io/Obelisk/ko/downloads/jpx-2h-mace.obelisk.json) | 107 | 일반 세계와 이세계. 적의 방어구 관통 중첩 수에 따라 Rending Blow와 Great Cleave 중 하나를 선택합니다. |
 | [이세계 양손 · 그라인드 페스트](https://meiyongai.github.io/Obelisk/ko/downloads/isekai-2h-grindfest.obelisk.json) | 43 | 그라인드 페스트에서 레벨에 따라 보급하고 적의 상태에 맞춰 스킬 선택 |
 
 ## 변환 안내

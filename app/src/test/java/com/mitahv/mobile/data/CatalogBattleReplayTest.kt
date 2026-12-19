@@ -31,7 +31,8 @@ class CatalogBattleReplayTest {
     }.toList()
 
     /** Rebuilds the game observations in [f] and metadata from the same input to the reference implementation.
-     * Returns the turn and database records. Callers: replay.
+     * Returns the turn and database records. Callers: replay, grindfestComboAndDebuffCoverageMatchAcrossTurns,
+     * publishedMaceMatchesReferenceTurns.
      */
     private fun page(f: JSONObject): Pair<BattlePage, Map<Int, MonsterRecord>> {
         val monsters = f.getJSONArray("monsters")
@@ -176,7 +177,32 @@ class CatalogBattleReplayTest {
             .copy(buildTags = setOf("TwoHanded"), worldTags = setOf(HvWorld.Isekai), sceneTags = setOf(BattleScene.Battle1000)))
         val published = requireNotNull(File("../docs/configs").list())
             .filter { it.endsWith(".obelisk.json") }.toSet()
-        assertEquals((modes.values + "isekai-2h-grindfest").map { "$it.obelisk.json" }.toSet(), published)
+        assertEquals((modes.values + listOf("isekai-2h-grindfest", "jpx-2h-mace")).map { "$it.obelisk.json" }.toSet(), published)
+    }
+
+    /** Checks the published mace setup after import and export against recorded JPX skill and target choices.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun publishedMaceMatchesReferenceTurns() {
+        val mace = File("../docs/configs/jpx-2h-mace.obelisk.json").inputStream().use(BattleProgramFile::decode)
+        assertTrue(mace.canApply)
+        val restored = BattleProgramFile.decode(BattleProgramFile.encode(mace).inputStream())
+        assertTrue(mace.sameContent(restored))
+        assertEquals(107, mace.blocks.size)
+        assertEquals(103, mace.enabledCount)
+        assertEquals(HvWorld.entries.toSet(), mace.worldTags)
+        assertEquals(setOf("TwoHanded"), mace.buildTags)
+        assertEquals(setOf(BattleScene.General), mace.sceneTags)
+        // JPX mace decisions on the shared frames, including a turn with both skills available.
+        val frames = fixture.getJSONArray("frames")
+        for ((index, skill, target) in listOf(Triple(7, "Rending Blow", 3), Triple(18, "Great Cleave", 5),
+            Triple(26, "Rending Blow", 2))) {
+            val (turn, records) = page(frames.getJSONObject(index))
+            val result = restored.next(turn, metadata = records)
+            assertTrue("Mace turn $index: $result", result is RuleTurn.Submit)
+            val action = (result as RuleTurn.Submit).action
+            assertEquals(skill to target, turn.skills.single { it.skill == action.skill }.name to action.target)
+        }
     }
 
     /** Check tags, rule order and expressions independently of translated names and messages.
