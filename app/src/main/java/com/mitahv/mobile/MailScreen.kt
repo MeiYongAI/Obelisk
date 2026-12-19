@@ -1,6 +1,7 @@
 package com.mitahv.mobile
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
@@ -15,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AttachFile
@@ -101,7 +101,7 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
      * @param action NativeAction 页面操作。@return Unit。Callers: MailScreen 的附件和草稿菜单。
      */
     fun submit(action: NativeAction) { if (!busy) onAction(if (form != null) form.submit(action, values) else action) }
-    BackHandler(enabled = mail.mode != MailViewMode.List && mail.listAction != null) {
+    BackHandler(enabled = LocalPageActive.current && mail.mode != MailViewMode.List && mail.listAction != null) {
         if (access.canNavigate) onBack(mail.listAction!!)
     }
 
@@ -188,9 +188,7 @@ internal fun MailScreen(page: BazaarSectionsPage, access: PageInteraction, respo
             }
         } else {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { mail.listAction?.let(onBack) }, enabled = access.allows(mail.listAction)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
-                }
+                PageBackButton(onClick = { mail.listAction?.let(onBack) }, enabled = access.allows(mail.listAction))
                 if (mail.mode == MailViewMode.Compose) Text(stringResource(R.string.mail_compose), Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge)
                 else Spacer(Modifier.weight(1f))
@@ -384,4 +382,20 @@ private fun MailComposeField(field: BazaarSectionsField, value: String, busy: Bo
         singleLine = !body, minLines = if (body) 4 else 1,
         keyboardOptions = KeyboardOptions(capitalization = if (body) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
             imeAction = if (body) ImeAction.Default else ImeAction.Next))
+}
+
+/** 邮局列表及加载、失败状态的独立顶栏。详情和写信页使用各自的返回按钮。
+ * @param canLeave 是否可退出。@param canRefresh 是否可刷新。
+ * @param onBack 返回来源页。@param onRefresh 重新读取当前文件夹。@return Unit。Callers: GameShell。
+ */
+@Composable
+internal fun MailToolbar(canLeave: Boolean, canRefresh: Boolean, onBack: () -> Unit, onRefresh: () -> Unit) {
+    Row(Modifier.fillMaxWidth().windowInsetsPadding(pageFrameInsets).heightIn(min = 56.dp).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        PageBackButton(onClick = onBack, enabled = canLeave)
+        Text(stringResource(R.string.notice_inbox), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        IconButton(onClick = onRefresh, enabled = canRefresh) {
+            Icon(Icons.Filled.Refresh, stringResource(R.string.app_refresh))
+        }
+    }
 }

@@ -1,0 +1,11 @@
+<resources>
+    <string name="notice_heading">Notifications</string>
+    <string name="notice_mail">New mail</string>
+    <string name="notice_badge">Unread mail badge</string>
+    <string name="notice_background">Check mail in background</string>
+    <string name="notice_unread">Unread mail: %1$s</string>
+    <string name="notice_blocked">Finish the current action before opening mail.</string>
+    <string name="notice_schedule_error">Could not schedule mail checks.</string>
+    <string name="notice_permission_needed">Enable this notification in system notification settings first.</string>
+    <string name="notice_inbox">MoogleMail</string>
+</resources>

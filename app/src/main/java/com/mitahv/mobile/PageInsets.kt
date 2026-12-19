@@ -37,9 +37,9 @@ internal fun GameScaffold(sideNavigation: Boolean, showNavigation: Boolean, navi
     val frame = if (sideNavigation) Modifier.background(MaterialTheme.colorScheme.background)
         .windowInsetsPadding(pageFrameInsets) else Modifier
     Row(Modifier.fillMaxSize().imePadding().then(frame)) {
-        if (sideNavigation) MotionReveal(showNavigation, horizontal = true) { navigation(true) }
+        if (sideNavigation && showNavigation) navigation(true)
         Scaffold(contentWindowInsets = pageFrameInsets, snackbarHost = snackbarHost, topBar = topBar,
-            bottomBar = { if (!sideNavigation) MotionReveal(showNavigation) { navigation(false) } }, content = content)
+            bottomBar = { if (!sideNavigation && showNavigation) navigation(false) }, content = content)
     }
 }
 

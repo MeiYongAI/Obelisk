@@ -2,6 +2,20 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.8 · 메일 알림, 훈련 계획 및 화면 전환
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.8/Obelisk-1.0.8.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.8)
+
+### 새 기능 및 개선 사항
+
+- **모그리 우체국** 계정과 월드별로 읽지 않은 메일 수를 표시합니다. 처음 확인할 때는 기존 메일에 대한 알림을 보내지 않습니다. 새 메일 알림을 누르면 해당 월드의 받은편지함이 열립니다.
+
+- **알림 설정** ‘설정 → 알림’에서 조우전, 훈련 및 새 메일 알림을 관리할 수 있습니다. 백그라운드 메일 확인은 기본적으로 꺼져 있습니다. 켜면 Android가 주기적으로 확인 일정을 잡습니다.
+
+- **훈련 계획** 목표 레벨을 변경하면 아직 지불하지 않은 비용만으로 지출 한도를 다시 계산합니다. 이미 결제한 진행 중인 레벨의 비용은 제외됩니다.
+
+- **화면 전환** 하위 화면을 열고 닫을 때 뒤로 가기 버튼이 제자리에 유지됩니다. 펼치는 도중에 다시 접으면 화살표와 내용이 그 위치에서 반대 방향으로 움직입니다.
+
 ## 1.0.7 · 전투 정보와 다국어 화면 개선
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.7/Obelisk-1.0.7.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.7)

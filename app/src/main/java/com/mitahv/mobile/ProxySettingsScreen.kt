@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -40,6 +39,16 @@ import com.mitahv.mobile.model.ProxyType
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ProxySettingsScreen(initial: AppProxySettings, onSave: (AppProxySettings) -> Unit, onBack: () -> Unit) {
+    // 原全屏对话框使用 SecureOn；嵌入页面后仅在编辑期间保护宿主窗口。
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(view) {
+        val window = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()?.window
+        val secure = android.view.WindowManager.LayoutParams.FLAG_SECURE
+        val added = window != null && window.attributes.flags and secure == 0
+        if (added) window?.addFlags(secure)
+        onDispose { if (added) window?.clearFlags(secure) }
+    }
     var enabled by rememberSaveable(initial.enabled) { mutableStateOf(initial.enabled) }
     var type by rememberSaveable(initial.type) { mutableStateOf(initial.type) }
     var host by rememberSaveable(initial.host) { mutableStateOf(initial.host) }
@@ -78,15 +87,13 @@ internal fun ProxySettingsScreen(initial: AppProxySettings, onSave: (AppProxySet
         }
     }
 
-    BackHandler(onBack = onBack)
+    BackHandler(enabled = LocalPageActive.current, onBack = onBack)
     Scaffold(
         contentWindowInsets = pageFrameInsets,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.proxy_title)) },
-                navigationIcon = { IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
-                } },
+                navigationIcon = { PageBackButton(onClick = onBack) },
                 actions = {
                     Button(onClick = ::save, modifier = Modifier.padding(end = 12.dp)) {
                         Text(stringResource(R.string.game_ui_save))

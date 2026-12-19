@@ -1,0 +1,11 @@
+<resources>
+    <string name="notice_heading">알림</string>
+    <string name="notice_mail">새 메일 알림</string>
+    <string name="notice_badge">읽지 않은 메일 배지</string>
+    <string name="notice_background">백그라운드에서 메일 확인</string>
+    <string name="notice_unread">읽지 않은 메일: %1$s</string>
+    <string name="notice_blocked">현재 작업을 마친 후 메일을 여세요.</string>
+    <string name="notice_schedule_error">메일 확인을 예약하지 못했습니다.</string>
+    <string name="notice_permission_needed">먼저 시스템 알림 설정에서 이 알림을 허용하세요.</string>
+    <string name="notice_inbox">모그리 우체국</string>
+</resources>

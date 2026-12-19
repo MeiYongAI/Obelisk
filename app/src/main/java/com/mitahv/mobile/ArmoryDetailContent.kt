@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Edit
@@ -91,9 +90,7 @@ internal fun ArmoryDetailContent(
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack, enabled = access.allows(page.armory.backAction)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
-            }
+            PageBackButton(onClick = onBack, enabled = access.allows(page.armory.backAction))
             Text(messageText("Modify"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             if (equipment.readout != null) IconButton(onClick = { statsOpen = true }) {
                 Icon(Icons.Default.Info, stringResource(R.string.game_ui_equipment_stats))

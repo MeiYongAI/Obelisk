@@ -43,6 +43,25 @@ class TrainingPlanTest {
         assertTrue(active.trainingTargets(active.groups.single().rows.single { it.title == next.course }).isEmpty())
     }
 
+    /** 编辑时在训一级只扣一次，重复确认不会提高目标。无参数。@return Unit。Callers: JUnit。 */
+    @Test fun targetReplacesPreviousPlan() {
+        val row = idle.groups.single().rows.single { it.title == boost.course }
+        val inProgress = active.groups.single().rows.single { it.title == boost.course }
+        val first = requireNotNull(idle.trainingPlanForTarget(row, 305))
+        val edit = requireNotNull(active.trainingPlanForTarget(inProgress, 305))
+        assertEquals(TrainingGoal(boost.course, 305), first.goal)
+        assertNull(first.expected)
+        assertEquals(first.goal, edit.goal)
+        assertEquals(301, edit.expected)
+        assertEquals(167_518L, first.budget!! - edit.budget!!)
+        assertEquals(edit, active.trainingPlanForTarget(inProgress, 305))
+        assertEquals(boost, active.trainingPlanForTarget(inProgress, 302)?.goal)
+        assertNull(active.trainingPlanForTarget(inProgress, 301))
+        assertNull(idle.trainingPlanForTarget(row, 300))
+        assertNull(idle.trainingPlanForTarget(row, 494))
+        assertEquals(493, idle.trainingPlanForTarget(row, 493)?.goal?.level)
+    }
+
     /** 已开始的一次不重复计费，满级的目标无费用。无参数。@return Unit。Callers: JUnit。 */
     @Test fun estimateSkipsPaidLevel() {
         assertEquals(1_318_626L, idle.trainingCredits)

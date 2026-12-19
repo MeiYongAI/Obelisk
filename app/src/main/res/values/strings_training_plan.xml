@@ -9,7 +9,6 @@
     <string name="training_begin">Start training</string>
     <string name="training_continue">Set target</string>
     <string name="training_stop_auto">Stop auto-training</string>
-    <string name="training_auto_note">Auto-training runs in the background and charges per level. Battery restrictions may delay it.</string>
     <string name="training_channel">Training progress</string>
     <string name="training_job_failed">Could not schedule background training. Open the app to continue.</string>
     <string name="plan_funds">Insufficient credits. Auto-training stopped.</string>

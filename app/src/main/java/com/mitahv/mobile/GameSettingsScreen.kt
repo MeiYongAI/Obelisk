@@ -17,7 +17,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.*
@@ -90,7 +89,7 @@ internal fun GameSettingsScreen(page: CharacterSectionsPage, access: PageInterac
     /** Update one switch. @param name String control key. @param value Boolean selected state.
      * @return Unit. Callers: SettingsSwitch in GameSettingsScreen. */
     fun updateToggle(name: String, value: Boolean) { draft = SettingsDraft(snapshot, values, toggles + (name to value)) }
-    BackHandler(enabled = section != null && choiceName == null) { sectionTitle = null }
+    BackHandler(enabled = LocalPageActive.current && section != null && choiceName == null) { sectionTitle = null }
 
     PageWithActions(showActions = dirty, tonalElevation = 3.dp, actions = {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -107,9 +106,7 @@ internal fun GameSettingsScreen(page: CharacterSectionsPage, access: PageInterac
     }) {
         if (section != null) Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            IconButton(onClick = { sectionTitle = null }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
-            }
+            PageBackButton(onClick = { sectionTitle = null })
             Text(settingsTitle(section.title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             if (section.description.isNotBlank()) IconButton(onClick = { infoTitle = section.title }) {
                 Icon(Icons.Default.Info, stringResource(R.string.game_ui_details))

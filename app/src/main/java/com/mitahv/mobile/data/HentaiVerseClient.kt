@@ -255,10 +255,13 @@ internal class HentaiVerseClient(
         BazaarSectionsParser.parse(response.html, route, world, response.url).lottery ?: throw PageParseException()
     }
 
-    suspend fun fetchMailList(world: HvWorld, url: HttpUrl) = withContext(Dispatchers.Default) {
+    /** Reads a mail folder without opening messages. @param world HvWorld target. @param url HttpUrl folder.
+     * @param fresh Boolean bypass cached lists. @return MailPageInfo parsed listing. Callers: ObeliskApp, MailAlerts.check.
+     */
+    suspend fun fetchMailList(world: HvWorld, url: HttpUrl, fresh: Boolean = false) = withContext(Dispatchers.Default) {
         require(url.queryParameter("s") == "Bazaar" && url.queryParameter("ss") == "mm" &&
             url.queryParameter("filter") in setOf("inbox", "read", "sent") && url.queryParameter("mid") == null)
-        val response = fetchPage(world, url)
+        val response = fetchPage(world, url, forceNetwork = fresh)
         val doc = Jsoup.parse(response.html, response.url.toString())
         require(doc.selectFirst("#mmail_list") != null)
         val mail = requireNotNull(BazaarSectionsParser.parse(doc, HvRoute.MoogleMail, world, response.url).mail)

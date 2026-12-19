@@ -1,0 +1,11 @@
+<resources>
+    <string name="notice_heading">通知</string>
+    <string name="notice_mail">新邮件通知</string>
+    <string name="notice_badge">未读邮件角标</string>
+    <string name="notice_background">后台检查邮件</string>
+    <string name="notice_unread">未读邮件：%1$s</string>
+    <string name="notice_blocked">请先完成当前操作，再打开邮局。</string>
+    <string name="notice_schedule_error">无法安排后台邮件检查。</string>
+    <string name="notice_permission_needed">请先在系统通知设置中允许这类通知。</string>
+    <string name="notice_inbox">莫古力邮局</string>
+</resources>

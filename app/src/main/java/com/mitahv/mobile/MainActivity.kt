@@ -1,5 +1,7 @@
 package com.mitahv.mobile
 
+import com.mitahv.mobile.model.AppProxySettings
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -182,6 +184,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 
 class MainActivity : AppCompatActivity() {
+    private val mailTap = mutableStateOf<String?>(null)
     internal val encounterTap = mutableStateOf<String?>(null)
     private val equipmentLinkState = mutableStateOf<String?>(null)
 
@@ -194,6 +197,7 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) receiveExternalIntent(intent)
         else {
             equipmentLinkState.value = savedInstanceState.getString("equipmentLink")
+            mailTap.value = savedInstanceState.getString(MailAlerts.TICKET)
             encounterTap.value = savedInstanceState.getString(EncounterAlerts.TICKET)
         }
         enableEdgeToEdge()
@@ -201,7 +205,7 @@ class MainActivity : AppCompatActivity() {
         val httpClient = OkHttpClient.Builder()
             .eventListenerFactory { HvNetworkTiming(it.request()) }
             .build()
-        setContent { ObeliskApp(cookieJar, window, httpClient, equipmentLinkState, encounterTap) }
+        setContent { ObeliskApp(cookieJar, window, httpClient, equipmentLinkState, encounterTap, mailTap) }
     }
 
     /** Delivers a new battle or equipment intent to the existing task.
@@ -221,6 +225,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("equipmentLink", equipmentLinkState.value)
+        outState.putString(MailAlerts.TICKET, mailTap.value)
         outState.putString(EncounterAlerts.TICKET, encounterTap.value)
     }
 
@@ -230,6 +235,10 @@ class MainActivity : AppCompatActivity() {
      */
     private fun receiveExternalIntent(intent: Intent) {
         val link = when (intent.action) {
+            MailAlerts.OPEN -> {
+                mailTap.value = intent.getStringExtra(MailAlerts.TICKET)
+                return
+            }
             EncounterAlerts.OPEN -> {
                 encounterTap.value = intent.getStringExtra(EncounterAlerts.TICKET)
                 return
@@ -254,6 +263,7 @@ class MainActivity : AppCompatActivity() {
  * @param cookieJar PersistentCookieJar holding the active session cookies.
  * @param window Window whose system bars follow the selected theme.
  * @param httpClient OkHttpClient used to communicate with the game.
+ * @param mailTap MutableState<String?> pending inbox notification ticket.
  * @param encounterTap MutableState<String?> holding an unconsumed notification ticket.
  * @param equipmentLinkState Shared URL, empty string for entry, or null when closed.
  * @return Unit. Renders the current screen.
@@ -263,7 +273,8 @@ class MainActivity : AppCompatActivity() {
 @Composable
 internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClient: OkHttpClient,
     equipmentLinkState: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) },
-    encounterTap: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) }) {
+    encounterTap: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) },
+    mailTap: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) }) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val configuration = LocalConfiguration.current
@@ -287,7 +298,6 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val proxyStore = remember(context) { AppProxyStore(context) }
     var proxy by remember(proxyStore) { mutableStateOf(proxyStore.read()) }
     val networkClient = remember(httpClient, proxy) { httpClient.withAppProxy(proxy) }
-    var showProxy by rememberSaveable { mutableStateOf(false) }
     SyncWebViewProxy(proxy)
     var site by remember { mutableStateOf(preferences.site) }
     var theme by remember { mutableStateOf(preferences.appearance) }
@@ -310,6 +320,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val hasSession = activeAccountId != null
     var forumName by remember(cookieJar, activeAccountId) { mutableStateOf(activeAccountId?.let(cookieJar::displayName)) }
     var galleryDestination by rememberSaveable(activeAccountId) { mutableStateOf<GalleryDestination?>(null) }
+    val mailAlerts = remember(activeAccountId) { activeAccountId?.let { MailAlerts.forMember(context, it) } }
+    var trainingEnabled by remember { mutableStateOf(preferences.trainingNotifications) }
     val encounters = remember(activeAccountId) { activeAccountId?.let { EncounterAlerts.store(context, it) } }
     val pageCache = remember(activeAccountId, site) {
         val cacheKey = MessageDigest.getInstance("SHA-256")
@@ -326,6 +338,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             pageCache = pageCache, monsterGifts = monsterGifts)
     }
     var settingsPage by rememberSaveable(activeAccountId) { mutableStateOf<SettingsPage?>(null) }
+    var loginProxyOpen by rememberSaveable(hasSession) { mutableStateOf(false) }
+    val showProxy = if (hasSession) settingsPage == SettingsPage.Proxy else loginProxyOpen
     var settingsError by remember { mutableStateOf<String?>(null) }
     var showWebLogin by rememberSaveable { mutableStateOf(false) }
     var loginBusy by remember { mutableStateOf(false) }
@@ -333,7 +347,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val loginClient = remember(cookieJar, site, networkClient) { LoginSessionClient(cookieJar, site, networkClient) }
     var selectedWorld by rememberSaveable { mutableStateOf(HvWorld.Persistent) }
     var encounterOrigin by rememberSaveable(activeAccountId) { mutableStateOf<EncounterOrigin?>(null) }
-    val world = if (encounterOrigin == null) selectedWorld else HvWorld.Persistent
+    var mailVisit by rememberSaveable(activeAccountId, site) { mutableStateOf<MailVisit?>(null) }
+    val world = if (encounterOrigin != null) HvWorld.Persistent else mailVisit?.world ?: selectedWorld
     val journal = activeAccountId?.let { account ->
         val scopeKey = BackupScope(account, site).journalKey(world)
         key(scopeKey) {
@@ -362,40 +377,30 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     var battleSessionActive by rememberSaveable(selectedWorld) { mutableStateOf(false) }
     // Settings replace the battle composition. Returning must not re-arm a cancelled or paused check.
     val faceEntryConsumed = rememberSaveable(activeAccountId, selectedWorld, battleSessionActive) { mutableStateOf(false) }
-    var askedNotifications by rememberSaveable { mutableStateOf(false) }
-    var requestingEncounter by rememberSaveable { mutableStateOf(false) }
-    /** Apply only the switch that initiated the permission flow.
-     * @param enabled Boolean granted by Android or selected by the user. @return Unit.
-     * Callers: notificationSettings, notificationPermission, changeNotifications.
+    /** 保存用户主动修改的类别，不发起系统授权或跳转。
+     * @param kind 通知类别。@param enabled 开关目标状态。@return Unit。Callers: AppSettingsScreen。
      */
-    fun applyNotificationChoice(enabled: Boolean) {
+    fun changeNotifications(kind: NoticeKind, enabled: Boolean) {
         if (!hasSession) return
-        if (requestingEncounter) encounters?.let { EncounterAlerts.configure(context, it, enabled && EncounterAlerts.allowed(context)) }
-        else preferences.battleNotificationsEnabled = enabled && BattleNotifications.available(context)
-    }
-    val notificationSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        applyNotificationChoice(true)
-    }
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        applyNotificationChoice(granted)
-    }
-    /** Request posting permission for the selected notification channel.
-     * @param enabled Boolean requested state. @param encounter Boolean identifying the encounter switch.
-     * @return Unit. Callers: EncounterControls, AppSettingsScreen.
-     */
-    fun changeNotifications(enabled: Boolean, encounter: Boolean) {
-        requestingEncounter = encounter
-        val available = if (encounter) EncounterAlerts.allowed(context) else BattleNotifications.available(context)
-        when {
-            !enabled || available -> applyNotificationChoice(enabled)
-            android.os.Build.VERSION.SDK_INT >= 33 &&
-                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
-                (!askedNotifications || (context as? android.app.Activity)?.shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS) == true) -> {
-                askedNotifications = true
-                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        val available = when (kind) {
+            NoticeKind.Encounter -> EncounterAlerts.allowed(context)
+            NoticeKind.Battle -> BattleNotifications.available(context)
+            NoticeKind.Training -> channelAllowed(context, TrainingNotifications.CHANNEL)
+            NoticeKind.Mail -> channelAllowed(context, MailAlerts.CHANNEL)
+        }
+        if (enabled && !available) {
+            Toast.makeText(context, R.string.notice_permission_needed, Toast.LENGTH_LONG).show()
+            return
+        }
+        when (kind) {
+            NoticeKind.Encounter -> encounters?.let { EncounterAlerts.configure(context, it, enabled) }
+            NoticeKind.Battle -> preferences.battleNotificationsEnabled = enabled
+            NoticeKind.Mail -> mailAlerts?.configure(enabled)
+            NoticeKind.Training -> {
+                trainingEnabled = enabled
+                preferences.trainingNotifications = enabled
+                TrainingNotifications.refresh(context)
             }
-            else -> notificationSettings.launch(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
         }
     }
     val overlayPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -499,7 +504,6 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val scope = rememberCoroutineScope()
     LaunchedEffect(floatingBattleState.pendingReturnToBattle) {
         if (FloatingBattleController.consumePendingReturnToBattle() && battleSessionActive) {
-            showProxy = false
             settingsPage = null
         }
     }
@@ -540,9 +544,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         battleReturnRoute = null
         battleReturnUrl = null
         route = origin.route
-        currentUrl = selectedWorld.urlAtSite(origin.url.toHttpUrl(), site).toString()
+        currentUrl = (mailVisit?.world ?: selectedWorld).urlAtSite(origin.url.toHttpUrl(), site).toString()
         settingsPage = origin.settings
-        showProxy = origin.proxy
         equipmentLinkState.value = origin.equipment
         pageSource = null
         forceRefresh = true
@@ -635,6 +638,9 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         }
         if (requestSerial != loadSerial) throw CancellationException("Page superseded")
         val result = displayPage(parsed, nextRoundFrom)
+        (result as? RequestState.BazaarSectionReady)?.page?.mail?.let {
+            mailAlerts?.observe(requestWorld, it, url.queryParameter("mid"))
+        }
         val sectionPage = (result as? RequestState.CharacterSectionReady)?.page
         if (!trainingObserved && requestWorld == HvWorld.Persistent && sectionPage?.route == HvRoute.Training) {
             TrainingNotifications.observe(context, sectionPage)
@@ -686,7 +692,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         if (requestState is RequestState.Idle || requestState is RequestState.Failed) requestState = RequestState.Loading
         val started = SystemClock.elapsedRealtime()
         try {
-            val forceNetwork = battleSessionActive || forceRefresh || requestRoute == HvRoute.Training
+            val forceNetwork = battleSessionActive || forceRefresh || requestRoute == HvRoute.Training || requestRoute == HvRoute.MoogleMail
             forceRefresh = false
             val arrival = enteredEncounter
             if (arrival != null) {
@@ -763,6 +769,44 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         pageReads.value++
     }
 
+    /** 跨世界由新世界的页面读取器加载，避免用旧会话请求目标地址。
+     * @param destination 目标页面。@param url 完整地址。@param targetWorld 目标世界。
+     * @return Unit。Callers: openMail、closeMail。
+     */
+    fun showDestination(destination: HvRoute, url: HttpUrl, targetWorld: HvWorld) {
+        if (targetWorld == world) return navigatePage(destination, url)
+        loadSerial++
+        pageSource = null
+        pageLoading = true
+        nativeError = null
+        route = destination
+        currentUrl = url.toString()
+        requestState = RequestState.Loading
+    }
+
+    /** 从三点菜单或已验证的通知打开邮局，重复打开时保留最初来源。
+     * @param targetWorld 邮件所在世界。@param mid 单封邮件编号，空值打开收件箱。
+     * @return Unit。Callers: GameShell 的 onMail、openNotice。
+     */
+    fun openMail(targetWorld: HvWorld, mid: String? = null) {
+        val inbox = HvRoute.MoogleMail.url(targetWorld, site).newBuilder().setQueryParameter("filter", "inbox").build()
+        mailVisit = mailVisit?.copy(world = targetWorld)
+            ?: MailVisit(targetWorld, route, currentUrl, nativeBackStack, settingsPage)
+        settingsPage = null
+        nativeBackStack = if (mid == null) emptyList() else listOf(inbox.toString())
+        val url = mid?.let { inbox.newBuilder().setQueryParameter("mid", it).build() } ?: inbox
+        showDestination(HvRoute.MoogleMail, url, targetWorld)
+    }
+
+    /** 退出邮局并恢复来源页。无参数。@return Unit。Callers: GameShell 的 onCloseMail。 */
+    fun closeMail() {
+        val origin = mailVisit ?: return
+        mailVisit = null
+        settingsPage = origin.settings
+        nativeBackStack = origin.history
+        showDestination(origin.route, origin.url.toHttpUrl(), selectedWorld)
+    }
+
     fun pageInteraction(): PageInteraction {
         val ready = route == displayedRoute && !nativeBusy && !nativeSubmissionUnconfirmed &&
             !staminaBusy && !characterActionBusy && !challengeBusy
@@ -784,7 +828,11 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     fun executeNativeAction(action: NativeAction, startsBattle: Boolean = false) {
         if (!pageInteraction().allows(action)) return
         if (action.method == "GET") {
-            navigatePage(route, world.urlAtSite(action.url, site), displayedUrl)
+            // 文件夹是邮局的同级视图，只有信件与写信页需要记录上一级。
+            val folder = route == HvRoute.MoogleMail && (requestState as? RequestState.BazaarSectionReady)
+                ?.page?.mail?.folders?.any { it.action.url == action.url } == true
+            if (folder) nativeBackStack = emptyList()
+            navigatePage(route, world.urlAtSite(action.url, site), displayedUrl.takeUnless { folder })
             return
         }
         loadSerial++
@@ -982,9 +1030,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     return@launch
                 }
                 enteredEncounter = arrival
-                encounterOrigin = EncounterOrigin(route, currentUrl, settingsPage, showProxy, equipmentLinkState.value)
+                encounterOrigin = EncounterOrigin(route, currentUrl, settingsPage, equipmentLinkState.value)
                 settingsPage = null
-                showProxy = false
                 equipmentLinkState.value = null
                 route = HvRoute.Battle
                 currentUrl = route.url(HvWorld.Persistent, site).toString()
@@ -1110,6 +1157,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     }
 
     fun resetSessionPage() {
+        mailVisit?.let { route = it.route }
+        mailVisit = null
         encounterOrigin = null
         enteredEncounter = null
         battleSessionActive = false
@@ -1121,7 +1170,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         pageLoading = false
         requestState = RequestState.Idle
         navigation = null
-        currentUrl = route.url(world, site).toString()
+        currentUrl = route.url(selectedWorld, site).toString()
         nativeBackStack = emptyList()
         characterActionError = null
         nativeError = null
@@ -1304,6 +1353,31 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val tap = encounterTap.value
     val ready = !pageLoading && requestState !is RequestState.Idle && requestState !is RequestState.Loading
     val requested = tap != null && encounters?.ticket == tap && encounters.alerts && encounters.history.pending != null
+    val mailAvailable = navigation?.routes?.contains(HvRoute.MoogleMail) == true
+    val mailEnabled = mailAlerts?.enabled == true && lifecycleState == Lifecycle.State.RESUMED && channelAllowed(context, MailAlerts.CHANNEL)
+    // 邮局自己的页面响应会同步未读数，避免轮询与用户的文件夹读取并发。
+    val canCheckMail = ready && mailAvailable && route != HvRoute.MoogleMail &&
+        !battleSessionActive && !floatingBattleState.battleActive &&
+        !requested && !nativeBusy && requestState !is RequestState.Failed && lifecycleState == Lifecycle.State.RESUMED
+    if (mailAlerts != null && canCheckMail && (mailAlerts.badge || mailEnabled)) {
+        LaunchedEffect(client, world, mailAlerts) {
+            delay(2500L)
+            while (true) {
+                mailAlerts.check(world, client, site)
+                delay(5 * 60_000L)
+            }
+        }
+    }
+    val mailTicket = mailTap.value
+    val target = mailTicket?.let { mailAlerts?.target(it) }
+    val mailBlocked = battleSessionActive || showProxy || showHistory || galleryDestination != null ||
+        equipmentLinkState.value != null || settingsPage == SettingsPage.Programs || requestState is RequestState.Failed
+    LaunchedEffect(mailTicket, mailBlocked, target) {
+        if (mailTicket != null && (mailBlocked || target == null)) {
+            mailTap.value = null
+            if (target != null) android.widget.Toast.makeText(context, R.string.notice_blocked, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     val planner = remember(activeAccountId) { activeAccountId?.let { TrainingBackground.store(context, it) } }
 
     /** 让系统任务与前台计时器共用当前会话，且只更新仍在显示的训练页。
@@ -1318,7 +1392,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         nativeBusy = true
         try {
             val response = trainer.checkLevel(client, trainingSite) {
-                site == trainingSite && selectedWorld == HvWorld.Persistent &&
+                site == trainingSite && world == HvWorld.Persistent &&
                     serial == loadSerial && !battleSessionActive && !FloatingBattleController.state.value.battleActive &&
                     trainer === TrainingBackground.current && trainer.account == activeAccountId &&
                     trainer.account == cookieJar.memberId() && lifecycle.currentState != Lifecycle.State.DESTROYED
@@ -1351,7 +1425,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             planner.schedule()
             onDispose { if (planner.attachedCheck === attached) planner.attachedCheck = null }
         }
-        if (planner.plan.running && !planner.checking && selectedWorld == HvWorld.Persistent && ready &&
+        if (planner.plan.running && !planner.checking && world == HvWorld.Persistent && ready &&
             lifecycleState == Lifecycle.State.RESUMED && !battleSessionActive && !floatingBattleState.battleActive &&
             requestState !is RequestState.Failed && !requested && !showProxy && settingsPage == null &&
             galleryDestination == null && pageInteraction().canSubmit) {
@@ -1388,7 +1462,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     }
     val encounterControls = if (encounters != null && !battleSessionActive && enteredEncounter == null)
         EncounterControls(encounters, world, canEnterEncounter(), { checkEncounter(automatic = false) }, { enterEncounter() },
-            { changeNotifications(it, true) }, requested && !blocked && ready && lifecycleState == Lifecycle.State.RESUMED) { draft ->
+            requested && !blocked && ready && lifecycleState == Lifecycle.State.RESUMED) { draft ->
             encounterTap.value = null
             if (tap != null && encounters.ticket == tap) {
                 EncounterAlerts.clear(context, encounters)
@@ -1409,6 +1483,15 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     }
     val appContent: @Composable () -> Unit = {
         if (!battleSessionActive || settingsPage == SettingsPage.About) UpdatePrompt(updates, networkClient)
+        // 两个入口只共享保存逻辑，返回位置由各自的页面管理。
+        val saveProxy: (AppProxySettings) -> Unit = { next ->
+            if (next != proxy) {
+                if (next.enabled || proxy.enabled) forceRefresh = true
+                proxyStore.save(next)
+                proxy = next
+                loginError = null
+            }
+        }
         val activeSettings = settingsPage
         val settingsList = key(activeAccountId, battleSessionActive) { rememberLazyListState() }
         val settingsContent: @Composable (SettingsPage) -> Unit = { page ->
@@ -1440,7 +1523,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 siteIsAlt = site == HvSite.Alt,
                 measureSite = { networkClient.siteLatency(site) },
                 proxy = proxy,
-                onProxy = { showProxy = true },
+                onSaveProxy = saveProxy,
                 onSiteChanged = { useAlt ->
                     site = if (useAlt) HvSite.Alt else HvSite.Main
                     preferences.site = site
@@ -1467,10 +1550,22 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 overlayEnabled = controls.overlay,
                 onOverlayChanged = ::setBattleOverlay,
                 notificationsEnabled = controls.notifications,
-                onNotificationsChanged = { changeNotifications(it, false) },
+                onNotificationsChanged = { changeNotifications(NoticeKind.Battle, it) },
+                notices = mailAlerts?.let { alerts ->
+                    NotificationOptions(
+                        encounter = encounters?.alerts == true,
+                        training = trainingEnabled && channelAllowed(context, TrainingNotifications.CHANNEL),
+                        mail = alerts,
+                        mailEnabled = mailEnabled,
+                        change = ::changeNotifications,
+                        background = { if (!alerts.schedule(it)) settingsError = resources.getString(R.string.notice_schedule_error) },
+                    )
+                },
                 accountLabel = forumName ?: memberId,
                 onSignOut = {
                     if (cookieJar.logout()) {
+                        mailAlerts?.logout()
+                        mailTap.value = null
                         TrainingBackground.logout(context)
                         encounters?.let { EncounterAlerts.configure(context, it, false) }
                         android.webkit.CookieManager.getInstance().removeAllCookies { android.webkit.CookieManager.getInstance().flush() }
@@ -1486,14 +1581,26 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 onClearError = { settingsError = null },
             )
         }
+        val historyContent: (@Composable () -> Unit)? = if (showHistory && journal != null) {
+            {
+                ProvideGameTextScope(displayedUrl, battle = true) {
+                    BattleHistoryScreen(journal) { showHistory = false }
+                }
+            }
+        } else null
         val destination = when {
             !hasSession -> if (showWebLogin) AppPage.Forum else AppPage.Login
-            showHistory && journal != null -> AppPage.History
+            battleSessionActive && historyContent != null -> AppPage.History
             battleSessionActive && activeSettings != null -> AppPage.BattleSettings
             battleSessionActive -> AppPage.Battle
             else -> AppPage.Game
         }
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).pageArrival(destination, destination.depth)) {
+        val gameVisible = destination == AppPage.Game && historyContent == null && activeSettings == null && !showProxy &&
+            galleryDestination == null && equipmentLinkState.value == null && lifecycleState == Lifecycle.State.RESUMED
+        RequestNotificationsAfterLogin(preferences, gameVisible && ready && requestState !is RequestState.Failed && !nativeNeedsRefresh)
+        val arrival = Modifier.pageArrival(destination, destination.depth)
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
+            .then(arrival)) {
             if (!hasSession) {
                 if (showWebLogin) {
                     ForumLoginScreen(
@@ -1524,15 +1631,24 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                             authenticate { loginClient.importCookies(header, requestWorld) }
                         },
                         onWebLogin = { loginError = null; showWebLogin = true },
-                        onProxy = { showProxy = true },
+                        onProxy = { loginProxyOpen = true },
+                        proxyContent = if (loginProxyOpen) { ->
+                            ProxySettingsScreen(proxy, onSave = { next ->
+                                saveProxy(next)
+                                loginProxyOpen = false
+                            }, onBack = { loginProxyOpen = false })
+                        } else null,
                     )
                 }
-            } else if (showHistory && journal != null) {
-                ProvideGameTextScope(displayedUrl, battle = true) {
-                    BattleHistoryScreen(journal) { showHistory = false }
-                }
+            } else if (destination == AppPage.History) {
+                requireNotNull(historyContent)()
             } else if (battleSessionActive && activeSettings != null) {
-                settingsContent(activeSettings)
+                val settingsDepth = if (activeSettings == SettingsPage.Home) 0 else 1
+                val settingsFrame = key(settingsDepth) {
+                    val screen: @Composable () -> Unit = { settingsContent(activeSettings) }
+                    screen
+                }
+                PageFrame(settingsDepth, settingsFrame)
             } else {
                 val readEquipment: suspend (String, String) -> EquipmentReadout? = remember(client, world) {
                     { id, name -> client.fetchEquipmentReadout(world, id, name) }
@@ -1581,7 +1697,19 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                             settingsPage = activeSettings,
                             settingsContent = settingsContent,
                             onCloseSettings = ::closeSettings,
-                            encounterControls = encounterControls, onHistory = openHistory,
+                            encounterControls = encounterControls, onHistory = openHistory, historyContent = historyContent,
+                            unread = mailAlerts?.label(world),
+                            onMail = { openMail(world) },
+                            onCloseMail = ::closeMail,
+                            mailRequest = mailTicket?.takeIf { target != null && !mailBlocked && !requested && ready &&
+                                lifecycleState == Lifecycle.State.RESUMED && canEnterEncounter() },
+                            openNotice = {
+                                if (target != null && mailTap.value == mailTicket && mailAlerts?.target(requireNotNull(mailTicket)) == target) {
+                                    mailTap.value = null
+                                    openMail(target.first, target.second)
+                                }
+                            },
+                            cancelNotice = { mailTap.value = null },
                             clipboardHost = clipboardHost,
                             onOpenEquipmentLink = { equipmentLinkState.value = "" },
                             world = world,
@@ -1720,24 +1848,6 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                 GalleryAccountScreen(gallery, accountClient) { galleryDestination = null }
             }
         }
-        if (showProxy) {
-            androidx.compose.ui.window.Dialog(
-                onDismissRequest = { showProxy = false },
-                properties = androidx.compose.ui.window.DialogProperties(
-                    usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
-                    securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn),
-            ) {
-                ProxySettingsScreen(initial = proxy, onSave = { next ->
-                    if (next != proxy) {
-                        if (next.enabled || proxy.enabled) forceRefresh = true
-                        proxyStore.save(next)
-                        proxy = next
-                        loginError = null
-                    }
-                    showProxy = false
-                }, onBack = { showProxy = false })
-            }
-        }
         EquipmentClipboardPrompt(lifecycleState == Lifecycle.State.RESUMED && equipmentLinkState.value == null && !showProxy,
             clipboardHost, preferences) { equipmentLinkState.value = it.url.toString() }
         if (!hasSession || battleSessionActive) {
@@ -1763,9 +1873,13 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     }
 }
 
+/** 邮局临时使用目标世界，保留原世界的分类选择、来源地址和页内历史。 */
+private data class MailVisit(val world: HvWorld, val route: HvRoute, val url: String,
+    val history: List<String>, val settings: SettingsPage?) : java.io.Serializable
+
 /** 保存遭遇战结束后应恢复的游戏页和上层窗口。 */
 private data class EncounterOrigin(val route: HvRoute, val url: String, val settings: SettingsPage?,
-    val proxy: Boolean, val equipment: String?) : java.io.Serializable
+    val equipment: String?) : java.io.Serializable
 
 internal class LoadedPageSource(
     val snapshot: PageSnapshot,
@@ -1902,10 +2016,14 @@ internal fun failureMessage(error: Exception, context: Context): String = when (
  * @param staminaNeedsRefresh Boolean indicating that recovery needs server confirmation.
  * @param onRestoreStamina Submits the available stamina recovery action.
  * @param onWorldSelected Navigates to the selected HvWorld.
+ * @param unread String? visible mail count. @param mailRequest String? validated pending ticket.
+ * @param onMail Opens the standalone inbox. @param onCloseMail Restores its caller.
+ * @param openNotice () -> Unit opens a validated mail target. @param cancelNotice () -> Unit rejects a pending mail tap.
  * @param onRouteSelected Navigates to the root of the selected HvRoute.
  * @param onSettings Opens application settings.
  * @param onOpenEquipmentLink Opens URL entry from the app menu.
  * @param onHistory 打开当前账号和世界的统计页面。
+ * @param historyContent 统计页的完整界面，关闭时为空。
  * @param clipboardHost Displays clipboard actions above the active navigation bar.
  * @param onRetry Reloads the displayed game page.
  * @param characterActionBusy Boolean indicating an in-flight character action.
@@ -1933,7 +2051,14 @@ private fun GameShell(
     settingsContent: @Composable (SettingsPage) -> Unit,
     onCloseSettings: () -> Unit,
     encounterControls: EncounterControls?,
+    unread: String?,
+    mailRequest: String?,
+    onMail: () -> Unit,
+    onCloseMail: () -> Unit,
+    openNotice: () -> Unit,
+    cancelNotice: () -> Unit,
     onHistory: (() -> Unit)?,
+    historyContent: (@Composable () -> Unit)?,
     clipboardHost: SnackbarHostState,
     onOpenEquipmentLink: () -> Unit,
     world: HvWorld,
@@ -1998,16 +2123,26 @@ private fun GameShell(
     var pendingNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
     var pendingNativeAction by remember(world, route) { mutableStateOf<NativeAction?>(null) }
     var staminaOpen by rememberSaveable(world, route) { mutableStateOf(false) }
+    val inMail = selectedRoute == HvRoute.MoogleMail
     val mailMode = (state as? RequestState.BazaarSectionReady)?.page?.mail?.mode
     val mailSubpage = mailMode != null && mailMode != com.mitahv.mobile.model.MailViewMode.List
     val armoryMode = (state as? RequestState.BazaarSectionReady)?.page?.armory?.mode
     var monsterTool by rememberSaveable(world, route) { mutableStateOf<MonsterTool?>(null) }
-    val monsterSubpage = monsterTool != null && route == HvRoute.MonsterLab &&
+    val currentTool = monsterTool
+    val monsterSubpage = currentTool != null && route == HvRoute.MonsterLab &&
         (state as? RequestState.BazaarSectionReady)?.page?.sections?.any { it.title == "Monster Lab" } == true
     val equipmentDetail = (state as? RequestState.CharacterSectionReady)?.page?.equipmentSelection == true
     val marketDetail = (state as? RequestState.BazaarSectionReady)?.page?.marketLinks?.currentItem?.isNotBlank() == true
-    val focusedSubpage = if (settingsPage != null) settingsPage != SettingsPage.Home
-        else monsterSubpage || mailSubpage || armoryMode != null && armoryMode != com.mitahv.mobile.model.ArmoryViewMode.List
+    val gameDetail = monsterSubpage || inMail || armoryMode != null && armoryMode != com.mitahv.mobile.model.ArmoryViewMode.List
+    val gameDepth = when {
+        inMail && mailSubpage -> 2
+        gameDetail || equipmentDetail || marketDetail -> 1
+        else -> 0
+    }
+    val gameKey = if (gameDepth == 0) route else "${route.name}:$gameDepth"
+    val focusedSubpage = if (historyContent != null) true
+        else if (settingsPage != null) settingsPage != SettingsPage.Home
+        else gameDetail
     // A failed GET only blocks actions that depend on the stale page. Keep the
     // shell navigable so the user can switch to another page or retry instead
     // of getting stuck behind the error state.
@@ -2022,7 +2157,8 @@ private fun GameShell(
      * @return List of HvRoute destinations in menu order.
      * Callers: GameShell route tabs and section navigation.
      */
-    fun pages(section: HvSection) = navigation?.routes?.filter { it.category == section } ?: HvRoute.pages(section, world)
+    fun pages(section: HvSection) = (navigation?.routes ?: HvRoute.pages(section, world))
+        .filter { it.category == section && it != HvRoute.MoogleMail }
     /**
      * Checks action availability and confirms departure when the current page has a draft.
      * @param action Navigation or refresh callback to execute after confirmation.
@@ -2032,6 +2168,9 @@ private fun GameShell(
     fun navigate(action: () -> Unit) {
         if (!navigationEnabled) return
         if (characterHasDraft) pendingNavigation = action else action()
+    }
+    LaunchedEffect(mailRequest) {
+        if (mailRequest != null) navigate(openNotice)
     }
     fun nativeAction(action: NativeAction) {
         if (!access.allows(action)) return
@@ -2066,22 +2205,26 @@ private fun GameShell(
             dismissButton = { TextButton(onClick = { pendingNativeAction = null }) { Text(stringResource(R.string.app_cancel)) } },
         )
     }
-    BackHandler(enabled = settingsPage == null && !canGoBack) { }
-    BackHandler(enabled = settingsPage == null && canGoBack && (hasNativeBack || route != route.category.defaultRoute) &&
+    val gamePageVisible = settingsPage == null && historyContent == null
+    BackHandler(enabled = gamePageVisible && !canGoBack) { }
+    val mailRoot = inMail && !mailSubpage
+    val backFromMail = { navigate { if (state is RequestState.Failed && hasNativeBack) onNativeBack() else onCloseMail() } }
+    BackHandler(enabled = gamePageVisible && mailRoot && canGoBack, onBack = backFromMail)
+    BackHandler(enabled = gamePageVisible && !inMail && canGoBack && (hasNativeBack || route != route.category.defaultRoute) &&
         !staminaOpen) {
         navigate { if (hasNativeBack) onNativeBack() else onRouteSelected(route.category.defaultRoute) }
     }
     pendingNavigation?.let { action ->
         androidx.compose.material3.AlertDialog(
-            onDismissRequest = { pendingNavigation = null },
+            onDismissRequest = { pendingNavigation = null; cancelNotice() },
             title = { Text(if (route == HvRoute.Character) stringResource(R.string.app_discard_attributes) else stringResource(R.string.app_discard_changes)) },
             confirmButton = { TextButton(onClick = {
                 pendingNavigation = null
                 characterHasDraft = false
-                gameState.removeState(route)
+                gameState.removeState(gameKey)
                 action()
             }) { Text(stringResource(R.string.app_discard)) } },
-            dismissButton = { TextButton(onClick = { pendingNavigation = null }) { Text(stringResource(R.string.app_keep_editing)) } },
+            dismissButton = { TextButton(onClick = { pendingNavigation = null; cancelNotice() }) { Text(stringResource(R.string.app_keep_editing)) } },
         )
     }
     if (staminaOpen && stamina != null) AlertDialog(
@@ -2133,179 +2276,198 @@ private fun GameShell(
         )
     }
     val overlayNavigation = LocalFloatingBar.current && !sideNavigation && !keyboardVisible
-    GameScaffold(
-        sideNavigation = sideNavigation,
-        showNavigation = !focusedSubpage,
-        navigation = sectionNavigation,
-        snackbarHost = { EquipmentSnackbarHost(clipboardHost) },
-        topBar = {
-            if (settingsPage == null && !focusedSubpage) Column(
-                Modifier.fillMaxWidth().windowInsetsPadding(pageFrameInsets),
-            ) {
-                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                    val compactWorld = maxWidth < 360.dp || maxWidth < 488.dp && LocalDensity.current.fontScale > 1.3f
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CompactWorldButton(world, navigationEnabled, compact = compactWorld) { item ->
-                            navigate { onWorldSelected(item) }
-                        }
-                        if (stamina != null) StaminaButton(stamina.value.substringAfter(':').trim(),
-                            enabled = navigationEnabled && !pageLoading && state !is RequestState.Loading && state !is RequestState.Failed,
-                            onClick = { staminaOpen = true })
-                        Spacer(Modifier.weight(1f))
-                        key(world) {
-                            var walletOpen by rememberSaveable { mutableStateOf(false) }
-                            val availableRoutes = navigation?.routes.orEmpty()
-                            val walletEnabled = navigationEnabled && availableRoutes.isNotEmpty()
-                            GameActionMenu(onHistory, onOpenEquipmentLink,
-                                refreshEnabled = navigationEnabled && !pageLoading && state !is RequestState.Loading,
-                                onRefresh = { navigate(onRetry) }, encounters = encounterControls, hasDraft = characterHasDraft,
-                                onWallet = { walletOpen = true }, walletEnabled = walletEnabled)
-                            if (walletOpen && !galleryOpen) WalletDialog(wallet, walletEnabled,
-                                onDismiss = { walletOpen = false }, onGallery = onGallery) { onReadWallet(availableRoutes) }
-                        }
-                    }
-                }
-                SectionRouteTabs(pages(selectedRoute.category), selectedRoute, navigationEnabled) { selected ->
-                    if (selected != selectedRoute || hasNativeBack) navigate {
-                        onRouteSelected(selected)
-                    }
-                }
-            }
-        },
-    ) { padding ->
-        val gameContent: @Composable () -> Unit = {
-            when (state) {
-                RequestState.Loading -> androidx.compose.material3.LoadingIndicator(
-                    modifier = Modifier.size(44.dp),
-                )
-                is RequestState.Failed -> Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(messageText(state.message))
-                    Button(onClick = onRetry) { Text(stringResource(R.string.app_retry)) }
-                }
-                is RequestState.CharacterReady -> CharacterScreen(
-                    page = state.page,
-                    worldKey = world.name,
-                    busy = !contentEnabled,
-                    actionError = characterActionError,
-                    revision = characterRevision,
-                    onRefresh = onRetry,
-                    onDraftChanged = { characterHasDraft = it },
-                    library = overviewLibrary,
-                    loadout = overviewLoadout,
-                    reader = overviewReader,
-                    onSetSelected = onSetSelected,
-                    onPersonaSelected = onPersonaSelected,
-                    onRenamePersona = onPersonaRenamed,
-                    onCreatePersona = onPersonaCreated,
-                    onApplyAttributes = onApplyAttributes,
-                )
-                is RequestState.ArenaReady -> ArenaScreen(
-                    page = state.page,
-                    busy = !contentEnabled,
-                    onStartChallenge = onStartChallenge,
-                )
-                is RequestState.BattleReady, is RequestState.BattleBusy, is RequestState.RiddleReady -> Unit
-                is RequestState.CharacterSectionReady -> when (state.page.route) {
-                    HvRoute.Equipment -> EquipmentScreen(state.page, access, world = world, onBack = ::nativeBack,
-                        onAction = ::nativeAction, onDraftChanged = { characterHasDraft = it }, responseRevision = characterRevision)
-                    HvRoute.Abilities -> AbilitiesScreen(state.page, !contentEnabled, ::nativeAction, loadTree = loadAbilityTree,
-                        pageFailed = nativeError != null, responseRevision = abilityCatalogRevision, advancingId = advancingAbilityId,
-                        submitting = nativeBusy)
-                    HvRoute.Settings -> GameSettingsScreen(state.page, access, ::nativeAction,
-                        { characterHasDraft = it }, characterRevision)
-                    else -> CharacterSectionsScreen(state.page, trainingPlanner,
-                        access = access, onAction = ::nativeAction, responseRevision = characterRevision)
-                }
-                is RequestState.BazaarSectionReady -> {
-                    if (state.page.route == HvRoute.MonsterLab && monsterTool == null && pendingNativeAction == null && !nativeBusy) {
-                        key(monsterLab) { MonsterGiftReceipt(monsterLab) }
-                    }
-                    if (state.page.route == HvRoute.Bazaar) ItemShopScreen(state.page,
-                        access = access, onAction = ::nativeAction)
-                    else if (state.page.route == HvRoute.WeaponLottery || state.page.route == HvRoute.ArmorLottery)
-                        LotteryScreen(state.page, access, loadLottery, ::nativeAction)
-                    else if (state.page.route == HvRoute.Shrine) ShrineScreen(state.page,
-                        access = access, onOffer = onShrineOffer, responseRevision = characterRevision,
-                        progress = shrineProgress, onStop = stopShrine)
-                    else if (state.page.route == HvRoute.MoogleMail) key(mailDesk.sentRevision) {
-                        MailScreen(state.page, desk = mailDesk, access = access, onAction = ::nativeAction,
-                            responseRevision = characterRevision, loadList = loadMailList, onBack = ::nativeBack,
-                            onDraftChanged = { characterHasDraft = it })
-                    }
-                    else if (state.page.route == HvRoute.Armory) ArmoryScreen(state.page,
-                        loadCharm = loadArmoryCharm, access = access, onAction = ::nativeAction, responseRevision = characterRevision,
-                        onBack = ::nativeBack)
-                    else if (state.page.route == HvRoute.Market) MarketScreen(state.page, onBack = { back -> navigate { onReturnToPage(back) } },
-                        access = access, onAction = ::nativeAction,
-                        onDraftChanged = { characterHasDraft = it }, responseRevision = characterRevision)
-                    else if (state.page.route == HvRoute.MonsterLab && state.page.sections.any { it.title == "Monster Lab" })
-                        key(monsterLab) {
-                            MonsterOverview(state.page, access, monsterLab, characterRevision, monsterTool,
-                                { monsterTool = it }, ::nativeAction)
-                        }
-                    else BazaarSectionsScreen(state.page,
-                        access = access, onAction = ::nativeAction,
-                        onDraftChanged = { characterHasDraft = it }, responseRevision = characterRevision)
-                }
-                is RequestState.BattleModeReady -> BattleModesScreen(state.page,
-                    access = access, onAction = ::nativeAction, onStartBattle = onStartBattleMode,
-                    responseRevision = characterRevision)
-                RequestState.Idle -> Unit
-            }
-        }
-        // 键盘收起时允许内容从悬浮栏后方滚过，输入时按底栏实测高度缩小视口。
-        val frame = if (overlayNavigation) remember(padding) {
-            object : PaddingValues by padding {
-                /** Leaves the bottom edge open while delegating dynamic safe edges to Scaffold.
-                 * No parameters. @return Dp equal to zero. Callers: padding and consumeWindowInsets during layout.
-                 */
-                override fun calculateBottomPadding() = 0.dp
-            }
-        } else padding
-        val clearance = when {
-            focusedSubpage -> null
-            sideNavigation -> pageBottom
-            overlayNavigation -> padding.calculateBottomPadding()
-            else -> 0.dp
-        }
-        Box(Modifier.fillMaxSize().padding(frame).consumeWindowInsets(frame)) {
-            CompositionLocalProvider(LocalPageBottom provides clearance) {
-                Column(Modifier.fillMaxSize()) {
-                    if (settingsPage == null) {
-                        Box(Modifier.fillMaxWidth().height(4.dp)) {
-                            if ((nativeBusy && selectedRoute != HvRoute.Abilities) || pageLoading || characterActionBusy || state is RequestState.BattleBusy)
-                                androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
-                        }
-                        if (nativeError != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Text(messageText(nativeError), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
-                            TextButton(onClick = { navigate(onRetry) },
-                                enabled = !pageLoading && state !is RequestState.Loading) { Text(stringResource(R.string.app_refresh)) }
-                        }
-                    }
-                    val detail = settingsPage == null && (focusedSubpage || equipmentDetail || marketDetail)
-                    val destination = when {
-                        settingsPage != null -> SettingsPage.Home
-                        monsterSubpage -> monsterTool
-                        mailSubpage -> mailMode
-                        armoryMode != null -> armoryMode
-                        else -> route
-                    }
-                    val bodyKey = world to destination
-                    val position = if (settingsPage != null) HvRoute.entries.size else route.ordinal
-                    Box(Modifier.weight(1f).fillMaxWidth().pageArrival(bodyKey, if (detail) 1 else 0, position),
-                        contentAlignment = Alignment.Center) {
-                        if (settingsPage != null) settingsContent(settingsPage)
-                        else gameState.SaveableStateProvider(route, gameContent)
-                    }
-                }
-            }
-        }
+    val level = when {
+        historyContent != null -> gameDepth + 1
+        settingsPage != null -> if (settingsPage == SettingsPage.Home) 0 else 1
+        else -> gameDepth
     }
+    val frame = androidx.compose.runtime.key(level) {
+        val screen: @Composable () -> Unit = {
+            GameScaffold(
+                sideNavigation = sideNavigation,
+                showNavigation = !focusedSubpage,
+                navigation = sectionNavigation,
+                snackbarHost = { EquipmentSnackbarHost(clipboardHost) },
+                topBar = {
+                    if (gamePageVisible && mailRoot) {
+                        MailToolbar(canGoBack, navigationEnabled && !pageLoading, backFromMail) { navigate(onRetry) }
+                    } else if (gamePageVisible && !focusedSubpage) Column(
+                        Modifier.fillMaxWidth().windowInsetsPadding(pageFrameInsets),
+                    ) {
+                        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                            val compactWorld = maxWidth < 360.dp || maxWidth < 488.dp && LocalDensity.current.fontScale > 1.3f
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                CompactWorldButton(world, navigationEnabled, compact = compactWorld) { item ->
+                                    navigate { onWorldSelected(item) }
+                                }
+                                if (stamina != null) StaminaButton(stamina.value.substringAfter(':').trim(),
+                                    enabled = navigationEnabled && !pageLoading && state !is RequestState.Loading && state !is RequestState.Failed,
+                                    onClick = { staminaOpen = true })
+                                Spacer(Modifier.weight(1f))
+                                key(world) {
+                                    var walletOpen by rememberSaveable { mutableStateOf(false) }
+                                    val availableRoutes = navigation?.routes.orEmpty()
+                                    val walletEnabled = navigationEnabled && availableRoutes.isNotEmpty()
+                                    GameActionMenu(onHistory, onOpenEquipmentLink,
+                                        refreshEnabled = navigationEnabled && !pageLoading && state !is RequestState.Loading,
+                                        onRefresh = { navigate(onRetry) }, encounters = encounterControls, hasDraft = characterHasDraft,
+                                        onWallet = { walletOpen = true }, walletEnabled = walletEnabled,
+                                        unread = unread.takeIf { HvRoute.MoogleMail in availableRoutes },
+                                        onMail = if (HvRoute.MoogleMail in availableRoutes) ({ navigate(onMail) }) else null)
+                                    if (walletOpen && !galleryOpen) WalletDialog(wallet, walletEnabled,
+                                        onDismiss = { walletOpen = false }, onGallery = onGallery) { onReadWallet(availableRoutes) }
+                                }
+                            }
+                        }
+                        SectionRouteTabs(pages(selectedRoute.category), selectedRoute, navigationEnabled) { selected ->
+                            if (selected != selectedRoute || hasNativeBack) navigate {
+                                onRouteSelected(selected)
+                            }
+                        }
+                    }
+                },
+            ) { padding ->
+                val gameContent: @Composable () -> Unit = {
+                    when (state) {
+                        RequestState.Loading -> androidx.compose.material3.LoadingIndicator(
+                            modifier = Modifier.size(44.dp),
+                        )
+                        is RequestState.Failed -> Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Text(messageText(state.message))
+                            Button(onClick = onRetry) { Text(stringResource(R.string.app_retry)) }
+                        }
+                        is RequestState.CharacterReady -> CharacterScreen(
+                            page = state.page,
+                            worldKey = world.name,
+                            busy = !contentEnabled,
+                            actionError = characterActionError,
+                            revision = characterRevision,
+                            onRefresh = onRetry,
+                            onDraftChanged = { characterHasDraft = it },
+                            library = overviewLibrary,
+                            loadout = overviewLoadout,
+                            reader = overviewReader,
+                            onSetSelected = onSetSelected,
+                            onPersonaSelected = onPersonaSelected,
+                            onRenamePersona = onPersonaRenamed,
+                            onCreatePersona = onPersonaCreated,
+                            onApplyAttributes = onApplyAttributes,
+                        )
+                        is RequestState.ArenaReady -> ArenaScreen(
+                            page = state.page,
+                            busy = !contentEnabled,
+                            onStartChallenge = onStartChallenge,
+                        )
+                        is RequestState.BattleReady, is RequestState.BattleBusy, is RequestState.RiddleReady -> Unit
+                        is RequestState.CharacterSectionReady -> when (state.page.route) {
+                            HvRoute.Equipment -> EquipmentScreen(state.page, access, world = world, onBack = ::nativeBack,
+                                onAction = ::nativeAction, onDraftChanged = { characterHasDraft = it }, responseRevision = characterRevision)
+                            HvRoute.Abilities -> AbilitiesScreen(state.page, !contentEnabled, ::nativeAction, loadTree = loadAbilityTree,
+                                pageFailed = nativeError != null, responseRevision = abilityCatalogRevision, advancingId = advancingAbilityId,
+                                submitting = nativeBusy)
+                            HvRoute.Settings -> GameSettingsScreen(state.page, access, ::nativeAction,
+                                { characterHasDraft = it }, characterRevision)
+                            else -> CharacterSectionsScreen(state.page, trainingPlanner,
+                                access = access, onAction = ::nativeAction, responseRevision = characterRevision)
+                        }
+                        is RequestState.BazaarSectionReady -> {
+                            if (state.page.route == HvRoute.MonsterLab && currentTool == null && pendingNativeAction == null && !nativeBusy) {
+                                key(monsterLab) { MonsterGiftReceipt(monsterLab) }
+                            }
+                            if (state.page.route == HvRoute.Bazaar) ItemShopScreen(state.page,
+                                access = access, onAction = ::nativeAction)
+                            else if (state.page.route == HvRoute.WeaponLottery || state.page.route == HvRoute.ArmorLottery)
+                                LotteryScreen(state.page, access, loadLottery, ::nativeAction)
+                            else if (state.page.route == HvRoute.Shrine) ShrineScreen(state.page,
+                                access = access, onOffer = onShrineOffer, responseRevision = characterRevision,
+                                progress = shrineProgress, onStop = stopShrine)
+                            else if (state.page.route == HvRoute.MoogleMail) key(mailDesk.sentRevision) {
+                                MailScreen(state.page, desk = mailDesk, access = access, onAction = ::nativeAction,
+                                    responseRevision = characterRevision, loadList = loadMailList, onBack = ::nativeBack,
+                                    onDraftChanged = { characterHasDraft = it })
+                            }
+                            else if (state.page.route == HvRoute.Armory) ArmoryScreen(state.page,
+                                loadCharm = loadArmoryCharm, access = access, onAction = ::nativeAction, responseRevision = characterRevision,
+                                onBack = ::nativeBack)
+                            else if (state.page.route == HvRoute.Market) MarketScreen(state.page, onBack = { back -> navigate { onReturnToPage(back) } },
+                                access = access, onAction = ::nativeAction,
+                                onDraftChanged = { characterHasDraft = it }, responseRevision = characterRevision)
+                            else if (state.page.route == HvRoute.MonsterLab && state.page.sections.any { it.title == "Monster Lab" })
+                                key(monsterLab) {
+                                    MonsterOverview(state.page, access, monsterLab, characterRevision, currentTool,
+                                        { monsterTool = it }, ::nativeAction)
+                                }
+                            else BazaarSectionsScreen(state.page,
+                                access = access, onAction = ::nativeAction,
+                                onDraftChanged = { characterHasDraft = it }, responseRevision = characterRevision)
+                        }
+                        is RequestState.BattleModeReady -> BattleModesScreen(state.page,
+                            access = access, onAction = ::nativeAction, onStartBattle = onStartBattleMode,
+                            responseRevision = characterRevision)
+                        RequestState.Idle -> Unit
+                    }
+                }
+                // 键盘收起时允许内容从悬浮栏后方滚过，输入时按底栏实测高度缩小视口。
+                val frame = if (overlayNavigation) remember(padding) {
+                    object : PaddingValues by padding {
+                        /** Leaves the bottom edge open while delegating dynamic safe edges to Scaffold.
+                         * No parameters. @return Dp equal to zero. Callers: padding and consumeWindowInsets during layout.
+                         */
+                        override fun calculateBottomPadding() = 0.dp
+                    }
+                } else padding
+                val clearance = when {
+                    focusedSubpage -> null
+                    sideNavigation -> pageBottom
+                    overlayNavigation -> padding.calculateBottomPadding()
+                    else -> 0.dp
+                }
+                Box(Modifier.fillMaxSize().padding(frame).consumeWindowInsets(frame)) {
+                    CompositionLocalProvider(LocalPageBottom provides clearance) {
+                        Column(Modifier.fillMaxSize()) {
+                            if (gamePageVisible) {
+                                Box(Modifier.fillMaxWidth().height(4.dp)) {
+                                    if ((nativeBusy && selectedRoute != HvRoute.Abilities) || pageLoading || characterActionBusy || state is RequestState.BattleBusy)
+                                        androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                                }
+                                if (nativeError != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(messageText(nativeError), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
+                                    TextButton(onClick = { navigate(onRetry) },
+                                        enabled = !pageLoading && state !is RequestState.Loading) { Text(stringResource(R.string.app_refresh)) }
+                                }
+                            }
+                            val destination = when {
+                                historyContent != null -> AppPage.History
+                                settingsPage != null -> SettingsPage.Home
+                                monsterSubpage -> currentTool
+                                mailSubpage -> mailMode
+                                armoryMode != null -> armoryMode
+                                else -> route
+                            }
+                            val bodyKey = world to destination
+                            val position = if (settingsPage != null) HvRoute.entries.size else route.ordinal
+                            val arrival = Modifier.pageArrival(bodyKey, position = position)
+                            Box(Modifier.weight(1f).fillMaxWidth().then(arrival),
+                                contentAlignment = Alignment.Center) {
+                                when {
+                                    historyContent != null -> historyContent()
+                                    settingsPage != null -> settingsContent(settingsPage)
+                                    else -> gameState.SaveableStateProvider(gameKey, gameContent)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        screen
+    }
+    PageFrame(level, frame)
 }

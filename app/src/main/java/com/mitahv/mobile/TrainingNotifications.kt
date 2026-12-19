@@ -11,7 +11,7 @@ import kotlinx.coroutines.*
 
 /** 系统独立显示倒计时。进程存活时仅按本地时间更新进度，不轮询服务器。 */
 internal object TrainingNotifications {
-    private const val CHANNEL = "training"
+    const val CHANNEL = "training"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var ticker: Job? = null
     private var sample: CharacterTrainingProgress? = null
@@ -46,10 +46,9 @@ internal object TrainingNotifications {
      */
     private fun builder(context: Context): Notification.Builder? {
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (!manager.areNotificationsEnabled()) return null
+        if (!com.mitahv.mobile.data.AppPreferences(context).trainingNotifications || !channelAllowed(context, CHANNEL)) return null
         manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.training_channel),
             NotificationManager.IMPORTANCE_LOW))
-        if (manager.getNotificationChannel(CHANNEL).importance == NotificationManager.IMPORTANCE_NONE) return null
         val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_training)
             .setContentIntent(PendingIntent.getActivity(context, TrainingBackground.ID, open, PendingIntent.FLAG_IMMUTABLE))
@@ -57,10 +56,14 @@ internal object TrainingNotifications {
     }
 
     /** 在训练期间同步进度条，系统在预计结束时间自动撤下通知。
-     * @param context Context 应用环境。@return Unit。Callers: observe、TrainingScreen。
+     * @param context Context 应用环境。@return Unit。Callers: observe、TrainingScreen、ObeliskApp。
      */
     fun refresh(context: Context) {
         ticker?.cancel()
+        if (!com.mitahv.mobile.data.AppPreferences(context).trainingNotifications) {
+            context.getSystemService(NotificationManager::class.java).cancel(TrainingBackground.ID)
+            return
+        }
         val progress = sample ?: return
         val app = ContextCompat.getContextForLanguage(context.applicationContext)
         val builder = builder(app) ?: return

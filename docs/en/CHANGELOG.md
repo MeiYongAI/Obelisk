@@ -2,6 +2,20 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.8 · Mail alerts, training plans and navigation
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.8/Obelisk-1.0.8.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.8)
+
+### Features and improvements
+
+- **MoogleMail** The unread badge tracks each account and world separately. The first check records existing unread mail silently. Tap a new mail notification to open the inbox in the right world.
+
+- **Notifications** Manage encounter, training and mail alerts under **Settings → Notifications**. Background mail checks are off by default. When enabled, Android schedules them periodically.
+
+- **Training plans** Changing the target level recalculates the spending limit for the remaining levels. A level already paid for is counted only once.
+
+- **Navigation** The back button stays in place as you enter and leave subpages. Quickly closing a section while it opens reverses the animation of both the arrow and the content.
+
 ## 1.0.7 · Battle HUD and multilingual layouts
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.7/Obelisk-1.0.7.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.7)

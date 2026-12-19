@@ -3,7 +3,6 @@ package com.mitahv.mobile
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
@@ -133,7 +132,7 @@ internal fun BackupScreen(store: BackupStore, display: DisplayBackup, applyDispl
             } else close()
         }
     }
-    BackHandler(onBack = back)
+    BackHandler(enabled = LocalPageActive.current, onBack = back)
     if (confirmUpload) AlertDialog(
         onDismissRequest = { confirmUpload = false },
         title = { Text(stringResource(R.string.backup_upload)) },
@@ -154,9 +153,7 @@ internal fun BackupScreen(store: BackupStore, display: DisplayBackup, applyDispl
         Column {
             Row(Modifier.fillMaxWidth().windowInsetsPadding(pageFrameInsets).heightIn(min = 64.dp).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = back, enabled = !busy) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
-                }
+                PageBackButton(onClick = back, enabled = !busy)
                 Text(stringResource(if (data == null) R.string.backup_title else R.string.backup_preview),
                     Modifier.padding(horizontal = 8.dp), style = styles.titleLarge)
             }

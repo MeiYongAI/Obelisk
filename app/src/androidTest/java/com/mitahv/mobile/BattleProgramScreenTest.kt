@@ -107,7 +107,7 @@ class BattleProgramScreenTest {
                                         page = page.value, onPageChanged = { page.value = it },
                                         settingsList = androidx.compose.foundation.lazy.rememberLazyListState(),
                                         showBack = true, configLibrary = library,
-                                        siteIsAlt = false, measureSite = { 120L }, onSiteChanged = {}, proxy = AppProxySettings(), onProxy = {},
+                                        siteIsAlt = false, measureSite = { 120L }, onSiteChanged = {}, proxy = AppProxySettings(), onSaveProxy = {},
                                         autoNextRound = autoNext.value,
                                         showMonsterData = showMonsters.value, onMonsterDataChanged = {
                                             showMonsters.value = it
@@ -128,6 +128,9 @@ class BattleProgramScreenTest {
                     val configurations = resources.getString(R.string.block_title)
                     val roundSwitch = resources.getString(R.string.battle_auto_next_round)
                     val overlaySwitch = resources.getString(R.string.battle_overlay_setting)
+                    // 通知组排在战斗组前面，小屏需要先滚动到战斗控件。
+                    find(resources.getString(R.string.app_settings))
+                    revealBattleSetting(overlaySwitch)
                     val bounds = listOf(heading, configurations, roundSwitch, overlaySwitch).map { label ->
                         android.graphics.Rect().also(find(label)::getBoundsInScreen)
                     }
@@ -148,9 +151,9 @@ class BattleProgramScreenTest {
                     find(resources.getString(R.string.app_settings))
                     find(heading)
                     assertTrue(generateSequence(find(roundSwitch)) { it.parent }.any { it.isChecked })
-                    val scroll = generateSequence(find(roundSwitch)) { it.parent }.first { it.isScrollable }
-                    scroll.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-                    click(resources.getString(R.string.battle_monster_display))
+                    val monsterSwitch = resources.getString(R.string.battle_monster_display)
+                    revealBattleSetting(monsterSwitch)
+                    click(monsterSwitch)
                     await { showMonsters.value != initialVisibility }
                     assertEquals(!initialVisibility, AppPreferences(context).showBattleMonsterData)
                 }
@@ -158,6 +161,27 @@ class BattleProgramScreenTest {
         } finally {
             preferences.showBattleMonsterData = initialVisibility
             context.deleteSharedPreferences("battle-blocks-${filename}-Isekai")
+        }
+    }
+
+    /** 小幅滚动设置页，让待点击项和相邻控件同时留在视口中。
+     * @param label 目标开关的本地化名称。
+     * @return Unit，找不到目标时测试失败。Callers: battleSettingsGroupOpensConfigurationsAndReturnsToTheRoundSwitch。
+     */
+    private fun revealBattleSetting(label: String) {
+        val automation = instrument.uiAutomation
+        await({ "Missing setting '$label'" }) {
+            automation.waitForIdle(150, 1500)
+            if (android.os.Build.VERSION.SDK_INT >= 34) automation.clearCache()
+            val root = automation.rootInActiveWindow ?: return@await false
+            if (flattened(root).any { it.isVisibleToUser && it.text?.toString() == label }) return@await true
+            val list = flattened(root).firstOrNull { it.isScrollable } ?: return@await false
+            val bounds = android.graphics.Rect().also(list::getBoundsInScreen)
+            val x = bounds.centerX()
+            val start = bounds.centerY() + bounds.height() / 4
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(
+                "input swipe $x $start $x ${bounds.centerY()} 350")).use { it.readBytes() }
+            false
         }
     }
 

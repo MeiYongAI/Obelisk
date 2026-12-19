@@ -99,7 +99,7 @@ internal fun CharacterSectionsPage.trainingTargets(row: CharacterSectionRow): In
 
 /** 计算单门课程到目标的未付费金额，跳过已开始的一级。
  * @param goal TrainingGoal 唯一目标。@return Long? 预计费用，资料不全时为空。
- * Callers: TrainingPlanDialog、TrainingPlanTest。
+ * Callers: trainingPlanForTarget、TrainingPlanTest。
  */
 internal fun CharacterSectionsPage.trainingEstimate(goal: TrainingGoal): Long? {
     val info = groups.flatMap { it.rows }.singleOrNull { it.title == goal.course }?.training ?: return null
@@ -115,6 +115,18 @@ internal fun CharacterSectionsPage.trainingEstimate(goal: TrainingGoal): Long? {
         total += price
     }
     return total
+}
+
+/** 以最终等级重算授权，只计尚未付费的部分，编辑时不叠加旧计划。
+ * @param row CharacterSectionRow 所选课程。@param level Int 最终等级。
+ * @return TrainingPlan? 有效目标的授权及预算。Callers: TrainingPlanDialog、TrainingPlanTest。
+ */
+internal fun CharacterSectionsPage.trainingPlanForTarget(row: CharacterSectionRow, level: Int): TrainingPlan? {
+    if (level !in trainingTargets(row)) return null
+    val goal = TrainingGoal(row.title, level)
+    val budget = trainingEstimate(goal) ?: return null
+    val expected = trainingProgress?.let { requireNotNull(row.training?.currentLevel) + 1 }
+    return TrainingPlan(goal, budget, expected)
 }
 
 internal data class TrainingStep(val plan: TrainingPlan, val waitSeconds: Long = 0, val action: NativeAction? = null)

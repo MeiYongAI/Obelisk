@@ -1,8 +1,6 @@
 package com.mitahv.mobile
 
 import android.text.format.DateUtils
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.res.stringResource
@@ -15,7 +13,7 @@ import kotlinx.coroutines.delay
 
 /** 主界面顶栏使用的遭遇状态和操作。 */
 internal class EncounterControls(val store: EncounterStore, val world: HvWorld, val canEnter: Boolean,
-    val check: () -> Unit, val enter: () -> Unit, val changeAlerts: (Boolean) -> Unit,
+    val check: () -> Unit, val enter: () -> Unit,
     val requested: Boolean, val consume: (Boolean) -> Unit)
 
 /** 展示本机今日次数、冷却、永久世界战前检查与手动操作。
@@ -75,8 +73,6 @@ internal fun EncounterDialog(controls: EncounterControls, hasDraft: Boolean, onD
         Text(stringResource(R.string.encounter_count, today.keys.size, ENCOUNTER_LIMIT),
             style = MaterialTheme.typography.titleMedium)
         if (status != null) Text(status, style = MaterialTheme.typography.bodyMedium)
-        AppSettingSwitchRow(stringResource(R.string.encounter_alert), Icons.Filled.Notifications,
-            store.alerts, !store.entering, controls.changeAlerts)
         if (hasDraft && canEnter) Text(stringResource(R.string.app_discard_changes))
         store.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
     }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -98,7 +97,7 @@ internal fun ProgramWorkspace(program: BattleProgram, change: UpdateProgramDraft
     }
     Column(Modifier.widthIn(max = 900.dp).fillMaxSize().padding(bottom = pageBottom)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back)) }
+            PageBackButton(onClick = back)
             val title = section?.let { stringResource(it) } ?: program.name.ifBlank { stringResource(R.string.block_new) }
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (shared == null) {

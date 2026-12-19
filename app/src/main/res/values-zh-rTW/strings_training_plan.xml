@@ -9,7 +9,6 @@
     <string name="training_begin">開始訓練</string>
     <string name="training_continue">設定續練</string>
     <string name="training_stop_auto">停止續練</string>
-    <string name="training_auto_note">在背景逐級續練並扣款，系統省電限制可能延遲續練。</string>
     <string name="training_channel">訓練進度</string>
     <string name="training_job_failed">無法安排背景續練，請開啟應用程式繼續。</string>
     <string name="plan_funds">餘額不足，已停止續練。</string>

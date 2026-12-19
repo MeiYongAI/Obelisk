@@ -85,6 +85,15 @@ internal class AppPreferences(context: Context) {
         get() = preferences.getBoolean("show_battle_monster_data", false)
         set(value) { preferences.edit().putBoolean("show_battle_monster_data", value).apply() }
 
+    // Android 通知授权属于整个应用，不随游戏账号、世界或通知类别重置。
+    var notificationPromptHandled: Boolean
+        get() = preferences.getBoolean("notification_prompt_handled", false)
+        set(value) { preferences.edit().putBoolean("notification_prompt_handled", value).apply() }
+
+    var trainingNotifications: Boolean
+        get() = preferences.getBoolean("training_notifications", true)
+        set(value) { preferences.edit().putBoolean("training_notifications", value).apply() }
+
     var battleNotificationsEnabled: Boolean
         get() = preferences.getBoolean(BATTLE_NOTIFICATIONS, false)
         set(value) { preferences.edit().putBoolean(BATTLE_NOTIFICATIONS, value).apply() }

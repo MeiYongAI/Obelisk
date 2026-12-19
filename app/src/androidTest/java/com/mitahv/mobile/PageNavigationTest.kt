@@ -449,7 +449,8 @@ class PageNavigationTest {
             val root = requireNotNull(ui.rootInActiveWindow)
             val target = search(root, false)
             if (target != null && Rect().also(target::getBoundsInScreen).bottom <= bottomLimit) return
-            val container = requireNotNull(search(root, true)) { "Cannot scroll to $label" }
+            // 部分系统在 Compose 列表尚未发布滚动动作时仍可接收触摸滑动。
+            val container = search(root, true) ?: root
             val bounds = Rect().also(container::getBoundsInScreen)
             bounds.bottom = minOf(bounds.bottom, bottomLimit)
             val delta = bounds.height() / (if (backward) -4 else 4)
@@ -1357,7 +1358,7 @@ class PageNavigationTest {
             <a data-url="https://hentaiverse.org/?s=Battle&amp;ss=ba&amp;encounter=sample"
                onclick="popUp(this.dataset.url)">Fight</a></div></div>"""
     }) { strings, store ->
-        activate(strings.getString(R.string.encounter_alert))
+        enableEncounterAlerts(strings)
         find(strings.getString(R.string.encounter_enter))
         moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
         moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
@@ -1370,14 +1371,17 @@ class PageNavigationTest {
      * No parameters. Returns Unit. Callers: AndroidJUnit4.
      */
     @Test fun encounterChecksAtDawnCooldownEnd() = checkEncounterPanel { strings, store ->
-        onActivity {
-            val now = System.currentTimeMillis()
-            val dawn = now - ENCOUNTER_COOLDOWN + 3000
-            store.save(EncounterHistory().observe(EncounterEvent.Dawn, now).copy(lastEvent = dawn, checkedAt = dawn))
+        var due = 0L
+        enableEncounterAlerts(strings) {
+            onActivity {
+                val now = System.currentTimeMillis()
+                due = now + 3000
+                store.save(EncounterHistory().observe(EncounterEvent.Dawn, now).copy(lastEvent = due - ENCOUNTER_COOLDOWN,
+                    checkedAt = due - ENCOUNTER_COOLDOWN))
+            }
         }
-        activate(strings.getString(R.string.encounter_alert))
-        assertTrue(requests.isEmpty())
         find(strings.getString(R.string.encounter_enter))
+        assertTrue("Encounter checked before cooldown expired", firstEncounterCheck in due..System.currentTimeMillis())
         assertEquals(listOf("/news.php"), requests.toList())
         onActivity { assertEquals(setOf("sample"), store.history.keys) }
     }
@@ -1408,7 +1412,7 @@ class PageNavigationTest {
         if (index == 1) throw java.net.UnknownHostException()
         encounterNews
     }) { strings, store ->
-        activate(strings.getString(R.string.encounter_alert))
+        enableEncounterAlerts(strings)
         find(strings.getString(R.string.app_dns_error))
         moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
         moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
@@ -1418,6 +1422,28 @@ class PageNavigationTest {
         activate(strings.getString(R.string.encounter_check))
         find(strings.getString(R.string.encounter_enter))
         assertEquals(listOf("/news.php", "/news.php"), requests.toList())
+    }
+
+    @Volatile private var firstEncounterCheck = Long.MAX_VALUE
+
+    /** 从遭遇面板转到通知设置，开启后重新查看面板。
+     * @param strings 当前语言资源。@param beforeEnable 开启前设置冷却时钟。@return Unit。Callers: 遭遇提醒、冷却、重试与通知入场测试。
+     */
+    private fun enableEncounterAlerts(strings: Resources, beforeEnable: () -> Unit = {}) {
+        val label = strings.getString(R.string.encounter_alert)
+        assertTrue(instrument.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText(label).isEmpty())
+        back()
+        activate(strings.getString(R.string.app_settings))
+        find(strings.getString(R.string.app_account))
+        revealSetting(label)
+        beforeEnable()
+        activate(label)
+        instrument.uiAutomation.waitForIdle(350, 5000)
+        back()
+        find(strings.getString(R.string.game_ui_switch_world))
+        instrument.uiAutomation.waitForIdle(350, 5000)
+        activate(strings.getString(R.string.stats_menu))
+        activate(strings.getString(R.string.block_scene_encounter))
     }
 
     /** Open the encounter dialog with an isolated account and a local news responder.
@@ -1433,6 +1459,7 @@ class PageNavigationTest {
         val http = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
             val html = if (request.url.host == "e-hentai.org") {
+                if (requests.isEmpty()) firstEncounterCheck = System.currentTimeMillis()
                 requests += request.url.encodedPath
                 news(requests.size)
             } else {
@@ -1608,7 +1635,7 @@ class PageNavigationTest {
                     val manager = context.getSystemService(android.app.NotificationManager::class.java)
                     if (Build.VERSION.SDK_INT >= 33) instrument.uiAutomation.grantRuntimePermission(
                         context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
-                    activate(strings.getString(R.string.encounter_alert))
+                    enableEncounterAlerts(strings)
                     find(strings.getString(R.string.encounter_enter_persistent))
                     overviewFrame("encounter")
                     back()
@@ -2469,18 +2496,29 @@ class PageNavigationTest {
             assertEquals(bar, Rect().also(selectedTab(settings)::getBoundsInScreen))
             assertEquals("Settings must stop at the same edge as equipment", viewport.bottom, bounds.bottom)
             if (floating) overviewFrame("overlay-settings")
-            val theme = strings.getString(R.string.about_title)
-            revealSetting(theme, bar.top)
-            val last = settledBounds(theme)
-            assertTrue("Theme $last overlaps navigation $bar", last.bottom <= bar.top)
+            val about = strings.getString(R.string.about_title)
+            revealSetting(about, bar.top)
+            // The last row can be visible before the list reaches its scroll limit.
+            val x = bounds.centerX()
+            val swipe = "input swipe $x ${bar.top - 32} $x ${bounds.top + 32} 300"
+            ParcelFileDescriptor.AutoCloseInputStream(instrument.uiAutomation.executeShellCommand(swipe)).use { it.readBytes() }
+            val last = settledBounds(about)
+            assertTrue("About $last overlaps navigation $bar", last.bottom <= bar.top)
             if (floating) overviewFrame("overlay-end")
+            tap(about)
+            find(strings.getString(R.string.update_auto))
+            back()
+            selectedTab(settings)
+            val returning = Rect().also(find(about)::getBoundsInScreen)
+            assertEquals("About moved vertically during return", last.top, returning.top)
+            assertEquals("Returning from About shifted the settings list", last, settledBounds(about))
             tap("Character")
             selectedTab("Character")
             assertEquals(before, settledBounds(visible))
             if (floating) overviewFrame("overlay-return")
             tap(settings)
             selectedTab(settings)
-            assertEquals(last, settledBounds(theme))
+            assertEquals(last, settledBounds(about))
         }
     }
 
@@ -2961,6 +2999,14 @@ class PageNavigationTest {
      * 无参数。@return Unit。Callers: AndroidJUnit4。
      */
     @Test fun chineseTrainingPlan() {
+        fun target(value: String) {
+            find("目标等级")
+            val field = requireNotNull(visibleNode(instrument.uiAutomation.rootInActiveWindow) { it.isEditable })
+            val input = android.os.Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
+            }
+            assertTrue(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, input))
+        }
         val menu = navigationMenu.replace("ss=eq'", "ss=tr'")
         val posts = CopyOnWriteArrayList<String>()
         val http = OkHttpClient.Builder().addInterceptor { chain ->
@@ -3007,6 +3053,7 @@ class PageNavigationTest {
                 assertEquals(course, control("2小时"))
                 for (label in listOf("167,518 C", "2小时")) {
                     tap(label)
+                    target("300")
                     find("可选等级：301–493")
                     find("开始训练")
                     activate("取消")
@@ -3014,16 +3061,17 @@ class PageNavigationTest {
                     assertTrue(posts.isEmpty())
                 }
                 activate("天命昭彰")
+                target("3")
                 find(strings.getString(R.string.plan_shortfall, "500,000"))
                 activate("取消")
                 activate("能力提升")
-                activate("+5")
+                target("305")
                 find("305")
                 activate("取消")
                 find("能力提升")
                 assertEquals(TrainingPlan(), TrainingPlanner(ctx, account).plan)
                 activate("能力提升")
-                activate(strings.getString(R.string.game_ui_increase_quantity))
+                target("302")
                 find("302")
                 find("余额 2,500,000 C")
                 overviewFrame("editor")
@@ -3055,8 +3103,10 @@ class PageNavigationTest {
                 activate("关闭")
                 assertEquals(saved, TrainingPlanner(ctx, account).plan)
                 activate("能力提升 → 302")
+                find("302")
+                target("301")
                 find("可选等级：302–493")
-                activate("+5")
+                target("306")
                 find("306")
                 activate("设置续练")
                 find("能力提升 → 306")
@@ -3132,9 +3182,10 @@ class PageNavigationTest {
                 if (chinese) {
                     tap(strings.getString(R.string.game_ui_switch_world))
                     tap("异世界")
+                    find("集市", requireEnabled = true)
+                    instrument.uiAutomation.waitForIdle(400, 5000)
                 }
-                activate(if (chinese) "集市" else HvRoute.Bazaar.section)
-                activate(if (chinese) "莫古利邮局" else HvRoute.MoogleMail.label)
+                openMailbox(strings)
                 find("Item delivery")
                 find("12x $potion")
                 overviewFrame("mail-received")
@@ -3226,8 +3277,7 @@ class PageNavigationTest {
         }
         fun bounds(label: String) = Rect().also(find(label)::getBoundsInScreen)
         withGameSession(http) {
-            activate(HvRoute.Bazaar.section)
-            activate(HvRoute.MoogleMail.label)
+            openMailbox(it)
             activate("Read")
             find("read letter 0")
             assertTrue(bounds("read letter 0").bottom <= bounds("Search").top)
@@ -3254,6 +3304,19 @@ class PageNavigationTest {
             enter("Subject or recipient", "LETTER 2")
             find("sent letter 2")
         }
+    }
+
+    /** 打开独立邮局并检查集市导航没有随之出现。
+     * @param strings 当前语言资源。@return Unit。Callers: checkMailEditor、mailArchivesSearchAcrossPagesAndJumpByDisplayedNumber、reopen。
+     */
+    private fun openMailbox(strings: Resources) {
+        find(strings.getString(R.string.app_settings), requireEnabled = true)
+        instrument.uiAutomation.waitForIdle(350, 5000)
+        activate(strings.getString(R.string.stats_menu))
+        activate(strings.getString(R.string.notice_inbox))
+        find(strings.getString(R.string.app_back))
+        assertTrue(instrument.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText(
+            strings.getString(R.string.app_settings)).isEmpty())
     }
 
     @Test fun reopenMailMessages() = reopen(HvRoute.MoogleMail, "mid", "Back") { id, detail ->
@@ -3831,8 +3894,10 @@ class PageNavigationTest {
         }.build()
         try {
             withGameSession(http) {
-                if (route.category == HvRoute.Bazaar.category) activate(route.section)
-                activate(route.label)
+                if (route == HvRoute.MoogleMail) openMailbox(it) else {
+                    if (route.category == HvRoute.Bazaar.category) activate(route.section)
+                    activate(route.label)
+                }
                 if (route == HvRoute.Armory) {
                     activate("Show stats")
                     find("Stats")
@@ -3874,10 +3939,16 @@ class PageNavigationTest {
                     assertTrue(generateSequence(find(route.label)) { it.parent }.any { it.isSelected })
                 }
                 back()
-                val root = "GET ${route.category.defaultRoute.subsection}"
+                val root = if (route == HvRoute.MoogleMail) "GET ch" else "GET ${route.category.defaultRoute.subsection}"
                 val deadline = SystemClock.elapsedRealtime() + 5000
                 while (requests.lastOrNull() != root && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(50)
                 assertTrue("Unexpected history: $requests", requests.lastOrNull() == root)
+                if (route == HvRoute.MoogleMail) {
+                    assertFalse("Mailbox opened Bazaar: $requests", "GET is" in requests)
+                    activate(HvRoute.Bazaar.section)
+                    find(HvRoute.Bazaar.label)
+                    assertTrue(instrument.uiAutomation.rootInActiveWindow.findAccessibilityNodeInfosByText(route.label).isEmpty())
+                }
                 assertTrue("Unexpected write: $requests", requests.none { it.startsWith("POST") })
             }
         } finally {

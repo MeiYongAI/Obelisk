@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
@@ -263,42 +262,55 @@ internal fun BattleHistoryScreen(journal: BattleJournal, onDismiss: () -> Unit) 
             else -> onDismiss()
         }
     }
-    androidx.activity.compose.BackHandler(onBack = back)
-    Scaffold(contentWindowInsets = pageFrameInsets, topBar = {
-        TopAppBar(title = { Text(stringResource(if (showLog) R.string.game_ui_battle_log else R.string.stats_title)) },
-            navigationIcon = {
-                IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back)) }
-            }, actions = {
-                if (detail != null && !showLog) {
-                    if (hasLog) IconButton(onClick = { showLog = true }) {
-                        Icon(Icons.AutoMirrored.Filled.ReceiptLong, stringResource(R.string.game_ui_battle_log))
+    androidx.activity.compose.BackHandler(enabled = LocalPageActive.current, onBack = back)
+    val level = when {
+        selected == null -> 0
+        showLog -> 2
+        else -> 1
+    }
+    val logVisible = showLog
+    val entries = reports
+    val frame = androidx.compose.runtime.key(level) {
+        val screen: @Composable () -> Unit = {
+            Scaffold(contentWindowInsets = pageFrameInsets, topBar = {
+                TopAppBar(title = { Text(stringResource(if (logVisible) R.string.game_ui_battle_log else R.string.stats_title)) },
+                    navigationIcon = {
+                        PageBackButton(onClick = back)
+                    }, actions = {
+                        if (detail != null && !logVisible) {
+                            if (hasLog) IconButton(onClick = { showLog = true }) {
+                                Icon(Icons.AutoMirrored.Filled.ReceiptLong, stringResource(R.string.game_ui_battle_log))
+                            }
+                            IconButton(onClick = { removal = listOf(detail) }) {
+                                Icon(Icons.Default.Delete, stringResource(R.string.stats_delete))
+                            }
+                        }
+                        if (logVisible && !log.isNullOrEmpty()) BattleLogExport(log, live = false)
+                    })
+            }) { padding ->
+                Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+                    when {
+                        entries == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        detail != null && logVisible && log == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        log != null && log.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(stringResource(R.string.game_ui_battle_log_empty))
+                        }
+                        detail != null && log != null -> LazyColumn(Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp).withPageBottom(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(log) { BattleLogRow(it) }
+                        }
+                        detail != null -> holder.SaveableStateProvider(detail.id) {
+                            BattleReportContent(detail, Modifier.fillMaxSize())
+                        }
+                        entries.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.stats_empty)) }
+                        else -> holder.SaveableStateProvider("history") { BattleHistoryContent(entries, { removal = it }) { selected = it.id } }
                     }
-                    IconButton(onClick = { removal = listOf(detail) }) {
-                        Icon(Icons.Default.Delete, stringResource(R.string.stats_delete))
-                    }
                 }
-                if (showLog && !log.isNullOrEmpty()) BattleLogExport(log, live = false)
-            })
-    }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-            when {
-                reports == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                detail != null && showLog && log == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                log != null && log.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.game_ui_battle_log_empty))
-                }
-                detail != null && log != null -> LazyColumn(Modifier.fillMaxSize().pageArrival(detail.id, 2),
-                    contentPadding = PaddingValues(16.dp).withPageBottom(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(log) { BattleLogRow(it) }
-                }
-                detail != null -> holder.SaveableStateProvider(detail.id) {
-                    BattleReportContent(detail, Modifier.fillMaxSize().pageArrival(detail.id, 1))
-                }
-                reports!!.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.stats_empty)) }
-                else -> holder.SaveableStateProvider("history") { BattleHistoryContent(reports!!, { removal = it }) { selected = it.id } }
             }
         }
+        screen
     }
+    PageFrame(level, frame)
 }
 
 /** Filters by local calendar day and battle mode. Averages use the selected encounter count.

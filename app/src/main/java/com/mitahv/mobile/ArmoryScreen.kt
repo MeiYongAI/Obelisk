@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
@@ -46,7 +45,7 @@ internal fun ArmoryScreen(page: BazaarSectionsPage, access: PageInteraction, res
     val armory = page.armory ?: return
     val subpage = armory.mode != ArmoryViewMode.List
     val listStates = rememberSaveableStateHolder()
-    BackHandler(enabled = subpage && armory.backAction != null) {
+    BackHandler(enabled = LocalPageActive.current && subpage && armory.backAction != null) {
         if (access.canNavigate) onBack(armory.backAction!!)
     }
     val back: () -> Unit = { armory.backAction?.takeIf(access::allows)?.let(onBack) }
@@ -58,9 +57,7 @@ internal fun ArmoryScreen(page: BazaarSectionsPage, access: PageInteraction, res
 internal fun ArmorySubpageHeader(title: String, onBack: () -> Unit, enabled: Boolean = true) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack, enabled = enabled) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
-        }
+        PageBackButton(onClick = onBack, enabled = enabled)
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
     }
 }

@@ -26,7 +26,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cookie
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Lock
@@ -90,7 +89,8 @@ import com.mitahv.mobile.model.AppProxySettings
  * @param onCredentials Callback receiving the submitted username and password strings.
  * @param onCookieImport Callback receiving a cookie header String.
  * @param onWebLogin Callback opening the forum sign-in page.
- * @param onProxy Callback opening the device's Obelisk proxy settings.
+ * @param onProxy 打开登录页的代理编辑器。
+ * @param proxyContent 完整代理编辑页，关闭时为空。
  * @param language AppLanguage selected for the application. @param changeLanguage (AppLanguage) -> Unit applying a selection.
  * @return Unit. Displays the sign-in form.
  * Callers: MainActivity.kt:ObeliskApp.
@@ -104,6 +104,7 @@ internal fun LoginScreen(
     onCookieImport: (String) -> Unit,
     onWebLogin: () -> Unit,
     onProxy: () -> Unit,
+    proxyContent: (@Composable () -> Unit)? = null,
     language: AppLanguage,
     changeLanguage: (AppLanguage) -> Unit,
 ) {
@@ -134,116 +135,130 @@ internal fun LoginScreen(
         }
     }
 
-    BackHandler(enabled = busy) { }
-    Scaffold(
-        contentWindowInsets = pageFrameInsets,
-        topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = {
-                    IconButton(onClick = { focusManager.clearFocus(); showLanguages = true }, enabled = !busy) {
-                        Icon(Icons.Filled.Language, stringResource(R.string.app_language))
-                    }
+    // 表单状态留在同一组合中，返回时恢复输入，密码不写入保存状态。
+    val editingProxy = proxyContent != null
+    val loginScroll = rememberScrollState()
+    val level = if (editingProxy) 1 else 0
+    val frame = androidx.compose.runtime.key(level) {
+        val screen: @Composable () -> Unit = screen@ {
+            if (proxyContent != null) {
+                proxyContent()
+                return@screen
+            }
+            BackHandler(enabled = LocalPageActive.current && busy) { }
+            Scaffold(
+                contentWindowInsets = pageFrameInsets,
+                topBar = {
+                    TopAppBar(
+                        title = {},
+                        navigationIcon = {
+                            IconButton(onClick = { focusManager.clearFocus(); showLanguages = true }, enabled = !busy) {
+                                Icon(Icons.Filled.Language, stringResource(R.string.app_language))
+                            }
+                        },
+                        actions = {
+                            TextButton(onClick = { focusManager.clearFocus(); onProxy() }, enabled = !busy) {
+                                Icon(Icons.Filled.Lan, null, Modifier.size(18.dp))
+                                Text(stringResource(R.string.proxy_title), Modifier.padding(start = 6.dp))
+                            }
+                        },
+                    )
                 },
-                actions = {
-                    TextButton(onClick = { focusManager.clearFocus(); onProxy() }, enabled = !busy) {
-                        Icon(Icons.Filled.Lan, null, Modifier.size(18.dp))
-                        Text(stringResource(R.string.proxy_title), Modifier.padding(start = 6.dp))
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentAlignment = Alignment.Center) {
-            Column(
-                Modifier.widthIn(max = 480.dp).fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = pageBottom).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                ObeliskIdentity("HentaiVerse", Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp))
-                OutlinedTextField(
-                    value = username,
-                    leadingIcon = { Icon(Icons.Outlined.Person, null) },
-                    shape = MaterialTheme.shapes.large,
-                    onValueChange = { username = it; onClearError() },
-                    label = { Text(stringResource(R.string.app_username)) },
-                    singleLine = true,
-                    enabled = !busy,
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { passwordFocus.requestFocus() }),
-                    modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
-                )
-                OutlinedTextField(
-                    value = password,
-                    leadingIcon = { Icon(Icons.Outlined.Lock, null) },
-                    shape = MaterialTheme.shapes.large,
-                    onValueChange = { password = it; onClearError() },
-                    label = { Text(stringResource(R.string.app_password)) },
-                    singleLine = true,
-                    enabled = !busy,
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { submit() }),
-                    trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy) {
-                            Icon(if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                if (passwordVisible) stringResource(R.string.app_hide_password) else stringResource(R.string.app_show_password))
+            ) { padding ->
+                Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentAlignment = Alignment.Center) {
+                    Column(
+                        Modifier.widthIn(max = 480.dp).fillMaxWidth()
+                            .verticalScroll(loginScroll)
+                            .padding(bottom = pageBottom).padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        ObeliskIdentity("HentaiVerse", Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp))
+                        OutlinedTextField(
+                            value = username,
+                            leadingIcon = { Icon(Icons.Outlined.Person, null) },
+                            shape = MaterialTheme.shapes.large,
+                            onValueChange = { username = it; onClearError() },
+                            label = { Text(stringResource(R.string.app_username)) },
+                            singleLine = true,
+                            enabled = !busy,
+                            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { passwordFocus.requestFocus() }),
+                            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
+                        )
+                        OutlinedTextField(
+                            value = password,
+                            leadingIcon = { Icon(Icons.Outlined.Lock, null) },
+                            shape = MaterialTheme.shapes.large,
+                            onValueChange = { password = it; onClearError() },
+                            label = { Text(stringResource(R.string.app_password)) },
+                            singleLine = true,
+                            enabled = !busy,
+                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { submit() }),
+                            trailingIcon = {
+                                IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy) {
+                                    Icon(if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                        if (passwordVisible) stringResource(R.string.app_hide_password) else stringResource(R.string.app_show_password))
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().focusRequester(passwordFocus)
+                                .semantics { contentType = ContentType.Password },
+                        )
+                        if (error != null && !cookieDialog) LoginError(error)
+                        Button(onClick = { submit() }, enabled = canSubmit,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                            if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                            else Text(stringResource(R.string.app_login))
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth().focusRequester(passwordFocus)
-                        .semantics { contentType = ContentType.Password },
-                )
-                if (error != null && !cookieDialog) LoginError(error)
-                Button(onClick = { submit() }, enabled = canSubmit,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                    else Text(stringResource(R.string.app_login))
-                }
-                val stackButtons = LocalConfiguration.current.screenWidthDp < 360 * LocalDensity.current.fontScale
-                FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (stackButtons) 1 else 2,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FilledTonalButton(onClick = { focusManager.clearFocus(); onClearError(); cookieDialog = true },
-                        enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
-                        Icon(Icons.Filled.Cookie, null, Modifier.size(18.dp))
-                        Text(stringResource(R.string.app_cookie_login), Modifier.padding(start = 6.dp))
-                    }
-                    FilledTonalButton(onClick = { focusManager.clearFocus(); onWebLogin() }, enabled = !busy,
-                        modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
-                        Icon(Icons.Outlined.Public, null, Modifier.size(18.dp))
-                        Text(stringResource(R.string.app_web_login), Modifier.padding(start = 6.dp))
+                        val stackButtons = LocalConfiguration.current.screenWidthDp < 360 * LocalDensity.current.fontScale
+                        FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (stackButtons) 1 else 2,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            FilledTonalButton(onClick = { focusManager.clearFocus(); onClearError(); cookieDialog = true },
+                                enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
+                                Icon(Icons.Filled.Cookie, null, Modifier.size(18.dp))
+                                Text(stringResource(R.string.app_cookie_login), Modifier.padding(start = 6.dp))
+                            }
+                            FilledTonalButton(onClick = { focusManager.clearFocus(); onWebLogin() }, enabled = !busy,
+                                modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
+                                Icon(Icons.Outlined.Public, null, Modifier.size(18.dp))
+                                Text(stringResource(R.string.app_web_login), Modifier.padding(start = 6.dp))
+                            }
+                        }
                     }
                 }
             }
+            if (cookieDialog) AlertDialog(
+                onDismissRequest = { closeCookieDialog() },
+                title = { Text(stringResource(R.string.app_cookie_login)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedTextField(
+                            value = cookieText,
+                            onValueChange = { cookieText = it; onClearError() },
+                            label = { Text("Cookie") },
+                            minLines = 3,
+                            maxLines = 6,
+                            enabled = !busy,
+                            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (error != null) LoginError(error)
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = { focusManager.clearFocus(); onCookieImport(cookieText) },
+                        enabled = !busy && cookieText.isNotBlank()) { Text(stringResource(R.string.app_login)) }
+                },
+                dismissButton = { TextButton(onClick = { closeCookieDialog() }, enabled = !busy) { Text(stringResource(R.string.app_cancel)) } },
+            )
         }
+        screen
     }
-    if (cookieDialog) AlertDialog(
-        onDismissRequest = { closeCookieDialog() },
-        title = { Text(stringResource(R.string.app_cookie_login)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = cookieText,
-                    onValueChange = { cookieText = it; onClearError() },
-                    label = { Text("Cookie") },
-                    minLines = 3,
-                    maxLines = 6,
-                    enabled = !busy,
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (error != null) LoginError(error)
-            }
-        },
-        confirmButton = {
-            Button(onClick = { focusManager.clearFocus(); onCookieImport(cookieText) },
-                enabled = !busy && cookieText.isNotBlank()) { Text(stringResource(R.string.app_login)) }
-        },
-        dismissButton = { TextButton(onClick = { closeCookieDialog() }, enabled = !busy) { Text(stringResource(R.string.app_cancel)) } },
-    )
+    PageFrame(level, frame)
 }
 
 /**
@@ -302,16 +317,14 @@ internal fun ForumLoginScreen(
         if (view?.canGoBack() == true) view.goBack() else onBack()
     }
 
-    BackHandler(enabled = true) { navigateBack() }
+    BackHandler(enabled = LocalPageActive.current) { navigateBack() }
     Scaffold(
         contentWindowInsets = pageFrameInsets,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_web_login)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigateBack() }, enabled = !busy) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
-                    }
+                    PageBackButton(onClick = { navigateBack() }, enabled = !busy)
                 },
                 actions = {
                     if (ready) {

@@ -2,6 +2,20 @@
 
 由 `1.0.0` 起，版本號依次表示主版本、次版本及修訂號。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.8 · 郵件提示、訓練計劃與頁面切換
+
+[下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.8/Obelisk-1.0.8.apk) · [發行説明與校驗文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.8)
+
+### 新增與改進
+
+- **郵件提示** 按帳戶和世界分開顯示未讀數目。首次檢查只記錄未讀狀態，之後收到新郵件時，輕觸通知即可開啟對應世界的郵局。
+
+- **通知設定** 在「設定 → 通知」管理遭遇戰、訓練和新郵件通知。背景檢查郵件預設關閉，開啟後由 Android 安排定期檢查。
+
+- **訓練計劃** 修改目標等級時，按新目標重新計算扣款上限，已付款的當前等級不會重複計算。
+
+- **頁面切換** 進出子頁面時，返回按鈕保持原位。展開詳情時若立即收起，箭頭和內容會從當前位置反向移動。
+
 ## 1.0.7 · 戰鬥資訊列與多語言排版
 
 [下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.7/Obelisk-1.0.7.apk) · [發行説明與校驗文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.7)

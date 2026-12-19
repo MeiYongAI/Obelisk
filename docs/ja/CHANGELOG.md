@@ -2,6 +2,20 @@
 
 `1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.8 · メール通知、トレーニング計画と画面切り替え
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.8/Obelisk-1.0.8.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.8)
+
+### 新機能と改善
+
+- **モーグリ郵便局** アカウントとワールドごとに未読件数を表示します。初回の確認では既存の未読メールを通知しません。新着通知をタップすると、該当するワールドの受信箱が開きます。
+
+- **通知設定** 「設定 → 通知」で遭遇戦、トレーニング、新着メールの通知を管理できます。バックグラウンドでのメール確認は初期設定ではオフです。オンにすると、Android が定期的に確認を行います。
+
+- **トレーニング計画** 目標レベルを変更すると、未払いの分だけで支出上限を計算し直します。進行中のレベルで支払い済みの費用は含みません。
+
+- **画面切り替え** 詳細画面を開いたり閉じたりしても、戻るボタンの位置は変わりません。展開中に閉じると、矢印と内容の動きがその位置から反転します。
+
 ## 1.0.7 · 戦闘画面と多言語表示の改善
 
 [Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.7/Obelisk-1.0.7.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.7)

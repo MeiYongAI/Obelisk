@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
@@ -144,9 +143,7 @@ private fun MarketPage(
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (detail) {
                 links?.backToList?.let { back ->
-                    IconButton(onClick = { onBack(back.action) }, enabled = access.allows(back.action)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.game_ui_market_return_to_list))
-                    }
+                    PageBackButton(onClick = { onBack(back.action) }, enabled = access.allows(back.action), description = stringResource(R.string.game_ui_market_return_to_list))
                 }
                 MarketItemLabel(itemName, MaterialTheme.typography.titleMedium, Modifier.weight(1f), maxLines = 2)
                 orderForms.firstOrNull()?.batchSize?.takeIf { it > 1 }?.let { batch ->

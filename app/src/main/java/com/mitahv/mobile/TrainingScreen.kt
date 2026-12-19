@@ -1,12 +1,6 @@
 package com.mitahv.mobile
 
 import android.os.SystemClock
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,17 +52,6 @@ internal fun TrainingScreen(page: CharacterSectionsPage, planner: TrainingPlanne
     val rows = remember(page.groups) { page.groups.flatMap { it.rows }.filter { it.training != null } }
     var detailName by rememberSaveable { mutableStateOf<String?>(null) }
     val plan = planner.plan
-    val context = LocalContext.current
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) TrainingNotifications.refresh(context)
-    }
-    val active = page.trainingProgress != null || plan.running
-    LaunchedEffect(active) {
-        if (active && Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
     val manualBusy = busy || planner.checking || plan.running
     val compactHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
     Column(Modifier.fillMaxSize()) {
@@ -116,7 +99,7 @@ internal fun TrainingScreen(page: CharacterSectionsPage, planner: TrainingPlanne
     rows.firstOrNull { it.title == detailName }?.let { row ->
         val close: () -> Unit = { detailName = null }
         if (!page.trainingTargets(row).isEmpty() && (!plan.running || plan.goal?.course == row.title)) {
-            TrainingPlanDialog(page, row, plan.goal?.takeIf { it.course == row.title }, busy, close) {
+            TrainingPlanDialog(page, row, plan.goal?.takeIf { it.course == row.title }, busy || planner.checking, close) {
                 planner.save(it)
                 close()
             }

@@ -9,7 +9,6 @@
     <string name="training_begin">トレーニング開始</string>
     <string name="training_continue">目標を設定</string>
     <string name="training_stop_auto">自動継続を停止</string>
-    <string name="training_auto_note">バックグラウンドでレベルごとに支払います。省電力設定により再開が遅れる場合があります。</string>
     <string name="training_channel">トレーニングの進捗</string>
     <string name="training_job_failed">バックグラウンド実行を予約できません。アプリを開いて続けてください。</string>
     <string name="plan_funds">残高不足のため自動継続を停止しました。</string>

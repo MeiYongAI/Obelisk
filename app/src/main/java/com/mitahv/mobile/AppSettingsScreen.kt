@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Backup
 import com.mitahv.mobile.data.BackupStore
 import com.mitahv.mobile.data.DisplayBackup
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Language
@@ -47,11 +46,16 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.MarkEmailUnread
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.Radar
 import com.mitahv.mobile.model.AppLanguage
 import com.mitahv.mobile.model.AppProxySettings
 import com.mitahv.mobile.i18n.messageText
 
-internal enum class SettingsPage { Home, Programs, Theme, About, Backup }
+internal enum class SettingsPage { Home, Programs, Theme, About, Backup, Proxy }
 
 /**
  * Displays the settings tab and its nested editors, or a standalone settings stack during battle.
@@ -66,7 +70,7 @@ internal enum class SettingsPage { Home, Programs, Theme, About, Backup }
  * @param measureSite suspend () -> Long measuring the selected site in milliseconds, negative on failure.
  * @param onSiteChanged Callback accepting the new site selection.
  * @param proxy AppProxySettings used to display the current connection mode.
- * @param onProxy Callback opening the shared proxy editor.
+ * @param onSaveProxy 保存已校验的代理配置。
  * @param faceAutoStart Whether the front camera may trigger automatic battle on entry and on later rounds.
  * @param backgroundFace Whether camera checks may continue with background controls.
  * @param onBackgroundFaceChanged Persists the explicit background camera opt-in.
@@ -78,6 +82,7 @@ internal enum class SettingsPage { Home, Programs, Theme, About, Backup }
  * @param onAutoNextRoundChanged Callback accepting a new continuation preference.
  * @param overlayEnabled Boolean indicating whether to show floating controls during battles.
  * @param onOverlayChanged Callback accepting the requested overlay preference.
+ * @param notices NotificationOptions? channel switches and actions for this session.
  * @param notificationsEnabled Boolean selecting Android battle notifications.
  * @param onNotificationsChanged Callback accepting the requested notification preference.
  * @param appearance AppAppearance for the whole app.
@@ -109,7 +114,7 @@ internal fun AppSettingsScreen(
     measureSite: suspend () -> Long,
     onSiteChanged: (Boolean) -> Unit,
     proxy: AppProxySettings,
-    onProxy: () -> Unit,
+    onSaveProxy: (AppProxySettings) -> Unit,
     autoNextRound: Boolean,
     onAutoNextRoundChanged: (Boolean) -> Unit,
     faceAutoStart: Boolean = false,
@@ -135,6 +140,7 @@ internal fun AppSettingsScreen(
     backup: BackupStore? = null,
     saveBattleLog: Boolean = false,
     onSaveBattleLogChanged: (Boolean) -> Unit = {},
+    notices: NotificationOptions? = null,
 ) {
     var sitePickerOpen by rememberSaveable { mutableStateOf(false) }
     var languagePickerOpen by rememberSaveable { mutableStateOf(false) }
@@ -147,38 +153,26 @@ internal fun AppSettingsScreen(
     var latency by remember(siteIsAlt, proxy) { mutableStateOf<Long?>(null) }
     var testing by remember(siteIsAlt, proxy) { mutableStateOf(false) }
     val latencyScope = key(siteIsAlt, proxy) { rememberCoroutineScope() }
-    // The docked bar changes the viewport, while the floating bar changes its content padding.
-    // Keep Appearance visible as the bar returns, until the user takes over scrolling.
-    var anchorAppearance by remember { mutableStateOf(false) }
-    val returnFromTheme = {
-        anchorAppearance = true
-        onPageChanged(SettingsPage.Home)
-    }
-    if (anchorAppearance && target == SettingsPage.Home) {
-        LaunchedEffect(settingsList) {
-            snapshotFlow {
-                val layout = settingsList.layoutInfo
-                layout.viewportSize.height - layout.afterContentPadding to layout.totalItemsCount
-            }.collect { (_, count) ->
-                if (count > 0 && settingsList.canScrollForward && !settingsList.isScrollInProgress) {
-                    settingsList.requestScrollToItem(count - 1)
-                }
-            }
-        }
-        if (settingsList.isScrollInProgress) LaunchedEffect(Unit) { anchorAppearance = false }
-    }
-    BackHandler(enabled = target != SettingsPage.Programs && target != SettingsPage.Backup) {
-        if (target == SettingsPage.Home) onBack() else returnFromTheme()
+    val returnToSettings = { onPageChanged(SettingsPage.Home) }
+    BackHandler(enabled = LocalPageActive.current && target != SettingsPage.Programs && target != SettingsPage.Backup && target != SettingsPage.Proxy) {
+        if (target == SettingsPage.Home) onBack() else returnToSettings()
     }
 
-    PageStack(target, depth = { if (it == SettingsPage.Home) 0 else 1 }) { destination ->
+    SettingsDestination(target) { destination ->
+        if (destination == SettingsPage.Proxy) {
+            ProxySettingsScreen(proxy, onSave = { next ->
+                onSaveProxy(next)
+                returnToSettings()
+            }, onBack = returnToSettings)
+            return@SettingsDestination
+        }
         if (destination == SettingsPage.About) {
-            AboutScreen(updates, checkUpdates, returnFromTheme)
-            return@PageStack
+            AboutScreen(updates, checkUpdates, returnToSettings)
+            return@SettingsDestination
         }
         if (destination == SettingsPage.Theme) {
-            ThemeScreen(appearance, onThemeChanged, returnFromTheme)
-            return@PageStack
+            ThemeScreen(appearance, onThemeChanged, returnToSettings)
+            return@SettingsDestination
         }
         if (destination == SettingsPage.Backup) {
             if (backup != null) key(backup.scope) {
@@ -186,15 +180,19 @@ internal fun AppSettingsScreen(
                     onAutoNextRoundChanged(it.autoNextRound)
                     onMonsterDataChanged(it.showMonsterData)
                     onThemeChanged(it.appearance)
-                }) { onPageChanged(SettingsPage.Home) }
+                }, returnToSettings)
             }
-            return@PageStack
+            return@SettingsDestination
         }
         if (destination == SettingsPage.Programs) {
             configLibrary?.let { library ->
-                key(library) { BattleProgramScreen(library, loadSlots) { onPageChanged(SettingsPage.Home) } }
+                key(library) {
+                    Box(Modifier.fillMaxSize()) {
+                        BattleProgramScreen(library, loadSlots) { returnToSettings() }
+                    }
+                }
             }
-            return@PageStack
+            return@SettingsDestination
         }
         Scaffold(
             contentWindowInsets = pageFrameInsets,
@@ -207,9 +205,7 @@ internal fun AppSettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.app_back))
-                        }
+                        PageBackButton(onClick = onBack)
                         Text(stringResource(R.string.app_settings), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                     }
                 }
@@ -220,7 +216,7 @@ internal fun AppSettingsScreen(
                     state = settingsList,
                     modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp).withPageBottom(),
-                    verticalArrangement = Arrangement.spacedBy(PreferenceSpacing),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     if (busy) item("progress") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     if (error != null) item("error") {
@@ -232,90 +228,118 @@ internal fun AppSettingsScreen(
                             }
                         }
                     }
-                    item("account-heading") { AppSettingsHeading(stringResource(R.string.app_account)) }
                     item("account") {
-                        AppSettingCard {
-                            PreferenceRow(Icons.Filled.Person) {
-                                Text(accountLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                                TextButton(onClick = { signOutOpen = true }, enabled = !busy) {
-                                    Text(stringResource(R.string.app_logout))
+                        SettingsSection(R.string.app_account) {
+                            val count = if (backup == null) 1 else 2
+                            AppSettingCard(index = 0, count = count) {
+                                PreferenceRow(Icons.Filled.Person) {
+                                    Text(accountLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                    TextButton(onClick = { signOutOpen = true }, enabled = !busy) {
+                                        Text(stringResource(R.string.app_logout))
+                                    }
+                                }
+                            }
+                            if (backup != null) AppSettingCard(index = 1, count = count) {
+                                AppSettingChoiceRow(stringResource(R.string.backup_title), null, Icons.Filled.Backup, !busy) {
+                                    onPageChanged(SettingsPage.Backup)
                                 }
                             }
                         }
                     }
-                    if (backup != null) item("backup") {
-                        AppSettingCard {
-                            AppSettingChoiceRow(stringResource(R.string.backup_title), null, Icons.Filled.Backup, !busy) { onPageChanged(SettingsPage.Backup) }
-                        }
-                    }
-                    item("network-heading") { AppSettingsHeading(stringResource(R.string.proxy_network)) }
                     item("network") {
-                        AppSettingGroup(
-                            {
-                                AppSettingChoiceRow(stringResource(R.string.app_site), if (siteIsAlt) "alt.hentaiverse.org" else "hentaiverse.org",
-                                    Icons.Filled.Public, !busy, action = {
-                                        SiteLatencyButton(latency, testing, !busy) {
-                                            if (!testing) {
-                                                testing = true
-                                                latencyScope.launch {
-                                                    latency = measureSite()
-                                                    testing = false
+                        SettingsSection(R.string.proxy_network) {
+                            AppSettingGroup(
+                                {
+                                    AppSettingChoiceRow(stringResource(R.string.app_site), if (siteIsAlt) "alt.hentaiverse.org" else "hentaiverse.org",
+                                        Icons.Filled.Public, !busy, action = {
+                                            SiteLatencyButton(latency, testing, !busy) {
+                                                if (!testing) {
+                                                    testing = true
+                                                    latencyScope.launch {
+                                                        latency = measureSite()
+                                                        testing = false
+                                                    }
                                                 }
                                             }
-                                        }
-                                    }) { sitePickerOpen = true }
-                            },
-                            {
-                                AppSettingChoiceRow(stringResource(R.string.proxy_title),
-                                    if (proxy.enabled) proxy.type.name else stringResource(R.string.proxy_off),
-                                    Icons.Filled.Lan, !busy, onClick = onProxy)
-                            },
-                        )
+                                        }) { sitePickerOpen = true }
+                                },
+                                {
+                                    AppSettingChoiceRow(stringResource(R.string.proxy_title),
+                                        if (proxy.enabled) proxy.type.name else stringResource(R.string.proxy_off),
+                                        Icons.Filled.Lan, !busy) { onPageChanged(SettingsPage.Proxy) }
+                                },
+                            )
+                        }
                     }
-                    item("battle-heading") { AppSettingsHeading(stringResource(R.string.hv_settings_battle)) }
+                    item("notifications") {
+                        SettingsSection(R.string.notice_heading) {
+                            AppSettingGroup(
+                                { AppSettingSwitchRow(stringResource(R.string.battle_notification_setting), Icons.Filled.Notifications,
+                                    notificationsEnabled, !busy, onNotificationsChanged) },
+                                { AppSettingSwitchRow(stringResource(R.string.encounter_alert), Icons.Outlined.Radar,
+                                    notices?.encounter == true, !busy && notices != null) { notices?.change?.invoke(NoticeKind.Encounter, it) } },
+                                { AppSettingSwitchRow(stringResource(R.string.training_channel), Icons.Filled.Schedule,
+                                    notices?.training == true, !busy && notices != null) { notices?.change?.invoke(NoticeKind.Training, it) } },
+                            )
+                            if (notices != null) {
+                                val mail = notices.mail
+                                AppSettingGroup(
+                                    { AppSettingSwitchRow(stringResource(R.string.notice_mail), Icons.Filled.Email,
+                                        notices.mailEnabled, !busy) { notices.change(NoticeKind.Mail, it) } },
+                                    { AppSettingSwitchRow(stringResource(R.string.notice_background), Icons.Filled.Sync,
+                                        mail.background, !busy && notices.mailEnabled, notices.background) },
+                                    { AppSettingSwitchRow(stringResource(R.string.notice_badge), Icons.Filled.MarkEmailUnread,
+                                        mail.badge, !busy, mail::setBadgeEnabled) },
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
+                        }
+                    }
                     item("battle") {
-                        AppSettingGroup(
-                            {
-                                AppSettingChoiceRow(stringResource(R.string.block_title),
-                                    if (configLibrary == null) stringResource(R.string.block_sign_in) else null,
-                                    Icons.Filled.FolderOpen, configLibrary != null && !busy) { onPageChanged(SettingsPage.Programs) }
-                            },
-                            {
-                                AppSettingSwitchRow(stringResource(R.string.battle_auto_next_round), Icons.Filled.SkipNext,
-                                    autoNextRound, !busy, onAutoNextRoundChanged)
-                            },
-                            { FacePresenceSetting(faceAutoStart, !busy, onFaceAutoStartChanged) },
-                            { BackgroundFaceSetting(backgroundFace, !busy && faceAutoStart,
-                                notificationsEnabled || overlayEnabled, onBackgroundFaceChanged) },
-                            {
-                                AppSettingSwitchRow(stringResource(R.string.battle_overlay_setting), Icons.Filled.PictureInPictureAlt,
-                                    overlayEnabled, !busy, onOverlayChanged)
-                            },
-                            {
-                                AppSettingSwitchRow(stringResource(R.string.battle_notification_setting), Icons.Filled.Notifications,
-                                    notificationsEnabled, !busy, onNotificationsChanged)
-                            },
-                            {
-                                AppSettingSwitchRow(stringResource(R.string.battle_monster_display), Icons.Filled.Tune,
-                                    showMonsterData, !busy, onMonsterDataChanged)
-                            },
-                            {
-                                AppSettingSwitchRow(stringResource(R.string.battle_save_log), Icons.Filled.Save,
-                                    saveBattleLog, !busy, onSaveBattleLogChanged)
-                            },
-                        )
+                        SettingsSection(R.string.hv_settings_battle) {
+                            AppSettingGroup(
+                                {
+                                    AppSettingChoiceRow(stringResource(R.string.block_title),
+                                        if (configLibrary == null) stringResource(R.string.block_sign_in) else null,
+                                        Icons.Filled.FolderOpen, configLibrary != null && !busy) { onPageChanged(SettingsPage.Programs) }
+                                },
+                                {
+                                    AppSettingSwitchRow(stringResource(R.string.battle_auto_next_round), Icons.Filled.SkipNext,
+                                        autoNextRound, !busy, onAutoNextRoundChanged)
+                                },
+                                {
+                                    AppSettingSwitchRow(stringResource(R.string.battle_overlay_setting), Icons.Filled.PictureInPictureAlt,
+                                        overlayEnabled, !busy, onOverlayChanged)
+                                },
+                                {
+                                    AppSettingSwitchRow(stringResource(R.string.battle_monster_display), Icons.Filled.Tune,
+                                        showMonsterData, !busy, onMonsterDataChanged)
+                                },
+                                {
+                                    AppSettingSwitchRow(stringResource(R.string.battle_save_log), Icons.Filled.Save,
+                                        saveBattleLog, !busy, onSaveBattleLogChanged)
+                                },
+                            )
+                            AppSettingGroup(
+                                { FacePresenceSetting(faceAutoStart, !busy, onFaceAutoStartChanged) },
+                                { BackgroundFaceSetting(backgroundFace, !busy && faceAutoStart,
+                                    notificationsEnabled || overlayEnabled, onBackgroundFaceChanged) },
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
                     }
-                    item("appearance-heading") { AppSettingsHeading(stringResource(R.string.app_appearance)) }
                     item("appearance") {
-                        AppSettingGroup(
-                            {
-                                AppSettingChoiceRow(stringResource(R.string.app_language), language.title, Icons.Filled.Language, !busy) { languagePickerOpen = true }
-                            },
-                            {
-                                AppSettingChoiceRow(stringResource(R.string.app_theme), appearance.mode.title,
-                                    Icons.Filled.Palette, !busy) { onPageChanged(SettingsPage.Theme) }
-                            },
-                        )
+                        SettingsSection(R.string.app_appearance) {
+                            AppSettingGroup(
+                                {
+                                    AppSettingChoiceRow(stringResource(R.string.app_language), language.title, Icons.Filled.Language, !busy) { languagePickerOpen = true }
+                                },
+                                {
+                                    AppSettingChoiceRow(stringResource(R.string.app_theme), appearance.mode.title,
+                                        Icons.Filled.Palette, !busy) { onPageChanged(SettingsPage.Theme) }
+                                },
+                            )
+                        }
                     }
                     item("about") {
                         AppSettingCard {
@@ -347,16 +371,39 @@ internal fun AppSettingsScreen(
     )
 }
 
+/** 按页面隔离设置子页状态，转场进度由外层保存。
+ * @param target 当前设置页面。@param content 该页面的界面内容。
+ * @return Unit。Callers: AppSettingsScreen。
+ */
+@Composable
+private fun SettingsDestination(target: SettingsPage, content: @Composable (SettingsPage) -> Unit) {
+    key(target) { content(target) }
+}
+
 internal val PreferenceSpacing = 4.dp
+
+/** 将设置首页的标题和控件放在同一个列表项内，保持分组间距一致。
+ * @param title 分组标题资源 ID。
+ * @param content 分组内按顺序排列的卡片或设置组。
+ * @return [Unit]，呈现带无障碍标题的设置分组。Callers: AppSettingsScreen。
+ */
+@Composable
+private fun SettingsSection(title: Int, content: @Composable ColumnScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(PreferenceSpacing)) {
+        AppSettingsHeading(stringResource(title), Modifier.padding(start = 12.dp))
+        content()
+    }
+}
 
 /** 显示应用设置和游戏偏好的分组标题，并标记无障碍标题语义。
  * @param title [String]，当前语言的分组名称。
+ * @param modifier [Modifier]，调整标题在分组内的位置。
  * @return [Unit]，在对应分组前显示标题。
- * Callers: AppSettingsScreen.kt:AppSettingsScreen、GameSettingsScreen.kt:GameSettingsScreen、ProxySettingsScreen.kt:ProxySettingsScreen。
+ * Callers: AppSettingsScreen.kt:SettingsSection、GameSettingsScreen.kt:GameSettingsScreen、ProxySettingsScreen.kt:ProxySettingsScreen。
  */
 @Composable
-internal fun AppSettingsHeading(title: String) {
-    Text(title, Modifier.padding(horizontal = 4.dp, vertical = 6.dp).semantics { heading() },
+internal fun AppSettingsHeading(title: String, modifier: Modifier = Modifier) {
+    Text(title, modifier.padding(horizontal = 4.dp, vertical = 6.dp).semantics { heading() },
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 
@@ -422,7 +469,7 @@ internal fun PreferenceRow(icon: ImageVector, modifier: Modifier = Modifier, con
  * @param onChange (Boolean) -> Unit，提交用户选择的开关状态。
  * @return [Unit]，显示带文字和图标的开关。
  * Callers: AppSettingsScreen.kt:AppSettingsScreen、ThemeScreen.kt:ThemeScreen、ProxySettingsScreen.kt:ProxySettingsScreen、
- * AboutScreen.kt:AboutScreen、EncounterButton.kt:EncounterDialog、BattleFacePresence.kt:FacePresenceSetting and BackgroundFaceSetting。
+ * AboutScreen.kt:AboutScreen、BattleFacePresence.kt:FacePresenceSetting and BackgroundFaceSetting。
  */
 @Composable
 internal fun AppSettingSwitchRow(title: String, icon: ImageVector, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {

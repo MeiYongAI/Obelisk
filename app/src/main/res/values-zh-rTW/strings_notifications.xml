@@ -1,0 +1,11 @@
+<resources>
+    <string name="notice_heading">通知</string>
+    <string name="notice_mail">新郵件通知</string>
+    <string name="notice_badge">未讀郵件標記</string>
+    <string name="notice_background">在背景檢查郵件</string>
+    <string name="notice_unread">未讀郵件：%1$s</string>
+    <string name="notice_blocked">請先完成目前的操作，再開啟郵局。</string>
+    <string name="notice_schedule_error">無法排定背景郵件檢查。</string>
+    <string name="notice_permission_needed">請先在系統通知設定中允許這類通知。</string>
+    <string name="notice_inbox">莫古力郵局</string>
+</resources>

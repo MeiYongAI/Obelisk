@@ -9,7 +9,6 @@
     <string name="training_begin">开始训练</string>
     <string name="training_continue">设置续练</string>
     <string name="training_stop_auto">停止续练</string>
-    <string name="training_auto_note">后台逐级续练并扣费，系统省电限制可能延迟续练。</string>
     <string name="training_channel">训练进度</string>
     <string name="training_job_failed">无法安排后台续练，请打开应用继续。</string>
     <string name="plan_funds">余额不足，已停止续练。</string>

@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -363,9 +362,7 @@ private fun EquipmentSelection(page: CharacterSectionsPage, slot: CharacterSecti
         }
     }) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (back != null) IconButton(onClick = { onBack(back) }, enabled = access.canNavigate) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.equipment_ui_back))
-            }
+            if (back != null) PageBackButton(onClick = { onBack(back) }, enabled = access.canNavigate, description = stringResource(R.string.equipment_ui_back))
             Text(slot?.title?.let { equipmentSlotLabel(it) }.orEmpty(), style = MaterialTheme.typography.titleMedium)
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth().selectableGroup(),

@@ -190,18 +190,14 @@ class FloatingBattleOverlayTest {
      * Callers: AndroidJUnit4 instrumentation runner.
      */
     @Test fun notificationControlsOperateWithoutAnOverlay() {
+        if (Build.VERSION.SDK_INT >= 33) automation.grantRuntimePermission(
+            context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
         withBattleSession(beforeBattle = true, overlayMode = "ignore", theme = AppThemeMode.System) { scenario, fixture, prefs ->
             val manager = context.getSystemService(NotificationManager::class.java)
             tap(context.getString(R.string.app_settings))
-            tap(context.getString(R.string.battle_notification_setting))
-            if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                await("Android notification permission prompt") {
-                    automation.rootInActiveWindow?.findAccessibilityNodeInfosByViewId(
-                        "com.android.permissioncontroller:id/permission_allow_button")?.firstOrNull()
-                        ?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
-                }
-            }
+            val notice = context.getString(R.string.battle_notification_setting)
+            revealSetting(notice)
+            tap(notice)
             await("Notification setting saved") { prefs.battleNotificationsEnabled }
             assertTrue(!prefs.battleOverlayEnabled && !Settings.canDrawOverlays(context))
             instrument.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
@@ -413,6 +409,7 @@ class FloatingBattleOverlayTest {
         if (!pauseAtRiddle) {
             tap(context.getString(R.string.app_settings))
             val switch = context.getString(R.string.battle_overlay_setting)
+            revealSetting(switch)
             tap(switch)
             await("Pre-battle setting saved") { prefs.battleOverlayEnabled }
             assertTrue(!FloatingBattleController.state.value.enabled)
@@ -524,6 +521,21 @@ class FloatingBattleOverlayTest {
         tap(close)
         await("Overlay removed") { node(close) == null && !FloatingBattleController.state.value.enabled }
         assertTrue(!prefs.battleOverlayEnabled)
+    }
+
+    /** 在小屏设备上向下滚动至应用设置项。
+     * @param label 开关的本地化名称。
+     * @return Unit，超时未找到则测试失败。Callers: notificationControlsOperateWithoutAnOverlay、exerciseOverlayControls。
+     */
+    private fun revealSetting(label: String) {
+        await("Settings row: $label") {
+            if (node(label) != null) return@await true
+            val root = automation.rootInActiveWindow ?: return@await false
+            val bounds = Rect().also(root::getBoundsInScreen)
+            shell("input swipe ${bounds.centerX()} ${bounds.top + bounds.height() * 3 / 4} " +
+                "${bounds.centerX()} ${bounds.top + bounds.height() / 3} 350")
+            false
+        }
     }
 
     /** Submits the synthetic verification form through the activity. No parameters.

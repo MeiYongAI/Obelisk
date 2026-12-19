@@ -38,7 +38,9 @@ Go to **Settings → Battle → Battle setups** or tap the gear in battle. You c
 
 ## Background controls
 
-By default, leaving the app pauses automatic actions. In **Settings → Battle**, you can enable either control separately and grant the corresponding permission.
+By default, leaving the app pauses automatic actions. Enable battle notifications under **Settings → Notifications** or floating controls under **Settings → Battle**. Grant the corresponding permissions when prompted.
+
+Under **Settings → Notifications**, you can also manage encounter alerts, training progress, mail notifications and the unread badge. To check mail while away, allow new mail notifications and enable **Check mail in background**. Android schedules these checks, so alerts may be delayed.
 
 - Expand **Battle notifications** to start or pause this round. Tap a verification alert to return to the app.
 - **Floating battle controls** require permission to display over other apps. Drag the panel to move it, control the current round or return to battle.

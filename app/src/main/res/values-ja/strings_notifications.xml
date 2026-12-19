@@ -1,0 +1,11 @@
+<resources>
+    <string name="notice_heading">通知</string>
+    <string name="notice_mail">新着メール通知</string>
+    <string name="notice_badge">未読メールのバッジ</string>
+    <string name="notice_background">バックグラウンドでメールを確認</string>
+    <string name="notice_unread">未読メール：%1$s</string>
+    <string name="notice_blocked">現在の操作を終えてからメールを開いてください。</string>
+    <string name="notice_schedule_error">メールの定期確認を設定できませんでした。</string>
+    <string name="notice_permission_needed">システムの通知設定でこの通知を許可してください。</string>
+    <string name="notice_inbox">モーグリ郵便局</string>
+</resources>
