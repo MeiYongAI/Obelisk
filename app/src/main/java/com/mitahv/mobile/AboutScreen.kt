@@ -3,6 +3,7 @@ package com.mitahv.mobile
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -46,9 +47,11 @@ private fun Context.openProjectPage(url: String) {
 @Composable
 internal fun ObeliskIdentity(subtitle: String, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(92.dp).clip(MaterialTheme.shapes.extraLarge), contentAlignment = Alignment.Center) {
+        // Sky's 72-unit crop is centered on the 108-unit adaptive artwork.
+        val iconSize = 92.dp
+        Box(Modifier.size(iconSize).clip(RoundedCornerShape(iconSize * (16f / 72f))), contentAlignment = Alignment.Center) {
             Image(painterResource(R.drawable.obelisk_sky), null, Modifier.fillMaxSize())
-            Image(painterResource(R.drawable.obelisk_mark), null, Modifier.requiredSize(123.dp))
+            Image(painterResource(R.drawable.obelisk_mark), null, Modifier.requiredSize(iconSize * (108f / 72f)))
         }
         Text("Obelisk", Modifier.padding(top = 16.dp), style = MaterialTheme.typography.headlineLarge)
         Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
