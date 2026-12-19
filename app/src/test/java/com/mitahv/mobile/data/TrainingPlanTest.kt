@@ -30,6 +30,60 @@ class TrainingPlanTest {
         })))
     }
 
+    /** 把训练表的文字替换为游戏的无大小写位图，保留进度栏的普通文本。
+     * @param fixture String 训练样本名。@return CharacterSectionsPage 混合字体的训练页。
+     * Callers: bitmapCourseCanBePriced、bitmapReceiptRecognizesPaidLevel、fontChangeKeepsGoal。
+     */
+    private fun bitmapPage(fixture: String): CharacterSectionsPage {
+        val html = requireNotNull(javaClass.getResource("/character-sections/$fixture.html")).readText()
+        val doc = org.jsoup.Jsoup.parse(html)
+        for (cell in doc.select("#train_table tr > td:first-child")) {
+            val name = cell.text().lowercase()
+            val word = cell.empty().appendElement("div").addClass("f4b")
+            for (letter in name) word.appendElement("div").addClass(if (letter == ' ') "c59" else "c5$letter")
+        }
+        return CharacterSectionsParser.parse(doc, HvRoute.Training, HvWorld.Persistent)
+    }
+
+    /** 对同一课程，字体不应影响多级预算，包括名称中的小写介词。无参数。@return Unit。Callers: JUnit。 */
+    @Test fun bitmapCourseCanBePriced() {
+        val bitmap = bitmapPage("training")
+        val rows = bitmap.groups.single().rows
+        for (row in idle.groups.single().rows) {
+            val target = idle.trainingTargets(row).lastOrNull() ?: continue
+            val expected = requireNotNull(idle.trainingPlanForTarget(row, target))
+            val other = rows.single { it.title.equals(row.title, ignoreCase = true) }
+            assertEquals(row.title, expected, bitmap.trainingPlanForTarget(other, target))
+        }
+    }
+
+    /** 单级扣费回执中进度和表格可能来自不同字体。无参数。@return Unit。Callers: JUnit。 */
+    @Test fun bitmapReceiptRecognizesPaidLevel() {
+        val page = bitmapPage("training")
+        val row = page.groups.single().rows.single { it.title.equals(boost.course, ignoreCase = true) }
+        val submitted = requireNotNull(page.trainingPlanForTarget(row, 301)).next(page)
+        assertNotNull(submitted.action)
+        val receipt = submitted.plan.next(bitmapPage("training-active"), receipt = true)
+        assertNull(receipt.plan.stop)
+        assertEquals(301, receipt.plan.expected)
+        assertNull(receipt.action)
+        assertTrue(receipt.waitSeconds > 0)
+        val ongoing = bitmapPage("training-active")
+        val current = ongoing.groups.single().rows.single { it.title == boost.course }
+        assertEquals(302..493, ongoing.trainingTargets(current))
+        assertEquals(active.trainingEstimate(boost), ongoing.trainingPlanForTarget(current, 302)?.budget)
+    }
+
+    /** 授权后切换字体，应能核实同一门课程。无参数。@return Unit。Callers: JUnit。 */
+    @Test fun fontChangeKeepsGoal() {
+        val saved = running.copy(goal = TrainingGoal("Ability boost", boost.level)).encode()
+        val restored = TrainingPlan.decode(saved)
+        assertEquals(running, restored)
+        val step = restored.next(bitmapPage("training"))
+        assertNull(step.plan.stop)
+        assertTrue("start_train" to "80" in requireNotNull(step.action).fields)
+    }
+
     /** 目标范围排除已付费等级及达到上限的课程。无参数。@return Unit。Callers: JUnit。 */
     @Test fun targetsExcludeCurrentTrainingAndRespectCap() {
         val row = active.groups.single().rows.single { it.title == boost.course }
@@ -132,6 +186,17 @@ class TrainingPlanTest {
             val result = running.next(page)
             assertEquals(TrainingStop.Unavailable, result.plan.stop)
             assertNull(result.action)
+        }
+    }
+
+    /** 名称拼写接近但课程不同或同名行不唯一时，禁止推断扣款目标。无参数。@return Unit。Callers: JUnit。 */
+    @Test fun ambiguousOrUnknownCourseCannotAuthorizePayment() {
+        val html = requireNotNull(javaClass.getResource("/character-sections/training.html")).readText()
+        for (name in listOf("Ability boost", "Ability Boost II")) {
+            val page = CharacterSectionsParser.parse(html.replace("Assimilator", name), HvRoute.Training, HvWorld.Persistent)
+            val goal = if (name.endsWith("II")) TrainingGoal(name, 12) else boost
+            assertNull(page.trainingEstimate(goal))
+            if (goal == boost) assertNull(running.next(page).action)
         }
     }
 

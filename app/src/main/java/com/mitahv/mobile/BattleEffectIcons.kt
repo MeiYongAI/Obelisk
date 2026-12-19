@@ -26,22 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.mitahv.mobile.i18n.gameText
 import com.mitahv.mobile.model.BattleEffect
 
-/** 显示 [effect]（BattleEffect）对应的原图或药剂，[modifier] 为 Modifier 边界。返回 Unit。Callers: BattleEffectBadge。 */
-@Composable
-private fun BattleEffectImage(effect: BattleEffect, modifier: Modifier) {
-    val potion = when (effect.iconKey) {
-        "healthpot" -> "Health Draught"
-        "manapot" -> "Mana Draught"
-        "spiritpot" -> "Spirit Draught"
-        else -> null
-    }
-    if (potion != null) {
-        ItemArtwork(potion, "", modifier)
-    } else {
-        BattleIcon(effect.iconKey, gameText(effect.name), modifier, effect = true)
-    }
-}
-
 /** [effect] 是 BattleEffect 状态，[compact] 为 Boolean 紧凑显示开关。返回 Unit。Callers: BattleEffectStrip、BattleEffectChips、BattleEffectsDialog。 */
 @Composable
 internal fun BattleEffectBadge(effect: BattleEffect, compact: Boolean = false) {
@@ -51,7 +35,7 @@ internal fun BattleEffectBadge(effect: BattleEffect, compact: Boolean = false) {
     val size = if (compact) Modifier.size(width = 21.dp, height = 22.dp) else Modifier.size(width = 30.dp, height = 32.dp)
     Box(size.clipToBounds()
         .clearAndSetSemantics { contentDescription = description }) {
-        BattleEffectImage(effect, Modifier.matchParentSize())
+        BattleIcon(effect.iconKey, name, Modifier.matchParentSize(), effect = true)
         if (turns != null) {
             Text(turns.toString(),
                 Modifier.align(Alignment.BottomEnd).padding(bottom = 1.dp)

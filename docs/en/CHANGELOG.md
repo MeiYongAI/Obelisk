@@ -2,6 +2,22 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.9 · Pre-battle checks, status effects and training plans
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.9/Obelisk-1.0.9.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.9)
+
+### Features and improvements
+
+- **Pre-battle checks** Potion counts appear as soon as inventory loads. Equipment and inventory parsing is faster, and condition, energy and repair costs are still checked live.
+
+- **Battle status bar** HP, MP and SP stay at the same height as the enemy count changes. The three potion effects now use the original game icons.
+
+### Bug fixes
+
+- **Training plans** Fixed false warnings about unconfirmed charges or unavailable courses and prices when course names differed in capitalization.
+
+- **Status effects** Added missing translations for potion, scroll and spell descriptions that appeared in English in other languages.
+
 ## 1.0.8 · Mail alerts, training plans and navigation
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.8/Obelisk-1.0.8.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.8)

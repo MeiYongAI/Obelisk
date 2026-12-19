@@ -93,17 +93,17 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var refresh by remember { mutableIntStateOf(0) }
-    var check by remember { mutableStateOf<BattleCheck?>(null) }
+    var supplies by remember(refresh) { mutableStateOf<List<Supply>?>(null) }
+    var check by remember(refresh) { mutableStateOf<BattleCheck?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var messages by remember { mutableStateOf(emptyList<String>()) }
     var pricing by remember { mutableStateOf(false) }
     var offer by remember { mutableStateOf<SupplyOffer?>(null) }
     val busy = locked || submitting.value || pricing
     LaunchedEffect(refresh) {
-        check = null
         error = null
         try {
-            check = reader.load(world)
+            check = reader.load(world) { supplies = it }
         } catch (failure: IOException) {
             error = failureMessage(failure, context)
         }
@@ -122,6 +122,7 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
                 } catch (failure: IOException) {
                     error = resources.getString(uncertain) + " " + failureMessage(failure, context)
                 } finally {
+                    supplies = null
                     check = null
                     submitting.value = false
                 }
@@ -131,16 +132,16 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
     messages.forEach { Text(messageText(it)) }
     if ((check == null && error == null) || submitting.value || pricing) LinearProgressIndicator(Modifier.fillMaxWidth())
     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    if (error != null || check != null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (check != null) Text(stringResource(R.string.check_stock), style = MaterialTheme.typography.titleMedium)
+    if (error != null || supplies != null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        if (supplies != null) Text(stringResource(R.string.check_stock), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = { messages = emptyList(); refresh++ }, enabled = !busy) {
+        TextButton(onClick = { messages = emptyList(); refresh++ }, enabled = !busy && (check != null || error != null)) {
             Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
             Text(stringResource(R.string.app_refresh))
         }
     }
-    check?.let { status ->
-        BattleCheckContent(status, busy, repair = submit, buy = { item ->
+    supplies?.let { stock ->
+        BattleSupplyGrid(stock, busy || check == null) { item ->
             if (!locked && !pricing && !submitting.value && offer == null) {
                 pricing = true
                 error = null
@@ -156,8 +157,9 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
                     }
                 }
             }
-        })
+        }
     }
+    check?.let { BattleCheckContent(it, busy, repair = submit) }
     offer?.let { quote ->
         ItemShopSheet(quote.entry, buying = true, busy = busy, balance = quote.balance,
             onDismiss = { offer = null }, onSubmit = submit)
@@ -170,7 +172,7 @@ private val supplyKinds = mapOf("Draught" to R.string.check_draught_short, "Poti
 
 /** 按补给类型显示三列库存。仅网格使用短名，读屏和购买保留完整物品名称。
  * @param supplies List<Supply> 战前检查按药品类型排列的补给。@param busy Boolean 是否禁止购买。
- * @param buy (Supply) -> Unit 查询所选药品的报价。@return Unit。Callers: BattleCheckContent、BattleProgramScreenTest。
+ * @param buy (Supply) -> Unit 查询所选药品的报价。@return Unit。Callers: BattlePreparation、BattleProgramScreenTest。
  */
 @Composable
 internal fun BattleSupplyGrid(supplies: List<Supply>, busy: Boolean, buy: (Supply) -> Unit) {
@@ -198,19 +200,18 @@ internal fun BattleSupplyGrid(supplies: List<Supply>, busy: Boolean, buy: (Suppl
     }
 }
 
-/** 显示九种消耗品、穿戴状态、单件和整套修理用量。
+/** 显示穿戴状态、单件和整套修理用量。
  * @param check BattleCheck 同一世界的检查结果。@param busy Boolean 正在报价或交易。
- * @param repair (NativeAction) -> Unit 执行已确认的修理。@param buy (Supply) -> Unit 查询选中药品的报价。
+ * @param repair (NativeAction) -> Unit 执行已确认的修理。
  * @return Unit。Callers: BattlePreparation。
  */
 @Composable
-private fun BattleCheckContent(check: BattleCheck, busy: Boolean, repair: (NativeAction) -> Unit, buy: (Supply) -> Unit) {
+private fun BattleCheckContent(check: BattleCheck, busy: Boolean, repair: (NativeAction) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
     var selected by remember(check) { mutableStateOf<String?>(null) }
     val quote = remember(check, selected) { check.quote(selected) }
     var confirm by remember(quote) { mutableStateOf(false) }
-    BattleSupplyGrid(check.supplies, busy, buy)
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.check_gear), Modifier.weight(1f), style = type.titleMedium)
         Text(stringResource(R.string.check_status), style = type.labelMedium, color = colors.onSurfaceVariant)
@@ -220,16 +221,15 @@ private fun BattleCheckContent(check: BattleCheck, busy: Boolean, repair: (Nativ
         Column {
             for ((index, slot) in check.slots.withIndex()) {
                 if (index > 0) HorizontalDivider(color = colors.outlineVariant)
-                val row = slot.row
-                val id = row.equipmentId
+                val id = slot.equipmentId
                 val active = id != null && id == selected
                 Surface(color = if (active) colors.secondaryContainer else colors.surfaceContainer) {
-                    Column(Modifier.fillMaxWidth().clickable(enabled = !busy && id != null && !row.emptyEquipmentSlot) {
+                    Column(Modifier.fillMaxWidth().clickable(enabled = !busy && id != null && !slot.emptyEquipmentSlot) {
                         selected = if (active) null else id
                     }.padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(equipmentSlotLabel(row.title), Modifier.weight(1f), style = type.labelLarge, color = colors.onSurfaceVariant)
-                            if (row.emptyEquipmentSlot) Text(stringResource(R.string.check_empty), style = type.bodyMedium)
+                            Text(equipmentSlotLabel(slot.title), Modifier.weight(1f), style = type.labelLarge, color = colors.onSurfaceVariant)
+                            if (slot.emptyEquipmentSlot) Text(stringResource(R.string.check_empty), style = type.bodyMedium)
                             else {
                                 val warning = when {
                                     slot.condition?.toDouble() == 0.0 || slot.energy?.toDouble() == 0.0 -> R.string.check_unusable
@@ -245,7 +245,7 @@ private fun BattleCheckContent(check: BattleCheck, busy: Boolean, repair: (Nativ
                                 }
                             }
                         }
-                        if (!row.emptyEquipmentSlot) EquipmentNameText(row.detail, originalName = row.originalEquipmentName, style = type.bodySmall)
+                        if (!slot.emptyEquipmentSlot) EquipmentNameText(slot.detail, originalName = slot.originalEquipmentName, style = type.bodySmall)
                     }
                 }
             }
@@ -275,8 +275,8 @@ private fun BattleCheckContent(check: BattleCheck, busy: Boolean, repair: (Nativ
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.check_confirm))
                 val ids = quote.action.fields.filter { it.first == "eqids[]" }.map { it.second }
-                check.slots.filter { it.row.equipmentId in ids }.forEach {
-                    EquipmentNameText(it.row.detail, originalName = it.row.originalEquipmentName, style = type.bodySmall)
+                check.slots.filter { it.equipmentId in ids }.forEach {
+                    EquipmentNameText(it.detail, originalName = it.originalEquipmentName, style = type.bodySmall)
                 }
                 HorizontalDivider()
                 quote.materials.forEach { Text("${it.minimum} × ${gameText(it.name)}") }

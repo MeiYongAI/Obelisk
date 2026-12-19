@@ -4149,6 +4149,153 @@
    ]
   },
   {
+   "id": "native-battle-effects",
+   "priority": 30,
+   "battleOnly": true,
+   "rules": [
+    {
+     "text": "Blessing of the RiddleMaster",
+     "value": "リドルマスターの祝福"
+    },
+    {
+     "text": "Coalesced Mana",
+     "value": "マナ集束"
+    },
+    {
+     "text": "Fleeing",
+     "value": "逃走中"
+    },
+    {
+     "text": "Freezing Limbs",
+     "value": "手足の凍結"
+    },
+    {
+     "text": "Hastened",
+     "value": "ヘイスト"
+    },
+    {
+     "text": "Imperiled",
+     "value": "耐性低下"
+    },
+    {
+     "text": "Penetrated Armor",
+     "value": "装甲貫通"
+    },
+    {
+     "text": "Refreshment",
+     "value": "スピリット回復"
+    },
+    {
+     "text": "Regeneration",
+     "value": "HP回復"
+    },
+    {
+     "text": "Replenishment",
+     "value": "マナ回復"
+    },
+    {
+     "text": "Searing Skin",
+     "value": "皮膚の火傷"
+    },
+    {
+     "pattern": "^Penetrated Armor \\(x(\\d+)\\)$",
+     "value": "装甲貫通 (x$1)"
+    },
+    {
+     "pattern": "^You have reached a high level of attunement with the arcane forces, increasing your (?:spell|magic) damage and crit multiplier by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "秘術の力と深く同調し、魔法ダメージとクリティカル倍率が$1%上昇します。"
+    },
+    {
+     "pattern": "^You have been blessed by the RiddleMaster\\. Your attack and magic damage are temporarily increased by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "リドルマスターの祝福を受け、攻撃ダメージと魔法ダメージが一時的に$1%上昇します。"
+    },
+    {
+     "text": "Mystical energies have converged on this target. Striking it with any magic spell will consume only half the normal mana.",
+     "value": "神秘の力が対象に集まっています。対象に魔法を使うと、消費マナが通常の半分になります。"
+    },
+    {
+     "text": "You are running away.",
+     "value": "戦闘から逃げています。"
+    },
+    {
+     "text": "The limbs of the target have been frozen, causing slower movement. Wind resistance is lowered.",
+     "value": "対象の手足が凍り、動きが鈍くなって風耐性が低下します。"
+    },
+    {
+     "pattern": "^The target has been hastened, increasing its action speed by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "対象の行動速度が$1%上昇します。"
+    },
+    {
+     "pattern": "^You are able to see the flow of life in all living beings, increasing your attack damage and crit multiplier by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "あらゆる生き物の生命の流れが見えるようになり、攻撃ダメージとクリティカル倍率が$1%上昇します。"
+    },
+    {
+     "text": "The target has been imperiled, reducing physical and magical mitigation as well as elemental mitigation.",
+     "value": "対象が危機に陥り、物理・魔法・属性ダメージの軽減率が低下します。"
+    },
+    {
+     "text": "The armor of this target has been breached, reducing its physical defenses.",
+     "value": "対象の装甲が貫かれ、物理防御力が低下します。"
+    },
+    {
+     "pattern": "^Places a shield effect on the target, absorbing (\\d+(?:\\.\\d+)?)% of the damage from all attacks\\.$",
+     "value": "対象に盾を張り、あらゆる攻撃によるダメージの$1%を吸収します。"
+    },
+    {
+     "text": "The Spirit Restorative is refreshing your spirit.",
+     "value": "スピリット回復薬の効果でスピリットが回復しています。"
+    },
+    {
+     "text": "The holy effects of the spell are restoring your body.",
+     "value": "神聖な魔法の効果でHPが回復しています。"
+    },
+    {
+     "text": "The Health Restorative is regenerating your body.",
+     "value": "体力回復薬の効果でHPが回復しています。"
+    },
+    {
+     "text": "The Mana Restorative is replenishing your magic reserves.",
+     "value": "マナ回復薬の効果でマナが回復しています。"
+    },
+    {
+     "text": "The skin of the target has been scorched, inhibiting its attack damage. Cold resistance is lowered.",
+     "value": "対象の皮膚が焼け、攻撃ダメージと氷耐性が低下します。"
+    },
+    {
+     "pattern": "^A veil of shadows surrounds? the target, causing monsters to occasionally whiff, and boosting Evade by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "影のヴェールが対象を包み、モンスターの攻撃が時折空振りするようになります。さらに対象の回避率が$1%上昇します。"
+    },
+    {
+     "text": "Any attack that would normally kill the target leaves it alive with a small amount of HP. The buff is removed when triggered.",
+     "value": "対象が致命傷を受けても、わずかなHPを残して生き延びます。発動するとこの効果は消えます。"
+    },
+    {
+     "pattern": "^This protective veil activates for powerful blows that damage more than (\\d+(?:\\.\\d+)?)% of your max HP, absorbing the remainder as spirit damage\\.$",
+     "value": "一撃で最大HPの$1%を超えるダメージを受けると、超過分をスピリットへのダメージに変換します。"
+    },
+    {
+     "text": "(Scroll)",
+     "value": "（巻物）"
+    },
+    {
+     "text": "Absorbing Ward",
+     "value": "吸収の結界"
+    },
+    {
+     "pattern": "^Any attack that would normally kill the target leaves it alive with (\\d+(?:\\.\\d+)?)% HP\\. The buff is removed when triggered\\.$",
+     "value": "対象が致命傷を受けても、HPを$1%残して生き延びます。発動するとこの効果は消えます。"
+    },
+    {
+     "text": "The next magical attack against the target will be absorbed and partially converted to MP.",
+     "value": "対象が次に受ける魔法攻撃を吸収し、ダメージの一部をMPに変換します。"
+    },
+    {
+     "text": "The next magical attack against the target has a chance to be absorbed and partially converted to MP.",
+     "value": "対象が次に受ける魔法攻撃を一定の確率で吸収し、ダメージの一部をMPに変換します。"
+    }
+   ]
+  },
+  {
    "id": "native-armory",
    "priority": 30,
    "routes": [

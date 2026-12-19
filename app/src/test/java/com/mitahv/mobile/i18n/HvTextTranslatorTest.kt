@@ -7,6 +7,8 @@ import com.mitahv.mobile.styledBattleLog
 import com.mitahv.mobile.logEquipmentContext
 import com.mitahv.mobile.equipmentNameText
 import com.mitahv.mobile.data.BattleModesParser
+import com.mitahv.mobile.data.BattlePageParser
+import com.mitahv.mobile.model.BattleEffect
 import com.mitahv.mobile.model.BattleModesPage
 import com.mitahv.mobile.model.HvRoute
 import com.mitahv.mobile.model.HvWorld
@@ -177,6 +179,84 @@ class HvTextTranslatorTest {
             assertEquals(fire, messages.translate("Fire-proof (Lesser)"))
             assertFalse(messages.translate("Missing 1x Mithril Charm Pouch").contains("Mithril"))
         }
+    }
+
+    /** 验证实战中玩家和敌方的状态名称、描述及动态数值随战斗页面语言显示。
+     * 无参数。@return Unit。Callers: JUnit。
+     */
+    @Test fun battleEffectDetailsFollowLocaleAndPreserveNumbers() {
+        val effects = listOf("encounter", "ring-of-blood").flatMap { name ->
+            val page = BattlePageParser.parseBattle(requireNotNull(javaClass.getResource("/battle-active/$name.html")).readText())
+            page.playerEffects + page.enemies.flatMap { it.effects }
+        }.distinctBy { it.name } + listOf(
+            BattleEffect("Shadow Veil",
+                "(Scroll) A veil of shadows surround the target, causing monsters to occasionally whiff, and boosting Evade by 25%.", "200"),
+            BattleEffect("Spark of Life",
+                "(Scroll) Any attack that would normally kill the target leaves it alive with 50% HP. The buff is removed when triggered.", "200"),
+            BattleEffect("Absorbing Ward",
+                "(Scroll) The next magical attack against the target will be absorbed and partially converted to MP.", "-"),
+            BattleEffect("Absorbing Ward",
+                "The next magical attack against the target has a chance to be absorbed and partially converted to MP.", "-"),
+            BattleEffect("Blessing of the RiddleMaster",
+                "You have been blessed by the RiddleMaster. Your attack and magic damage are temporarily increased by 10%.", "1"),
+            BattleEffect("Fleeing",
+                "You are running away.", "1"),
+            BattleEffect("Heartseeker",
+                "You are able to see the flow of life in all living beings, increasing your attack damage and crit multiplier by 25%.", "1"),
+            BattleEffect("Penetrated Armor (x3)",
+                "The armor of this target has been breached, reducing its physical defenses.", "1"),
+            BattleEffect("Refreshment",
+                "The Spirit Restorative is refreshing your spirit.", "1"),
+            BattleEffect("Regeneration",
+                "The Health Restorative is regenerating your body.", "1"),
+            BattleEffect("Replenishment",
+                "The Mana Restorative is replenishing your magic reserves.", "1"),
+            BattleEffect("Searing Skin",
+                "The skin of the target has been scorched, inhibiting its attack damage. Cold resistance is lowered.", "1"),
+        )
+        val dir = listOf(File("src/main/assets"), File("app/src/main/assets")).first(File::isDirectory)
+        val url = HvRoute.Battle.url(HvWorld.Persistent).toString()
+        val haste = "The target has been hastened, increasing its action speed by 12.5%."
+        val expected = mapOf(
+            "zh" to "目标的行动速度提高 12.5%。",
+            "tw" to "目標的行動速度提高 12.5%。",
+            "hk" to "目標的行動速度提高 12.5%。",
+            "ja" to "対象の行動速度が12.5%上昇します。",
+            "ko" to "대상의 행동 속도가 12.5% 증가합니다.",
+        )
+        val prose = Regex("[A-Za-z]{3,}")
+        val numbers = Regex("""\d+(?:\.\d+)?%""")
+        for ((locale, translatedHaste) in expected) {
+            val region = if (locale == "tw" || locale == "hk") {
+                val data = JSONObject(File(dir, "terms_$locale.json").readText())
+                data.keys().asSequence().associateWith(data::getString)
+            } else emptyMap()
+            val language = if (region.isEmpty()) locale else "zh"
+            val catalog = HvTextTranslator(File(dir, "hv_$language.json").readText(), region = region)
+            val game = GameTranslator(catalog, chinese = language == "zh", region = region).forPage(url, true)
+            val scroll = when (locale) {
+                "zh" -> "（卷轴）"
+                "ja" -> "（巻物）"
+                "ko" -> "(스크롤) "
+                else -> "（卷軸）"
+            }
+            assertEquals(translatedHaste, game.translate(haste))
+            assertEquals(scroll + translatedHaste, game.translate("(Scroll) $haste"))
+            assertEquals("(Scroll) Unknown effect", game.translate("(Scroll) Unknown effect"))
+            assertTrue(game.translate("Penetrated Armor (x7)").endsWith("(x7)"))
+            for (effect in effects) {
+                val name = game.translate(effect.name)
+                val description = game.translate(effect.description)
+                if (effect.description.startsWith("(Scroll) ")) {
+                    assertEquals(scroll + game.translate(effect.description.removePrefix("(Scroll) ")), description)
+                }
+                assertFalse("$locale: $name", name.isBlank() || prose.containsMatchIn(name))
+                assertFalse("$locale: $name: $description", description.isBlank() || prose.containsMatchIn(description))
+                assertEquals(numbers.findAll(effect.description).map { it.value }.toList(),
+                    numbers.findAll(description).map { it.value }.toList())
+            }
+        }
+        assertEquals(haste, GameTranslator(null).forPage(url, true).translate(haste))
     }
 
     private val asset by lazy {

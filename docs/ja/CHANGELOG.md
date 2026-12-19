@@ -2,6 +2,22 @@
 
 `1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.9 · 戦闘前チェック、状態効果、トレーニング計画
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.9/Obelisk-1.0.9.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.9)
+
+### 新機能と改善
+
+- **戦闘前チェック** 装備の詳細を待たず、所持品の読み込みが終わるとすぐに薬品の所持数を表示します。装備と所持品の解析を軽量化し、耐久度、エネルギー、修理費用は毎回取得します。
+
+- **戦闘ステータスバー** 敵の数が変わっても HP・MP・SP 欄の高さを保ちます。3 種類のポーションの効果にはゲーム本来のアイコンを使用します。
+
+### 不具合の修正
+
+- **トレーニング計画** コース名の大文字と小文字の違いにより、支払いを確認できない、またはコースや料金が利用できないと誤って表示される問題を修正しました。
+
+- **状態効果** 一部のポーション、巻物、魔法の効果説明が英語のまま表示される問題を修正しました。
+
 ## 1.0.8 · メール通知、トレーニング計画と画面切り替え
 
 [Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.8/Obelisk-1.0.8.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.8)

@@ -71,6 +71,8 @@ internal class HentaiVerseClient(
     private val interactiveClient = client.newBuilder()
         .dispatcher(Dispatcher(client.dispatcher.executorService))
         .build()
+    // 实时耐久随装备概览读取，避免在普通图片和后台字典之后排队。
+    private val interactiveScriptClient = scriptClient.newBuilder().dispatcher(interactiveClient.dispatcher).build()
     private val mutationClient = interactiveClient.newBuilder()
         .cache(null)
         .retryOnConnectionFailure(false)
@@ -280,17 +282,25 @@ internal class HentaiVerseClient(
         CharacterPageParser.parse(doc)
     }
 
+    /** 获取本次战前检查的当前穿戴及实时耐久。
+     * @param world HvWorld 开战世界。@return List<CheckedSlot> 当前套装的槽位。Callers: BattleCheckReader.load。
+     */
+    suspend fun fetchBattleSlots(world: HvWorld): List<CheckedSlot> =
+        readEquipmentOverview(world, withBonuses = true, refreshDetails = true) { doc, _, details ->
+            details.failures.firstOrNull()?.let { throw it }
+            battleSlots(doc, details.scripts)
+        } ?: throw PageParseException()
+
     /** Reads the active equipment set and optional details in one request.
      * @param world HvWorld selected by the player.
      * @param withBonuses Boolean requesting the equipment dictionaries.
      * @param withNavigation Boolean requesting the menu for an equipment page preview.
-     * @param refreshDetails Boolean requesting current condition and energy even for a known dictionary URL.
      * @return BattleEquipmentRead? or null during a battle or riddle.
-     * Callers: ObeliskApp overview, OverviewReader, BattleCheckReader.load and the slot picker.
+     * Callers: ObeliskApp overview, OverviewReader and the slot picker.
      */
     suspend fun fetchBattleEquipmentPage(world: HvWorld, withBonuses: Boolean,
-        withNavigation: Boolean = false, refreshDetails: Boolean = false): BattleEquipmentRead? = withContext(Dispatchers.Default) {
-        readEquipmentOverview(world, withBonuses, refreshDetails) { doc, url, details ->
+        withNavigation: Boolean = false): BattleEquipmentRead? = withContext(Dispatchers.Default) {
+        readEquipmentOverview(world, withBonuses) { doc, url, details ->
             val page = try {
                 CharacterSectionsParser.parse(doc, HvRoute.Equipment, world, url, details.scripts)
             } catch (_: IllegalArgumentException) {
@@ -306,7 +316,7 @@ internal class HentaiVerseClient(
      * @param withBonuses Boolean，是否读取装备字典。
      * @param refreshDetails Boolean，是否从服务器重新获取装备状态。
      * @param read 处理 Document、页面 HttpUrl 和字典读取结果 HvSupplementalScripts 的函数。
-     * @return T?，战斗或谜题期间为空。Callers: fetchBattleEquipmentPage、fetchEquippedMemberName。
+     * @return T?，战斗或谜题期间为空。Callers: fetchBattleSlots、fetchBattleEquipmentPage、fetchEquippedMemberName。
      */
     private suspend fun <T> readEquipmentOverview(world: HvWorld, withBonuses: Boolean, refreshDetails: Boolean = false,
         read: (Document, HttpUrl, HvSupplementalScripts) -> T): T? {
@@ -340,6 +350,7 @@ internal class HentaiVerseClient(
      */
     suspend fun fetchSupplementalScripts(requests: List<Request>, refresh: Boolean = false): HvSupplementalScripts =
         withContext(Dispatchers.IO) {
+            val transport = if (refresh) interactiveScriptClient else scriptClient
             val pending = requests.distinctBy { it.url }
                 .filter { refresh || !supplementalScriptMemoryCache.containsKey(it.url) }
             val results = coroutineScope {
@@ -347,7 +358,7 @@ internal class HentaiVerseClient(
                     async {
                         try {
                             val read = if (refresh) request.newBuilder().cacheControl(CacheControl.FORCE_NETWORK).build() else request
-                            request.url to Result.success(scriptClient.newCall(read).awaitBody { response ->
+                            request.url to Result.success(transport.newCall(read).awaitBody { response ->
                                 if (!response.isSuccessful) throw HvHttpException(response.code)
                                 HvEndpointPolicy.check(response.request)
                                 response.body?.string() ?: throw IOException("Empty HentaiVerse data dictionary")

@@ -2,6 +2,22 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.9 · 전투 전 점검, 상태 효과 및 훈련 계획
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.9/Obelisk-1.0.9.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.9)
+
+### 새 기능 및 개선 사항
+
+- **전투 전 점검** 장비 세부 정보를 기다리지 않고 인벤토리를 불러오는 즉시 약품 수량을 표시합니다. 장비와 인벤토리 분석을 간소화하고 내구도, 에너지, 수리 비용은 매번 새로 확인합니다.
+
+- **전투 상태 표시줄** 적의 수가 바뀌어도 HP, MP, SP 표시줄의 높이가 유지됩니다. 세 가지 물약 효과에 게임 원본 아이콘을 적용했습니다.
+
+### 버그 수정
+
+- **훈련 계획** 강좌 이름의 대소문자 차이로 인해 비용 차감을 확인할 수 없거나 강좌 또는 요금 정보를 이용할 수 없다고 잘못 표시되는 문제를 수정했습니다.
+
+- **상태 효과** 일부 물약, 주문서, 마법 효과 설명이 영어로 표시되는 문제를 수정했습니다.
+
 ## 1.0.8 · 메일 알림, 훈련 계획 및 화면 전환
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.8/Obelisk-1.0.8.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.8)

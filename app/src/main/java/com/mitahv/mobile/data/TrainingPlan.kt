@@ -47,7 +47,7 @@ internal data class TrainingPlan(
         fun decode(json: String): TrainingPlan {
             val value = JSONObject(json)
             return TrainingPlan(
-                if (value.has("course")) TrainingGoal(value.getString("course"), value.getInt("level")) else null,
+                if (value.has("course")) TrainingGoal(trainingCourseName(value.getString("course")), value.getInt("level")) else null,
                 if (value.has("budget")) value.getLong("budget") else null,
                 if (value.has("expected")) value.getInt("expected") else null,
                 if (value.has("stop")) TrainingStop.valueOf(value.getString("stop")) else null,
@@ -76,6 +76,15 @@ private val prices = mapOf(
     "Dissociation" to CoursePrice(1000000, 1000000),
     "Set Collector" to CoursePrice(12500, 12500),
 )
+
+// 游戏位图字母没有大小写，表格、进度栏和已保存目标必须使用同一个课程名。
+private val courseNames = prices.keys.associateBy { it.lowercase() }
+
+/** 按训练目录还原已知课程的标准拼写，未知名称保持原样，不推断价格或表单编号。
+ * @param name String 页面或存储中的课程名称。@return String 用于计价和核对进度的课程名称。
+ * Callers: CharacterSectionsParser.training、TrainingPlan.decode。
+ */
+internal fun trainingCourseName(name: String): String = courseNames[name.lowercase()] ?: name
 
 private val CharacterTrainingInfo.price: Long? get() = cost?.replace(",", "")?.toLongOrNull()?.takeIf { it >= 0 }
 

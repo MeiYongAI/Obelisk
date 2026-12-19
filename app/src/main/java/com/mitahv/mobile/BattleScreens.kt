@@ -743,7 +743,7 @@ private fun BattlePlayerStatus(page: BattlePage, onOpenEffects: () -> Unit) {
         if (page.playerVitals.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val count = page.playerVitals.size
             val available = (maxWidth - 12.dp * (count - 1)) / count
-            val inline = page.enemies.size >= 5 && available >= 72.dp * LocalDensity.current.fontScale
+            val inline = available >= 72.dp * LocalDensity.current.fontScale
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 page.playerVitals.forEach { vital -> BattleVitalCell(vital, inline, Modifier.weight(1f)) }
             }

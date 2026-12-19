@@ -3,48 +3,87 @@ package com.mitahv.mobile.data
 import com.mitahv.mobile.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
 
 internal data class Supply(val name: String, val owned: Long, val minimum: Long)
 internal data class SupplyOffer(val entry: BazaarSectionsEntry, val balance: Long)
-internal data class CheckedSlot(val row: CharacterSectionRow, val condition: String?, val energy: String?, val damagedCharm: Boolean)
+internal data class CheckedSlot(
+    val title: String, val detail: String, val originalEquipmentName: String?, val emptyEquipmentSlot: Boolean,
+    val equipmentId: String?, val condition: String?, val energy: String?, val damagedCharm: Boolean = false,
+)
 internal data class RepairQuote(val materials: List<Supply>, val action: NativeAction?)
 
 private val conditionPattern = Regex("""Condition:\s*(\d+(?:\.\d+)?)%""")
 private val energyPattern = Regex("""Energy:\s*(\d+(?:\.\d+)?)%""")
 
+private val supplyTargets = listOf("Draught" to 200L, "Potion" to 100L, "Elixir" to 10L).flatMap { (kind, minimum) ->
+    listOf("Health", "Mana", "Spirit").map { stat -> "$stat $kind" to minimum }
+}.toMap()
+
+/** 仅从背包物品表中读取九种药品，不构建装入槽位的表单和提示说明。
+ * @param doc Document 本次请求的物品页。
+ * @return List<Supply> 按药品种类排列的库存。Callers: BattleCheckReader.load、BattleCheckTest。
+ */
+internal fun battleSupplies(doc: Document): List<Supply> {
+    val inventory = doc.selectFirst("#item_outer #inv_item") ?: throw PageParseException()
+    val counts = mutableMapOf<String, Long>()
+    for (row in inventory.select("tr")) {
+        val cells = row.select("td")
+        val item = cells.firstOrNull()?.selectFirst("[id^=item_]") ?: continue
+        val name = item.hvText()
+        if (name in supplyTargets) counts[name] = cells.getOrNull(1).hvText().replace(",", "").toLongOrNull()
+            ?: throw PageParseException()
+    }
+    return supplyTargets.map { (name, minimum) -> Supply(name, counts[name] ?: 0L, minimum) }
+}
+
+/** 只读取当前套装的名称、耐久和能量，跳过属性分组、锻造分析和换装表单。
+ * @param doc Document 当前装备概览。@param scripts List<String> 本次获取的装备字典。
+ * @return List<CheckedSlot> 按槽位排序的装备状态，护符损坏由军械库报价判定。
+ * Callers: HentaiVerseClient.fetchBattleSlots、BattleCheckTest。
+ */
+internal fun battleSlots(doc: Document, scripts: List<String>): List<CheckedSlot> {
+    if (doc.selectFirst("#eqch_outer") == null) throw PageParseException()
+    val sources = doc.select("script").map { it.data() } + scripts
+    val equipment = HvScriptObjectParser.parse(sources.joinToString("\n"), "dynjs_equip")
+    return doc.select("#eqsb .eqb").map { slot ->
+        val item = slot.children().getOrNull(1)
+        val empty = item?.hasClass("eqempty") == true
+        val id = CharacterSectionsParser.equippedId(slot)
+        val data = if (empty || id == null) null else equipment?.optJSONObject(id)
+        val original = data?.optString("n")?.takeIf(String::isNotBlank)
+        val label = if (original != null) data.optString("t").ifBlank { item.hvText() } else item.hvText()
+        val text = data?.optString("d")?.takeIf(String::isNotBlank)?.let {
+            Jsoup.parseBodyFragment(it).selectFirst(".eq").hvText()
+        }.orEmpty()
+        CheckedSlot(slot.children().firstOrNull().hvText(title = true), label, original, empty, id,
+            conditionPattern.find(text)?.groupValues?.get(1), energyPattern.find(text)?.groupValues?.get(1))
+    }.ifEmpty { throw PageParseException() }
+}
+
 /** One world's current loadout. Other equipment sets can also appear in the armory's Equipped filter. */
-internal class BattleCheck(equipment: CharacterSectionsPage, inventory: CharacterSectionsPage, armory: BazaarSectionsPage) {
+internal class BattleCheck(equipment: List<CheckedSlot>, armory: BazaarSectionsPage) {
     private val form = armory.forms.singleOrNull { it.equipmentMode == "repair" }
     private val repairable: Set<String>
-    val slots = equipment.groups.singleOrNull { it.title == "Equipment Slots" }?.rows?.map { row ->
-        val text = row.readout?.sourceLines.orEmpty().joinToString(" ")
-        val costs = form?.equipmentCosts?.get(row.equipmentId)?.items
-        CheckedSlot(row, conditionPattern.find(text)?.groupValues?.get(1), energyPattern.find(text)?.groupValues?.get(1),
-            costs?.keys?.any { it.toIntOrNull() in charmMaterialIds } == true)
-    }?.takeIf { it.isNotEmpty() } ?: throw PageParseException()
-    val supplies: List<Supply>
+    val slots = equipment.map { slot ->
+        val costs = form?.equipmentCosts?.get(slot.equipmentId)?.items
+        slot.copy(damagedCharm = costs?.keys?.any { it.toIntOrNull() in charmMaterialIds } == true)
+    }
     val incomplete = slots.any { slot ->
-        !slot.row.emptyEquipmentSlot && (slot.condition == null || slot.row.equipmentId == null ||
-            (slot.condition.toDouble() == 0.0 || slot.energy?.toDouble() == 0.0) && slot.row.equipmentId !in form?.equipmentCosts.orEmpty())
+        !slot.emptyEquipmentSlot && (slot.condition == null || slot.equipmentId == null ||
+            (slot.condition.toDouble() == 0.0 || slot.energy?.toDouble() == 0.0) && slot.equipmentId !in form?.equipmentCosts.orEmpty())
     }
 
     init {
-        val active = slots.filterNot { it.row.emptyEquipmentSlot }.mapNotNull { it.row.equipmentId }.toSet()
+        val active = slots.filterNot { it.emptyEquipmentSlot }.mapNotNull { it.equipmentId }.toSet()
         repairable = form?.equipmentCosts?.filterKeys { it in active }?.filterValues { cost ->
             val items = cost.items?.filterKeys { it.toIntOrNull() !in charmMaterialIds } ?: throw PageParseException()
             if (items.any { (id, count) -> id !in form.materials || count <= 0 }) throw PageParseException()
             items.isNotEmpty()
         }?.keys.orEmpty()
-        val stock = inventory.groups.single { it.title == "Item Inventory" }.rows.associateBy { it.title }
-        supplies = listOf("Draught" to 200L, "Potion" to 100L, "Elixir" to 10L).flatMap { (kind, threshold) ->
-            listOf("Health", "Mana", "Spirit").map { stat ->
-                val row = stock["$stat $kind"]
-                val count = if (row == null) 0L else row.value.replace(",", "").toLongOrNull() ?: throw PageParseException()
-                Supply("$stat $kind", count, threshold)
-            }
-        }
     }
 
     /** 只报价当前套装的基础修理，排除其他套装和更换护符的费用。
@@ -69,19 +108,27 @@ internal class BattleCheck(equipment: CharacterSectionsPage, inventory: Characte
 
 /** 战前状态只在用户打开面板时读取，遭遇战始终使用永久世界。 */
 internal class BattleCheckReader(private val client: HentaiVerseClient, private val site: HvSite, val world: HvWorld) {
-    /** 并行读取当前穿戴、消耗品和军械库的修理报价。
-     * @param target HvWorld 实际开战世界。
-     * @return BattleCheck 当前世界状态。Callers: BattlePreparation。
+    /** 并行读取穿戴、库存和修理报价，库存就绪后立即通知界面。
+     * @param target HvWorld 实际开战世界。@param onSupplies (List<Supply>) -> Unit 在调用方上下文展示本次库存。
+     * @return BattleCheck 当前世界的装备状态和修理报价。Callers: BattlePreparation、BattleCheckTest。
      */
-    suspend fun load(target: HvWorld): BattleCheck = withContext(Dispatchers.Default) {
-        val gear = async { client.fetchBattleEquipmentPage(target, withBonuses = true, refreshDetails = true) }
-        val items = async {
+    suspend fun load(target: HvWorld, onSupplies: (List<Supply>) -> Unit): BattleCheck = coroutineScope {
+        val gear = async(Dispatchers.Default) { client.fetchBattleSlots(target) }
+        val armory = async(Dispatchers.Default) { readArmory(target) }
+        val supplies = withContext(Dispatchers.Default) {
             val url = HvRoute.ItemInventory.url(target, site)
             val response = client.fetchPage(target, url, forceNetwork = true)
-            val doc = Jsoup.parse(response.html, url.toString())
-            if (response.url != url || doc.selectFirst("#item_outer #inv_item") == null) throw PageParseException()
-            CharacterSectionsParser.parse(doc, HvRoute.ItemInventory, target, url)
+            if (response.url != url) throw PageParseException()
+            battleSupplies(Jsoup.parse(response.html, url.toString()))
         }
+        onSupplies(supplies)
+        BattleCheck(gear.await(), armory.await())
+    }
+
+    /** 核对已装备物品的修理页面和提交凭据。
+     * @param target HvWorld 实际开战世界。@return BazaarSectionsPage 本次修理报价。Callers: load。
+     */
+    private suspend fun readArmory(target: HvWorld): BazaarSectionsPage {
         val url = HvRoute.Armory.url(target, site).newBuilder().addQueryParameter("screen", "repair")
             .addQueryParameter("filter", "equipped").build()
         val response = client.fetchPage(target, url, forceNetwork = true)
@@ -94,9 +141,7 @@ internal class BattleCheckReader(private val client: HentaiVerseClient, private 
             if (action.url != url || action.method != "POST" || action.fields.none { it.first == "postoken" && it.second.isNotBlank() })
                 throw PageParseException()
         }
-        val gearPage = gear.await() ?: throw PageParseException()
-        gearPage.detailFailure?.let { throw it }
-        BattleCheck(gearPage.page, items.await(), armory)
+        return armory
     }
 
     /** 读取本次选中药品的实时商店报价，只接受购买栏中唯一匹配的商品。

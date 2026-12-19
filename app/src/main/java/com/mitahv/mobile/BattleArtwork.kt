@@ -107,13 +107,16 @@ private val localIcons = mapOf(
     "e/firedot" to R.drawable.hv_e_firedot,
     "e/flee" to R.drawable.hv_e_flee,
     "e/haste" to R.drawable.hv_e_haste,
+    "e/healthpot" to R.drawable.hv_e_healthpot,
     "e/heartseeker" to R.drawable.hv_e_heartseeker,
     "e/imperil" to R.drawable.hv_e_imperil,
+    "e/manapot" to R.drawable.hv_e_manapot,
     "e/protection" to R.drawable.hv_e_protection,
     "e/regen" to R.drawable.hv_e_regen,
     "e/riddlemaster" to R.drawable.hv_e_riddlemaster,
     "e/shadowveil" to R.drawable.hv_e_shadowveil,
     "e/sparklife" to R.drawable.hv_e_sparklife,
+    "e/spiritpot" to R.drawable.hv_e_spiritpot,
     "e/spiritshield" to R.drawable.hv_e_spiritshield,
     "e/wpn_ap" to R.drawable.hv_e_wpn_ap,
 )
@@ -155,7 +158,7 @@ internal class BattleIcons(private val fetch: suspend (String) -> ByteArray) {
 /** 显示原始图标，图片缺失时保留可辨认的首字和固定空间。
  * @param iconKey String? 页面提供的图片编号。@param name String 本地化名称。
  * @param modifier Modifier 图标边界。@param effect Boolean 是否为状态图片。
- * @return Unit。Callers: BattleActionArtwork、BattleEffectImage、ActionTile、SettingsActionIcon。
+ * @return Unit。Callers: BattleActionArtwork、BattleEffectBadge、ActionTile、SettingsActionIcon。
  */
 @Composable
 internal fun BattleIcon(iconKey: String?, name: String, modifier: Modifier, effect: Boolean = false) {

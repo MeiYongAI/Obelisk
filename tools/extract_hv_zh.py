@@ -233,6 +233,34 @@ BATTLE_ENTRY_RULES = {
 # Capture the full item stack; the client handles quantities inside or outside brackets.
 BATTLE_STACK_END = r'((?:(?:an?|five|\d[\d,]*[x×]?) )?\[[^\[\]]+\])[.!]?$'
 
+BATTLE_EFFECT_RULES = [
+    {'text': 'Spirit Shield', 'value': '灵力盾'},
+    {'pattern': r'^Penetrated Armor \(x(\d+)\)$', 'value': '穿甲 (x$1)'},
+    {'pattern': r'^You have reached a high level of attunement with the arcane forces, increasing your (?:spell|magic) damage and crit multiplier by (\d+(?:\.\d+)?)%\.$', 'value': '你与奥术之力高度共鸣，法术伤害和暴击倍率提高 $1%。'},
+    {'pattern': r'^You have been blessed by the RiddleMaster\. Your attack and magic damage are temporarily increased by (\d+(?:\.\d+)?)%\.$', 'value': '你获得了御谜士的祝福，攻击伤害和魔法伤害暂时提高 $1%。'},
+    {'text': 'Mystical energies have converged on this target. Striking it with any magic spell will consume only half the normal mana.', 'value': '神秘能量汇聚在目标身上。对其施放任何法术只消耗一半魔力。'},
+    {'text': 'You are running away.', 'value': '你正在逃离战斗。'},
+    {'text': 'The limbs of the target have been frozen, causing slower movement. Wind resistance is lowered.', 'value': '目标的四肢被冻结，行动变慢，疾风抗性降低。'},
+    {'pattern': r'^The target has been hastened, increasing its action speed by (\d+(?:\.\d+)?)%\.$', 'value': '目标的行动速度提高 $1%。'},
+    {'pattern': r'^You are able to see the flow of life in all living beings, increasing your attack damage and crit multiplier by (\d+(?:\.\d+)?)%\.$', 'value': '你能看见生物体内的生命流动，攻击伤害和暴击倍率提高 $1%。'},
+    {'text': 'The target has been imperiled, reducing physical and magical mitigation as well as elemental mitigation.', 'value': '目标陷入危境，物理、魔法和元素伤害减免均降低。'},
+    {'text': 'The armor of this target has been breached, reducing its physical defenses.', 'value': '目标的护甲被击穿，物理防御降低。'},
+    {'pattern': r'^Places a shield effect on the target, absorbing (\d+(?:\.\d+)?)% of the damage from all attacks\.$', 'value': '护盾可吸收目标受到的所有攻击伤害的 $1%。'},
+    {'text': 'The Spirit Restorative is refreshing your spirit.', 'value': '灵力恢复剂正在恢复你的灵力。'},
+    {'text': 'The holy effects of the spell are restoring your body.', 'value': '神圣法术正在恢复你的生命。'},
+    {'text': 'The Health Restorative is regenerating your body.', 'value': '生命恢复剂正在恢复你的生命。'},
+    {'text': 'The Mana Restorative is replenishing your magic reserves.', 'value': '魔力恢复剂正在恢复你的魔力。'},
+    {'text': 'The skin of the target has been scorched, inhibiting its attack damage. Cold resistance is lowered.', 'value': '目标的皮肤被灼伤，攻击伤害和冰冷抗性降低。'},
+    {'pattern': r'^A veil of shadows surrounds? the target, causing monsters to occasionally whiff, and boosting Evade by (\d+(?:\.\d+)?)%\.$', 'value': '暗影笼罩目标，使怪物的攻击有时会落空，并使目标的回避率提高 $1%。'},
+    {'text': 'Any attack that would normally kill the target leaves it alive with a small amount of HP. The buff is removed when triggered.', 'value': '目标受到致命攻击时会保留少量生命值。触发后，此效果消失。'},
+    {'pattern': r'^This protective veil activates for powerful blows that damage more than (\d+(?:\.\d+)?)% of your max HP, absorbing the remainder as spirit damage\.$', 'value': '单次攻击造成的伤害超过你生命上限的 $1% 时，灵力盾会将超出的伤害转为灵力损失。'},
+    {'text': '(Scroll)', 'value': '（卷轴）'},
+    {'text': 'Absorbing Ward', 'value': '吸收结界'},
+    {'pattern': r'^Any attack that would normally kill the target leaves it alive with (\d+(?:\.\d+)?)% HP\. The buff is removed when triggered\.$', 'value': '目标受到致命攻击时会保留 $1% 的生命值。触发后，此效果消失。'},
+    {'text': 'The next magical attack against the target will be absorbed and partially converted to MP.', 'value': '目标会吸收下一次受到的魔法攻击，并将部分伤害转化为魔力。'},
+    {'text': 'The next magical attack against the target has a chance to be absorbed and partially converted to MP.', 'value': '目标有一定几率吸收下一次受到的魔法攻击，并将部分伤害转化为魔力。'},
+]
+
 BATTLE_RULES = [
     (r'^Time Bonus: Recovered ([\d,]+) HP, ([\d,]+) MP and ([\d,]+) SP\.$', '快速回答奖励：恢复 $1 点生命、$2 点法力和 $3 点灵力。', []),
     (r'^Your spike shield hits (.+) for ([\d,]+) points of (.+) damage\.$', '你的尖刺盾击中 $1，造成 $2 点$3伤害。', [3]),
@@ -563,6 +591,8 @@ def export(source, output):
     result_groups.append({'id': 'native-battle-sentences', 'priority': 30, 'battleOnly': True,
         'rules': [{'pattern': pattern, 'flags': 'i', 'value': value, 'translateGroups': captures}
                   for pattern, value, captures in BATTLE_RULES]})
+    result_groups.append({'id': 'native-battle-effects', 'priority': 30, 'battleOnly': True,
+        'rules': BATTLE_EFFECT_RULES})
     result_groups.append({'id': 'native-attribution', 'priority': 30,
         'rules': [{'pattern': pattern, 'value': value} for pattern, value in ATTRIBUTION_RULES] + [
             {'pattern': r'^(.+) brought you a gift!$', 'value': '$1 送来了礼物！'}]})

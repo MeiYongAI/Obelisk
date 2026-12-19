@@ -137,6 +137,13 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
             }
         }
 
+        /** 匹配完整句式或固定词条，避免卷轴前缀导致整句失配。
+         * @param source 去除来源标记后的原文。@return 完整译文，未命中时返回 null。Callers: translate。
+         */
+        private fun translateWhole(source: String): String? = wholeSentences.firstNotNullOfOrNull { rule ->
+            rule.pattern!!.matchEntire(source)?.let { render(it, rule) }
+        } ?: singleLetterLabels[source.trim()] ?: words[key(source)]
+
         fun translate(text: String): String {
             if (text.isBlank()) return text
             val source = text.replace('\u00a0', ' ')
@@ -147,13 +154,13 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
                 }
                 if (translated != null) return translated.trimEnd('。', '.') + "（抵抗 ${suffix.groupValues[2]}%）。"
             }
-            // Explicit contextual rules, such as the monster stat "Power", take
-            // precedence over the generic equipment-affix dictionary.
-            wholeSentences.firstNotNullOfOrNull { rule ->
-                rule.pattern!!.matchEntire(source)?.let { render(it, rule) }
-            }?.let { return it }
-            singleLetterLabels[source.trim()]?.let { return it }
-            words[key(source)]?.let { return it }
+            // A scroll changes the source of an effect, not its description. Only label known effects.
+            if (battle && source.startsWith("(Scroll) ")) {
+                val label = words["(scroll)"] ?: return text
+                val description = source.substringAfter(' ').trimStart()
+                return translateWhole(description)?.let { label + it } ?: text
+            }
+            translateWhole(source)?.let { return it }
             if ('\n' in source) return source.split('\n').joinToString("\n") { translate(it) }
             var spans = listOf(Span(source))
             for (rule in sentences) {

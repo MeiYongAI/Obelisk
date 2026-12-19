@@ -4149,6 +4149,153 @@
    ]
   },
   {
+   "id": "native-battle-effects",
+   "priority": 30,
+   "battleOnly": true,
+   "rules": [
+    {
+     "text": "Blessing of the RiddleMaster",
+     "value": "리들 마스터의 축복"
+    },
+    {
+     "text": "Coalesced Mana",
+     "value": "마나 응집"
+    },
+    {
+     "text": "Fleeing",
+     "value": "도주 중"
+    },
+    {
+     "text": "Freezing Limbs",
+     "value": "사지 동결"
+    },
+    {
+     "text": "Hastened",
+     "value": "가속"
+    },
+    {
+     "text": "Imperiled",
+     "value": "저항 감소"
+    },
+    {
+     "text": "Penetrated Armor",
+     "value": "방어구 관통"
+    },
+    {
+     "text": "Refreshment",
+     "value": "영혼 회복"
+    },
+    {
+     "text": "Regeneration",
+     "value": "체력 회복"
+    },
+    {
+     "text": "Replenishment",
+     "value": "마나 회복"
+    },
+    {
+     "text": "Searing Skin",
+     "value": "피부 화상"
+    },
+    {
+     "pattern": "^Penetrated Armor \\(x(\\d+)\\)$",
+     "value": "방어구 관통 (x$1)"
+    },
+    {
+     "pattern": "^You have reached a high level of attunement with the arcane forces, increasing your (?:spell|magic) damage and crit multiplier by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "비전의 힘과 깊이 공명하여 주문 피해와 치명타 배율이 $1% 증가합니다."
+    },
+    {
+     "pattern": "^You have been blessed by the RiddleMaster\\. Your attack and magic damage are temporarily increased by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "리들 마스터의 축복으로 공격 피해와 마법 피해가 일시적으로 $1% 증가합니다."
+    },
+    {
+     "text": "Mystical energies have converged on this target. Striking it with any magic spell will consume only half the normal mana.",
+     "value": "대상에게 신비한 기운이 모였습니다. 대상에게 어떤 주문을 사용해도 마나가 평소의 절반만 소모됩니다."
+    },
+    {
+     "text": "You are running away.",
+     "value": "전투에서 도망치는 중입니다."
+    },
+    {
+     "text": "The limbs of the target have been frozen, causing slower movement. Wind resistance is lowered.",
+     "value": "대상의 팔다리가 얼어 움직임이 느려지고 바람 저항이 감소합니다."
+    },
+    {
+     "pattern": "^The target has been hastened, increasing its action speed by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "대상의 행동 속도가 $1% 증가합니다."
+    },
+    {
+     "pattern": "^You are able to see the flow of life in all living beings, increasing your attack damage and crit multiplier by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "모든 생명체의 생명 흐름을 볼 수 있어 공격 피해와 치명타 배율이 $1% 증가합니다."
+    },
+    {
+     "text": "The target has been imperiled, reducing physical and magical mitigation as well as elemental mitigation.",
+     "value": "대상이 위기에 빠져 물리, 마법, 원소 피해 감소율이 낮아집니다."
+    },
+    {
+     "text": "The armor of this target has been breached, reducing its physical defenses.",
+     "value": "대상의 방어구가 뚫려 물리 방어력이 감소합니다."
+    },
+    {
+     "pattern": "^Places a shield effect on the target, absorbing (\\d+(?:\\.\\d+)?)% of the damage from all attacks\\.$",
+     "value": "대상에게 보호막을 씌워 모든 공격으로 받는 피해의 $1%를 흡수합니다."
+    },
+    {
+     "text": "The Spirit Restorative is refreshing your spirit.",
+     "value": "영혼 회복제의 효과로 영혼이 회복되고 있습니다."
+    },
+    {
+     "text": "The holy effects of the spell are restoring your body.",
+     "value": "신성한 주문의 효과로 체력이 회복되고 있습니다."
+    },
+    {
+     "text": "The Health Restorative is regenerating your body.",
+     "value": "체력 회복제의 효과로 체력이 회복되고 있습니다."
+    },
+    {
+     "text": "The Mana Restorative is replenishing your magic reserves.",
+     "value": "마나 회복제의 효과로 마나가 회복되고 있습니다."
+    },
+    {
+     "text": "The skin of the target has been scorched, inhibiting its attack damage. Cold resistance is lowered.",
+     "value": "대상의 피부가 타서 공격 피해와 냉기 저항이 감소합니다."
+    },
+    {
+     "pattern": "^A veil of shadows surrounds? the target, causing monsters to occasionally whiff, and boosting Evade by (\\d+(?:\\.\\d+)?)%\\.$",
+     "value": "그림자 장막이 대상을 감싸 몬스터의 공격이 가끔 빗나가고 대상의 회피율이 $1% 증가합니다."
+    },
+    {
+     "text": "Any attack that would normally kill the target leaves it alive with a small amount of HP. The buff is removed when triggered.",
+     "value": "대상이 치명적인 공격을 받아도 소량의 체력을 남기고 살아남습니다. 발동하면 이 효과는 사라집니다."
+    },
+    {
+     "pattern": "^This protective veil activates for powerful blows that damage more than (\\d+(?:\\.\\d+)?)% of your max HP, absorbing the remainder as spirit damage\\.$",
+     "value": "한 번의 공격으로 최대 체력의 $1%를 초과하는 피해를 받으면 초과분을 영혼 피해로 전환합니다."
+    },
+    {
+     "text": "(Scroll)",
+     "value": "(스크롤) "
+    },
+    {
+     "text": "Absorbing Ward",
+     "value": "흡수 결계"
+    },
+    {
+     "pattern": "^Any attack that would normally kill the target leaves it alive with (\\d+(?:\\.\\d+)?)% HP\\. The buff is removed when triggered\\.$",
+     "value": "대상이 치명적인 공격을 받아도 체력을 $1% 남기고 살아남습니다. 발동하면 이 효과는 사라집니다."
+    },
+    {
+     "text": "The next magical attack against the target will be absorbed and partially converted to MP.",
+     "value": "대상이 다음에 받는 마법 공격을 흡수하고 피해의 일부를 마나로 전환합니다."
+    },
+    {
+     "text": "The next magical attack against the target has a chance to be absorbed and partially converted to MP.",
+     "value": "대상이 일정 확률로 다음에 받는 마법 공격을 흡수하고 피해의 일부를 마나로 전환합니다."
+    }
+   ]
+  },
+  {
    "id": "native-armory",
    "priority": 30,
    "routes": [

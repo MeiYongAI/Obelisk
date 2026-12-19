@@ -138,7 +138,7 @@ internal object CharacterSectionsParser {
         val rows = doc.select("#train_table tr").mapNotNull { row ->
             val cells = row.select("td")
             if (cells.size < 7) return@mapNotNull null
-            val name = cells[0].hvText()
+            val name = trainingCourseName(cells[0].hvText())
             val cost = cells[2].hvText()
             val duration = cells[3].hvText()
             val id = row.select("[onclick]:not([disabled])").filterNot { it.attr("src").substringBefore('?').endsWith("_d.png") }
@@ -166,7 +166,7 @@ internal object CharacterSectionsParser {
             val fromServer = if (total != null && start != null && end != null)
                 100.0 - 100.0 * (end - start).toDouble() / total else 0.0
             val fromMarkup = pane.selectFirst("#train_progcnt").hvText().removeSuffix("%").toDoubleOrNull() ?: 0.0
-            val name = pane.selectFirst("strong").hvText().ifBlank { "当前训练" }
+            val name = trainingCourseName(pane.selectFirst("strong").hvText()).ifBlank { "当前训练" }
             val cancel = pane.select("[onclick]:not([disabled])")
                 .firstOrNull { it.attr("onclick").contains("training.cancel_training(") && !it.attr("src").substringBefore('?').endsWith("_d.png") }
                 ?.let { form.action("取消训练", listOf("cancel_train" to "1"), "取消 $name？") }

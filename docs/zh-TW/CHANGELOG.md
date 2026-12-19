@@ -2,6 +2,22 @@
 
 從 `1.0.0` 起，版本號依序表示主版本、次版本與修訂號。[檢視所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.0.9 · 戰前檢查、狀態效果與訓練計畫
+
+[下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.9/Obelisk-1.0.9.apk) · [發行說明與校驗檔案](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.9)
+
+### 新增與改進
+
+- **戰前檢查** 讀取藥品庫存後立即顯示數量，不必等待裝備詳細資料。簡化了裝備和庫存解析，耐久度、能量和修理報價仍會即時讀取。
+
+- **戰鬥狀態列** 敵人數量改變時，生命、魔力和靈力欄維持相同高度。三種藥水的狀態圖示改用遊戲原版。
+
+### 問題修正
+
+- **訓練計畫** 修正課程名稱大小寫不一致時，誤報無法確認扣款結果或課程及計費資訊無法使用的問題。
+
+- **狀態效果** 補齊部分藥水、卷軸和法術效果的翻譯，修正部分說明仍顯示英文的問題。
+
 ## 1.0.8 · 郵件提醒、訓練計畫與頁面切換
 
 [下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.8/Obelisk-1.0.8.apk) · [發行說明與校驗檔案](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.8)
