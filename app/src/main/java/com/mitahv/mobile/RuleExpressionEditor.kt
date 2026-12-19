@@ -40,7 +40,8 @@ private val enemyEffectNames = commonEnemyEffects + listOf(
     "Breached Defense", "Blunted Attack", "Burning Soul", "Ripened Soul", "Fury of the Sisters",
     "Lamentations of the Future", "Screams of the Past", "Wails of the Present", "Absorbing Ward",
 )
-private val ruleEffectNames = (commonEnemyEffects + listOf("Channeling", "Cloak of the Fallen", "Spirit Stance") + Move.Spell.choices).distinct()
+private val ruleEffectNames = (commonEnemyEffects + listOf("Channeling", "Cloak of the Fallen", "Spirit Stance") +
+    Move.Spell.choices.map(::playerEffectName)).distinct()
 private val zero = TacticExpr.Number(0.0)
 private val comparisons = listOf(">=", "<", ">", "<=", "==", "!=")
 private val booleanTerms = setOf("true","false","boss","stance","listed","ready","world","scene","difficulty","name","matches",
@@ -124,12 +125,14 @@ private fun newExpression(key: String, parameter: String): TacticExpr = when {
  * enables conditions and [variables] (RuleVariables) supplies the available names. [close] (() -> Unit)
  * cancels the edit. [hiddenName] (String?) prevents direct self-reference. [globalCondition] (Boolean)
  * aggregates monster readings across targets. [sheetTitle] (Int?) enables the canvas sheet with a localized heading.
+ * [spell] (String?) identifies the spell for a new status condition or target filter.
  * [apply] ((TacticExpr) -> Unit) accepts the confirmed root.
  * Returns Unit. Callers: RuleInspector, RulePriorityEditor and SharedExpression.
  */
 @Composable
 internal fun ExpressionEditor(initial: TacticExpr, predicate: Boolean, variables: RuleVariables, close: () -> Unit,
-    hiddenName: String? = null, globalCondition: Boolean = false, sheetTitle: Int? = null, apply: (TacticExpr) -> Unit) {
+    hiddenName: String? = null, globalCondition: Boolean = false, sheetTitle: Int? = null, spell: String? = null,
+    apply: (TacticExpr) -> Unit) {
     var saved by rememberSaveable { mutableStateOf(initial.source()) }
     val root = remember(saved,variables,initial) { if (saved == initial.source()) initial else variables.parse(saved) }
     var path by rememberSaveable { mutableStateOf(intArrayOf()) }
@@ -156,7 +159,7 @@ internal fun ExpressionEditor(initial: TacticExpr, predicate: Boolean, variables
     val choose: (String, String) -> Unit = { key, parameter ->
         val expr = newExpression(key, parameter)
         val selected = if (predicate && path.isEmpty() && key !in booleanTerms && key in (TacticSyntax.fields + TacticSyntax.named))
-            TacticExpr.Call(">=", listOf(expr,zero)) else expr
+            initialReadingCondition(expr, spell.takeIf { node == always }) else expr
         if (globalCondition && path.isEmpty() && key in groups.getValue("monster")) {
             val knownMatch = TacticExpr.Call("default",listOf(selected,zero))
             put(TacticExpr.Call(">",listOf(TacticExpr.Call("count",listOf(knownMatch)),zero)))

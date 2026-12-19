@@ -69,7 +69,9 @@ class UpdateInstallTest {
         var corrupt = true
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
-            val body = if (request.url.host == "api.github.com") json.toResponseBody() else {
+            val body = if (request.url.host == "api.github.com") json.toResponseBody()
+            else if (request.url.host == "raw.githubusercontent.com") "## $version · Test\n- Verified release".toResponseBody()
+            else {
                 check(request.url.toString() == url)
                 started.countDown()
                 check(release.await(10, TimeUnit.SECONDS))

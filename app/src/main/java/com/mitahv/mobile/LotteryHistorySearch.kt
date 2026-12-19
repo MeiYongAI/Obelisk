@@ -25,7 +25,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.mitahv.mobile.data.LotteryArchive
-import com.mitahv.mobile.i18n.HvTextTranslator
+import com.mitahv.mobile.i18n.loadGameTranslator
+import java.util.Locale
 import com.mitahv.mobile.i18n.LocalGameTranslator
 import com.mitahv.mobile.model.LotteryDraw
 import kotlinx.coroutines.CancellationException
@@ -81,8 +82,8 @@ internal fun LotteryHistorySearch(draw: LotteryDraw, query: String, edit: (Strin
     load: suspend (HttpUrl) -> LotteryDraw, enabled: Boolean, close: () -> Unit, open: (LotteryDraw) -> Unit) {
     val context = LocalContext.current.applicationContext
     val translator = LocalGameTranslator.current
-    val language = LocalConfiguration.current.locales[0].language
-    val records = remember(draw.base, language) { mutableStateMapOf<Int, IndexedDraw>() }
+    val locale = LocalConfiguration.current.locales[0]
+    val records = remember(draw.base, locale) { mutableStateMapOf<Int, IndexedDraw>() }
     var all by rememberSaveable { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var complete by remember { mutableStateOf(false) }
@@ -91,14 +92,14 @@ internal fun LotteryHistorySearch(draw: LotteryDraw, query: String, edit: (Strin
     val keyword = query.trim()
     val loader by rememberUpdatedState(load)
     BackHandler(onBack = close)
-    LaunchedEffect(draw, keyword.isNotEmpty(), all, retry, enabled, language) {
+    LaunchedEffect(draw, keyword.isNotEmpty(), all, retry, enabled, locale) {
         if (keyword.isEmpty() || !enabled) return@LaunchedEffect
         working = true
         failed = false
         try {
             delay(250)
-            val translate: (String) -> String = if (language in setOf("zh", "ja", "ko")) translator::translate else withContext(Dispatchers.Default) {
-                context.assets.open("hv_zh.json").bufferedReader().use { HvTextTranslator(it.readText()).translatorFor(draw.base.toString()) }
+            val translate: (String) -> String = if (locale.language in setOf("zh", "ja", "ko")) translator::translate else withContext(Dispatchers.Default) {
+                loadGameTranslator(context.assets, Locale.SIMPLIFIED_CHINESE).forPage(draw.base.toString(), false)::translate
             }
             val terms = mutableMapOf<String, String>()
             fun indexed(d: LotteryDraw): IndexedDraw {

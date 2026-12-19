@@ -3,75 +3,111 @@ package com.mitahv.mobile.i18n
 import com.mitahv.mobile.data.battleStack
 import java.net.URI
 import java.util.Locale
-import org.json.JSONObject
+import com.google.gson.stream.JsonReader
+import java.io.Reader
+import java.util.concurrent.ConcurrentHashMap
 
-/** 页面显示词库。
- * @param json 页面分组和翻译规则。
- * @param region Map<String, String> 在填入玩家名称等动态内容前替换固定译文。
- * @param gameTerm 用于规则明确标记的道具、训练等游戏术语。
- */
-class HvTextTranslator(json: String, private val gameTerm: (String) -> String = { it },
+/** Read the bundled catalog once. The caller owns the reader. */
+class HvTextTranslator internal constructor(input: Reader, private val gameTerm: (String) -> String = { it },
     private val region: Map<String, String> = emptyMap()) {
-    private data class Rule(
+    constructor(json: String, gameTerm: (String) -> String = { it }, region: Map<String, String> = emptyMap()) :
+        this(json.reader(), gameTerm, region)
+
+    private class Rule(
         val value: String,
-        val text: String?,
-        val pattern: Regex?,
+        source: String,
+        flags: String,
         val translatedGroups: Set<Int>,
         val actorGroups: Set<Int>,
         val compoundGroups: Set<Int>,
-    )
+    ) {
+        val whole = source.startsWith('^') && source.endsWith('$')
+        val pattern by lazy { regex(source, flags) }
+    }
     private class Term(val text: String, val value: String) {
         val normalized = key(text)
         val token = firstToken(text)
     }
-    private class Group(
-        val priority: Int,
-        val conditions: List<Regex>,
-        val routes: List<String>,
-        val battleOnly: Boolean,
-        rules: List<Rule>,
-    ) {
-        val sentences = rules.filter { it.pattern != null }
-        // 同一组可供多个页面使用。仅在首次匹配时处理固定词条，不缓存用户文本。
-        val terms by lazy { rules.mapNotNull { rule -> rule.text?.let { Term(it, rule.value) } } }
+    private class Group {
+        var priority = 1
+        val conditions = mutableListOf<Regex>()
+        val routes = mutableListOf<String>()
+        var battleOnly = false
+        val sentences = mutableListOf<Rule>()
+        private val labels = mutableListOf<Pair<String, String>>()
+        val terms by lazy {
+            val indexed = labels.map { (text, value) -> Term(text, value) }
+            labels.clear()
+            indexed
+        }
+
+        fun readRule(reader: JsonReader, region: Map<String, String>) {
+            var text = ""
+            var pattern = ""
+            var flags = ""
+            var value: String? = null
+            var translated = emptySet<Int>()
+            var actors = emptySet<Int>()
+            var compounds = emptySet<Int>()
+            reader.beginObject()
+            while (reader.hasNext()) when (reader.nextName()) {
+                "text" -> text = reader.nextString()
+                "pattern" -> pattern = reader.nextString()
+                "flags" -> flags = reader.nextString()
+                "value" -> value = reader.nextString()
+                "translateGroups" -> translated = reader.indices()
+                "actorGroups" -> actors = reader.indices()
+                "compoundGroups" -> compounds = reader.indices()
+                else -> reader.skipValue()
+            }
+            reader.endObject()
+            val raw = requireNotNull(value)
+            val localized = region[raw] ?: raw
+            if (text.isNotEmpty()) labels.add(text to localized)
+            if (pattern.isNotEmpty()) sentences.add(Rule(localized, pattern, flags, translated, actors, compounds))
+        }
     }
     private data class Span(val text: String, val translated: Boolean = false)
     private data class Translations(val text: (String) -> String, val battleLog: (String) -> String)
 
-    private val groups: List<Group> = JSONObject(json).getJSONArray("groups").let { data ->
-        (0 until data.length()).map { index ->
-            val group = data.getJSONObject(index)
-            val conditions = group.optJSONArray("conditions")
-            val routes = group.optJSONArray("routes")
-            val rules = group.getJSONArray("rules")
-            Group(
-                priority = group.optInt("priority", 1),
-                conditions = if (conditions == null) emptyList() else (0 until conditions.length()).map {
-                    val condition = conditions.getJSONObject(it)
-                    regex(condition.getString("pattern"), condition.optString("flags"))
-                },
-                routes = if (routes == null) emptyList() else (0 until routes.length()).map { routes.getString(it) },
-                battleOnly = group.optBoolean("battleOnly"),
-                rules = (0 until rules.length()).map {
-                    val rule = rules.getJSONObject(it)
-                    val captures = rule.optJSONArray("translateGroups")
-                    val actors = rule.optJSONArray("actorGroups")
-                    val compounds = rule.optJSONArray("compoundGroups")
-                    Rule(
-                        rule.getString("value").let { region[it] ?: it },
-                        rule.optString("text").takeIf(String::isNotEmpty),
-                        rule.optString("pattern").takeIf(String::isNotEmpty)?.let { pattern ->
-                            regex(pattern, rule.optString("flags"))
-                        },
-                        if (captures == null) emptySet() else (0 until captures.length()).map { captures.getInt(it) }.toSet(),
-                        if (actors == null) emptySet() else (0 until actors.length()).map { actors.getInt(it) }.toSet(),
-                        if (compounds == null) emptySet() else (0 until compounds.length()).map { compounds.getInt(it) }.toSet(),
-                    )
-                },
-            )
-        }.sortedByDescending(Group::priority) // Stable: source order breaks equal-priority ties.
+    private fun readGroup(reader: JsonReader): Group {
+        val group = Group()
+        reader.beginObject()
+        while (reader.hasNext()) when (reader.nextName()) {
+            "priority" -> group.priority = reader.nextInt()
+            "battleOnly" -> group.battleOnly = reader.nextBoolean()
+            "routes" -> reader.array { group.routes.add(reader.nextString()) }
+            "rules" -> reader.array { group.readRule(reader, region) }
+            "conditions" -> reader.array {
+                var pattern: String? = null
+                var flags = ""
+                reader.beginObject()
+                while (reader.hasNext()) when (reader.nextName()) {
+                    "pattern" -> pattern = reader.nextString()
+                    "flags" -> flags = reader.nextString()
+                    else -> reader.skipValue()
+                }
+                reader.endObject()
+                group.conditions.add(regex(requireNotNull(pattern), flags))
+            }
+            else -> reader.skipValue()
+        }
+        reader.endObject()
+        return group
     }
-    private val pageTranslations = mutableMapOf<List<Int>, Translations>()
+
+    private val groups = buildList<Group> {
+        val reader = JsonReader(input)
+        reader.beginObject()
+        while (reader.hasNext()) when (reader.nextName()) {
+            "groups" -> reader.array { add(readGroup(reader)) }
+            else -> reader.skipValue()
+        }
+        reader.endObject()
+        sortByDescending(Group::priority) // Source order breaks equal-priority ties.
+    }
+    private data class Scope(val groups: List<Int>, val battle: Boolean)
+    private val pageTranslations = ConcurrentHashMap<Scope, Translations>()
     private val defaultTranslation by lazy { translatorFor() }
 
     fun translate(text: String): String = defaultTranslation(text)
@@ -95,7 +131,7 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
                 else -> true
             }
         }
-        return pageTranslations.getOrPut(matching) {
+        return pageTranslations.computeIfAbsent(Scope(matching, battle)) {
             val scoped = ScopedTranslator(matching.map { groups[it] }, battle, gameTerm, region)
             Translations(scoped::translate, scoped::translateBattleLog)
         }
@@ -107,7 +143,7 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
         private val singleLetterLabels: Map<String, String>
         private val phrases: Map<String, Lazy<Regex>>
         private val sentences = groups.flatMap { it.sentences }
-        private val wholeSentences = sentences.filter { it.pattern!!.pattern.startsWith('^') && it.pattern.pattern.endsWith('$') }
+        private val wholeSentences = sentences.filter(Rule::whole)
 
         init {
             val byText = HashMap<String, String>()
@@ -141,7 +177,7 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
          * @param source 去除来源标记后的原文。@return 完整译文，未命中时返回 null。Callers: translate。
          */
         private fun translateWhole(source: String): String? = wholeSentences.firstNotNullOfOrNull { rule ->
-            rule.pattern!!.matchEntire(source)?.let { render(it, rule) }
+            rule.pattern.matchEntire(source)?.let { render(it, rule) }
         } ?: singleLetterLabels[source.trim()] ?: words[key(source)]
 
         fun translate(text: String): String {
@@ -150,7 +186,7 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
             if (battle) RESISTED_SUFFIX.matchEntire(source)?.let { suffix ->
                 val line = suffix.groupValues[1]
                 val translated = wholeSentences.firstNotNullOfOrNull { rule ->
-                    rule.pattern!!.matchEntire(line)?.let { render(it, rule) }
+                    rule.pattern.matchEntire(line)?.let { render(it, rule) }
                 }
                 if (translated != null) return translated.trimEnd('。', '.') + "（抵抗 ${suffix.groupValues[2]}%）。"
             }
@@ -184,7 +220,7 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
             val suffix = RESISTED_SUFFIX.matchEntire(source)
             val line = suffix?.groupValues?.get(1) ?: source
             val translated = wholeSentences.firstNotNullOfOrNull { rule ->
-                rule.pattern!!.matchEntire(line)?.let { render(it, rule) }
+                rule.pattern.matchEntire(line)?.let { render(it, rule) }
             } ?: words[key(line)] ?: return text
             return if (suffix == null) translated
                 else translated.trimEnd('。', '.') + "（抵抗 ${suffix.groupValues[2]}%）。"
@@ -216,7 +252,7 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
         }
 
         private fun replaceSentence(text: String, rule: Rule): List<Span> {
-            val matches = rule.pattern!!.findAll(text).iterator()
+            val matches = rule.pattern.findAll(text).iterator()
             if (!matches.hasNext()) return listOf(Span(text))
             val spans = mutableListOf<Span>()
             var offset = 0
@@ -250,6 +286,13 @@ class HvTextTranslator(json: String, private val gameTerm: (String) -> String = 
     }
 
     private companion object {
+        inline fun JsonReader.array(readElement: () -> Unit) {
+            beginArray()
+            while (hasNext()) readElement()
+            endArray()
+        }
+        fun JsonReader.indices(): Set<Int> = buildSet { array { add(nextInt()) } }
+
         val attackSources = setOf("Arcane Blow", "Fire Strike", "Cold Strike", "Elec Strike", "Wind Strike", "Holy Strike", "Dark Strike")
         val literalUnits = setOf("HP", "MP", "SP", "EXP", "AP", "GP", "C", "Credits", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
         val WHITESPACE = Regex("\\s+")

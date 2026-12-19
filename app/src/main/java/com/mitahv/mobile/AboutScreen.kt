@@ -1,5 +1,9 @@
 package com.mitahv.mobile
 
+import java.io.IOException
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -7,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,8 +34,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
+private const val TELEGRAM = "https://t.me/obelisk_for_android"
+
 /** Open a project page in a browser or report that no handler is installed.
- * @param url String verified GitHub URL. @return Unit. Callers: AboutScreen, UpdatePrompt.
+ * @param url String project or community URL. @return Unit. Callers: AboutScreen.
  */
 private fun Context.openProjectPage(url: String) {
     try {
@@ -40,19 +47,23 @@ private fun Context.openProjectPage(url: String) {
     }
 }
 
-/** Display the adaptive artwork at the same scale in both identity headers.
+@Composable
+internal fun ObeliskMark(iconSize: androidx.compose.ui.unit.Dp) {
+    // Sky's 72-unit crop is centered on the 108-unit adaptive artwork.
+    Box(Modifier.size(iconSize).clip(RoundedCornerShape(iconSize * (16f / 72f))), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.obelisk_sky), null, Modifier.fillMaxSize())
+        Image(painterResource(R.drawable.obelisk_mark), null, Modifier.requiredSize(iconSize * (108f / 72f)))
+    }
+}
+
+/** Display the artwork and version on the About screen.
  * @param subtitle String identifying the game or installed version. @param modifier Modifier positioning the header.
- * @return Unit. Callers: AboutScreen and LoginScreen.
+ * @return Unit. Callers: AboutScreen.
  */
 @Composable
 internal fun ObeliskIdentity(subtitle: String, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        // Sky's 72-unit crop is centered on the 108-unit adaptive artwork.
-        val iconSize = 92.dp
-        Box(Modifier.size(iconSize).clip(RoundedCornerShape(iconSize * (16f / 72f))), contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.obelisk_sky), null, Modifier.fillMaxSize())
-            Image(painterResource(R.drawable.obelisk_mark), null, Modifier.requiredSize(iconSize * (108f / 72f)))
-        }
+        ObeliskMark(92.dp)
         Text("Obelisk", Modifier.padding(top = 16.dp), style = MaterialTheme.typography.headlineLarge)
         Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
@@ -64,7 +75,6 @@ internal fun ObeliskIdentity(subtitle: String, modifier: Modifier = Modifier) {
  */
 @Composable
 internal fun AboutScreen(updates: AppUpdates, check: () -> Unit, onBack: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().windowInsetsPadding(pageFrameInsets), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp),
@@ -76,14 +86,18 @@ internal fun AboutScreen(updates: AppUpdates, check: () -> Unit, onBack: () -> U
             .padding(horizontal = 16.dp).padding(top = 28.dp, bottom = pageBottom + 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ObeliskIdentity("v${updates.version}")
+            val action = when {
+                updates.checking -> R.string.update_checking
+                updates.progress != null -> R.string.update_open
+                updates.verified != null -> R.string.update_install
+                else -> R.string.update_check
+            }
             Button(check, enabled = !updates.checking) {
                 if (updates.checking) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 else Icon(Icons.Outlined.Refresh, null, Modifier.size(18.dp))
-                Text(stringResource(if (updates.checking) R.string.update_checking else R.string.update_check),
+                Text(stringResource(action),
                     Modifier.padding(start = 8.dp))
             }
-            updates.result?.let { Text(stringResource(it, updates.available.orEmpty()), style = MaterialTheme.typography.bodyMedium,
-                color = if (it in listOf(R.string.update_failed, R.string.update_limited, R.string.update_invalid)) colors.error else colors.primary) }
             AppSettingGroup(
                 {
                     AppSettingSwitchRow(stringResource(R.string.update_auto), Icons.Outlined.Update, updates.automatic,
@@ -95,21 +109,53 @@ internal fun AboutScreen(updates: AppUpdates, check: () -> Unit, onBack: () -> U
                         context.openProjectPage(PROJECT)
                     }
                 },
+                {
+                    AppSettingChoiceRow("Telegram", TELEGRAM.removePrefix("https://"),
+                        Icons.AutoMirrored.Filled.Send, enabled = true, trailingIcon = Icons.AutoMirrored.Filled.OpenInNew) {
+                        context.openProjectPage(TELEGRAM)
+                    }
+                },
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
     }
 }
 
-/** Present download, verification and user-confirmed installation for a newer release.
+/** Present a manual check result or the release notes, download and installation controls.
  * @param updates AppUpdates retained by the activity. @param client OkHttpClient with the selected proxy.
  * @return Unit. Callers: ObeliskApp, UpdateInstallTest.
  */
 @Composable
 internal fun UpdatePrompt(updates: AppUpdates, client: OkHttpClient) {
     val context = LocalContext.current
-    val tag = updates.available ?: return
     if (!updates.prompt) return
+    val result = updates.result
+    if (result != null && result != R.string.update_available) {
+        val current = result == R.string.update_current
+        AlertDialog(
+            onDismissRequest = { updates.prompt = false },
+            icon = { Icon(if (current) Icons.Outlined.CheckCircle else Icons.Outlined.Info, null) },
+            title = { Text(stringResource(if (current) result else R.string.update_check)) },
+            text = if (current) null else { { Text(stringResource(result)) } },
+            confirmButton = {
+                TextButton({ updates.prompt = false }) { Text(stringResource(R.string.app_close)) }
+            },
+        )
+        return
+    }
+    val tag = updates.available ?: return
+    val path = stringResource(R.string.update_log_path)
+    var notes by remember(tag, path) { mutableStateOf<List<ReleaseLine>?>(null) }
+    var notesFailed by remember(tag, path) { mutableStateOf(false) }
+    var attempt by remember(tag, path) { mutableIntStateOf(0) }
+    LaunchedEffect(tag, path, client, attempt) {
+        notesFailed = false
+        try {
+            notes = updates.loadNotes(client, tag, path)
+        } catch (_: IOException) {
+            notesFailed = true
+        }
+    }
     val apk = updates.apk
     val percent = updates.progress
     val file = updates.verified
@@ -128,40 +174,64 @@ internal fun UpdatePrompt(updates: AppUpdates, client: OkHttpClient) {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (context.packageManager.canRequestPackageInstalls()) install() else installError = R.string.update_denied
     }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        updates.download(client)
+    }
     AlertDialog(
-        onDismissRequest = { if (percent == null) updates.prompt = false },
-        title = { Text(stringResource(R.string.update_available, tag)) },
+        onDismissRequest = { updates.prompt = false },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Obelisk")
+                Text("v${updates.version}  →  $tag" + if (apk == null) "" else "  ·  ${Formatter.formatFileSize(context, apk.size)}",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when {
+                        notesFailed -> {
+                            Text(stringResource(R.string.update_log_failed))
+                            TextButton({ attempt++ }) { Text(stringResource(R.string.update_retry)) }
+                        }
+                        notes == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        notes.isNullOrEmpty() -> Text(stringResource(R.string.update_empty_notes))
+                    }
+                    for (line in notes.orEmpty()) {
+                        if (line.heading) Text(line.text, style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary)
+                        else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (line.bullet) Text("•", color = MaterialTheme.colorScheme.primary)
+                            Text(line.text, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
                 when {
                     percent != null -> {
-                        LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
-                        Text(stringResource(R.string.update_progress, percent))
+                        if (percent == 100) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                        Text(if (percent == 100) stringResource(R.string.update_verifying)
+                            else stringResource(R.string.update_progress, percent))
                     }
                     apk == null -> Text(stringResource(R.string.update_no_apk))
                     file != null -> Text(stringResource(if (context.packageManager.canRequestPackageInstalls())
                         R.string.update_ready else R.string.update_permission))
-                    else -> Text("Obelisk-${apk.version}.apk · ${Formatter.formatFileSize(context, apk.size)}")
                 }
-                val error = installError ?: updates.error
-                if (error != null) {
-                    Text(stringResource(error), color = MaterialTheme.colorScheme.error)
-                }
-                if (percent == null && apk != null) TextButton({ context.openProjectPage("$PROJECT/releases/tag/$tag") }) {
-                    Text(stringResource(R.string.update_view))
-                }
+                (installError ?: updates.error)?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
             when {
-                percent != null -> TextButton(updates::cancelDownload) { Text(stringResource(R.string.update_cancel)) }
-                apk == null -> TextButton({ context.openProjectPage("$PROJECT/releases/tag/$tag") }) {
-                    Text(stringResource(R.string.update_view))
-                }
-                file == null -> TextButton({ installError = null; updates.download(client) }) {
-                    Text(stringResource(R.string.update_download))
-                }
-                else -> TextButton({
+                percent != null -> TextButton({ updates.prompt = false }) { Text(stringResource(R.string.update_background)) }
+                apk == null -> Unit
+                file == null -> Button({
+                    installError = null
+                    if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else updates.download(client)
+                }) { Text(stringResource(if (updates.error == null) R.string.update_download else R.string.update_retry)) }
+                else -> Button({
                     if (context.packageManager.canRequestPackageInstalls()) install()
                     else try {
                         permission.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri()))
@@ -174,7 +244,8 @@ internal fun UpdatePrompt(updates: AppUpdates, client: OkHttpClient) {
             }
         },
         dismissButton = {
-            if (percent == null) TextButton({ updates.prompt = false }) { Text(stringResource(R.string.app_close)) }
+            if (percent != null) TextButton(updates::cancelDownload) { Text(stringResource(R.string.update_cancel)) }
+            else TextButton({ updates.prompt = false }) { Text(stringResource(R.string.app_close)) }
         },
     )
 }

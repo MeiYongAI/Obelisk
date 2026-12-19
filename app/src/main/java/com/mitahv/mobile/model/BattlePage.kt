@@ -46,7 +46,7 @@ data class BattlePage(
     val world: HvWorld = HvWorld.Persistent,
     val playerLevel: Int? = null,
     val equipment: BattleEquipment? = null,
-    val monsterEffects: Map<String, List<BattleEffect>> = emptyMap(),
+    val monsterEffects: Map<Int, List<BattleEffect>> = emptyMap(),
 ) {
     // Response metadata is separate from the visible field and its equality contract.
     internal var logTurns: List<List<String>> = emptyList()
@@ -89,8 +89,12 @@ data class BattlePage(
     val continuation = completionControl?.takeUnless { scene == BattleScene.Encounter && it.isNextRound }
     val canContinue: Boolean get() = continuation != null
     val isFinalResult: Boolean get() = isComplete && continuation?.isNextRound != true
+    /** Looks up status history only for a full monster pane.
+     * @param enemy BattleEnemy on this turn.
+     * @return List of observed effects for this target. Callers: TacticFrame, BattleProgramTest.
+     */
     internal fun effectsOf(enemy: BattleEnemy): List<BattleEffect> =
-        if (enemy.targetable && enemy.effects.size == 6) monsterEffects[enemy.name] ?: enemy.effects else enemy.effects
+        if (enemy.targetable && enemy.effects.size == 6) monsterEffects[enemy.target] ?: enemy.effects else enemy.effects
 }
 
 /** A missing GET action means the official continue control reloads the current battle URL. */

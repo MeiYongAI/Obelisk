@@ -10,7 +10,6 @@
     <string name="update_unpublished">No stable releases yet.</string>
     <string name="update_current">You’re up to date.</string>
     <string name="update_available">Obelisk %1$s is available</string>
-    <string name="update_view">View release</string>
     <string name="update_download">Download</string>
     <string name="update_cancel">Cancel download</string>
     <string name="update_progress">Downloading · %1$d%%</string>
@@ -21,7 +20,7 @@
     <string name="update_download_failed">Download failed. Check your connection and free space, then try again.</string>
     <string name="update_mismatch">The APK failed verification. Check the version and signing certificate.</string>
     <string name="update_installer_missing">Android couldn’t open the installer or its settings.</string>
-    <string name="update_no_apk">No verifiable APK is available. See the release for details.</string>
+    <string name="update_no_apk">No verifiable APK is available for this version.</string>
     <string name="encounter_alert">Encounter alerts</string>
     <string name="encounter_alert_text">Tap to enter the battle</string>
     <string name="encounter_alert_blocked">Finish your current action first. You can enter from the encounter menu.</string>
@@ -32,4 +31,13 @@
     <string name="notification_item">Item World</string>
     <string name="notification_tower">Tower</string>
     <string name="about_no_browser">No browser is available to open this link.</string>
+    <string name="update_log_path">docs/en/CHANGELOG.md</string>
+    <string name="update_log_failed">Couldn’t load release notes.</string>
+    <string name="update_empty_notes">No release notes provided.</string>
+    <string name="update_background">Background</string>
+    <string name="update_channel">App updates</string>
+    <string name="update_verifying">Verifying APK…</string>
+    <string name="update_open">View progress</string>
+    <string name="update_finished">Ready to install</string>
+    <string name="update_retry">Retry</string>
 </resources>

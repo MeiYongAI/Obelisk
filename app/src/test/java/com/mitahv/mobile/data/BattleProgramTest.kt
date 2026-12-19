@@ -17,6 +17,145 @@ class BattleProgramTest {
     private val attack = RuleTurn.Submit(BattleAction("attack", 7))
     private val heal = RuleTurn.Submit(BattleAction("items", skill = 4))
 
+    /** Exercises the rule selected by a spell name across server updates, including an omitted pane.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun buffIsCastOnlyWhenMissingAcrossTurns() {
+        for ((spell, status) in listOf("Haste" to "Hastened", "Absorb" to "Absorbing Ward", "Regen" to "Regen")) {
+            val condition = RuleVariables().parse("""buff("$spell") < 0""")
+            val rule = RuleBlock(move = Move.Spell, choice = spell, fields = RuleFields(condition))
+            val program = starter.copy(blocks = listOf(rule, RuleBlock()))
+            val cast = RuleTurn.Submit(BattleAction("magic", skill = 12))
+            val initial = page.copy(spells = listOf(BattleActionOption("spell", spell, "magic", 12, false)))
+            assertEquals(spell, cast, program.next(initial))
+            val html = """<img onmouseover="battle.set_infopane_effect('$status','Active',5)" />"""
+            val active = afterUpdate(initial, JSONObject().put("pane_effects", html))
+            assertEquals(status, active.playerEffects.single().name)
+            assertEquals(spell, attack, program.next(active))
+            val unchanged = afterUpdate(active, JSONObject().put("exp", 311))
+            assertEquals(spell, attack, program.next(unchanged))
+            val expired = afterUpdate(unchanged, JSONObject().put("pane_effects", ""))
+            assertEquals(spell, cast, program.next(expired))
+        }
+    }
+
+    /** Reads an incremental response as the next turn of an existing battle.
+     * @param current BattlePage before the turn. @param response JSONObject with changed panes.
+     * @return BattlePage following the update. Callers: buffIsCastOnlyWhenMissingAcrossTurns.
+     */
+    private fun afterUpdate(current: BattlePage, response: JSONObject): BattlePage = requireNotNull(
+        BattlePageParser.parseActionResponse(current, response, HvWorld.Persistent, HvRoute.Battle.url(HvWorld.Persistent)))
+
+    /** Checks editor defaults in both directions and leaves explicit early refresh thresholds intact.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun selfBuffDefaultsDoNotInvertPrerequisitesOrOverrideExplicitRefresh() {
+        val vars = RuleVariables()
+        val reading = vars.parse("""buff("Hastened")""")
+        assertEquals(vars.parse("""buff("Hastened") < 0"""), initialReadingCondition(reading, "Haste"))
+        assertEquals(vars.parse("""buff("Hastened") >= 0"""), initialReadingCondition(reading, "Regen"))
+        val refresh = vars.parse("""buff("Haste") <= 2 and timer("Haste") == 2 and stacks("Haste") == 1""")
+        val spell = BattleActionOption("spell", "Haste", "magic", 12, false)
+        val rule = RuleBlock(move = Move.Spell, choice = "Haste", fields = RuleFields(refresh))
+        val program = starter.copy(blocks = listOf(rule, RuleBlock()))
+        val active = page.copy(spells = listOf(spell), playerEffects = listOf(BattleEffect("Hastened", "", "2")))
+        assertEquals(RuleTurn.Submit(BattleAction("magic", skill = 12)), program.next(active))
+        assertEquals(attack, program.next(active.copy(spells = listOf(spell.copy(enabled = false)))))
+    }
+
+    /** Checks the captured automatic effect can enable a dependent action without triggering a refresh.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun automaticHasteIsVisibleToDependentRules() {
+        val captured = BattlePageParser.parseBattle(requireNotNull(javaClass.getResource("/battle-active/encounter.html")).readText())
+        val active = page.copy(playerEffects = captured.playerEffects)
+        val condition = RuleVariables().parse("""buff("Haste") == 9999 and buff("Hastened") == 9999""")
+        val program = starter.copy(blocks = listOf(RuleBlock(move = Move.Item, choice = "Health Potion",
+            fields = RuleFields(condition)), RuleBlock()))
+        assertEquals(attack, program.next(page))
+        assertEquals(heal, program.next(active))
+    }
+
+    /** Verifies per-target debuff selection using both spell and combat names, including resisted casts.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun debuffsChooseOnlyEligibleEnemiesUntilTheyExpire() {
+        val pairs = listOf("Imperil" to "Imperiled", "Weaken" to "Weakened", "Slow" to "Slowed",
+            "Sleep" to "Asleep", "Confuse" to "Confused", "Blind" to "Blinded", "Silence" to "Silenced",
+            "Immobilize" to "Immobilized", "MagNet" to "Magically Snared")
+        val vars = RuleVariables()
+        for ((spell, status) in pairs) {
+            val option = BattleActionOption("spell", spell, "magic", 12, true)
+            val first = enemy.copy(effects = listOf(BattleEffect(status, "", "4")))
+            val second = enemy.copy(target = 2)
+            val missing = page.copy(spells = listOf(option), enemies = listOf(first, second))
+            val cast = RuleTurn.Submit(BattleAction("magic", 2, 12))
+            for (key in listOf(spell, status)) {
+                val filter = vars.parse("""effect("$key") < 0""")
+                val rule = RuleBlock(move = Move.Spell, choice = spell, fields = RuleFields(target = filter))
+                val program = starter.copy(blocks = listOf(rule, RuleBlock()))
+                assertEquals(key, cast, program.next(missing))
+                val covered = missing.copy(enemies = listOf(first, first.copy(target = 2)))
+                assertEquals(key, attack, program.next(covered))
+                assertEquals(key, cast, program.next(missing.copy(enemies = listOf(first, second))))
+                assertEquals(key, attack, program.next(missing.copy(spells = listOf(option.copy(enabled = false)))))
+                assertEquals(key, attack, program.next(missing.copy(enemies = listOf(first, second.copy(targetable = false)))))
+                assertEquals(key, filter, initialReadingCondition(vars.parse("""effect("$key")"""), spell))
+            }
+        }
+    }
+
+    /** Checks durations, stacks and unknown values for every selectable enemy status.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun everyEnemyStatusKeepsItsOwnDurationAndLayers() {
+        val vars = RuleVariables()
+        for (name in com.mitahv.mobile.namedChoices("effect", vars)) {
+            val effect = BattleEffect("$name (x3)", "", "2")
+            val first = enemy.copy(effects = listOf(effect))
+            val second = enemy.copy(target = 2, effects = listOf(effect.copy(duration = "-", unknownStack = true)))
+            val frame = TacticFrame(page.copy(enemies = listOf(first, second)), emptyMap(), emptyMap(), emptyMap())
+            val turns = vars.parse("""effect("$name")""")
+            val layers = vars.parse("""layers("$name")""")
+            assertEquals(name, 2.0, frame.read(turns, first))
+            assertEquals(name, 3.0, frame.read(layers, first))
+            assertNull(name, frame.read(turns, second))
+            assertNull(name, frame.read(layers, second))
+        }
+    }
+
+    /** Ensures a saturated status bar does not copy another monster's effects by display name.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun sameNameEnemiesDoNotShareHiddenEffects() {
+        val common = (1..5).map { BattleEffect("Effect $it", "", "8") }
+        val first = enemy.copy(effects = common + BattleEffect("Imperiled", "", "4"))
+        val second = enemy.copy(target = 2, effects = common + BattleEffect("Asleep", "", "2"))
+        val targets = listOf(first, second)
+        val history = monsterEffectHistory(emptyMap(), targets, listOf("Dragon gains the effect Slowed."))
+        val active = page.copy(enemies = targets, monsterEffects = history)
+        assertEquals(first.effects, active.effectsOf(first))
+        assertEquals(second.effects, active.effectsOf(second))
+        assertTrue(monsterEffectHistory(history, targets.map { it.copy(targetable = false) }, emptyList()).isEmpty())
+    }
+
+    /** Checks that hidden countdowns expire and log-only stack changes use a single status key.
+     * No parameters. Returns Unit. Callers: JUnit.
+     */
+    @Test fun hiddenDebuffExpiresAndLoggedStacksAreRemoved() {
+        val visible = (1..6).map { BattleEffect("Effect $it", "", "8") }
+        val first = enemy.copy(effects = visible.take(4) + BattleEffect("Imperiled", "", "1"))
+        val history = monsterEffectHistory(emptyMap(), listOf(first), emptyList())
+        val full = enemy.copy(effects = visible.map { it.copy(duration = "6") })
+        val gained = monsterEffectHistory(history, listOf(full), listOf("Dragon gains the effect Penetrated Armor (x3)."))
+        val active = page.copy(enemies = listOf(full), monsterEffects = gained)
+        val frame = TacticFrame(active, emptyMap(), emptyMap(), emptyMap())
+        assertEquals(-1.0, frame.read(RuleVariables().parse("""effect("Imperiled")"""), full))
+        assertEquals(3.0, frame.read(RuleVariables().parse("""layers("Penetrated Armor")"""), full))
+        val lost = monsterEffectHistory(gained, listOf(full), listOf("The effect Penetrated Armor on Dragon has worn off."))
+        assertEquals(full.effects, lost[full.target])
+    }
+
     /** Verifies priority, strict thresholds and server availability. No inputs. Returns Unit. Callers: JUnit. */
     @Test fun potionUsesTheCurrentSlotAndFallsThroughWhenUnavailable() {
         assertEquals(heal, starter.next(page))

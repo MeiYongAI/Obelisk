@@ -10,50 +10,62 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cookie
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.material3.FilledTonalButton
-import com.mitahv.mobile.model.AppLanguage
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lan
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,20 +77,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mitahv.mobile.i18n.messageText
+import com.mitahv.mobile.model.AppLanguage
 import com.mitahv.mobile.model.AppProxySettings
 
 /**
@@ -95,8 +118,12 @@ import com.mitahv.mobile.model.AppProxySettings
  * @return Unit. Displays the sign-in form.
  * Callers: MainActivity.kt:ObeliskApp.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun LoginScreen(
+    consentAccepted: Boolean,
+    acceptConsent: () -> Unit,
+    resumeSession: (() -> Unit)?,
     busy: Boolean,
     error: String?,
     onClearError: () -> Unit,
@@ -118,13 +145,16 @@ internal fun LoginScreen(
     var cookieText by remember { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
     val passwordFocus = remember { FocusRequester() }
-    val canSubmit = !busy && username.isNotBlank() && password.isNotEmpty()
+    var checked by rememberSaveable { mutableStateOf(consentAccepted) }
+    val canLogin = checked && !busy
+    val canSubmit = canLogin && (resumeSession != null || username.isNotBlank() && password.isNotEmpty())
 
     /** Submit entered credentials once the form is ready. No parameters. @return Unit. Callers: LoginScreen button and IME. */
     fun submit() {
         if (!canSubmit) return
         focusManager.clearFocus()
-        onCredentials(username.trim(), password)
+        acceptConsent()
+        if (resumeSession != null) resumeSession() else onCredentials(username.trim(), password)
     }
     /** Clear imported text on dismissal. No parameters. @return Unit. Callers: LoginScreen import dialog. */
     fun closeCookieDialog() {
@@ -136,11 +166,17 @@ internal fun LoginScreen(
     }
 
     // 表单状态留在同一组合中，返回时恢复输入，密码不写入保存状态。
-    val editingProxy = proxyContent != null
+    var reading by rememberSaveable { mutableStateOf(false) }
+    val showDisclaimer = reading
+    BackHandler(enabled = LocalPageActive.current && showDisclaimer) { reading = false }
     val loginScroll = rememberScrollState()
-    val level = if (editingProxy) 1 else 0
+    val level = if (proxyContent != null || showDisclaimer) 1 else 0
     val frame = androidx.compose.runtime.key(level) {
         val screen: @Composable () -> Unit = screen@ {
+            if (showDisclaimer) {
+                DisclaimerScreen { reading = false }
+                return@screen
+            }
             if (proxyContent != null) {
                 proxyContent()
                 return@screen
@@ -151,80 +187,85 @@ internal fun LoginScreen(
                 topBar = {
                     TopAppBar(
                         title = {},
-                        navigationIcon = {
-                            IconButton(onClick = { focusManager.clearFocus(); showLanguages = true }, enabled = !busy) {
-                                Icon(Icons.Filled.Language, stringResource(R.string.app_language))
-                            }
-                        },
                         actions = {
-                            TextButton(onClick = { focusManager.clearFocus(); onProxy() }, enabled = !busy) {
-                                Icon(Icons.Filled.Lan, null, Modifier.size(18.dp))
-                                Text(stringResource(R.string.proxy_title), Modifier.padding(start = 6.dp))
+                            Row(Modifier.padding(end = 12.dp).background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)) {
+                                IconButton(onClick = { focusManager.clearFocus(); showLanguages = true }, enabled = !busy) {
+                                    Icon(Icons.Filled.Language, stringResource(R.string.app_language))
+                                }
+                                IconButton(onClick = { focusManager.clearFocus(); onProxy() }, enabled = !busy) {
+                                    Icon(Icons.Filled.Lan, stringResource(R.string.proxy_title))
+                                }
                             }
                         },
                     )
                 },
             ) { padding ->
-                Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentAlignment = Alignment.Center) {
+                // Measure before IME padding so opening the keyboard only shrinks the scroll viewport.
+                BoxWithConstraints(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
+                    contentAlignment = Alignment.TopCenter) {
+                    val compact = maxHeight < 620.dp
+                    val margin = if (maxWidth < 360.dp) 16.dp else 24.dp
+                    val formWidth = minOf(maxWidth, 480.dp) - margin * 2
+                    val topSpace = ((maxHeight - 560.dp) * 0.28f).coerceIn(8.dp, 100.dp)
                     Column(
-                        Modifier.widthIn(max = 480.dp).fillMaxWidth()
-                            .verticalScroll(loginScroll)
-                            .padding(bottom = pageBottom).padding(24.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        Modifier.widthIn(max = 480.dp).fillMaxWidth().imePadding().verticalScroll(loginScroll)
+                            .padding(horizontal = margin).padding(top = topSpace, bottom = pageBottom + 24.dp),
                     ) {
-                        ObeliskIdentity("HentaiVerse", Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp))
-                        OutlinedTextField(
-                            value = username,
-                            leadingIcon = { Icon(Icons.Outlined.Person, null) },
-                            shape = MaterialTheme.shapes.large,
-                            onValueChange = { username = it; onClearError() },
-                            label = { Text(stringResource(R.string.app_username)) },
-                            singleLine = true,
-                            enabled = !busy,
-                            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { passwordFocus.requestFocus() }),
-                            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
-                        )
-                        OutlinedTextField(
-                            value = password,
-                            leadingIcon = { Icon(Icons.Outlined.Lock, null) },
-                            shape = MaterialTheme.shapes.large,
-                            onValueChange = { password = it; onClearError() },
-                            label = { Text(stringResource(R.string.app_password)) },
-                            singleLine = true,
-                            enabled = !busy,
-                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { submit() }),
-                            trailingIcon = {
-                                IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy) {
-                                    Icon(if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                        if (passwordVisible) stringResource(R.string.app_hide_password) else stringResource(R.string.app_show_password))
+                        LoginBrand(compact)
+                        if (resumeSession == null) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                LoginField(username, { username = it; onClearError() }, !busy,
+                                    stringResource(R.string.app_username), Icons.Outlined.Person,
+                                    KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                                    KeyboardActions(onNext = { passwordFocus.requestFocus() }),
+                                    Modifier.semantics { contentType = ContentType.Username },
+                                    RoundedCornerShape(26.dp, 26.dp, 6.dp, 6.dp))
+                                LoginField(password, { password = it; onClearError() }, !busy,
+                                    stringResource(R.string.app_password), Icons.Outlined.Lock,
+                                    KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                                    KeyboardActions(onDone = { submit() }),
+                                    Modifier.focusRequester(passwordFocus).semantics { contentType = ContentType.Password },
+                                    RoundedCornerShape(6.dp, 6.dp, 26.dp, 26.dp),
+                                    if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation()) {
+                                    IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy) {
+                                        Icon(if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                            stringResource(if (passwordVisible) R.string.app_hide_password else R.string.app_show_password))
+                                    }
                                 }
-                            },
-                            modifier = Modifier.fillMaxWidth().focusRequester(passwordFocus)
-                                .semantics { contentType = ContentType.Password },
-                        )
-                        if (error != null && !cookieDialog) LoginError(error)
-                        Button(onClick = { submit() }, enabled = canSubmit,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                            if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                            else Text(stringResource(R.string.app_login))
-                        }
-                        val stackButtons = LocalConfiguration.current.screenWidthDp < 360 * LocalDensity.current.fontScale
-                        FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (stackButtons) 1 else 2,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            FilledTonalButton(onClick = { focusManager.clearFocus(); onClearError(); cookieDialog = true },
-                                enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
-                                Icon(Icons.Filled.Cookie, null, Modifier.size(18.dp))
-                                Text(stringResource(R.string.app_cookie_login), Modifier.padding(start = 6.dp))
                             }
-                            FilledTonalButton(onClick = { focusManager.clearFocus(); onWebLogin() }, enabled = !busy,
-                                modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
-                                Icon(Icons.Outlined.Public, null, Modifier.size(18.dp))
-                                Text(stringResource(R.string.app_web_login), Modifier.padding(start = 6.dp))
+                        }
+                        Box(Modifier.padding(vertical = 10.dp)) {
+                            LoginConsent(checked, enabled = !busy, onRead = { reading = true }) { checked = it }
+                        }
+                        if (error != null && !cookieDialog) LoginError(error, Modifier.padding(bottom = 12.dp))
+                        val colors = MaterialTheme.colorScheme
+                        Button(onClick = { submit() }, enabled = canSubmit,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+                            shapes = ButtonDefaults.shapes(),
+                            colors = ButtonDefaults.buttonColors(disabledContainerColor = colors.primaryContainer,
+                                disabledContentColor = colors.onPrimaryContainer.copy(alpha = 0.64f))) {
+                            if (busy && !cookieDialog) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                            else Text(stringResource(if (resumeSession != null) R.string.disclaimer_continue else R.string.app_login),
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+                        if (resumeSession == null) {
+                            val stacked = formWidth < 340.dp * LocalDensity.current.fontScale
+                            FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), maxItemsInEachRow = if (stacked) 1 else 2,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                LoginAlternative(R.string.app_cookie_login, Icons.Filled.Cookie, canLogin, Modifier.weight(1f),
+                                    if (stacked) RoundedCornerShape(24.dp, 24.dp, 6.dp, 6.dp)
+                                    else RoundedCornerShape(26.dp, 6.dp, 6.dp, 26.dp)) {
+                                    focusManager.clearFocus()
+                                    onClearError()
+                                    cookieDialog = true
+                                }
+                                LoginAlternative(R.string.app_web_login, Icons.Outlined.Public, canLogin, Modifier.weight(1f),
+                                    if (stacked) RoundedCornerShape(6.dp, 6.dp, 24.dp, 24.dp)
+                                    else RoundedCornerShape(6.dp, 26.dp, 26.dp, 6.dp)) {
+                                    focusManager.clearFocus()
+                                    acceptConsent()
+                                    onWebLogin()
+                                }
                             }
                         }
                     }
@@ -250,8 +291,8 @@ internal fun LoginScreen(
                     }
                 },
                 confirmButton = {
-                    Button(onClick = { focusManager.clearFocus(); onCookieImport(cookieText) },
-                        enabled = !busy && cookieText.isNotBlank()) { Text(stringResource(R.string.app_login)) }
+                    Button(onClick = { focusManager.clearFocus(); acceptConsent(); onCookieImport(cookieText) },
+                        enabled = canLogin && cookieText.isNotBlank()) { Text(stringResource(R.string.app_login)) }
                 },
                 dismissButton = { TextButton(onClick = { closeCookieDialog() }, enabled = !busy) { Text(stringResource(R.string.app_cancel)) } },
             )
@@ -259,6 +300,84 @@ internal fun LoginScreen(
         screen
     }
     PageFrame(level, frame)
+}
+
+/** Displays the orbital emblem and wordmark, reducing their height in short windows.
+ * @param compact Boolean selecting the short header.
+ * @return Unit. Callers: LoginScreen.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun LoginBrand(compact: Boolean) {
+    val size = if (compact) 72.dp else 116.dp
+    Column(Modifier.fillMaxWidth().padding(bottom = if (compact) 12.dp else 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.login_orbit), null, Modifier.size(size * 2.4f, size),
+                tint = MaterialTheme.colorScheme.primary)
+            Box(Modifier.size(size).background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+                contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.obelisk_sky), null, Modifier.size(size * 0.9f).clip(CircleShape))
+                Image(painterResource(R.drawable.obelisk_mark), null, Modifier.requiredSize(size * 1.18f))
+            }
+        }
+        Text("Obelisk", Modifier.padding(top = if (compact) 6.dp else 14.dp), fontWeight = FontWeight.Bold,
+            style = if (compact) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayMedium)
+        if (!compact) Text("HentaiVerse", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Displays one alternate sign-in action within a connected pair.
+ * @param label Int string resource for the action. @param icon ImageVector identifying the method.
+ * @param enabled Boolean allowing the action. @param modifier Modifier allocating the available width.
+ * @param shape Shape for the button's position. @param onClick () -> Unit opening the sign-in method.
+ * @return Unit. Callers: LoginScreen.
+ */
+@Composable
+private fun LoginAlternative(label: Int, icon: ImageVector, enabled: Boolean, modifier: Modifier, shape: Shape, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    FilledTonalButton(onClick, modifier.heightIn(min = 52.dp), enabled = enabled, shape = shape,
+        colors = ButtonDefaults.filledTonalButtonColors(disabledContainerColor = colors.surfaceContainer,
+            disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.72f)), contentPadding = PaddingValues(8.dp)) {
+        Icon(icon, null, Modifier.size(20.dp))
+        Text(stringResource(label), Modifier.padding(start = 6.dp), textAlign = TextAlign.Center)
+    }
+}
+
+/** Keeps the input baseline fixed while focus changes the field border and icon color.
+ * @param value String being edited. @param onChange (String) -> Unit receiving edits.
+ * @param enabled Boolean allowing edits. @param hint String for the placeholder and accessibility label.
+ * @param icon ImageVector identifying the field. @param options KeyboardOptions configuring input.
+ * @param actions KeyboardActions for IME events. @param modifier Modifier for focus and autofill.
+ * @param shape Shape shared by the field and focus border. @param transformation VisualTransformation masking input.
+ * @param trailing Optional composable action at the end of the field.
+ * @return Unit. Callers: LoginScreen.
+ */
+@Composable
+private fun LoginField(
+    value: String, onChange: (String) -> Unit, enabled: Boolean, hint: String, icon: ImageVector,
+    options: KeyboardOptions, actions: KeyboardActions, modifier: Modifier, shape: Shape,
+    transformation: VisualTransformation = VisualTransformation.None,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val colors = MaterialTheme.colorScheme
+    TextField(value, onChange,
+        modifier = modifier.fillMaxWidth().heightIn(min = 60.dp).semantics { contentDescription = hint }
+            .border(2.dp, if (focused) colors.primary else Color.Transparent, shape),
+        enabled = enabled, singleLine = true, interactionSource = interactions,
+        textStyle = MaterialTheme.typography.bodyLarge,
+        placeholder = { Text(hint, style = MaterialTheme.typography.bodyLarge) },
+        leadingIcon = { Icon(icon, null) }, trailingIcon = trailing,
+        keyboardOptions = options, keyboardActions = actions, visualTransformation = transformation,
+        shape = shape, colors = TextFieldDefaults.colors(
+            focusedContainerColor = colors.surfaceContainerHighest, unfocusedContainerColor = colors.surfaceContainerHigh,
+            focusedLeadingIconColor = colors.primary, unfocusedLeadingIconColor = colors.onSurfaceVariant,
+            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+        ),
+    )
 }
 
 /**
@@ -297,14 +416,10 @@ internal fun ForumLoginScreen(
     val currentBusy by rememberUpdatedState(busy)
     val captureCallback by rememberUpdatedState(onCookiesCaptured)
 
-    fun captureCookies(automatic: Boolean) {
+    fun captureCookies() {
         if (currentBusy) return
-        val header = forumAuthCookieHeader()
-        if (header == null) {
-            if (!automatic) pageError = resources.getString(R.string.app_forum_login_first)
-            return
-        }
-        if (automatic && (header == initialCookies || header == lastSubmittedCookies)) return
+        val header = forumAuthCookieHeader() ?: return
+        if (header == initialCookies || header == lastSubmittedCookies) return
         lastSubmittedCookies = header
         pageError = null
         CookieManager.getInstance().flush()
@@ -331,9 +446,6 @@ internal fun ForumLoginScreen(
                         IconButton(onClick = { pageError = null; webView?.reload() }, enabled = !busy) {
                             Icon(Icons.Filled.Refresh, stringResource(R.string.app_refresh_login))
                         }
-                        TextButton(onClick = { captureCookies(automatic = false) }, enabled = !busy) {
-                            Text(stringResource(R.string.app_finish_login))
-                        }
                     }
                 },
             )
@@ -358,8 +470,9 @@ internal fun ForumLoginScreen(
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
                         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                        settings.useWideViewPort = true
-                        settings.loadWithOverviewMode = true
+                        // Use device-width layout so desktop forum tables do not shrink the login fields.
+                        settings.useWideViewPort = false
+                        settings.loadWithOverviewMode = false
                         settings.builtInZoomControls = true
                         settings.displayZoomControls = false
                         webViewClient = object : WebViewClient() {
@@ -379,7 +492,9 @@ internal fun ForumLoginScreen(
                                 loading = false
                                 val uri = url?.let(Uri::parse)
                                 if (pageError == null && uri?.scheme == "https" && isForumLoginHost(uri)) {
-                                    captureCookies(automatic = true)
+                                    if (uri.host == "forums.e-hentai.org" && uri.path == "/index.php" &&
+                                        uri.getQueryParameter("act") == "Login") view.positionLoginForm()
+                                    captureCookies()
                                 }
                             }
 
@@ -423,6 +538,32 @@ private fun LoginError(message: String, modifier: Modifier = Modifier) {
 
 private fun isForumLoginHost(uri: Uri): Boolean =
     uri.host?.lowercase() in setOf("forums.e-hentai.org", "e-hentai.org", "www.e-hentai.org")
+
+/** Position the two visible forum fields once after layout, without touching their contents or focus.
+ * @return Unit. No parameters. Callers: ForumLoginScreen.onPageFinished.
+ */
+private fun WebView.positionLoginForm() {
+    evaluateJavascript("""
+        (() => {
+            if (location.origin !== 'https://forums.e-hentai.org' || location.pathname !== '/index.php' ||
+                new URLSearchParams(location.search).get('act') !== 'Login') return;
+            const user = document.querySelector('input[name="UserName" i]');
+            const pass = user && user.form && user.form.querySelector('input[type="password"]');
+            if (!pass || document.documentElement.dataset.obeliskPositioned) return;
+            document.documentElement.dataset.obeliskPositioned = 'true';
+            requestAnimationFrame(() => {
+                if (!user.isConnected || !pass.isConnected || (document.activeElement && document.activeElement.matches('input,textarea') && document.activeElement !== user)) return;
+                const a = user.getBoundingClientRect(), b = pass.getBoundingClientRect();
+                if (!a.width || !b.width) return;
+                const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right);
+                const top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom);
+                const x = Math.min(left - 16, (left + right - document.documentElement.clientWidth) / 2);
+                const y = Math.min(top - 24, (top + bottom) / 2 - innerHeight * 0.36);
+                window.scrollBy(x, y);
+            });
+        })();
+    """.trimIndent(), null)
+}
 
 private fun forumAuthCookieHeader(): String? {
     val manager = CookieManager.getInstance()

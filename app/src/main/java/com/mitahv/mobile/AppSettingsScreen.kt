@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Backup
 import com.mitahv.mobile.data.BackupStore
 import com.mitahv.mobile.data.DisplayBackup
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
@@ -55,7 +56,7 @@ import com.mitahv.mobile.model.AppLanguage
 import com.mitahv.mobile.model.AppProxySettings
 import com.mitahv.mobile.i18n.messageText
 
-internal enum class SettingsPage { Home, Programs, Theme, About, Backup, Proxy }
+internal enum class SettingsPage { Home, Programs, Theme, Disclaimer, About, Backup, Proxy }
 
 /**
  * Displays the settings tab and its nested editors, or a standalone settings stack during battle.
@@ -164,6 +165,10 @@ internal fun AppSettingsScreen(
                 onSaveProxy(next)
                 returnToSettings()
             }, onBack = returnToSettings)
+            return@SettingsDestination
+        }
+        if (destination == SettingsPage.Disclaimer) {
+            DisclaimerScreen(returnToSettings)
             return@SettingsDestination
         }
         if (destination == SettingsPage.About) {
@@ -341,11 +346,20 @@ internal fun AppSettingsScreen(
                             )
                         }
                     }
-                    item("about") {
-                        AppSettingCard {
-                            AppSettingChoiceRow(stringResource(R.string.about_title), null, Icons.Outlined.Info, !busy) {
-                                onPageChanged(SettingsPage.About)
-                            }
+                    item("other") {
+                        SettingsSection(R.string.settings_other) {
+                            AppSettingGroup(
+                                {
+                                    AppSettingChoiceRow(stringResource(R.string.disclaimer_title), null, Icons.Outlined.Description, !busy) {
+                                        onPageChanged(SettingsPage.Disclaimer)
+                                    }
+                                },
+                                {
+                                    AppSettingChoiceRow(stringResource(R.string.about_title), null, Icons.Outlined.Info, !busy) {
+                                        onPageChanged(SettingsPage.About)
+                                    }
+                                },
+                            )
                         }
                     }
                 }

@@ -409,7 +409,7 @@ class PageNavigationTest {
     }
 
     /** Captures the emulator when requested. @param name String identifying this state.
-     * @return Unit. Callers: chineseTrainingPlan, mailAttachmentArtwork, battleCheckRequiresConfirmation, riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, characterPreferencesInFullMenu, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, gamePreferencesSaveInSelectedWorld, settingsTabNavigation, checkBarBounds, iconsOnlyRail, settingsTabProtectsDraft, checkWallet, themeChoices, themeLayout, overviewSources, overviewAllocation, overviewBindings, overviewExperience, overviewLayout, overviewCombatGrid and overviewProficiency.
+     * @return Unit. Callers: chineseTrainingPlan, mailAttachmentArtwork, battleCheckRequiresConfirmation, riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, characterPreferencesInFullMenu, localizedPreferencesAndAbout, checkLocalizedRelease, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, gamePreferencesSaveInSelectedWorld, settingsTabNavigation, checkBarBounds, iconsOnlyRail, settingsTabProtectsDraft, checkWallet, themeChoices, themeLayout, overviewSources, overviewAllocation, overviewBindings, overviewExperience, overviewLayout, overviewCombatGrid and overviewProficiency.
      */
     private fun overviewFrame(name: String) {
         val prefix = InstrumentationRegistry.getArguments().getString("capture") ?: return
@@ -428,7 +428,7 @@ class PageNavigationTest {
      * @param bottomLimit Int lowest screen edge for the label to clear when a bar covers the list.
      * @param backward Boolean seeking earlier rows after returning from a subpage.
      * @return Unit. Callers: riddleScrollableChoices, captureGuidePages, armoryFusionShortages, armoryFusionSafetyChecks, chineseArmoryEditors, checkBazaarActions, settingsTabNavigation, checkBarBounds, themeChoices, themeLayout,
-     * gamePreferencesSaveInSelectedWorld and localizedPreferencesAndAbout.
+     * gamePreferencesSaveInSelectedWorld, checkLocalizedRelease and localizedPreferencesAndAbout.
      */
     private fun revealSetting(label: String, bottomLimit: Int = Int.MAX_VALUE, backward: Boolean = false) {
         val ui = instrument.uiAutomation
@@ -990,7 +990,7 @@ class PageNavigationTest {
      * @param fullCharacterMenu Boolean including every persistent-world character tab in menu order.
      * @param release Optional (okhttp3.Request) -> Pair<Int, String> providing a synthetic release response.
      * @return OkHttpClient serving only test data.
-     * Callers: characterPreferencesInFullMenu, gamePreferencesSaveInSelectedWorld, characterPreferencesProtectDraft, localizedPreferencesAndAbout, localizedSignIn, fontOffsetClearsBottomControls.
+     * Callers: characterPreferencesInFullMenu, gamePreferencesSaveInSelectedWorld, characterPreferencesProtectDraft, localizedPreferencesAndAbout, checkLocalizedRelease, localizedSignIn, fontOffsetClearsBottomControls.
      */
     private fun preferenceClient(fullCharacterMenu: Boolean = false,
         release: ((okhttp3.Request) -> Pair<Int, String>)? = null): OkHttpClient {
@@ -1001,7 +1001,7 @@ class PageNavigationTest {
             <div id="child_Battle"><div onclick="document.location='?s=Battle&amp;ss=ar'"></div></div></div>"""
         return OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
-            if (request.url.host == "api.github.com") {
+            if (request.url.host == "api.github.com" || request.url.host == "raw.githubusercontent.com") {
                 val (code, content) = requireNotNull(release)(request)
                 return@addInterceptor Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
                     .code(code).message("Fixture").body(content.toResponseBody()).build()
@@ -1054,6 +1054,10 @@ class PageNavigationTest {
         val releases = CopyOnWriteArrayList<String>()
         val http = preferenceClient { request ->
             assertEquals(null, request.header("Cookie"))
+            if (request.url.host == "raw.githubusercontent.com") {
+                assertEquals("/MeiYongAI/Obelisk/v99.10.0/docs/ko/CHANGELOG.md", request.url.encodedPath)
+                return@preferenceClient 200 to "## 99.10.0 · 테스트\n### 개선 사항\n- 업데이트 확인"
+            }
             releases += request.url.encodedPath
             when (releases.size) {
                 1 -> 404 to "{}"
@@ -1065,11 +1069,13 @@ class PageNavigationTest {
         }
         try {
             prefs.autoCheckUpdates = false
-            val results = listOf(R.string.update_unpublished, R.string.update_view, R.string.update_current, R.string.update_limited)
+            val results = listOf(R.string.update_unpublished, R.string.update_no_apk, R.string.update_current, R.string.update_limited)
             listOf("ja", "ko", "zh-TW", "zh-HK").forEachIndexed { index, tag ->
                 withGameSession(http, Locale.forLanguageTag(tag)) { strings ->
                     val preferences = strings.getString(R.string.hv_preferences)
-                    activate(preferences)
+                    selectedTab(strings.getString(R.string.game_ui_character_overview))
+                    instrument.uiAutomation.waitForIdle(450, 5000)
+                    tap(preferences)
                     selectedTab(preferences)
                     find(strings.getString(R.string.hv_settings_general))
                     find(strings.getString(R.string.hv_settings_level_default))
@@ -1086,8 +1092,9 @@ class PageNavigationTest {
                     find(strings.getString(R.string.update_auto))
                     activate(strings.getString(R.string.update_check))
                     find(strings.getString(results[index]))
+                    if (tag == "ko") find("업데이트 확인")
                     overviewFrame("about-$tag")
-                    if (index == 1) activate(strings.getString(R.string.app_close))
+                    activate(strings.getString(R.string.app_close))
                     if (index == 3) {
                         activate(strings.getString(R.string.update_auto))
                         instrument.uiAutomation.waitForIdle(450, 5000)
@@ -1104,21 +1111,129 @@ class PageNavigationTest {
         }
     }
 
+    /** Select a single requested locale for diagnostics, or all explicit language choices.
+     * No parameters. @return List of BCP 47 strings. Callers: disclaimerAndReleaseNotes, localizedSignIn.
+     */
+    private fun testLanguageTags(): List<String> {
+        val requested = InstrumentationRegistry.getArguments().getString("localeTag")
+        val tags = com.mitahv.mobile.model.AppLanguage.entries.map { it.tag }.filter { it.isNotEmpty() }
+        return if (requested == null) tags else listOf(tags.single { it == requested })
+    }
+
+    /** Verify each supported locale with independent release responses and a separate app session.
+     * No parameters. @return Unit. Callers: AndroidJUnit4 instrumentation runner.
+     */
+    @Test fun disclaimerAndReleaseNotes() = testLanguageTags().forEach(::checkLocalizedRelease)
+
+    /** Check the disclaimer round trip and a downloadable release with localized notes, entirely offline.
+     * @param tag String language tag. @return Unit. Callers: disclaimerAndReleaseNotes.
+     */
+    private fun checkLocalizedRelease(tag: String) {
+        val prefs = AppPreferences(instrument.targetContext)
+        val automatic = prefs.autoCheckUpdates
+        val last = prefs.lastUpdateCheck
+        val version = requireNotNull(instrument.targetContext.packageManager.getPackageInfo(instrument.targetContext.packageName, 0).versionName)
+        val next = version.substringBeforeLast('.') + "." + (version.substringAfterLast('.').toInt() + 1)
+        val name = "Obelisk-$next.apk"
+        val url = "$PROJECT/releases/download/v$next/$name"
+        val path = when (tag) {
+            "zh-CN" -> "CHANGELOG.md"
+            else -> "docs/$tag/CHANGELOG.md"
+        }
+        val heading = when (tag) {
+            "en" -> "Improvements"
+            "ja" -> "改善点"
+            "ko" -> "개선 사항"
+            "zh-TW", "zh-HK" -> "新增與改進"
+            "zh-CN" -> "新增与改进"
+            else -> error("Missing release fixture for $tag")
+        }
+        val notes = "## $next\n### $heading\n- Obelisk $next"
+        val paths = CopyOnWriteArrayList<String>()
+        var requested = false
+        val http = preferenceClient { request ->
+            when (request.url.host) {
+                "raw.githubusercontent.com" -> {
+                    paths += request.url.encodedPath
+                    200 to notes
+                }
+                else -> if (requested) 200 to """{"tag_name":"v$version"}""" else {
+                    requested = true
+                    200 to """{"tag_name":"v$next","assets":[{"name":"$name","browser_download_url":"$url","digest":"sha256:${"a".repeat(64)}","size":28400000}]}"""
+                }
+            }
+        }
+        try {
+            prefs.autoCheckUpdates = false
+            withGameSession(http, Locale.forLanguageTag(tag)) { strings ->
+                val overview = strings.getString(R.string.game_ui_character_overview)
+                val preferences = strings.getString(R.string.hv_preferences)
+                selectedTab(overview)
+                instrument.uiAutomation.waitForIdle(450, 5000)
+                tap(preferences)
+                selectedTab(preferences)
+                find(strings.getString(R.string.hv_settings_general))
+                find(strings.getString(R.string.hv_settings_level_default))
+                overviewFrame("preferences-$tag")
+                back()
+                selectedTab(overview)
+                activate(strings.getString(R.string.app_settings))
+                val about = strings.getString(R.string.about_title)
+                val disclaimer = strings.getString(R.string.disclaimer_title)
+                revealSetting(about)
+                val upper = Rect().also(control(disclaimer)::getBoundsInScreen)
+                val lower = Rect().also(control(about)::getBoundsInScreen)
+                assertTrue("$tag: disclaimer must precede About", upper.bottom <= lower.top)
+                overviewFrame("settings-$tag")
+                activate(disclaimer)
+                find(strings.getStringArray(R.array.disclaimer_sections).first())
+                overviewFrame("disclaimer-$tag")
+                back()
+                revealSetting(about)
+                activate(about)
+                activate(strings.getString(R.string.update_check))
+                find(heading)
+                assertEquals(listOf("/MeiYongAI/Obelisk/v$next/$path"), paths)
+                find(strings.getString(R.string.update_download))
+                overviewFrame("notes-$tag")
+                activate(strings.getString(R.string.app_close))
+                activate(strings.getString(R.string.update_check))
+                find(strings.getString(R.string.update_current))
+                val dialog = instrument.uiAutomation.rootInActiveWindow
+                assertTrue("$tag: redundant version", dialog.findAccessibilityNodeInfosByText("v$version").isEmpty())
+                assertTrue("$tag: redundant name", dialog.findAccessibilityNodeInfosByText("Obelisk").isEmpty())
+                overviewFrame("current-$tag")
+                activate(strings.getString(R.string.app_close))
+                find(strings.getString(R.string.update_auto))
+            }
+        } finally {
+            prefs.autoCheckUpdates = automatic
+            prefs.lastUpdateCheck = last
+        }
+    }
+
     /** Verify a signed-out session can select a language before entering credentials.
      * No parameters. @return Unit. Callers: AndroidJUnit4 instrumentation runner.
      */
     @Test fun localizedSignIn() {
-        withGameSession(preferenceClient(), Locale.JAPANESE, signedIn = false) { strings ->
-            find(strings.getString(R.string.app_username))
-            find(strings.getString(R.string.app_password))
-            overviewFrame("login")
-            activate(strings.getString(R.string.app_language))
-            find("繁體中文（台灣）")
-            find("繁體中文（香港）")
-            find("日本語")
-            find("한국어")
-            overviewFrame("languages")
-            back()
+        for (tag in testLanguageTags()) {
+            withGameSession(preferenceClient(), Locale.forLanguageTag(tag), signedIn = false) { strings ->
+                find(strings.getString(R.string.app_username))
+                find(strings.getString(R.string.app_password))
+                find(strings.getString(R.string.disclaimer_read, strings.getString(R.string.disclaimer_title)))
+                find(strings.getString(R.string.app_login))
+                find(strings.getString(R.string.app_cookie_login))
+                find(strings.getString(R.string.app_web_login))
+                overviewFrame("login-$tag")
+                activate(strings.getString(R.string.app_language))
+                find("繁體中文（台灣）")
+                find("繁體中文（香港）")
+                find("日本語")
+                find("한국어")
+                overviewFrame("languages-$tag")
+                back()
+                find(strings.getString(R.string.app_password))
+            }
         }
     }
 
@@ -2214,7 +2329,7 @@ class PageNavigationTest {
     /** Locates a selected tab even when its title is repeated in the page header.
      * @param label String identifying the current tab.
      * @return AccessibilityNodeInfo representing the selected control.
-     * Callers: trainingContinuesOffPage, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, gamePreferencesSaveInSelectedWorld, localizedPreferencesAndAbout, characterPreferencesProtectDraft, settingsTabNavigation, settingsTabProtectsDraft, checkBarBounds, iconsOnlyRail and themeChoices.
+     * Callers: trainingContinuesOffPage, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, gamePreferencesSaveInSelectedWorld, localizedPreferencesAndAbout, characterPreferencesProtectDraft, checkLocalizedRelease, settingsTabNavigation, settingsTabProtectsDraft, checkBarBounds, iconsOnlyRail and themeChoices.
      */
     private fun selectedTab(label: String): AccessibilityNodeInfo {
         val text = find(label) { node -> generateSequence(node) { it.parent }.any { it.isSelected } }
@@ -3966,7 +4081,7 @@ class PageNavigationTest {
      * @param signedIn Boolean populating the isolated session before launching the app.
      * @param run Callback receiving localized Resources after the game content is installed.
      * @return Unit. Closes the activity and deletes the fixture preferences after the assertions.
-     * Callers: battleCheckRequiresConfirmation, consecutiveBattleTurnsFollowConfirmedTargets, checkEncounterPanel, encounterEntry, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, characterPreferencesProtectDraft, localizedPreferencesAndAbout, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armorySession, checkBazaarActions, overviewSession, PageNavigationTest.reopen, checkWallet, checkAccountLabel, gamePreferencesSaveInSelectedWorld, externalEquipmentReturnsToLoadout,
+     * Callers: battleCheckRequiresConfirmation, consecutiveBattleTurnsFollowConfirmedTargets, checkEncounterPanel, encounterEntry, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesInFullMenu, characterPreferencesProtectDraft, localizedPreferencesAndAbout, checkLocalizedRelease, localizedSignIn, nativeBattleReportAndHistory, labGiftResetConfirmation, armorySession, checkBazaarActions, overviewSession, PageNavigationTest.reopen, checkWallet, checkAccountLabel, gamePreferencesSaveInSelectedWorld, externalEquipmentReturnsToLoadout,
      * chineseBattleEntryShowsTheCompleteTokenBalance, chineseAbilitiesTabKeepsItsNameWhenSelected, chineseTrainingPlan, trainingContinuesOffPage and withNavigationSession.
      */
     private fun withGameSession(http: OkHttpClient, locale: Locale = Locale.ENGLISH, memberId: String = "12345",
@@ -4063,7 +4178,7 @@ class PageNavigationTest {
      * Resolves a labelled node to its nearest clickable ancestor, including itself.
      * @param label String shown by the control.
      * @return [AccessibilityNodeInfo] exposing the control's click action and bounds.
-     * Callers: chineseTrainingPlan, riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, shopPreviewWaitsForFreshPriceBeforePurchase, PageNavigationTest.reopen, overviewWarmsEquipmentAndRefreshesInParallel, checkWallet, checkOverviewTitles, overviewCombatGrid and navigation bounds checks.
+     * Callers: chineseTrainingPlan, riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, shopPreviewWaitsForFreshPriceBeforePurchase, PageNavigationTest.reopen, overviewWarmsEquipmentAndRefreshesInParallel, checkWallet, checkOverviewTitles, overviewCombatGrid, checkLocalizedRelease and navigation bounds checks.
      */
     private fun control(label: String): AccessibilityNodeInfo {
         val text = find(label) { node -> generateSequence(node) { it.parent }.any { it.isClickable } }
@@ -4074,7 +4189,7 @@ class PageNavigationTest {
      * Activates the named destination while its tab or settings row is being laid out.
      * @param label String identifying the navigation control.
      * @return Unit. Checks that Android accepted the click.
-     * Callers: chineseTrainingPlan, battleCheckRequiresConfirmation, riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesProtectDraft, localizedPreferencesAndAbout, checkBazaarActions, settingsTabNavigation, settingsTabProtectsDraft, overviewWarmsEquipmentAndRefreshesInParallel, themeChoices, themeLayout, overviewMotionReversal, reopen, checkWallet, checkBarBounds and gamePreferencesSaveInSelectedWorld.
+     * Callers: chineseTrainingPlan, battleCheckRequiresConfirmation, riddlePortraitGrid, riddleScrollableChoices, riddleImageControls, riddleImageGestures, captureGuidePages, shopPreviewWaitsForFreshPriceBeforePurchase, characterPreferencesProtectDraft, localizedPreferencesAndAbout, checkLocalizedRelease, checkBazaarActions, settingsTabNavigation, settingsTabProtectsDraft, overviewWarmsEquipmentAndRefreshesInParallel, themeChoices, themeLayout, overviewMotionReversal, reopen, checkWallet, checkBarBounds and gamePreferencesSaveInSelectedWorld.
      */
     private fun activate(label: String) {
         val target = generateSequence(find(label, requireEnabled = true)) { it.parent }.first { it.isClickable }
@@ -4086,7 +4201,7 @@ class PageNavigationTest {
      * @param label String identifying the target in the visible accessibility tree.
      * @param requireEnabled Whether to wait for the control to accept input before tapping.
      * @return Unit. Waits for the shell input command to complete.
-     * Callers: characterPreferencesInFullMenu, gamePreferencesSaveInSelectedWorld, PageNavigationTest.reopen, checkWallet, checkBarBounds, iconsOnlyRail, overviewMotionReversal, overviewAllocation and chineseAbilitiesTabKeepsItsNameWhenSelected.
+     * Callers: characterPreferencesInFullMenu, localizedPreferencesAndAbout, checkLocalizedRelease, gamePreferencesSaveInSelectedWorld, PageNavigationTest.reopen, checkWallet, checkBarBounds, iconsOnlyRail, overviewMotionReversal, overviewAllocation and chineseAbilitiesTabKeepsItsNameWhenSelected.
      */
     private fun tap(label: String, requireEnabled: Boolean = true) {
         val rect = Rect().also(find(label, requireEnabled)::getBoundsInScreen)

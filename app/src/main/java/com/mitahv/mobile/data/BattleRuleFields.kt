@@ -5,6 +5,47 @@ import com.mitahv.mobile.model.BattleScene
 
 internal val always = TacticExpr.Field("true")
 
+/** Resolves a player spell or effect to its combat tooltip name.
+ * @param name String from a rule or spell selection.
+ * @return String identifying the status on the player. Callers: TacticFrame.named, ruleEffectNames, initialReadingCondition.
+ */
+internal fun playerEffectName(name: String): String = when (name) {
+    "Haste" -> "Hastened"
+    "Absorb" -> "Absorbing Ward"
+    else -> name
+}
+
+/** Resolves one-to-one enemy spell names without conflating damage spells with incidental effects.
+ * @param name String containing the spell or combat status name.
+ * @return String key for the enemy's effect list. Callers: TacticFrame.named, initialReadingCondition.
+ */
+internal fun enemyEffectName(name: String): String = when (name) {
+    "Imperil" -> "Imperiled"
+    "Weaken" -> "Weakened"
+    "Slow" -> "Slowed"
+    "Sleep" -> "Asleep"
+    "Confuse" -> "Confused"
+    "Blind" -> "Blinded"
+    "Silence" -> "Silenced"
+    "Immobilize" -> "Immobilized"
+    "MagNet" -> "Magically Snared"
+    else -> name
+}
+
+/** Defaults a spell's own status check to missing, and other numeric checks to nonnegative.
+ * @param reading TacticExpr selected as a top-level condition.
+ * @param spell String? spell selected for the new condition, or null for other contexts.
+ * @return TacticExpr comparing the reading with zero. Callers: ExpressionEditor, BattleProgramTest.
+ */
+internal fun initialReadingCondition(reading: TacticExpr, spell: String?): TacticExpr {
+    val maintain = spell != null && reading is TacticExpr.Named && when (reading.fn) {
+        "buff" -> !Move.Spell.targets(spell) && playerEffectName(reading.key) == playerEffectName(spell)
+        "effect" -> enemyEffectName(spell) != spell && enemyEffectName(reading.key) == enemyEffectName(spell)
+        else -> false
+    }
+    return TacticExpr.Call(if (maintain) "<" else ">=", listOf(reading, TacticExpr.Number(0.0)))
+}
+
 /** Player selections for one ordinary action, including its scope and ordered target scores. */
 internal data class RuleFields(
     val condition: TacticExpr = always, val target: TacticExpr? = null,

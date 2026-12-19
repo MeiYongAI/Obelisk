@@ -2,18 +2,24 @@ package com.mitahv.mobile.model
 
 private val elementalEffects = setOf("Searing Skin", "Freezing Limbs", "Turbulent Air", "Deep Burns", "Breached Defense", "Blunted Attack")
 
-/** Tracks effects from the combat log when the game fills all six visible slots. */
-internal fun monsterEffectHistory(previous: Map<String, List<BattleEffect>>, enemies: List<BattleEnemy>,
-                                 additions: List<String>): Map<String, List<BattleEffect>> {
+/** Tracks hidden effects by server target while all six status slots are occupied.
+ * @param previous Map of server target IDs to effects from the same round.
+ * @param enemies List of current BattleEnemy readings.
+ * @param additions List of combat log lines in newest-first order.
+ * @return Map of current target IDs to tracked effects. Callers: BattlePageParser.parseBattle,
+ * BattlePageParser.parseActionResponse, BattleMonsterFactsTest, BattleProgramTest.
+ */
+internal fun monsterEffectHistory(previous: Map<Int, List<BattleEffect>>, enemies: List<BattleEnemy>,
+                                 additions: List<String>): Map<Int, List<BattleEffect>> {
     if (previous.isEmpty() && enemies.none { it.targetable && it.effects.size >= 5 }) return emptyMap()
-    val next = previous.toMutableMap()
-    for (enemy in enemies.filter { it.targetable }) {
+    val next = mutableMapOf<Int, List<BattleEffect>>()
+    for (enemy in enemies) {
+        if (!enemy.targetable || enemy.effects.size < 5) continue
         val visible = enemy.effects.associateBy { it.name.substringBefore(" (x") }
         when (visible.size) {
-            in 0..4 -> next.remove(enemy.name)
-            5 -> next[enemy.name] = visible.values.toList()
+            5 -> next[enemy.target] = visible.values.toList()
             6 -> {
-                val saved = next[enemy.name].orEmpty().associateBy { it.name.substringBefore(" (x") }.toMutableMap()
+                val saved = previous[enemy.target].orEmpty().associateBy { it.name.substringBefore(" (x") }.toMutableMap()
                 val delta = visible.maxOf { (key, effect) ->
                     val before = saved[key]?.duration?.toIntOrNull()
                     val now = effect.duration.toIntOrNull()
@@ -23,11 +29,14 @@ internal fun monsterEffectHistory(previous: Map<String, List<BattleEffect>>, ene
                 val gained = "${enemy.name} gains the effect "
                 val expired = " on ${enemy.name} has expired."
                 val worn = " on ${enemy.name} has worn off."
-                for (line in additions.asReversed()) {
+                // A name-only log entry cannot be assigned to one of several identical monsters.
+                val uniqueName = enemies.none { it.target != enemy.target && it.name == enemy.name }
+                for (line in if (uniqueName) additions.asReversed() else emptyList()) {
                     val remove = when {
                         line.startsWith(gained) && line.endsWith('.') -> {
                             val name = line.removePrefix(gained).dropLast(1)
-                            if (name !in visible) saved[name] = BattleEffect(name, "", "-", unknownStack = true)
+                            val key = name.substringBefore(" (x")
+                            if (key !in visible) saved[key] = BattleEffect(name, "", "-", unknownStack = key == name)
                             null
                         }
                         line.startsWith("The effect ") && line.endsWith(expired) -> line.removePrefix("The effect ").removeSuffix(expired)
@@ -36,19 +45,21 @@ internal fun monsterEffectHistory(previous: Map<String, List<BattleEffect>>, ene
                         line == "${enemy.name} got knocked out of confuse." -> "Confused"
                         else -> null
                     }
-                    if (remove != null && remove !in visible) saved.remove(remove)
+                    val key = remove?.substringBefore(" (x")
+                    if (key != null && key !in visible) saved.remove(key)
                 }
                 val elements = visible.keys.count(elementalEffects::contains)
                 for (key in saved.keys - visible.keys) {
                     val effect = saved.getValue(key)
                     val remaining = effect.duration.toIntOrNull()?.minus(delta)
-                    if (key == "Coalesced Mana" || key in elementalEffects && (elements < 3 || remaining != null && remaining < 0)) {
+                    if (key == "Coalesced Mana" || key in elementalEffects && elements < 3 ||
+                        remaining != null && remaining < 0) {
                         saved.remove(key)
                     } else if (delta > 0 && remaining != null) {
-                        saved[key] = effect.copy(duration = remaining.coerceAtLeast(0).toString())
+                        saved[key] = effect.copy(duration = remaining.toString())
                     }
                 }
-                next[enemy.name] = saved.values.toList()
+                next[enemy.target] = saved.values.toList()
             }
         }
     }

@@ -70,13 +70,15 @@ internal fun RuleInspector(request: Inspector, block: RuleBlock, graph: RuleGrap
         }, request.reading)
         RulePart.Formula -> RuleEditorSheet(R.string.block_condition, close) { finish ->
             val initial = if (node.kind == NodeKind.Formula) vars.parse(node.formula) else always
-            ExpressionEditor(initial, true, vars, { finish(close) }, globalCondition = true, sheetTitle = R.string.block_condition) { expr ->
+            ExpressionEditor(initial, true, vars, { finish(close) }, globalCondition = true,
+                sheetTitle = R.string.block_condition, spell = block.choice.takeIf { block.move == Move.Spell }) { expr ->
                 finish { put(node.copy(kind = NodeKind.Formula, formula = expr.source())) }
             }
         }
         RulePart.Action -> ActionDialog(block, close, apply)
         RulePart.Filter -> RuleEditorSheet(R.string.rule_filter, close) { finish ->
-            ExpressionEditor(fields.target ?: always, true, vars, { finish(close) }, sheetTitle = R.string.rule_filter) { expr ->
+            ExpressionEditor(fields.target ?: always, true, vars, { finish(close) }, sheetTitle = R.string.rule_filter,
+                spell = block.choice.takeIf { block.move == Move.Spell }) { expr ->
                 finish { apply(block.copy(fields = fields.copy(target = expr.takeUnless { it == always }))) }
             }
         }

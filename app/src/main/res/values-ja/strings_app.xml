@@ -32,8 +32,6 @@
     <string name="app_cookie_login">Cookieでログイン</string>
     <string name="app_web_login">ウェブでログイン</string>
     <string name="app_refresh_login">ログイン画面を再読み込み</string>
-    <string name="app_finish_login">ログインを完了</string>
-    <string name="app_forum_login_first">先にフォーラムにログインしてください。</string>
     <string name="app_forum_load_failed">ログイン画面を読み込めませんでした。再読み込みしてください。</string>
     <string name="app_forum_http_error">フォーラムエラー（HTTP %1$d）</string>
     <string name="app_confirm">確認</string>

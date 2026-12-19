@@ -41,7 +41,7 @@ internal fun releaseApk(data: JsonObject, tag: String): ReleaseApk? {
 /** Stream the download with a hard length limit and report whole percentages below 100 until verified.
  * @param input InputStream from GitHub. @param output OutputStream of the private staging file.
  * @param progress Callback receiving Int percentages. @return Unit or throws InvalidApk for mismatched content.
- * Callers: AppUpdates.download, UpdateTest.
+ * Callers: UpdateService.download, UpdateTest.
  */
 internal fun ReleaseApk.copyVerified(input: InputStream, output: OutputStream, progress: (Int) -> Unit) {
     val digest = MessageDigest.getInstance("SHA-256")
@@ -73,7 +73,7 @@ private fun PackageInfo.signers() = if (Build.VERSION.SDK_INT >= 28) signingInfo
 
 /** Check package identity, release version, upgrade direction and installed signing certificate.
  * @param apk File in private cache. @param version String tag without v.
- * @return Unit or throws InvalidApk before sharing a URI. Callers: AppUpdates.download, UpdateInstallTest.
+ * @return Unit or throws InvalidApk before sharing a URI. Callers: UpdateService.download, UpdateInstallTest.
  */
 @Suppress("DEPRECATION")
 internal fun Context.verifyPackage(apk: File, version: String) {

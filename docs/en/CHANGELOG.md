@@ -2,6 +2,24 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.1.0 · Sign-in, app updates and battle rules
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.0/Obelisk-1.1.0.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.0)
+
+### Features and improvements
+
+- **Sign-in** The redesigned screen groups account, cookie and web sign-in options and lets you choose a language before signing in. The app now uses the Sky icon.
+
+- **Disclaimer** Open the Disclaimer above About in Settings to read it in the app and return to Settings.
+
+- **Updates** The update dialog shows both versions, the download size and release notes in your language. If you’re up to date, it shows just the result.
+
+### Bug fixes
+
+- **Battle rules** Fixed missed and repeated casts when spell and effect names differ, including Haste, Absorb and several debuffs. New matching conditions check for a missing effect by default. Saved conditions are unchanged.
+
+- **Multiple targets** Hidden effects are now tracked separately for monsters with identical names. Fixed expiry and stack updates when all status slots are full.
+
 ## 1.0.9 · Pre-battle checks, status effects and training plans
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.9/Obelisk-1.0.9.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.9)

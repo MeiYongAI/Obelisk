@@ -32,8 +32,6 @@
     <string name="app_cookie_login">쿠키 로그인</string>
     <string name="app_web_login">웹 로그인</string>
     <string name="app_refresh_login">로그인 화면 새로고침</string>
-    <string name="app_finish_login">로그인 완료</string>
-    <string name="app_forum_login_first">먼저 포럼에 로그인해 주세요.</string>
     <string name="app_forum_load_failed">로그인 화면을 불러오지 못했어요. 새로고침해 주세요.</string>
     <string name="app_forum_http_error">포럼 오류(HTTP %1$d)</string>
     <string name="app_confirm">확인</string>

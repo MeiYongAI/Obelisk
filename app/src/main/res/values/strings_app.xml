@@ -33,8 +33,6 @@
     <string name="app_cookie_login">Sign in with cookies</string>
     <string name="app_web_login">Sign in on the web</string>
     <string name="app_refresh_login">Refresh sign-in page</string>
-    <string name="app_finish_login">Finish sign-in</string>
-    <string name="app_forum_login_first">Sign in to the forum to continue.</string>
     <string name="app_forum_load_failed">Couldn’t load the sign-in page. Refresh to try again.</string>
     <string name="app_forum_http_error">Forum error (HTTP %1$d)</string>
     <string name="app_confirm">Confirm</string>

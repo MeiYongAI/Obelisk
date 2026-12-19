@@ -128,11 +128,11 @@ internal class TacticFrame(private val page: BattlePage, private val metadata: M
         val key = if (fn in actionQueries) page.actionName(parameter) ?: return null else parameter
         val target = enemy?.target
         return when (fn) {
-            "buff" -> turns(playerEffects[key])
-            "timer" -> playerEffects[key]?.duration?.toIntOrNull() ?: -1
-            "effect" -> if (enemy == null) null else turns(effects[target]?.get(key))
-            "stacks" -> stacks(playerEffects[key])
-            "layers" -> if (enemy == null) null else stacks(effects[target]?.get(key))
+            "buff" -> turns(playerEffects[playerEffectName(key)])
+            "timer" -> playerEffects[playerEffectName(key)]?.duration?.toIntOrNull() ?: -1
+            "effect" -> if (enemy == null) null else turns(effects[target]?.get(enemyEffectName(key)))
+            "stacks" -> stacks(playerEffects[playerEffectName(key)])
+            "layers" -> if (enemy == null) null else stacks(effects[target]?.get(enemyEffectName(key)))
             "icon" -> page.playerEffects.any { it.iconKey == key }.bit()
             "listed" -> (key in options || page.controls.any { it.mode == key.lowercase() }).bit()
             "ready" -> (options[key]?.any { it.enabled && it.skill > 0 } == true ||

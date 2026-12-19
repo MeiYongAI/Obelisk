@@ -32,8 +32,6 @@
     <string name="app_cookie_login">Cookie 登入</string>
     <string name="app_web_login">網頁登入</string>
     <string name="app_refresh_login">重新載入登入頁</string>
-    <string name="app_finish_login">完成登入</string>
-    <string name="app_forum_login_first">請先在論壇完成登入。</string>
     <string name="app_forum_load_failed">論壇登入頁載入失敗，請重新載入重試。</string>
     <string name="app_forum_http_error">論壇返回 HTTP %1$d</string>
     <string name="app_confirm">確認</string>

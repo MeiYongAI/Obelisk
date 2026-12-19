@@ -1,6 +1,10 @@
 package com.mitahv.mobile
 
 import android.os.Build
+import android.view.Window
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.core.view.WindowCompat
+import com.mitahv.mobile.model.AppThemeMode
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -63,9 +67,29 @@ internal class StylePalettes(seed: Int, val dark: Boolean, pureBlack: Boolean, s
 
 private val LocalActivePalettes = compositionLocalOf<StylePalettes?> { null }
 
+/** Resolve the selected brightness and keep the system bars in sync on both startup and game pages.
+ * @param theme Device appearance. @param window Activity window.
+ * @return Palettes for the active brightness. Callers: ObeliskApp.
+ */
+@Composable
+internal fun rememberWindowPalettes(theme: AppAppearance, window: Window): StylePalettes {
+    val dark = when (theme.mode) {
+        AppThemeMode.System -> isSystemInDarkTheme()
+        AppThemeMode.Light -> false
+        AppThemeMode.Dark -> true
+    }
+    LaunchedEffect(window, dark) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+    return rememberStylePalettes(theme, dark)
+}
+
 /** Keeps the palettes scoped to one seed, brightness and wallpaper configuration.
  * @param settings AppAppearance containing the seed and generation options. @param dark Boolean brightness.
- * @return StylePalettes for this configuration. Callers: ObeliskApp, rememberAppColors, BattleProgramScreenTest and PageNavigationTest.
+ * @return StylePalettes for this configuration. Callers: rememberWindowPalettes, rememberAppColors, BattleProgramScreenTest and PageNavigationTest.
  */
 @Composable
 internal fun rememberStylePalettes(settings: AppAppearance, dark: Boolean): StylePalettes {
@@ -103,12 +127,12 @@ internal fun rememberAppColors(settings: AppAppearance, dark: Boolean, prepareSt
 
 /** Applies appearance changes without creating another game composition or changing display density.
  * @param settings AppAppearance selected on this device. @param palettes StylePalettes for the current brightness.
- * @param icons BattleIcons image loader for the active world. @param content Composable () -> Unit live UI.
+ * @param icons Image loader for the active world, absent before consent. @param content Composable () -> Unit live UI.
  * @return Unit. Callers: ObeliskApp, PageNavigationTest and BattleProgramScreenTest.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun ObeliskTheme(settings: AppAppearance, palettes: StylePalettes, icons: BattleIcons, content: @Composable () -> Unit) {
+internal fun ObeliskTheme(settings: AppAppearance, palettes: StylePalettes, icons: BattleIcons?, content: @Composable () -> Unit) {
     val base = LocalDensity.current
     val density = remember(base, settings.textPercent) {
         if (settings.textPercent == 100) base else Density(base.density, base.fontScale * settings.textPercent / 100f)

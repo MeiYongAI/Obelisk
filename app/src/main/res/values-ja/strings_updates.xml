@@ -10,7 +10,6 @@
     <string name="update_unpublished">正式版はまだ公開されていません。</string>
     <string name="update_current">最新バージョンです。</string>
     <string name="update_available">Obelisk %1$s が公開されました</string>
-    <string name="update_view">リリースを見る</string>
     <string name="update_download">ダウンロード</string>
     <string name="update_cancel">ダウンロードを中止</string>
     <string name="update_progress">ダウンロード中 · %1$d%%</string>
@@ -21,7 +20,7 @@
     <string name="update_download_failed">ダウンロードできません。接続と空き容量を確認してください。</string>
     <string name="update_mismatch">APK の検証に失敗しました。バージョンと署名を確認してください。</string>
     <string name="update_installer_missing">インストーラーまたは権限設定を開けません。</string>
-    <string name="update_no_apk">検証できる APK がありません。リリースページをご覧ください。</string>
+    <string name="update_no_apk">このバージョンには検証可能な APK がありません。</string>
     <string name="encounter_alert">遭遇戦の通知</string>
     <string name="encounter_alert_text">タップして戦闘開始</string>
     <string name="encounter_alert_blocked">現在の操作を終えてから遭遇戦メニューで開始してください。</string>
@@ -32,4 +31,13 @@
     <string name="notification_item">アイテム界</string>
     <string name="notification_tower">塔</string>
     <string name="about_no_browser">リンクを開けるブラウザがありません。</string>
+    <string name="update_log_path">docs/ja/CHANGELOG.md</string>
+    <string name="update_log_failed">更新内容を読み込めませんでした。</string>
+    <string name="update_empty_notes">リリースノートはありません。</string>
+    <string name="update_background">バックグラウンド</string>
+    <string name="update_channel">アプリの更新</string>
+    <string name="update_verifying">APK を検証中…</string>
+    <string name="update_open">進捗を表示</string>
+    <string name="update_finished">インストール可能</string>
+    <string name="update_retry">再試行</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.mitahv.mobile.i18n
 
+import android.content.res.AssetManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
@@ -11,6 +12,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.mitahv.mobile.model.AppLanguage
 import com.mitahv.mobile.model.HvRoute
 import com.mitahv.mobile.model.HvWorld
+import com.google.gson.stream.JsonReader
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -59,48 +62,75 @@ internal fun rememberGalleryText(pageUrl: String): (String) -> String {
     val game = LocalGameTranslator.current
     return remember(context, pageUrl, game) {
         if (game.chinese) context.assets.open("gallery_zh.json").bufferedReader().use {
-            HvTextTranslator(it.readText(), game::translateActionLabel, game.region).translatorFor(pageUrl)
+            HvTextTranslator(it, game::translateActionLabel, game.region).translatorFor(pageUrl)
         } else game::translate
     }
 }
 
-/** 从应用资源加载当前语言的游戏词典，供页面及后台通知使用。
- * @param assets AssetManager 应用资源。@param locale Locale 显示语言。
- * @return GameTranslator 该语言的翻译器。Callers: ProvideLocalizedText、TrainingNotifications.refresh。
- */
-internal fun loadGameTranslator(assets: android.content.res.AssetManager, locale: java.util.Locale): GameTranslator {
-    if (locale.language !in setOf("zh", "ja", "ko")) return GameTranslator(null)
-    val regionCode = when (AppLanguage.fromTag(locale.toLanguageTag())) {
-        AppLanguage.Taiwan -> "tw"
-        AppLanguage.HongKong -> "hk"
-        else -> null
+/** Only the last used language stays resident. A UI cache hit never waits on a loader. */
+internal class GameCatalogCache {
+    private data class Entry(val language: AppLanguage, val translator: GameTranslator)
+    @Volatile private var current: Entry? = null
+
+    fun peek(language: AppLanguage): GameTranslator? = current?.takeIf { it.language == language }?.translator
+
+    fun get(language: AppLanguage, load: () -> GameTranslator): GameTranslator = peek(language) ?: synchronized(this) {
+        peek(language) ?: load().also { current = Entry(language, it) }
     }
-    val region = if (regionCode == null) emptyMap() else assets.open("terms_$regionCode.json").bufferedReader().use {
-        val data = org.json.JSONObject(it.readText())
-        data.keys().asSequence().associateWith(data::getString)
+}
+
+private val catalogs = GameCatalogCache()
+private val untranslated = GameTranslator(null)
+
+/** Shared by the UI, training notifications and the English lottery search index. */
+internal fun loadGameTranslator(assets: AssetManager, locale: Locale): GameTranslator {
+    val language = AppLanguage.fromTag(locale.toLanguageTag())
+    if (language == AppLanguage.English || language == AppLanguage.System) return untranslated
+    return catalogs.get(language) {
+        val regionCode = when (language) {
+            AppLanguage.Taiwan -> "tw"
+            AppLanguage.HongKong -> "hk"
+            else -> null
+        }
+        val region = if (regionCode == null) emptyMap() else {
+            JsonReader(assets.open("terms_$regionCode.json").bufferedReader()).use { reader ->
+                buildMap<String, String> {
+                    reader.beginObject()
+                    while (reader.hasNext()) put(reader.nextName(), reader.nextString())
+                    reader.endObject()
+                }
+            }
+        }
+        val catalog = assets.open("hv_${locale.language}.json").bufferedReader().use {
+            HvTextTranslator(it, region = region)
+        }
+        GameTranslator(catalog, chinese = locale.language == "zh", region = region)
     }
-    val catalog = assets.open("hv_${locale.language}.json").bufferedReader().use {
-        HvTextTranslator(it.readText(), region = region)
-    }
-    return GameTranslator(catalog, chinese = locale.language == "zh", region = region)
 }
 
 /** Prepare the game's dictionary alongside the first page request. Only publish a fully built translator.
- * @param loading Composable shown while the selected catalog is being parsed.
+ * @param requireGameText Login uses Android resources and can render while the dictionary loads.
+ * @param loading Shown only when the current page requires the unfinished dictionary.
  * @param content Composable content under the selected locale. @return Unit. Callers: ObeliskApp and UI tests.
  */
 @Composable
-internal fun ProvideLocalizedText(loading: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
+internal fun ProvideLocalizedText(
+    requireGameText: Boolean = true,
+    loading: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     val assets = LocalContext.current.assets
     val locale = LocalConfiguration.current.locales[0]
-    val game = if (locale.language !in setOf("zh", "ja", "ko")) remember { GameTranslator(null) }
-    else key(locale) {
-        produceState<GameTranslator?>(null) {
-            value = withContext(Dispatchers.Default) {
-                loadGameTranslator(assets, locale)
-            }
+    val language = remember(locale) { AppLanguage.fromTag(locale.toLanguageTag()) }
+    val catalog = if (language == AppLanguage.English || language == AppLanguage.System) untranslated
+    else key(language) {
+        produceState(catalogs.peek(language)) {
+            if (value == null) value = withContext(Dispatchers.Default) { loadGameTranslator(assets, locale) }
         }.value
-    } ?: return loading()
+    }
+    if (catalog == null && requireGameText) return loading()
+    // Keep the same composition when the catalog arrives so input and focus survive.
+    val game = catalog ?: remember(locale) { GameTranslator(null, chinese = locale.language == "zh") }
     val messages = remember(game) { game.messageTranslator() }
     CompositionLocalProvider(LocalGameTranslator provides game, LocalMessageTranslator provides messages, content = content)
 }

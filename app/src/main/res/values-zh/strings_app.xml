@@ -33,8 +33,6 @@
     <string name="app_cookie_login">Cookie 登录</string>
     <string name="app_web_login">网页登录</string>
     <string name="app_refresh_login">刷新登录页</string>
-    <string name="app_finish_login">完成登录</string>
-    <string name="app_forum_login_first">请先在论坛完成登录。</string>
     <string name="app_forum_load_failed">论坛登录页加载失败，请刷新重试。</string>
     <string name="app_forum_http_error">论坛返回 HTTP %1$d</string>
     <string name="app_confirm">确认</string>

@@ -85,13 +85,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.ui.semantics.Role
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.activity.ComponentActivity
@@ -158,7 +156,6 @@ import com.mitahv.mobile.model.BattleModesPage
 import com.mitahv.mobile.model.HvWorld
 import com.mitahv.mobile.model.HvWallet
 import com.mitahv.mobile.model.HvSite
-import com.mitahv.mobile.model.AppThemeMode
 import com.mitahv.mobile.model.AppLanguage
 import com.mitahv.mobile.i18n.ProvideLocalizedText
 import com.mitahv.mobile.i18n.ProvideGameTextScope
@@ -188,7 +185,7 @@ class MainActivity : AppCompatActivity() {
     internal val encounterTap = mutableStateOf<String?>(null)
     private val equipmentLinkState = mutableStateOf<String?>(null)
 
-    /** Opens the session and restores the equipment viewer or handles a new launch intent.
+    /** Restore launch state and require consent before sign-in or resuming an account.
      * @param savedInstanceState Bundle containing the activity state provided by Android, if available.
      * @return Unit. Callers: Android activity lifecycle.
      */
@@ -201,11 +198,21 @@ class MainActivity : AppCompatActivity() {
             encounterTap.value = savedInstanceState.getString(EncounterAlerts.TICKET)
         }
         enableEdgeToEdge()
-        val cookieJar = PersistentCookieJar(this)
-        val httpClient = OkHttpClient.Builder()
-            .eventListenerFactory { HvNetworkTiming(it.request()) }
-            .build()
-        setContent { ObeliskApp(cookieJar, window, httpClient, equipmentLinkState, encounterTap, mailTap) }
+        val consent = getSharedPreferences("disclaimer", MODE_PRIVATE)
+        setContent {
+            var accepted by remember { mutableStateOf(consent.getBoolean("accepted", false)) }
+            val cookieJar = remember { PersistentCookieJar(this@MainActivity) }
+            val httpClient = remember {
+                OkHttpClient.Builder().eventListenerFactory { HvNetworkTiming(it.request()) }.build()
+            }
+            ObeliskApp(cookieJar, window, httpClient, equipmentLinkState, encounterTap, mailTap,
+                consentAccepted = accepted, acceptConsent = {
+                    if (!accepted) {
+                        consent.edit().putBoolean("accepted", true).apply()
+                        accepted = true
+                    }
+                })
+        }
     }
 
     /** Delivers a new battle or equipment intent to the existing task.
@@ -235,6 +242,10 @@ class MainActivity : AppCompatActivity() {
      */
     private fun receiveExternalIntent(intent: Intent) {
         val link = when (intent.action) {
+            UpdateService.OPEN -> {
+                ViewModelProvider(this)[AppUpdates::class.java].reopen = true
+                return
+            }
             MailAlerts.OPEN -> {
                 mailTap.value = intent.getStringExtra(MailAlerts.TICKET)
                 return
@@ -274,7 +285,8 @@ class MainActivity : AppCompatActivity() {
 internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClient: OkHttpClient,
     equipmentLinkState: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) },
     encounterTap: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) },
-    mailTap: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) }) {
+    mailTap: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) },
+    consentAccepted: Boolean = true, acceptConsent: () -> Unit = {}) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val configuration = LocalConfiguration.current
@@ -298,25 +310,17 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val proxyStore = remember(context) { AppProxyStore(context) }
     var proxy by remember(proxyStore) { mutableStateOf(proxyStore.read()) }
     val networkClient = remember(httpClient, proxy) { httpClient.withAppProxy(proxy) }
-    SyncWebViewProxy(proxy)
+    if (consentAccepted) SyncWebViewProxy(proxy)
     var site by remember { mutableStateOf(preferences.site) }
     var theme by remember { mutableStateOf(preferences.appearance) }
     var faceAutoStart by remember { mutableStateOf(preferences.faceAutoStart) }
     var saveBattleLog by remember { mutableStateOf(preferences.saveBattleLog) }
     var autoNextRound by remember { mutableStateOf(preferences.autoNextRound) }
     var showMonsterData by remember { mutableStateOf(preferences.showBattleMonsterData) }
-    val dark = when (theme.mode) {
-        AppThemeMode.System -> isSystemInDarkTheme()
-        AppThemeMode.Light -> false
-        AppThemeMode.Dark -> true
-    }
-    LaunchedEffect(window, dark) {
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !dark
-            isAppearanceLightNavigationBars = !dark
-        }
-    }
-    var activeAccountId by remember { mutableStateOf(cookieJar.memberId()) }
+    val palettes = rememberWindowPalettes(theme, window)
+    // An existing account stays dormant until the user explicitly resumes it.
+    val pendingSession = remember(cookieJar, consentAccepted) { !consentAccepted && cookieJar.memberId() != null }
+    var activeAccountId by remember(cookieJar) { mutableStateOf(if (consentAccepted) cookieJar.memberId() else null) }
     val hasSession = activeAccountId != null
     var forumName by remember(cookieJar, activeAccountId) { mutableStateOf(activeAccountId?.let(cookieJar::displayName)) }
     var galleryDestination by rememberSaveable(activeAccountId) { mutableStateOf<GalleryDestination?>(null) }
@@ -1342,7 +1346,6 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         settingsPage = null
     }
 
-    val palettes = rememberStylePalettes(theme, dark)
     val colorScheme = palettes[theme.style]
 
     LaunchedEffect(encounters, lifecycleState) {
@@ -1372,7 +1375,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     val target = mailTicket?.let { mailAlerts?.target(it) }
     val mailBlocked = battleSessionActive || showProxy || showHistory || galleryDestination != null ||
         equipmentLinkState.value != null || settingsPage == SettingsPage.Programs || requestState is RequestState.Failed
-    LaunchedEffect(mailTicket, mailBlocked, target) {
+    LaunchedEffect(mailTicket, mailBlocked, target, consentAccepted) {
+        if (!consentAccepted) return@LaunchedEffect
         if (mailTicket != null && (mailBlocked || target == null)) {
             mailTap.value = null
             if (target != null) android.widget.Toast.makeText(context, R.string.notice_blocked, android.widget.Toast.LENGTH_LONG).show()
@@ -1451,7 +1455,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     }
     val blocked = battleSessionActive || showProxy || equipmentLinkState.value != null || galleryDestination != null ||
         settingsPage == SettingsPage.Programs || requestState is RequestState.Failed
-    LaunchedEffect(tap, requested, blocked, hasSession) {
+    LaunchedEffect(tap, requested, blocked, hasSession, consentAccepted) {
+        if (!consentAccepted) return@LaunchedEffect
         if (tap != null && (!requested || blocked || !hasSession)) {
             encounterTap.value = null
             if (requested) {
@@ -1478,11 +1483,16 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     }
     val activity = LocalActivity.current as ComponentActivity
     val updates = remember(activity) { ViewModelProvider(activity)[AppUpdates::class.java] }
-    LaunchedEffect(lifecycleState, updates.automatic, battleSessionActive, networkClient) {
-        if (lifecycleState == Lifecycle.State.RESUMED && !battleSessionActive) updates.check(networkClient, manual = false)
+    LaunchedEffect(consentAccepted, lifecycleState, updates.automatic, battleSessionActive, networkClient, updates.reopen) {
+        if (!consentAccepted) return@LaunchedEffect
+        if (lifecycleState == Lifecycle.State.RESUMED && !battleSessionActive) {
+            if (updates.reopen && updates.available != null) updates.prompt = true
+            else updates.check(networkClient, manual = updates.reopen)
+            updates.reopen = false
+        }
     }
     val appContent: @Composable () -> Unit = {
-        if (!battleSessionActive || settingsPage == SettingsPage.About) UpdatePrompt(updates, networkClient)
+        if (consentAccepted && (!battleSessionActive || settingsPage == SettingsPage.About)) UpdatePrompt(updates, networkClient)
         // 两个入口只共享保存逻辑，返回位置由各自的页面管理。
         val saveProxy: (AppProxySettings) -> Unit = { next ->
             if (next != proxy) {
@@ -1589,7 +1599,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
             }
         } else null
         val destination = when {
-            !hasSession -> if (showWebLogin) AppPage.Forum else AppPage.Login
+            !hasSession -> if (consentAccepted && showWebLogin) AppPage.Forum else AppPage.Login
             battleSessionActive && historyContent != null -> AppPage.History
             battleSessionActive && activeSettings != null -> AppPage.BattleSettings
             battleSessionActive -> AppPage.Battle
@@ -1602,7 +1612,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
             .then(arrival)) {
             if (!hasSession) {
-                if (showWebLogin) {
+                if (destination == AppPage.Forum) {
                     ForumLoginScreen(
                         proxy = proxy,
                         busy = loginBusy,
@@ -1616,6 +1626,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     )
                 } else {
                     LoginScreen(
+                        consentAccepted = consentAccepted, acceptConsent = acceptConsent,
+                        resumeSession = if (pendingSession) ({ resetSessionPage() }) else null,
                         language = language, changeLanguage = changeLanguage,
                         busy = loginBusy,
                         error = loginError,
@@ -1865,7 +1877,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
         }
     }
     ObeliskTheme(theme, palettes, battleIcons) {
-        ProvideLocalizedText(loading = {
+        ProvideLocalizedText(requireGameText = hasSession, loading = {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
                 androidx.compose.material3.LoadingIndicator(Modifier.size(44.dp))
             }

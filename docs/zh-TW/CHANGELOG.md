@@ -2,6 +2,24 @@
 
 從 `1.0.0` 起，版本號依序表示主版本、次版本與修訂號。[檢視所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.1.0 · 登入頁面、應用程式更新與戰鬥規則
+
+[下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.0/Obelisk-1.1.0.apk) · [發行說明與校驗檔案](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.0)
+
+### 新增與改進
+
+- **登入頁面** 重新安排帳號、Cookie 和網頁登入選項，登入前即可切換語言。應用程式圖示改為 Sky。
+
+- **免責聲明** 在設定中點選「關於」上方的「免責聲明」，即可在應用程式內閱讀並返回原頁面。
+
+- **檢查更新** 在對話框中查看版本變更、安裝檔大小和目前語言的更新記錄。若已是最新版本，只會顯示檢查結果。
+
+### 問題修正
+
+- **戰鬥規則** 修正加速、吸收及多種減益的技能名稱與狀態名稱不同，導致判斷遺漏或重複施放的問題。新增對應的狀態條件時，預設檢查該效果是否尚未生效，已儲存的條件維持不變。
+
+- **多目標戰鬥** 分別記錄同名怪物的隱藏狀態，修正狀態列已滿時的到期判斷與層數更新。
+
 ## 1.0.9 · 戰前檢查、狀態效果與訓練計畫
 
 [下載 Android 安裝檔](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.9/Obelisk-1.0.9.apk) · [發行說明與校驗檔案](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.9)

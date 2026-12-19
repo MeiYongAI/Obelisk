@@ -2,6 +2,24 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.1.0 · 로그인 화면, 앱 업데이트 및 전투 규칙
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.0/Obelisk-1.1.0.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.0)
+
+### 새 기능 및 개선 사항
+
+- **로그인 화면** 계정, 쿠키, 웹 로그인 옵션을 재배치했습니다. 로그인하기 전에 언어를 변경할 수 있습니다. 앱 아이콘을 Sky로 변경했습니다.
+
+- **면책 조항** 설정에서 ‘앱 정보’ 위의 ‘면책 조항’을 누르면 앱 안에서 내용을 읽고 설정으로 돌아갈 수 있습니다.
+
+- **업데이트 확인** 대화상자에 현재 버전과 새 버전, 다운로드 크기, 선택한 언어의 변경 내역이 표시됩니다. 최신 버전이면 확인 결과만 표시됩니다.
+
+### 버그 수정
+
+- **전투 규칙** Haste, Absorb 및 여러 약화 주문의 이름과 효과 이름이 달라 시전을 건너뛰거나 반복하던 문제를 수정했습니다. 해당 효과의 조건을 새로 만들면 기본적으로 효과가 없는지 확인합니다. 저장된 조건은 그대로 유지됩니다.
+
+- **다중 대상 전투** 이름이 같은 몬스터의 숨겨진 효과를 대상별로 기록합니다. 상태 표시 칸이 가득 찼을 때 효과 만료 판정과 중첩 횟수 갱신 오류를 수정했습니다.
+
 ## 1.0.9 · 전투 전 점검, 상태 효과 및 훈련 계획
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.0.9/Obelisk-1.0.9.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.0.9)

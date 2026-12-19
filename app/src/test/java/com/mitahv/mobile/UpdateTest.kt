@@ -8,6 +8,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class UpdateTest {
+    /** Exclude adjacent versions, links and Markdown delimiters. No parameters. @return Unit. Callers: JUnit. */
+    @Test fun localizedReleaseSection() {
+        val markdown = """
+            ## 1.0.10 · Newer
+            - unrelated
+            ## 1.0.1 · 修正
+            [APK](https://example.org)
+            ### 改善点
+            - **速度** [詳細](https://example.org)
+            ## 1.0.0 · Initial
+            - unrelated
+        """.trimIndent()
+        assertEquals(listOf(ReleaseLine("改善点", true, false), ReleaseLine("速度 詳細", false, true)),
+            releaseNotes(markdown, "v1.0.1"))
+        assertTrue(releaseNotes(markdown, "v1.0.2").isEmpty())
+    }
+
     /** Check ordering at patch, minor and major boundaries. No parameters. @return Unit. Callers: JUnit. */
     @Test fun releases() {
         assertEquals(true, newerVersion("v1.0.1", "1.0.0"))
