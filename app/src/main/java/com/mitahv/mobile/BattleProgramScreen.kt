@@ -130,36 +130,7 @@ internal fun BattleProgramScreen(library: BattleProgramStore, loadSlots: suspend
             return@PageStack
         }
         Surface(Modifier.fillMaxSize()) {
-            PageWithActions(
-                modifier = Modifier.fillMaxSize().windowInsetsPadding(pageFrameInsets).imePadding(),
-                showActions = current == null,
-                tonalElevation = 3.dp,
-                actions = {
-                    if (current == null) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(onClick = {
-                                initialName = library.availableName(resources.getString(R.string.block_default_name))
-                                draft = BattleProgram(UUID.randomUUID().toString(), initialName, emptyList())
-                            }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                                Icon(Icons.Default.Add, null, Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.block_new))
-                            }
-                            val manual = library.manualId != null
-                            FilledTonalButton(
-                                onClick = { if (manual) library.applyManually(null) else showBindings = true },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                            ) {
-                                Icon(if (manual) Icons.Default.Restore else Icons.Default.Tune, null, Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(if (manual) R.string.rule_resume_auto else R.string.binding_title))
-                            }
-                        }
-                    }
-                },
-            ) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(pageFrameInsets).imePadding()) {
                 if (current == null) {
                     Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
@@ -174,7 +145,7 @@ internal fun BattleProgramScreen(library: BattleProgramStore, loadSlots: suspend
                         library.programs.sortedByDescending { it.id == library.manualId }
                     }
                     LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxWidth().weight(1f), state = libraryList,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp).withPageBottom(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (library.programs.isEmpty()) item {
                             Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
@@ -239,6 +210,29 @@ internal fun BattleProgramScreen(library: BattleProgramStore, loadSlots: suspend
                                     ProgramTags(program, Modifier.fillMaxWidth()
                                         .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 14.dp))
                                 }
+                            }
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth().padding(bottom = pageBottom), contentAlignment = Alignment.Center) {
+                        Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Button(onClick = {
+                                initialName = library.availableName(resources.getString(R.string.block_default_name))
+                                draft = BattleProgram(UUID.randomUUID().toString(), initialName, emptyList())
+                            }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                                Icon(Icons.Default.Add, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.block_new))
+                            }
+                            val manual = library.manualId != null
+                            FilledTonalButton(
+                                onClick = { if (manual) library.applyManually(null) else showBindings = true },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                            ) {
+                                Icon(if (manual) Icons.Default.Restore else Icons.Default.Tune, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(if (manual) R.string.rule_resume_auto else R.string.binding_title))
                             }
                         }
                     }

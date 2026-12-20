@@ -14,7 +14,7 @@
     <string name="backup_download">ダウンロード</string>
     <string name="backup_preview">バックアップの復元</string>
     <string name="backup_reports">戦闘 %1$d 件を統合し、重複を除外</string>
-    <string name="backup_programs">戦闘設定（%1$d）と割り当て（%2$d）を置換</string>
+    <string name="backup_programs">戦闘設定（%1$d）と割り当て（%2$d）</string>
     <string name="backup_gifts">贈り物の累計（%1$d 個）を置換</string>
     <string name="backup_options">外観と戦闘表示設定を置換</string>
     <string name="backup_restore">復元</string>
@@ -32,6 +32,7 @@
     <string name="backup_overwrite">%1$s にアップロードしますか？同名のバックアップを上書きします。</string>
     <string name="backup_local">ローカルファイル</string>
     <string name="backup_contents">バックアップ内容</string>
+    <string name="backup_merge_programs">共有設定を統合し、現在のアカウントのこの世界での自動割り当てと手動選択を上書き</string>
     <string name="backup_merge">重複を除いて統合</string>
     <string name="backup_replace">端末のデータを上書き</string>
     <string name="backup_restore_selected">選択項目を復元（%1$d）</string>

@@ -18,11 +18,12 @@ class BattleCheckTest {
         .addQueryParameter("filter", "equipped").build()
 
     /** 读取项目脱敏样本。@param file String 资源路径。@return String 页面或字典。
-     * Callers: equipment、inventory、repair、activeSetOnly、missingReadoutAndEmptyInventory、
-     * stockPrecedesFreshEquipment、renamedSlotAndMalformedStock。
+     * Callers: overview、equipment、inventory、repair、activeSetOnly、missingReadoutAndEmptyInventory、
+     * stockPrecedesFreshEquipment、equipmentProgressIsIndependent、renamedSlotAndMalformedStock。
      */
     private fun fixture(file: String) = requireNotNull(javaClass.getResource("/$file")).readText()
-    private val equipment = battleSlots(Jsoup.parse(fixture("character-sections/equipment.html")),
+    private val overview = battleSlotOverview(Jsoup.parse(fixture("character-sections/equipment.html")))
+    private val equipment = battleSlots(overview,
         listOf(fixture("character-sections/equipment-data.js")))
     private val inventory = battleSupplies(Jsoup.parse(fixture("character-sections/inventory.html")))
     private val repair = BazaarSectionsParser.parse(fixture("armory/repair-equipped.html"), HvRoute.Armory, world, url)
@@ -67,7 +68,7 @@ class BattleCheckTest {
     /** 缺少装备字典时不得修理，空库存报告为零。无参数。@return Unit。Callers: JUnit 4。 */
     @Test fun missingReadoutAndEmptyInventory() {
         val empty = battleSupplies(Jsoup.parse("<div id=item_outer><div id=inv_item></div></div>"))
-        val gear = battleSlots(Jsoup.parse(fixture("character-sections/equipment.html")), emptyList())
+        val gear = battleSlots(overview, emptyList())
         val check = BattleCheck(gear, repair)
         assertTrue(check.incomplete)
         assertTrue(empty.all { it.owned == 0L })
@@ -141,17 +142,60 @@ class BattleCheckTest {
         }.build()
         val reader = BattleCheckReader(HentaiVerseClient(CookieJar.NO_COOKIES, HvSite.Main, http), HvSite.Main, HvWorld.Isekai)
         runBlocking {
-            val first = reader.load(world) { stock ->
+            val first = reader.load(world, onSlots = {}) { stock ->
                 assertEquals(inventory, stock)
                 delivered.countDown()
             }
             assertEquals("106", first.slots.first().condition)
-            val second = reader.load(world) { assertEquals(inventory, it) }
+            val second = reader.load(world, onSlots = {}) { assertEquals(inventory, it) }
             assertEquals("12.5", second.slots.first().condition)
         }
-        val error = assertThrows(IOException::class.java) { runBlocking { reader.load(world) { } } }
+        val error = assertThrows(IOException::class.java) { runBlocking { reader.load(world, onSlots = {}) { } } }
         assertEquals("Dictionary unavailable", error.message)
         assertEquals(3, reads.get())
+    }
+
+    /** 详情等待槽位展示，库存和军械库等待耐久展示，验证三个阶段可独立推进。
+     * 无参数。@return Unit。Callers: JUnit 4。
+     */
+    @Test fun equipmentProgressIsIndependent() {
+        val page = fixture("character-sections/equipment.html").replace("<body>",
+            """<body><script src="/dynjs/1795200978/example/equip-1234.js"></script>""")
+        val namesReady = CountDownLatch(1)
+        val statusReady = CountDownLatch(1)
+        val requests = AtomicInteger()
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            requests.incrementAndGet()
+            val body = when (request.url) {
+                HvRoute.Equipment.url(world) -> page
+                HvRoute.ItemInventory.url(world), url -> {
+                    if (!statusReady.await(5, TimeUnit.SECONDS)) throw IOException("Equipment blocked by stock or repair")
+                    fixture(if (request.url == url) "armory/repair-equipped.html" else "character-sections/inventory.html")
+                }
+                else -> {
+                    if (!namesReady.await(5, TimeUnit.SECONDS)) throw IOException("Names blocked by dictionary")
+                    fixture("character-sections/equipment-data.js")
+                }
+            }
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body(body.toResponseBody()).build()
+        }.build()
+        val reader = BattleCheckReader(HentaiVerseClient(CookieJar.NO_COOKIES, HvSite.Main, http), HvSite.Main, world)
+        val stages = mutableListOf<List<CheckedSlot>>()
+        val caller = Thread.currentThread()
+        val result = runBlocking {
+            reader.load(world, onSlots = { slots ->
+                assertSame(caller, Thread.currentThread())
+                stages.add(slots)
+                if (slots.first().condition == null) namesReady.countDown() else statusReady.countDown()
+            }) { assertEquals(inventory, it) }
+        }
+        assertEquals(listOf(overview, equipment), stages)
+        assertTrue(stages.first().first().detail.contains("Willow Staff"))
+        assertEquals("106", stages.last().first().energy)
+        assertFalse(result.incomplete)
+        assertEquals(4, requests.get())
     }
 
     /** 校验精简解析保留改名、原名和当前装备编号，并拒绝无效的药品数量。
@@ -160,7 +204,8 @@ class BattleCheckTest {
     @Test fun renamedSlotAndMalformedStock() {
         val html = fixture("character-sections/equipment.html").replace("<body>",
             """<body><script>var dynjs_equip={"303429104":{"t":"My staff","n":"Original staff"}};</script>""")
-        val slot = battleSlots(Jsoup.parse(html), emptyList()).first()
+        val doc = Jsoup.parse(html)
+        val slot = battleSlots(battleSlotOverview(doc), doc.select("script").map { it.data() }).first()
         assertEquals("303429104", slot.equipmentId)
         assertEquals("My staff", slot.detail)
         assertEquals("Original staff", slot.originalEquipmentName)

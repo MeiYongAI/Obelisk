@@ -14,7 +14,7 @@ Sign in with your account, a cookie or the forum web page. Obelisk keeps one ses
 
 To use a proxy, open **Proxy** on the sign-in screen or **Settings → Network → Proxy**. Select HTTP or SOCKS5, enter the host and port and save. For an authenticated HTTP proxy, use account or cookie sign-in. SOCKS5 supports anonymous connections.
 
-Switch between Persistent and Isekai in the top bar. A dash in your wallet means the game has yet to report that balance. Setups are stored locally per account and world. Check your selection after switching.
+Switch between Persistent and Isekai in the top bar. A dash in your wallet means the game has yet to report that balance. All accounts and both worlds share one setup library on this device. Each account saves its own automatic assignments and manual selection separately for Persistent and Isekai.
 
 ## Manage your character and items
 
@@ -55,4 +55,4 @@ Open the [repository](https://github.com/MeiYongAI/Obelisk) in Android Studio wi
 .\gradlew.bat assembleDebug
 ```
 
-Debug and release builds use different signing keys and cannot be installed over each other. Uninstalling clears local data. Export each account’s battle setups for both worlds outside the app directory first.
+Debug and release builds use different signing keys and cannot be installed over each other. Uninstalling clears local data. Export your shared battle setups outside the app directory first.

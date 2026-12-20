@@ -32,7 +32,7 @@ internal data class OverviewLoadout(val revision: Int, val personaId: String, va
 
 /** Shows level progress and lets the player switch persona, equipment and exact scene assignments.
  * @param page CharacterPage with persona permissions. @param loadout OverviewLoadout? for this response.
- * @param library BattleProgramStore? for this account and world. @param compact Boolean for narrow layouts.
+ * @param library BattleProgramStore? for the shared collection and current account and world selection. @param compact Boolean for narrow layouts.
  * @param enabled Boolean permitting changes. @param onPersonaSelected (String) -> Unit accepting a persona ID.
  * @param onSetSelected (Int) -> Unit accepting a set number. @param onRenamePersona (String) -> Unit saving a name.
  * @param onCreatePersona (String) -> Unit submitting the selected creation mode.

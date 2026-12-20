@@ -186,13 +186,20 @@ internal data class WorldStores(val journal: BattleJournal, val library: BattleP
 
 internal class BackupStore(val scope: BackupScope, private val gifts: MonsterGiftStore,
     private val stores: (HvWorld) -> WorldStores) {
+    /** 核对备份目标，防止跨账号或跨世界读写选择。@param world HvWorld 目标世界。
+     * @return WorldStores 已确认归属的存储。Callers: export、restore。
+     */
+    private fun destination(world: HvWorld) = stores(world).also {
+        require(it.library.scope == ProgramScope(scope.account, world))
+    }
+
     /** Captures completed reports and durable settings, excluding running battles and unread notices.
      * @param display DisplayBackup shared preferences. @param world HvWorld or null for both.
      * @return ByteArray JSON. Callers: BackupScreen.
      */
     fun export(display: DisplayBackup, world: HvWorld?): ByteArray {
         val worlds = (world?.let { listOf(it) } ?: HvWorld.entries).associateWith { target ->
-            val (journal, library) = stores(target)
+            val (journal, library) = destination(target)
             WorldBackup(journal.history(), ProgramBackup(library.programs, library.bindings, library.manualId),
                 gifts.totals(target).value)
         }
@@ -206,11 +213,15 @@ internal class BackupStore(val scope: BackupScope, private val gifts: MonsterGif
     fun restore(data: BackupData, choices: Set<RestoreItem>): Int {
         require(scope == data.scope && choices.all { it.world in data.worlds })
         val targets = choices.groupBy({ it.world }, { it.part })
-        val destinations = targets.keys.associateWith(stores)
+        val destinations = targets.keys.associateWith(::destination)
+        val libraries = targets.filterValues { BackupPart.Library in it }.keys
+        if (libraries.isNotEmpty()) {
+            val shared = libraries.map { destinations.getValue(it).library.shared }.distinct().single()
+            shared.restore(scope.account, libraries.associateWith { data.worlds.getValue(it).library })
+        }
         return targets.entries.sumOf { (world, parts) ->
-            val (journal, library) = destinations.getValue(world)
+            val journal = destinations.getValue(world).journal
             val content = data.worlds.getValue(world)
-            if (BackupPart.Library in parts) library.replace(content.library)
             if (BackupPart.Gifts in parts) gifts.replaceTotals(world, content.gifts)
             if (BackupPart.History in parts) journal.merge(content.reports) else 0
         }

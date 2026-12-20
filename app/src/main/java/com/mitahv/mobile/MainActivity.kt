@@ -104,6 +104,8 @@ import com.mitahv.mobile.data.EncounterStore
 import com.mitahv.mobile.data.GalleryAccountClient
 import com.mitahv.mobile.data.GalleryDestination
 import com.mitahv.mobile.data.BattleProgramStore
+import com.mitahv.mobile.data.openBattlePrograms
+import com.mitahv.mobile.data.BattleProgramLibrary
 import com.mitahv.mobile.data.BattleLoadoutStore
 import com.mitahv.mobile.data.AppPreferences
 import com.mitahv.mobile.data.BattlePageParser
@@ -277,6 +279,9 @@ class MainActivity : AppCompatActivity() {
  * @param mailTap MutableState<String?> pending inbox notification ticket.
  * @param encounterTap MutableState<String?> holding an unconsumed notification ticket.
  * @param equipmentLinkState Shared URL, empty string for entry, or null when closed.
+ * @param consentAccepted Boolean 是否已确认免责声明。
+ * @param programs (Context, String) -> BattleProgramLibrary 打开共享配置库，账号仅用于首次迁移。
+ * @param acceptConsent () -> Unit 保存确认结果。
  * @return Unit. Renders the current screen.
  * Callers: MainActivity.onCreate, PageNavigationTest, ProxySettingsScreenTest and FloatingBattleOverlayTest via Compose setContent.
  */
@@ -286,7 +291,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     equipmentLinkState: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) },
     encounterTap: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) },
     mailTap: androidx.compose.runtime.MutableState<String?> = rememberSaveable { mutableStateOf(null) },
-    consentAccepted: Boolean = true, acceptConsent: () -> Unit = {}) {
+    consentAccepted: Boolean = true, programs: (Context, String) -> BattleProgramLibrary = ::openBattlePrograms,
+    acceptConsent: () -> Unit = {}) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val configuration = LocalConfiguration.current
@@ -367,9 +373,8 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
     }
     var showHistory by rememberSaveable(activeAccountId, site, world) { mutableStateOf(false) }
     val openHistory: (() -> Unit)? = if (journal == null) null else ({ showHistory = true })
-    val configLibrary = remember(activeAccountId, world) {
-        activeAccountId?.let { BattleProgramStore(context, it, world.name) }
-    }
+    val programLibrary = if (hasSession) remember { programs(context, requireNotNull(activeAccountId)) } else null
+    val configLibrary = programLibrary?.get(requireNotNull(activeAccountId), world)
     val battleLoadout = remember(activeAccountId, site, world) {
         activeAccountId?.let { account -> BattleLoadoutStore(context.getSharedPreferences(
             "battle-loadout-${site.name}-$account-${world.name}", Context.MODE_PRIVATE)) }
@@ -1519,7 +1524,7 @@ internal fun ObeliskApp(cookieJar: PersistentCookieJar, window: Window, httpClie
                     BackupStore(scope, requireNotNull(monsterGifts)) { target ->
                         if (target == world) current else WorldStores(
                             BattleJournal(context.getSharedPreferences(scope.journalKey(target), Context.MODE_PRIVATE)),
-                            BattleProgramStore(context, memberId, target.name),
+                            current.library.shared[memberId, target],
                         )
                     }
                 },
@@ -2043,7 +2048,7 @@ internal fun failureMessage(error: Exception, context: Context): String = when (
  * @param characterActionError String describing a character update failure, if available.
  * @param characterRevision Int identifying the accepted revision of editable page data.
  * @param abilityCatalogRevision Revision shared by category snapshots across single-skill advances.
- * @param overviewLibrary BattleProgramStore? scoped to the current account and world.
+ * @param overviewLibrary BattleProgramStore? shared programs with the current account and world selection.
  * @param overviewReader OverviewReader for on-demand item and ability details.
  * @param overviewLoadout OverviewLoadout? associated with the current character response.
  * @param onSetSelected (Int) -> Unit submitting a numbered equipment set.

@@ -14,7 +14,7 @@
     <string name="backup_download">다운로드</string>
     <string name="backup_preview">백업 복원</string>
     <string name="backup_reports">중복을 제외하고 전투 %1$d개 병합</string>
-    <string name="backup_programs">전투 설정(%1$d)과 연결(%2$d) 교체</string>
+    <string name="backup_programs">전투 설정(%1$d)과 연결(%2$d)</string>
     <string name="backup_gifts">선물 합계(%1$d개) 교체</string>
     <string name="backup_options">테마와 전투 표시 설정 교체</string>
     <string name="backup_restore">복원</string>
@@ -32,6 +32,7 @@
     <string name="backup_overwrite">%1$s에 업로드할까요? 같은 이름의 백업을 덮어씁니다.</string>
     <string name="backup_local">로컬 파일</string>
     <string name="backup_contents">백업 내용</string>
+    <string name="backup_merge_programs">공유 설정을 병합하고 현재 계정에서 이 세계의 자동 연결과 수동 선택을 덮어씁니다</string>
     <string name="backup_merge">중복 제외 후 병합</string>
     <string name="backup_replace">로컬 데이터 덮어쓰기</string>
     <string name="backup_restore_selected">선택 항목 복원 (%1$d)</string>

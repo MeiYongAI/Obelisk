@@ -2,6 +2,20 @@
 
 `1.0.0` 以降は `メジャー.マイナー.パッチ` 形式のバージョン番号を使用します。 [すべてのリリース](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.1.1 · 戦闘設定と戦闘前チェック
+
+[Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.1/Obelisk-1.1.1.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.1)
+
+### 新機能と改善
+
+- **戦闘設定** 一度インポートした設定は端末内のすべてのアカウントと世界で使えます。自動割り当てと手動選択はアカウントごとに、通常世界と異世界で別々に保存されます。
+
+- **移行と復元** 更新時に各アカウントの設定を統合し、同名でもルールが異なる設定は両方残します。バックアップの復元で上書きするのは、現在のアカウントで選択した世界の自動割り当てと手動選択だけです。
+
+- **戦闘前チェック** 装備中のアイテムとスロットを先に表示し、耐久度などの詳細は取得後に表示します。
+
+- **設定一覧** 画面下部のボタンの背景パネルを削除しました。スクロール中もボタンは下部に固定されます。
+
 ## 1.1.0 · ログイン画面、アプリの更新、戦闘ルール
 
 [Android APK をダウンロード](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.0/Obelisk-1.1.0.apk) · [リリースノートとチェックサム](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.0)

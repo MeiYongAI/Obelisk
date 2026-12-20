@@ -67,7 +67,7 @@ internal fun CharacterPage.effectiveValue(attribute: CharacterAttribute, current
 /** Displays player progress and edits the six attributes directly on the current overview snapshot.
  * @param page CharacterPage with the active persona. @param worldKey String identifying its world.
  * @param busy Boolean locking actions during a request. @param actionError String? for an unconfirmed operation.
- * @param revision Int identifying the accepted response. @param library BattleProgramStore? for this account and world.
+ * @param revision Int identifying the accepted response. @param library BattleProgramStore? for the shared collection and current account and world selection.
  * @param reader OverviewReader for the current world and account.
  * @param loadout OverviewLoadout? from the equipment form. @param onSetSelected (Int) -> Unit for switching sets.
  * @param onRefresh () -> Unit requesting fresh data. @param onDraftChanged (Boolean) -> Unit guarding shell navigation.

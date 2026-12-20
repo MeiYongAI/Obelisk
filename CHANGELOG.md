@@ -2,6 +2,20 @@
 
 从 `1.0.0` 起，版本号依次表示主版本、次版本和修订号。[查看所有版本](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.1.1 · 战斗配置与战前检查
+
+[下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.1/Obelisk-1.1.1.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.1)
+
+### 新增与改进
+
+- **战斗配置** 导入一次即可在本机所有账号和世界使用。自动匹配和手动应用按账号、世界分别保存，切换回来时会恢复各自的选择。
+
+- **配置迁移与恢复** 升级时自动合并各账号的配置，保留同名但规则不同的配置。恢复备份时，只替换当前账号在所选世界的匹配表和手动选择。
+
+- **战前检查** 先显示已穿戴的装备和槽位，再补充耐久、能量等详情，减少等待。
+
+- **配置列表** 移除「新建配置」和「自动匹配」按钮背后的底板，滚动列表时按钮仍固定在底部。
+
 ## 1.1.0 · 登录页、应用更新与战斗规则
 
 [下载 Android 安装包](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.0/Obelisk-1.1.0.apk) · [发行说明与校验文件](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.0)

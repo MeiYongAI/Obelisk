@@ -94,6 +94,7 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
     val scope = rememberCoroutineScope()
     var refresh by remember { mutableIntStateOf(0) }
     var supplies by remember(refresh) { mutableStateOf<List<Supply>?>(null) }
+    var equipment by remember(refresh) { mutableStateOf<List<CheckedSlot>?>(null) }
     var check by remember(refresh) { mutableStateOf<BattleCheck?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var messages by remember { mutableStateOf(emptyList<String>()) }
@@ -103,7 +104,7 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
     LaunchedEffect(refresh) {
         error = null
         try {
-            check = reader.load(world) { supplies = it }
+            check = reader.load(world, onSlots = { equipment = it }) { supplies = it }
         } catch (failure: IOException) {
             error = failureMessage(failure, context)
         }
@@ -123,6 +124,7 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
                     error = resources.getString(uncertain) + " " + failureMessage(failure, context)
                 } finally {
                     supplies = null
+                    equipment = null
                     check = null
                     submitting.value = false
                 }
@@ -159,7 +161,7 @@ private fun BattlePreparation(reader: BattleCheckReader, world: HvWorld, locked:
             }
         }
     }
-    check?.let { BattleCheckContent(it, busy, repair = submit) }
+    (check?.slots ?: equipment)?.let { BattleCheckContent(it, check, busy, repair = submit) }
     offer?.let { quote ->
         ItemShopSheet(quote.entry, buying = true, busy = busy, balance = quote.balance,
             onDismiss = { offer = null }, onSubmit = submit)
@@ -201,30 +203,29 @@ internal fun BattleSupplyGrid(supplies: List<Supply>, busy: Boolean, buy: (Suppl
 }
 
 /** 显示穿戴状态、单件和整套修理用量。
- * @param check BattleCheck 同一世界的检查结果。@param busy Boolean 正在报价或交易。
+ * @param slots List<CheckedSlot> 本次已读取的槽位。
+ * @param check BattleCheck? 完整检查结果，到齐后才显示修理报价。@param busy Boolean 正在报价或交易。
  * @param repair (NativeAction) -> Unit 执行已确认的修理。
  * @return Unit。Callers: BattlePreparation。
  */
 @Composable
-private fun BattleCheckContent(check: BattleCheck, busy: Boolean, repair: (NativeAction) -> Unit) {
+private fun BattleCheckContent(slots: List<CheckedSlot>, check: BattleCheck?, busy: Boolean, repair: (NativeAction) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
     var selected by remember(check) { mutableStateOf<String?>(null) }
-    val quote = remember(check, selected) { check.quote(selected) }
-    var confirm by remember(quote) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.check_gear), Modifier.weight(1f), style = type.titleMedium)
         Text(stringResource(R.string.check_status), style = type.labelMedium, color = colors.onSurfaceVariant)
     }
-    if (check.incomplete) Text(stringResource(R.string.check_incomplete), color = colors.error)
+    if (check?.incomplete == true) Text(stringResource(R.string.check_incomplete), color = colors.error)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainer) {
         Column {
-            for ((index, slot) in check.slots.withIndex()) {
+            for ((index, slot) in slots.withIndex()) {
                 if (index > 0) HorizontalDivider(color = colors.outlineVariant)
                 val id = slot.equipmentId
                 val active = id != null && id == selected
                 Surface(color = if (active) colors.secondaryContainer else colors.surfaceContainer) {
-                    Column(Modifier.fillMaxWidth().clickable(enabled = !busy && id != null && !slot.emptyEquipmentSlot) {
+                    Column(Modifier.fillMaxWidth().clickable(enabled = check != null && !busy && id != null && !slot.emptyEquipmentSlot) {
                         selected = if (active) null else id
                     }.padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -251,6 +252,9 @@ private fun BattleCheckContent(check: BattleCheck, busy: Boolean, repair: (Nativ
             }
         }
     }
+    if (check == null) return
+    val quote = remember(check, selected) { check.quote(selected) }
+    var confirm by remember(quote) { mutableStateOf(false) }
     val label = stringResource(if (selected == null) R.string.check_all else R.string.check_one)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.check_cost), Modifier.weight(1f), style = type.titleSmall)

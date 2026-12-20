@@ -15,7 +15,7 @@ internal data class BindingScope(val slot: BattleSlot, val scene: BattleScene) {
     init { require(scene != BattleScene.General) }
 }
 
-/** Encodes the receiver's exact scene assignments as a JSONArray. No arguments. Callers: BattleProgramStore.persist and assignmentSaver. */
+/** Encodes the receiver's exact scene assignments as a JSONArray. No arguments. Callers: BattleProgramLibrary.write and assignmentSaver. */
 internal fun Map<BindingScope, String>.bindingRecords(): JSONArray = JSONArray().also { rows ->
     for ((key, program) in this) {
         rows.put(JSONObject().put("persona", key.slot.personaId).put("set", key.slot.equipmentSet)
@@ -24,7 +24,7 @@ internal fun Map<BindingScope, String>.bindingRecords(): JSONArray = JSONArray()
 }
 
 /** Reads only complete, unconditional scene assignments from this JSONArray. Dropping extra constraints
- * would broaden a selection. No arguments. Returns program IDs keyed by cell. Callers: BattleProgramStore initialization and assignmentSaver.
+ * would broaden a selection. No arguments. Returns program IDs keyed by cell. Callers: BattleProgramLibrary, migratePrograms, readWorld and assignmentSaver.
  */
 internal fun JSONArray.sceneAssignments(): Map<BindingScope, String> = buildMap {
     for (index in 0 until length()) {

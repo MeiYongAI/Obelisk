@@ -79,6 +79,11 @@ class BattleProgramScreenTest {
     private val instrument = InstrumentationRegistry.getInstrumentation()
     private val context = instrument.targetContext
 
+    /** 打开独立的测试配置库。@param name String 测试文件名。@return BattleProgramLibrary 测试库。
+     * Callers: BattleProgramScreenTest 的配置编辑、导入与选择测试。
+     */
+    private fun testLibrary(name: String) = BattleProgramLibrary(context.getSharedPreferences(name, android.content.Context.MODE_PRIVATE))
+
     /**
      * Checks the order of battle settings, navigation to the library, and saving monster visibility.
      * Parameters: None.
@@ -90,7 +95,7 @@ class BattleProgramScreenTest {
         val preferences = AppPreferences(context)
         val initialVisibility = preferences.showBattleMonsterData
         try {
-            BattleProgramStore(context, filename, "Isekai").let { library ->
+            testLibrary(filename)[filename, HvWorld.Isekai].let { library ->
                 val autoNext = mutableStateOf(false)
                 val overlay = mutableStateOf(false)
                 val showMonsters = mutableStateOf(initialVisibility)
@@ -160,7 +165,7 @@ class BattleProgramScreenTest {
             }
         } finally {
             preferences.showBattleMonsterData = initialVisibility
-            context.deleteSharedPreferences("battle-blocks-${filename}-Isekai")
+            context.deleteSharedPreferences(filename)
         }
     }
 
@@ -244,7 +249,7 @@ class BattleProgramScreenTest {
      */
     @Test fun sharedConditionsUseDraftVariables() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
@@ -288,7 +293,7 @@ class BattleProgramScreenTest {
                 assertTrue(library.programs.isEmpty())
                 click(save)
                 await { library.programs.size == 1 }
-                val saved = BattleProgramStore(context, account, "Isekai").programs.single()
+                val saved = testLibrary(account)[account, HvWorld.Isekai].programs.single()
                 val shared = saved.variables.getValue("")
                 assertEquals(variable, shared.values.single().name)
                 assertEquals(TacticExpr.Field(variable), shared.guards.single())
@@ -308,7 +313,7 @@ class BattleProgramScreenTest {
                 assertEquals(RuleTurn.Submit(BattleAction("attack", 7)), library.programs.single().next(page))
             }
         } finally {
-            context.deleteSharedPreferences("battle-blocks-${account}-Isekai")
+            context.deleteSharedPreferences(account)
         }
     }
 
@@ -317,7 +322,7 @@ class BattleProgramScreenTest {
      */
     @Test fun backOnlyConfirmsRealUnsavedChanges() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent { ProvideLocalizedText { MaterialTheme {
@@ -387,7 +392,7 @@ class BattleProgramScreenTest {
                 find(new)
             }
         } finally {
-            context.deleteSharedPreferences("battle-blocks-${account}-Isekai")
+            context.deleteSharedPreferences(account)
         }
     }
 
@@ -396,7 +401,7 @@ class BattleProgramScreenTest {
      */
     @Test fun libraryActionsStayPinnedWhileConfigurationsScroll() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val names = (0 until 24).map { "Pinned $it" }
         names.forEach { library.save(potionAndAttackFixture(it)) }
         try {
@@ -438,7 +443,7 @@ class BattleProgramScreenTest {
                 find(context.getString(R.string.block_add))
             }
         } finally {
-            context.deleteSharedPreferences("battle-blocks-${account}-Isekai")
+            context.deleteSharedPreferences(account)
         }
     }
 
@@ -447,7 +452,7 @@ class BattleProgramScreenTest {
      */
     @Test fun createRenameAndDeleteSavedPrograms() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         /** Adds [move] (Move) to the saved program [name] (String). Returns Unit. Callers: createRenameAndDeleteSavedPrograms. */
         fun addRule(name: String, move: Move) {
             // The draft's editable name can still be visible while the library is recomposing.
@@ -497,7 +502,7 @@ class BattleProgramScreenTest {
                 assertEquals(first, library.forBattle(null, null))
                 click(namedAction(R.string.block_apply, secondName))
                 await { library.forBattle(null, null) == second }
-                assertEquals(second, BattleProgramStore(context, account, "Isekai").forBattle(null, null))
+                assertEquals(second, testLibrary(account)[account, HvWorld.Isekai].forBattle(null, null))
                 assertEquals(listOf(Move.Defend), second.blocks.map { it.move })
                 find(namedAction(R.string.block_apply, firstName))
                 val applied = find(namedAction(R.string.block_applied, secondName))
@@ -538,20 +543,194 @@ class BattleProgramScreenTest {
                 click(remove)
                 find(empty)
                 find(new)
-                assertNull(BattleProgramStore(context, account, "Isekai").manualId)
-                assertTrue(BattleProgramStore(context, account, "Isekai").programs.isEmpty())
+                assertNull(testLibrary(account)[account, HvWorld.Isekai].manualId)
+                assertTrue(testLibrary(account)[account, HvWorld.Isekai].programs.isEmpty())
             }
         } finally {
-            context.deleteSharedPreferences("battle-blocks-${account}-Isekai")
+            context.deleteSharedPreferences(account)
         }
     }
+
+    /** 验证导入一次即可跨世界共享，手动选择和自动匹配各自持久化，编辑和删除同步生效。
+     * 无参数。@return Unit。Callers: AndroidJUnit4。
+     */
+    @Test fun sharedProgramsAndIndependentSelections() {
+        val file = UUID.randomUUID().toString()
+        try {
+            val shared = testLibrary(file)
+            val first = shared[file, HvWorld.Persistent]
+            val second = shared[file, HvWorld.Isekai]
+            val a = BattleProgramFile.decode(BattleProgramFile.encode(potionAndAttackFixture("A")).inputStream())
+            val b = potionAndAttackFixture("B")
+            val cell = BindingScope(BattleSlot(1, 1), BattleScene.Arena)
+            first.save(a)
+            assertEquals(a, second.programs.single())
+            second.save(b)
+            first.saveBindings(mapOf(cell to a.id))
+            second.saveBindings(mapOf(cell to b.id))
+            first.applyManually(b.id)
+            second.applyManually(a.id)
+            val reopened = testLibrary(file)
+            val persistent = reopened[file, HvWorld.Persistent]
+            val isekai = reopened[file, HvWorld.Isekai]
+            assertEquals(b, persistent.forBattle(cell.slot, cell.scene))
+            assertEquals(a, isekai.forBattle(cell.slot, cell.scene))
+            persistent.applyManually(null)
+            assertEquals(a, persistent.forBattle(cell.slot, cell.scene))
+            assertEquals(a.id, isekai.manualId)
+            val renamed = a.copy(name = "A2")
+            persistent.save(renamed)
+            assertEquals(renamed, isekai.manualProgram)
+            isekai.remove(a.id)
+            assertNull(isekai.manualId)
+            assertNull(persistent.forBattle(cell.slot, cell.scene))
+            assertEquals(b, isekai.forBattle(cell.slot, cell.scene))
+            persistent.applyManually(b.id)
+            isekai.save(b.copy(blocks = emptyList()))
+            val saved = testLibrary(file)
+            for (world in HvWorld.entries) {
+                assertNull(saved[file, world].manualId)
+                assertTrue(saved[file, world].bindings.isEmpty())
+                assertTrue(saved[file, world].programs.single().blocks.isEmpty())
+            }
+        } finally { context.deleteSharedPreferences(file) }
+    }
+
+    /** 恢复两个同名、同编号但规则不同的备份，验证重复恢复保持选择和配置数量稳定。
+     * 无参数。@return Unit。Callers: AndroidJUnit4。
+     */
+    @Test fun repeatedRestorePreservesConflictingPrograms() {
+        val file = UUID.randomUUID().toString()
+        try {
+            val shared = testLibrary(file)
+            val original = potionAndAttackFixture("Strategy")
+            val changed = original.copy(blocks = listOf(RuleBlock(move = Move.Wait)))
+            val cell = BindingScope(BattleSlot(2, 1), BattleScene.Arena)
+            val choices = mapOf(HvWorld.Persistent to ProgramBackup(listOf(original), emptyMap(), original.id),
+                HvWorld.Isekai to ProgramBackup(listOf(changed), mapOf(cell to changed.id), null))
+            shared.restore(file, choices)
+            val alternate = shared[file, HvWorld.Isekai].bindings.getValue(cell)
+            assertNotEquals(original.id, alternate)
+            val restarted = testLibrary(file)
+            restarted.restore(file, choices)
+            restarted.restore(file, choices.filterKeys { it == HvWorld.Isekai })
+            assertEquals(listOf("Strategy", "Strategy (2)"), restarted.programs.map { it.name })
+            assertEquals(original, restarted[file, HvWorld.Persistent].manualProgram)
+            assertEquals(alternate, restarted[file, HvWorld.Isekai].bindings[cell])
+            assertEquals(Move.Wait, restarted[file, HvWorld.Isekai].forBattle(cell.slot, cell.scene)?.blocks?.single()?.move)
+        } finally { context.deleteSharedPreferences(file) }
+    }
+
+    /** 相同人格、套装和场景在不同账号下独立匹配，手动覆盖、恢复和重启互不干扰。
+     * 无参数。@return Unit。Callers: AndroidJUnit4。
+     */
+    @Test fun accountSelectionsStayIndependent() {
+        val file = UUID.randomUUID().toString()
+        try {
+            val library = testLibrary(file)
+            val world = HvWorld.Persistent
+            val first = library["first", world]
+            val second = library["second", world]
+            val a = potionAndAttackFixture("A")
+            val b = potionAndAttackFixture("B")
+            val cell = BindingScope(BattleSlot(1, 1), BattleScene.Arena)
+            first.save(a)
+            first.save(b)
+            first.saveBindings(mapOf(cell to a.id))
+            first.applyManually(b.id)
+            assertEquals(listOf(a, b), second.programs)
+            assertNull(second.forBattle(cell.slot, cell.scene))
+            second.saveBindings(mapOf(cell to b.id))
+            second.applyManually(a.id)
+            val reopened = testLibrary(file)
+            val left = reopened["first", world]
+            val right = reopened["second", world]
+            assertEquals(b, left.forBattle(cell.slot, cell.scene))
+            assertEquals(a, right.forBattle(cell.slot, cell.scene))
+            left.applyManually(null)
+            assertEquals(a, left.forBattle(cell.slot, cell.scene))
+            assertEquals(a, right.manualProgram)
+            right.applyManually(null)
+            assertEquals(b, right.forBattle(cell.slot, cell.scene))
+            reopened.restore("first", mapOf(world to ProgramBackup(listOf(a), emptyMap(), a.id)))
+            val saved = testLibrary(file)
+            assertEquals(a, saved["first", world].manualProgram)
+            assertTrue(saved["first", world].bindings.isEmpty())
+            assertNull(saved["second", world].manualId)
+            assertEquals(b, saved["second", world].forBattle(cell.slot, cell.scene))
+            assertNull(saved["first", HvWorld.Isekai].forBattle(cell.slot, cell.scene))
+        } finally { context.deleteSharedPreferences(file) }
+    }
+
+    /** 多账号首次升级合并相同导入，保留同名异规则，切换账号重新打开时不再加载源文件。
+     * 无参数。@return Unit。Callers: AndroidJUnit4。
+     */
+    @Test fun accountsShareMigratedLibrary() {
+        val member = UUID.randomUUID().toString()
+        val other = UUID.randomUUID().toString()
+        val names = listOf("battle-blocks-$member-Persistent", "battle-blocks-$other-Persistent", "battle-blocks-$other-Isekai")
+        val folder = java.io.File(context.cacheDir, member)
+        val root = java.io.File(folder, "shared_prefs")
+        check(root.mkdirs())
+        val isolated = object : android.content.ContextWrapper(context) {
+            /** 提供隔离目录。无参数。@return File 测试根目录。Callers: openBattlePrograms。 */
+            override fun getDataDir() = folder
+            /** 隔离共享库。@param name String 文件名。@param mode Int 访问模式。
+             * @return SharedPreferences 测试文件。Callers: openBattlePrograms、migratePrograms。
+             */
+            override fun getSharedPreferences(name: String, mode: Int) =
+                super.getSharedPreferences(if (name == "battle-program-library") member else name, mode)
+        }
+        try {
+            val a = potionAndAttackFixture("same")
+            val b = a.copy(blocks = listOf(RuleBlock(move = Move.Wait)))
+            val copy = BattleProgramFile.decode(BattleProgramFile.encode(a).inputStream())
+            val cell = BindingScope(BattleSlot(1, 1), BattleScene.Arena)
+            for ((name, program) in names.zip(listOf(a, b, copy))) {
+                check(java.io.File(root, "$name.xml").createNewFile())
+                context.getSharedPreferences(name, 0).edit().putString("programs", org.json.JSONArray().put(program.record()).toString())
+                    .putString("sceneBindings", mapOf(cell to program.id).bindingRecords().toString())
+                    .putString("manual", program.id).apply()
+            }
+            val first = openBattlePrograms(isolated, member)
+            val active = first[member, HvWorld.Persistent]
+            assertEquals(listOf("same", "same (2)"), active.programs.map { it.name })
+            assertEquals(a, active.manualProgram)
+            assertEquals(a.id, active.bindings[cell])
+            assertNull(first[member, HvWorld.Isekai].manualId)
+            assertTrue(first[member, HvWorld.Isekai].bindings.isEmpty())
+            val alternative = active.programs.last()
+            assertNotEquals(a.id, alternative.id)
+            val switched = openBattlePrograms(isolated, other)
+            assertEquals(alternative, switched[other, HvWorld.Persistent].manualProgram)
+            assertEquals(alternative.id, switched[other, HvWorld.Persistent].bindings[cell])
+            assertEquals(a, switched[other, HvWorld.Isekai].manualProgram)
+            assertEquals(a.id, switched[other, HvWorld.Isekai].bindings[cell])
+            switched[other, HvWorld.Isekai].remove(a.id)
+            val again = openBattlePrograms(isolated, member)
+            assertEquals(alternative, again[member, HvWorld.Persistent].programs.single())
+            assertNull(again[member, HvWorld.Persistent].manualId)
+            assertTrue(again[member, HvWorld.Persistent].bindings.isEmpty())
+            assertNull(again[other, HvWorld.Isekai].manualId)
+            assertEquals(alternative, again[other, HvWorld.Persistent].manualProgram)
+        } finally {
+            for (name in names) {
+                context.deleteSharedPreferences(name)
+                java.io.File(root, "$name.xml").delete()
+            }
+            context.deleteSharedPreferences(member)
+            root.delete()
+            folder.delete()
+        }
+    }
+
 
     /** Verifies independent persona, set and scene bindings with identical weapons, persisted manual override
      * and restoration after removal. No parameters. Returns Unit. Callers: AndroidJUnit4.
      */
     @Test fun personaSetsSelectBySceneAndManualOverrideSurvivesReopening() {
         val account = UUID.randomUUID().toString()
-        val store = BattleProgramStore(context, account, "Persistent")
+        val store = testLibrary(account)[account, HvWorld.Persistent]
         try {
             val primary = BattleSlot(1, 1)
             val scopes = listOf(BindingScope(primary, BattleScene.Arena), BindingScope(primary, BattleScene.Item),
@@ -574,7 +753,7 @@ class BattleProgramScreenTest {
             val file = BattleProgramFile.encode(configs.first())
             val shared = org.json.JSONObject(file.toString(Charsets.UTF_8)).getJSONObject("program")
             assertEquals(setOf("name", "blocks", "variables", "worldTags", "buildTags", "sceneTags"), shared.keys().asSequence().toSet())
-            val recipient = BattleProgramStore(context, account + "-recipient", "Persistent")
+            val recipient = testLibrary(account + "-recipient")[account + "-recipient", HvWorld.Persistent]
             val imported = BattleProgramFile.decode(file.inputStream())
             recipient.save(imported)
             assertTrue(recipient.bindings.isEmpty())
@@ -588,7 +767,7 @@ class BattleProgramScreenTest {
             assertNull(store.forBattle(null, BattleScene.Arena))
             assertNull(store.forBattle(primary, null))
             store.applyManually(configs.last().id)
-            val reopened = BattleProgramStore(context, account, "Persistent")
+            val reopened = testLibrary(account)[account, HvWorld.Persistent]
             assertEquals(configs.last(), reopened.forBattle(null, BattleScene.Item))
             assertEquals(configs.last(), reopened.forBattle(primary, BattleScene.Item))
             reopened.applyManually(null)
@@ -598,22 +777,22 @@ class BattleProgramScreenTest {
             reopened.remove(configs.first().id)
             assertNull(reopened.manualId)
             assertEquals(configs.last(), reopened.forBattle(BattleSlot(2, 1), BattleScene.Arena))
-            assertNull(BattleProgramStore(context, account, "Isekai").forBattle(BattleSlot(2, 1), BattleScene.Arena))
+            assertNull(testLibrary(account)[account, HvWorld.Isekai].forBattle(BattleSlot(2, 1), BattleScene.Arena))
 
             // Reject an incomplete local record together with its selections, preserving other programs.
             reopened.applyManually(configs.last().id)
-            val preferences = context.getSharedPreferences("battle-blocks-$account-Persistent", android.content.Context.MODE_PRIVATE)
+            val preferences = context.getSharedPreferences(account, android.content.Context.MODE_PRIVATE)
             val records = org.json.JSONArray(preferences.getString("programs", null))
             records.getJSONObject(records.length() - 1).remove("sceneTags")
             preferences.edit().putString("programs", records.toString()).apply()
-            val valid = BattleProgramStore(context, account, "Persistent")
+            val valid = testLibrary(account)[account, HvWorld.Persistent]
             assertEquals(configs.subList(1, 3), valid.programs)
             assertNull(valid.manualId)
             assertTrue(configs.last().id !in valid.bindings.values)
             assertEquals(configs[1], valid.forBattle(primary, BattleScene.Item))
         } finally {
-            context.deleteSharedPreferences("battle-blocks-${account}-Persistent")
-            context.deleteSharedPreferences("battle-blocks-${account}-recipient-Persistent")
+            context.deleteSharedPreferences(account)
+            context.deleteSharedPreferences(account + "-recipient")
         }
     }
 
@@ -622,7 +801,7 @@ class BattleProgramScreenTest {
      */
     @Test fun autoMatchUsesDirectChoiceEvenForLongLists() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val first = potionAndAttackFixture("Fire")
         library.save(first)
         (2..14).forEach { library.save(potionAndAttackFixture("Profile $it")) }
@@ -664,7 +843,7 @@ class BattleProgramScreenTest {
                 }
                 assertEquals(mapOf(scope to first.id), library.bindings)
             }
-        } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } finally { context.deleteSharedPreferences(account) }
     }
 
     /** Keeps assigned slots accessible on load failure and labels an empty roster before the first binding.
@@ -672,7 +851,7 @@ class BattleProgramScreenTest {
      */
     @Test fun autoMatchEmptyAndFailedRostersStayDismissible() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val program = potionAndAttackFixture("Custom")
         library.save(program)
         val scope = BindingScope(BattleSlot(2, 3), BattleScene.Arena)
@@ -706,7 +885,7 @@ class BattleProgramScreenTest {
                 find(resources.getString(R.string.binding_title))
                 assertEquals(mapOf(scope to program.id), library.bindings)
             }
-        } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } finally { context.deleteSharedPreferences(account) }
     }
 
     /** Exercises all six scenes, changing both selectors before saving, clearing a cell, and discarding changes.
@@ -714,7 +893,7 @@ class BattleProgramScreenTest {
      */
     @Test fun editMultipleSceneTablesAndClearOneAssignment() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val arena = potionAndAttackFixture("竞技场专用")
         val grind = potionAndAttackFixture("压榨专用")
         val other = potionAndAttackFixture("套装二专用")
@@ -763,7 +942,7 @@ class BattleProgramScreenTest {
                 assertTrue(library.bindings.isEmpty())
                 click(save)
                 await { library.bindings.size == 4 }
-                val saved = BattleProgramStore(context, account, "Isekai")
+                val saved = testLibrary(account)[account, HvWorld.Isekai]
                 assertEquals(arena, saved.forBattle(first, BattleScene.Arena))
                 assertEquals(grind, saved.forBattle(first, BattleScene.Battle1000))
                 assertEquals(other, saved.forBattle(second, BattleScene.Arena))
@@ -780,11 +959,11 @@ class BattleProgramScreenTest {
                 assertTrue(checked(grind.name))
                 click(clear); find(auto); click(save)
                 await { library.bindings.size == 3 }
-                val reopened = BattleProgramStore(context, account, "Isekai")
+                val reopened = testLibrary(account)[account, HvWorld.Isekai]
                 assertEquals(saved.bindings - BindingScope(first, BattleScene.Battle1000), reopened.bindings)
                 assertNull(reopened.forBattle(first, BattleScene.Battle1000))
             }
-        } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } finally { context.deleteSharedPreferences(account) }
     }
 
     /** Checks that startup imports only complete cells, and that clearing a table remains effective after restart.
@@ -811,16 +990,18 @@ class BattleProgramScreenTest {
             }
             preferences.edit().putString("programs", org.json.JSONArray().put(program.record()).toString())
                 .putString("bindings", records.toString()).apply()
-            val store = BattleProgramStore(context, account, "Persistent")
+            val library = testLibrary(account)
+            migratePrograms(context, library, listOf(java.io.File("$file.xml")), account)
+            val store = library[account, HvWorld.Persistent]
             assertEquals(6, store.bindings.size)
             assertFalse(store.needsEquipmentDetails)
             for (scene in scenes) assertEquals(program, store.forBattle(BattleSlot(1, 1), scene))
             assertNull(store.forBattle(BattleSlot(2, 1), BattleScene.Arena))
             assertNull(store.forBattle(BattleSlot(1, 1), BattleScene.General))
             store.saveBindings(emptyMap())
-            assertTrue(BattleProgramStore(context, account, "Persistent").bindings.isEmpty())
+            assertTrue(testLibrary(account)[account, HvWorld.Persistent].bindings.isEmpty())
             assertEquals(records.toString(), preferences.getString("bindings", null))
-        } finally { context.deleteSharedPreferences(file) }
+        } finally { context.deleteSharedPreferences(file); context.deleteSharedPreferences(account) }
     }
 
     /** Checks the fixed picker options in a Chinese composition against game navigation, actions and equipment.
@@ -873,7 +1054,7 @@ class BattleProgramScreenTest {
         val lightSurface = Color(0xffe7effa)
         val darkSurface = Color(0xff243042)
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val fixture = potionAndAttackFixture("Inset fixture").copy(blocks = listOf(RuleBlock(
             fields = RuleFields(condition = TacticExpr.Field("stance")))))
         library.save(fixture)
@@ -918,7 +1099,7 @@ class BattleProgramScreenTest {
                 }
             }
         } finally {
-            context.deleteSharedPreferences("battle-blocks-${account}-Isekai")
+            context.deleteSharedPreferences(account)
         }
     }
 
@@ -928,7 +1109,7 @@ class BattleProgramScreenTest {
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Test fun createAndReopenVisualRule() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val program = BattleProgram("native", "Tower fixture", emptyList(), worldTags = setOf(HvWorld.Isekai),
             buildTags = setOf("OneHandedMage"), sceneTags = setOf(BattleScene.Tower))
         library.save(program)
@@ -965,7 +1146,7 @@ class BattleProgramScreenTest {
                 click(program.name)
                 click(context.getString(R.string.block_save))
                 await { library.bindings.size == 1 }
-                val loaded = BattleProgramStore(context, account, "Isekai")
+                val loaded = testLibrary(account)[account, HvWorld.Isekai]
                 val selected = requireNotNull(loaded.forBattle(BattleSlot(2, 3), BattleScene.Tower))
                 assertNull(loaded.forBattle(BattleSlot(2, 3), BattleScene.Arena))
                 assertNull(loaded.forBattle(BattleSlot(1, 3), BattleScene.Tower))
@@ -992,7 +1173,7 @@ class BattleProgramScreenTest {
                     it.text?.toString() == context.getString(R.string.binding_select_persona)
                 })
             }
-        } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } finally { context.deleteSharedPreferences(account) }
     }
 
     /** Exercises physical block movement, wire drop, tap-to-connect, partial drafts and persisted OR logic.
@@ -1000,7 +1181,7 @@ class BattleProgramScreenTest {
      */
     @Test fun dragAndReconnectGraph() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val original = potionAndAttackFixture("回合补给")
         library.save(original)
         val health = context.getString(R.string.block_condition_summary, context.getString(R.string.block_health), context.getString(R.string.block_below), "40%")
@@ -1048,13 +1229,13 @@ class BattleProgramScreenTest {
                 find(context.getString(R.string.flow_wired, 2))
                 click(save)
                 await { library.programs.single().blocks.first().fields.condition != always }
-                val saved = BattleProgramStore(context, account, "Isekai").programs.single()
+                val saved = testLibrary(account)[account, HvWorld.Isekai].programs.single()
                 assertEquals("((hp < 40) or (mp < 40))", saved.blocks.first().fields.condition.source())
                 click(saved.name)
                 find(any)
                 find(context.getString(R.string.flow_wired, 2))
             }
-        } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } finally { context.deleteSharedPreferences(account) }
     }
 
     /** Captures the translated action/condition canvas for documentation and layout review.
@@ -1062,7 +1243,7 @@ class BattleProgramScreenTest {
      */
     @Test fun captureChineseRuleCanvas() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val program = potionAndAttackFixture("画布示例")
         library.save(program)
         val owner = object : ActivityResultRegistryOwner {
@@ -1101,7 +1282,7 @@ class BattleProgramScreenTest {
                 check(screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
             }
             screenshot.recycle()
-        } } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } } finally { context.deleteSharedPreferences(account) }
     }
 
     /** Keeps target filter and priority editing anchored to the visible rule canvas.
@@ -1111,7 +1292,7 @@ class BattleProgramScreenTest {
      */
     @Test fun targetEditorsStayOnRuleCanvas() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val fixture = potionAndAttackFixture("Target editor fixture")
         val attack = fixture.blocks.last()
         val program = fixture.copy(blocks = fixture.blocks.dropLast(1) + attack.copy(fields = attack.fields.copy(
@@ -1136,14 +1317,14 @@ class BattleProgramScreenTest {
                 click(context.getString(R.string.app_cancel))
                 find(context.getString(R.string.block_rule, 2))
             }
-        } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } finally { context.deleteSharedPreferences(account) }
     }
     /** Checks that item, skill and spell pickers use compact, search-free choices.
      * No arguments. Returns Unit. Callers: AndroidJUnit4.
      */
     @Test fun actionChoiceSheetsAreCompactAndSearchFree() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val program = potionAndAttackFixture("Compact action fixture").copy(blocks = emptyList())
         val selections = listOf(
             Triple(Move.Item, "Health Gem", "Health Draught"),
@@ -1183,7 +1364,7 @@ class BattleProgramScreenTest {
                 assertEquals(selections.map { it.first to it.second },
                     library.programs.single().blocks.map { it.move to it.choice })
             }
-        } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } finally { context.deleteSharedPreferences(account) }
     }
 
     /** Exercises touch sorting with a cancelled gesture, a long press, a direct grip and edge scrolling.
@@ -1300,7 +1481,7 @@ class BattleProgramScreenTest {
      */
     @Test fun ruleSwitchesKeepTheirSettingsPriorityAndBindings() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val original = potionAndAttackFixture("Rule switch fixture")
         val bindings = mapOf(BindingScope(BattleSlot(1, 2), BattleScene.Tower) to original.id)
         library.save(original)
@@ -1352,13 +1533,13 @@ class BattleProgramScreenTest {
                         emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), "", 0f,
                         controls = listOf(BattleControl("attack", true)))))
             }
-        } finally { context.deleteSharedPreferences("battle-blocks-${account}-Isekai") }
+        } finally { context.deleteSharedPreferences(account) }
     }
 
     /** Builds a program through its sockets and reopens its saved selection. No inputs. Returns Unit. Callers: AndroidJUnit4. */
     @Test fun editBlockProgramAndEnableIt() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val original = potionAndAttackFixture("Fixture")
         library.save(original)
         try {
@@ -1387,7 +1568,7 @@ class BattleProgramScreenTest {
                 assertNull(library.forBattle(null, null))
                 click(namedAction(R.string.block_apply, original.name))
                 await { library.forBattle(null, null) != null }
-                val program = requireNotNull(BattleProgramStore(context, account, "Isekai").forBattle(null, null))
+                val program = requireNotNull(testLibrary(account)[account, HvWorld.Isekai].forBattle(null, null))
                 assertEquals(Move.Wait, program.blocks.first().move)
                 assertEquals(listOf(Predicate(), Predicate(Reading.Enemies, Comparison.AtLeast, 1)), program.blocks.first().conditions)
                 find(namedAction(R.string.block_applied, original.name))
@@ -1397,7 +1578,7 @@ class BattleProgramScreenTest {
                 click(context.getString(R.string.block_down))
                 click(context.getString(R.string.block_save))
                 await { library.forBattle(null, null)?.blocks?.first()?.move == Move.Attack }
-                assertNull(BattleProgramStore(context, account, "Persistent").forBattle(null, null))
+                assertNull(testLibrary(account)[account, HvWorld.Persistent].forBattle(null, null))
                 find(context.getString(R.string.block_title))
                 click(program.name)
                 click(context.getString(R.string.block_rule, 2))
@@ -1411,12 +1592,12 @@ class BattleProgramScreenTest {
                 find(context.getString(R.string.block_add))
                 click(context.getString(R.string.block_save))
                 find(context.getString(R.string.block_title))
-                val restored = BattleProgramStore(context, account, "Isekai")
+                val restored = testLibrary(account)[account, HvWorld.Isekai]
                 assertNull(restored.manualId)
                 assertTrue(restored.programs.single().blocks.isEmpty())
             }
         } finally {
-            context.deleteSharedPreferences("battle-blocks-${account}-Isekai")
+            context.deleteSharedPreferences(account)
         }
     }
 
@@ -1425,7 +1606,7 @@ class BattleProgramScreenTest {
      */
     @Test fun exportAndImportCreateAnIndependentProgram() {
         val account = UUID.randomUUID().toString()
-        val library = BattleProgramStore(context, account, "Isekai")
+        val library = testLibrary(account)[account, HvWorld.Isekai]
         val original = potionAndAttackFixture("Transfer fixture").copy(worldTags = setOf(HvWorld.Isekai),
             buildTags = setOf("Staff"))
         library.save(original)
@@ -1489,7 +1670,7 @@ class BattleProgramScreenTest {
                 find(builds[BattleEquipment.builds.indexOf("Staff") + 1])
                 find(item)
                 find(tower)
-                assertEquals(tagged, BattleProgramStore(context, account, "Isekai").programs.single())
+                assertEquals(tagged, testLibrary(account)[account, HvWorld.Isekai].programs.single())
                 click(context.getString(R.string.block_options, original.name))
                 click(context.getString(R.string.block_export))
                 await { file.length() > 0L }
@@ -1510,7 +1691,7 @@ class BattleProgramScreenTest {
             }
         } finally {
             file.delete()
-            context.deleteSharedPreferences("battle-blocks-${account}-Isekai")
+            context.deleteSharedPreferences(account)
         }
     }
 

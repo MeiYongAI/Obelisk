@@ -2,6 +2,20 @@
 
 `1.0.0`부터 버전 번호는 `주 버전.부 버전.패치` 형식을 사용합니다. [모든 버전](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.1.1 · 전투 설정 및 전투 전 점검
+
+[Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.1/Obelisk-1.1.1.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.1)
+
+### 새 기능 및 개선 사항
+
+- **전투 설정** 한 번 가져온 설정을 기기의 모든 계정과 세계에서 사용할 수 있습니다. 자동 연결과 수동 선택은 계정마다 일반 세계와 이세계에 따로 저장됩니다.
+
+- **설정 이전 및 복원** 업데이트할 때 계정별 설정을 합치며 이름이 같아도 규칙이 다르면 둘 다 보관합니다. 백업을 복원할 때는 현재 계정에서 선택한 세계의 자동 연결과 수동 선택만 덮어씁니다.
+
+- **전투 전 점검** 장착 중인 장비와 슬롯을 먼저 표시하고 내구도 등의 세부 정보는 불러오는 대로 표시합니다.
+
+- **설정 목록** 하단 버튼 뒤의 배경 패널을 없앴습니다. 목록을 스크롤해도 버튼은 하단에 고정됩니다.
+
 ## 1.1.0 · 로그인 화면, 앱 업데이트 및 전투 규칙
 
 [Android APK 다운로드](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.0/Obelisk-1.1.0.apk) · [출시 노트와 체크섬](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.0)

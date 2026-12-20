@@ -40,28 +40,36 @@ internal fun battleSupplies(doc: Document): List<Supply> {
     return supplyTargets.map { (name, minimum) -> Supply(name, counts[name] ?: 0L, minimum) }
 }
 
-/** 只读取当前套装的名称、耐久和能量，跳过属性分组、锻造分析和换装表单。
- * @param doc Document 当前装备概览。@param scripts List<String> 本次获取的装备字典。
- * @return List<CheckedSlot> 按槽位排序的装备状态，护符损坏由军械库报价判定。
+/** 提取当前套装的槽位和显示名称，无需等待装备字典。
+ * @param doc Document 当前装备概览。@return List<CheckedSlot> 按页面排序的槽位。
  * Callers: HentaiVerseClient.fetchBattleSlots、BattleCheckTest。
  */
-internal fun battleSlots(doc: Document, scripts: List<String>): List<CheckedSlot> {
+internal fun battleSlotOverview(doc: Document): List<CheckedSlot> {
     if (doc.selectFirst("#eqch_outer") == null) throw PageParseException()
-    val sources = doc.select("script").map { it.data() } + scripts
-    val equipment = HvScriptObjectParser.parse(sources.joinToString("\n"), "dynjs_equip")
     return doc.select("#eqsb .eqb").map { slot ->
         val item = slot.children().getOrNull(1)
-        val empty = item?.hasClass("eqempty") == true
-        val id = CharacterSectionsParser.equippedId(slot)
-        val data = if (empty || id == null) null else equipment?.optJSONObject(id)
-        val original = data?.optString("n")?.takeIf(String::isNotBlank)
-        val label = if (original != null) data.optString("t").ifBlank { item.hvText() } else item.hvText()
-        val text = data?.optString("d")?.takeIf(String::isNotBlank)?.let {
+        CheckedSlot(slot.children().firstOrNull().hvText(title = true), item.hvText(), null,
+            item?.hasClass("eqempty") == true, CharacterSectionsParser.equippedId(slot), null, null)
+    }.ifEmpty { throw PageParseException() }
+}
+
+/** 用本次装备字典补齐原名、耐久和能量，护符损坏由军械库报价判定。
+ * @param slots List<CheckedSlot> 当前套装概览。@param scripts List<String> 页面内嵌和外部装备字典。
+ * @return List<CheckedSlot> 按槽位排序的装备状态。Callers: HentaiVerseClient.fetchBattleSlots、BattleCheckTest。
+ */
+internal fun battleSlots(slots: List<CheckedSlot>, scripts: List<String>): List<CheckedSlot> {
+    val equipment = scripts.firstNotNullOfOrNull { HvScriptObjectParser.parse(it, "dynjs_equip") } ?: return slots
+    return slots.map { slot ->
+        if (slot.emptyEquipmentSlot || slot.equipmentId == null) return@map slot
+        val data = equipment.optJSONObject(slot.equipmentId) ?: return@map slot
+        val original = data.optString("n").takeIf(String::isNotBlank)
+        val label = if (original != null) data.optString("t").ifBlank { slot.detail } else slot.detail
+        val text = data.optString("d").takeIf(String::isNotBlank)?.let {
             Jsoup.parseBodyFragment(it).selectFirst(".eq").hvText()
         }.orEmpty()
-        CheckedSlot(slot.children().firstOrNull().hvText(title = true), label, original, empty, id,
-            conditionPattern.find(text)?.groupValues?.get(1), energyPattern.find(text)?.groupValues?.get(1))
-    }.ifEmpty { throw PageParseException() }
+        slot.copy(detail = label, originalEquipmentName = original,
+            condition = conditionPattern.find(text)?.groupValues?.get(1), energy = energyPattern.find(text)?.groupValues?.get(1))
+    }
 }
 
 /** One world's current loadout. Other equipment sets can also appear in the armory's Equipped filter. */
@@ -108,12 +116,14 @@ internal class BattleCheck(equipment: List<CheckedSlot>, armory: BazaarSectionsP
 
 /** 战前状态只在用户打开面板时读取，遭遇战始终使用永久世界。 */
 internal class BattleCheckReader(private val client: HentaiVerseClient, private val site: HvSite, val world: HvWorld) {
-    /** 并行读取穿戴、库存和修理报价，库存就绪后立即通知界面。
+    /** 并行读取穿戴、库存和修理报价，按各自的到达顺序在调用方上下文交付数据。
+     * @param onSlots (List<CheckedSlot>) -> Unit 有外部字典时先交付槽位，读取详情后交付实时状态。
      * @param target HvWorld 实际开战世界。@param onSupplies (List<Supply>) -> Unit 在调用方上下文展示本次库存。
      * @return BattleCheck 当前世界的装备状态和修理报价。Callers: BattlePreparation、BattleCheckTest。
      */
-    suspend fun load(target: HvWorld, onSupplies: (List<Supply>) -> Unit): BattleCheck = coroutineScope {
-        val gear = async(Dispatchers.Default) { client.fetchBattleSlots(target) }
+    suspend fun load(target: HvWorld, onSlots: (List<CheckedSlot>) -> Unit,
+        onSupplies: (List<Supply>) -> Unit): BattleCheck = coroutineScope {
+        val gear = async { client.fetchBattleSlots(target, onSlots).also(onSlots) }
         val armory = async(Dispatchers.Default) { readArmory(target) }
         val supplies = withContext(Dispatchers.Default) {
             val url = HvRoute.ItemInventory.url(target, site)

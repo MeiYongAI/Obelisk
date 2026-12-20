@@ -46,6 +46,7 @@ import com.mitahv.mobile.model.AppFont
 import com.mitahv.mobile.model.ColorStyle
 import com.mitahv.mobile.data.BattleProgramFile
 import com.mitahv.mobile.data.BattleProgramStore
+import com.mitahv.mobile.data.BattleProgramLibrary
 import com.mitahv.mobile.data.BattleSlot
 import com.mitahv.mobile.data.BattleLoadoutStore
 import com.mitahv.mobile.data.BindingScope
@@ -315,7 +316,7 @@ class PageNavigationTest {
      */
     private fun overviewSession(withWeapons: Boolean = false, run: (BattleProgramStore, String) -> Unit) {
         val member = "81${SystemClock.elapsedRealtime()}"
-        val store = BattleProgramStore(instrument.targetContext, member, "Persistent")
+        val store = BattleProgramLibrary(instrument.targetContext.getSharedPreferences("test-programs-$member", 0))[member, HvWorld.Persistent]
         val slot = BattleSlot(1, 2)
         val profiles = listOf("速刷", "稳健", "常规").map { potionAndAttackFixture(it).also(store::save) }
         store.saveBindings(mapOf(BindingScope(slot, BattleScene.Arena) to profiles[0].id,
@@ -403,7 +404,7 @@ class PageNavigationTest {
         try {
             withGameSession(http, Locale.SIMPLIFIED_CHINESE, member) { run(store, member) }
         } finally {
-            instrument.targetContext.deleteSharedPreferences("battle-blocks-$member-Persistent")
+            instrument.targetContext.deleteSharedPreferences("test-programs-$member")
             instrument.targetContext.deleteSharedPreferences("battle-loadout-${AppPreferences(instrument.targetContext).site.name}-$member-Persistent")
         }
     }
@@ -711,7 +712,7 @@ class PageNavigationTest {
         instrument.uiAutomation.waitForIdle(380, 5000)
         activate("常规")
         find("已绑定 4 / 5")
-        val after = BattleProgramStore(instrument.targetContext, storeAccount, "Persistent")
+        val after = BattleProgramLibrary(instrument.targetContext.getSharedPreferences("test-programs-$storeAccount", 0))[storeAccount, HvWorld.Persistent]
         assertEquals(before + (BindingScope(BattleSlot(1, 2), BattleScene.Arena) to store.programs.last().id), after.bindings)
         activate("已绑定 4 / 5")
         instrument.uiAutomation.waitForIdle(380, 5000)
@@ -1815,7 +1816,7 @@ class PageNavigationTest {
     @Test fun consecutiveBattleTurnsFollowConfirmedTargets() {
         val ctx = instrument.targetContext
         val member = SystemClock.elapsedRealtimeNanos().toString()
-        val library = BattleProgramStore(ctx, member, HvWorld.Persistent.name)
+        val library = BattleProgramLibrary(ctx.getSharedPreferences("test-programs-$member", 0))[member, HvWorld.Persistent]
         val program = potionAndAttackFixture("Turn timing")
         val count = 36
         val targets = java.util.concurrent.CopyOnWriteArrayList<Int>()
@@ -1869,7 +1870,7 @@ class PageNavigationTest {
                 android.util.Log.i("BattleTiming", "replyToRequestUs=${gaps.joinToString(",")}")
             }
         } finally {
-            ctx.deleteSharedPreferences("battle-blocks-$member-Persistent")
+            ctx.deleteSharedPreferences("test-programs-$member")
             ctx.deleteSharedPreferences("battle-stats-${AppPreferences(ctx).site.name}-$member-Persistent")
         }
     }
@@ -3670,7 +3671,7 @@ class PageNavigationTest {
         val ctx = instrument.targetContext
         val directory = requireNotNull(ctx.getExternalFilesDir(null))
         val member = "87${SystemClock.elapsedRealtime()}"
-        val library = BattleProgramStore(ctx, member, HvWorld.Persistent.name)
+        val library = BattleProgramLibrary(ctx.getSharedPreferences("test-programs-$member", 0))[member, HvWorld.Persistent]
         val (basic, advanced, starter, arena) = listOf("basic", "advanced", "starter", "arena").map { file ->
             java.io.File(directory, "$prefix-$file.json").inputStream().use(BattleProgramFile::decode)
         }
@@ -3729,7 +3730,7 @@ class PageNavigationTest {
                 overviewFrame("canvas")
             }
         } finally {
-            ctx.deleteSharedPreferences("battle-blocks-$member-Persistent")
+            ctx.deleteSharedPreferences("test-programs-$member")
         }
     }
 
@@ -4119,7 +4120,8 @@ class PageNavigationTest {
                 instrument.waitForIdleSync()
                 scenario.onActivity { activity ->
                     activity.setContent {
-                        ObeliskApp(jar, activity.window, http, encounterTap = activity.encounterTap)
+                        ObeliskApp(jar, activity.window, http, encounterTap = activity.encounterTap,
+                            programs = { owner, key -> BattleProgramLibrary(owner.getSharedPreferences("test-programs-$key", 0)) })
                     }
                 }
                 val config = Configuration(ctx.resources.configuration).apply { setLocale(locale) }

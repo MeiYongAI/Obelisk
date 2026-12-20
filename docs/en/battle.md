@@ -51,6 +51,6 @@ These selectors edit assignments only. In battle, the actual persona, gear set a
 
 ## Import and share
 
-Use **Export** to save a `.obelisk.json` file. On another device go to **Settings → Battle → Battle setups → Import** and review the rules. A duplicate name creates a separate setup. Exports preserve rules, order, disabled states and shared settings. Canvas positions and account assignments stay on the device.
+Use **Export** to save a `.obelisk.json` file. On another device go to **Settings → Battle → Battle setups → Import** and review the rules. A duplicate name creates a separate setup. Exports preserve rules, order, disabled states and shared settings. Canvas positions and assignments and manual selections for each account and world stay on the device.
 
 Try the [staff builds](staff.md) or [use the AI Skill](ai-guide.md) to tailor a file to your character.

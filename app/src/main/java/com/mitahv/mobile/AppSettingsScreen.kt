@@ -65,7 +65,7 @@ internal enum class SettingsPage { Home, Programs, Theme, Disclaimer, About, Bac
  * @param settingsList LazyListState preserving the list position across tab changes.
  * @param showBack Boolean showing the title and back button only in standalone settings.
  * @param backup BackupStore for both worlds of this account and site when available.
- * @param configLibrary BattleProgramStore for the current account and world, when signed in.
+ * @param configLibrary BattleProgramStore for the shared collection and current account and world selection, when signed in.
  * @param loadSlots Reads persona or equipment slot choices for the local binding editor.
  * @param siteIsAlt Boolean selecting the alternate game site.
  * @param measureSite suspend () -> Long measuring the selected site in milliseconds, negative on failure.

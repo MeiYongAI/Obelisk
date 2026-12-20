@@ -53,7 +53,7 @@ private fun slotLabel(persona: Boolean, id: Int, name: String?): String {
 }
 
 /** Edits a draft of the scene assignments without changing the game's active persona or set.
- * @param library BattleProgramStore for the current account and world.
+ * @param library BattleProgramStore for the shared collection and current account and world selection.
  * @param loadSlots Suspend function returning persona (true) or equipment set (false) labels by ID.
  * @param onBack Callback closing the editor after saving or discarding.
  * @return Unit. Callers: BattleProgramScreen.

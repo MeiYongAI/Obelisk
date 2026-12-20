@@ -282,14 +282,23 @@ internal class HentaiVerseClient(
         CharacterPageParser.parse(doc)
     }
 
-    /** 获取本次战前检查的当前穿戴及实时耐久。
-     * @param world HvWorld 开战世界。@return List<CheckedSlot> 当前套装的槽位。Callers: BattleCheckReader.load。
+    /** 读取战前穿戴和实时耐久，下载字典期间在调用方上下文交付当前套装。
+     * @param world HvWorld 开战世界。@param onOverview (List<CheckedSlot>) -> Unit 展示本次概览。
+     * @return List<CheckedSlot> 当前套装的实时状态。Callers: BattleCheckReader.load。
      */
-    suspend fun fetchBattleSlots(world: HvWorld): List<CheckedSlot> =
-        readEquipmentOverview(world, withBonuses = true, refreshDetails = true) { doc, _, details ->
-            details.failures.firstOrNull()?.let { throw it }
-            battleSlots(doc, details.scripts)
-        } ?: throw PageParseException()
+    suspend fun fetchBattleSlots(world: HvWorld, onOverview: (List<CheckedSlot>) -> Unit): List<CheckedSlot> = coroutineScope {
+        val url = HvRoute.Equipment.url(world, site)
+        val doc = withContext(Dispatchers.Default) { equipmentDocument(world, url) } ?: throw PageParseException()
+        val requests = withContext(Dispatchers.Default) { equipmentDictionaries(doc, world, url) }
+        val details = async(Dispatchers.IO) { fetchSupplementalScripts(requests, refresh = true) }
+        val slots = withContext(Dispatchers.Default) { battleSlotOverview(doc) }
+        if (requests.isNotEmpty()) onOverview(slots)
+        val dictionary = details.await()
+        dictionary.failures.firstOrNull()?.let { throw it }
+        withContext(Dispatchers.Default) {
+            battleSlots(slots, doc.select("script").map { it.data() } + dictionary.scripts)
+        }
+    }
 
     /** Reads the active equipment set and optional details in one request.
      * @param world HvWorld selected by the player.
@@ -311,27 +320,38 @@ internal class HentaiVerseClient(
         }
     }
 
-    /** 读取装备概览和所需的官方装备字典，不操作装备。
-     * @param world HvWorld，目标世界。
-     * @param withBonuses Boolean，是否读取装备字典。
-     * @param refreshDetails Boolean，是否从服务器重新获取装备状态。
-     * @param read 处理 Document、页面 HttpUrl 和字典读取结果 HvSupplementalScripts 的函数。
-     * @return T?，战斗或谜题期间为空。Callers: fetchBattleSlots、fetchBattleEquipmentPage、fetchEquippedMemberName。
+    /** 获取并校验当前套装概览，排除换装页。
+     * @param world HvWorld 目标世界。@param url HttpUrl 该世界的装备页。
+     * @return Document? 战斗或谜题期间为空。Callers: fetchBattleSlots、readEquipmentOverview。
      */
-    private suspend fun <T> readEquipmentOverview(world: HvWorld, withBonuses: Boolean, refreshDetails: Boolean = false,
-        read: (Document, HttpUrl, HvSupplementalScripts) -> T): T? {
-        val url = HvRoute.Equipment.url(world, site)
+    private suspend fun equipmentDocument(world: HvWorld, url: HttpUrl): Document? {
         val response = fetchPage(world, url, forceNetwork = true)
         val doc = Jsoup.parse(response.html, response.url.toString())
         if (BattlePageParser.isBattlePage(doc) || RiddlePageParser.isRiddlePage(doc)) return null
         if (response.url != url || doc.selectFirst("#eqsb") == null || doc.selectFirst("#equipselect_outer") != null)
             throw PageParseException()
-        val details = if (withBonuses) {
-            val dictionaries = HvDataScriptRequests.fromPage(doc, world, site, response.url)
-                .filter { it.url.pathSegments.last().startsWith("equip-") }
-            fetchSupplementalScripts(dictionaries, refreshDetails)
-        } else HvSupplementalScripts(emptyList(), emptyList())
-        return read(doc, response.url, details)
+        return doc
+    }
+
+    /** 筛选当前页面引用的装备字典。
+     * @param doc Document 装备概览。@param world HvWorld 目标世界。@param url HttpUrl 装备页地址。
+     * @return List<Request> 已校验的字典请求。Callers: fetchBattleSlots、readEquipmentOverview。
+     */
+    private fun equipmentDictionaries(doc: Document, world: HvWorld, url: HttpUrl): List<Request> =
+        HvDataScriptRequests.fromPage(doc, world, site, url).filter { it.url.pathSegments.last().startsWith("equip-") }
+
+    /** 读取装备概览和所需的官方装备字典，不操作装备。
+     * @param world HvWorld，目标世界。@param withBonuses Boolean，是否读取装备字典。
+     * @param read 处理 Document、页面 HttpUrl 和字典读取结果 HvSupplementalScripts 的函数。
+     * @return T?，战斗或谜题期间为空。Callers: fetchBattleEquipmentPage、fetchEquippedMemberName。
+     */
+    private suspend fun <T> readEquipmentOverview(world: HvWorld, withBonuses: Boolean,
+        read: (Document, HttpUrl, HvSupplementalScripts) -> T): T? {
+        val url = HvRoute.Equipment.url(world, site)
+        val doc = equipmentDocument(world, url) ?: return null
+        val details = if (withBonuses) fetchSupplementalScripts(equipmentDictionaries(doc, world, url))
+            else HvSupplementalScripts(emptyList(), emptyList())
+        return read(doc, url, details)
     }
 
     suspend fun fetchSupplementalScripts(world: HvWorld, html: String, currentUrl: HttpUrl): HvSupplementalScripts =
@@ -346,7 +366,7 @@ internal class HentaiVerseClient(
     /** 按请求顺序读取字典，强制刷新时只使用本次网络响应。
      * @param requests List<Request> 已验证的字典请求。@param refresh Boolean 是否跳过缓存。
      * @return HvSupplementalScripts 成功内容和读取错误。
-     * Callers: readEquipmentOverview、fetchSupplementalScripts、MainActivity.kt:ObeliskApp。
+     * Callers: fetchBattleSlots、readEquipmentOverview、fetchSupplementalScripts、MainActivity.kt:ObeliskApp。
      */
     suspend fun fetchSupplementalScripts(requests: List<Request>, refresh: Boolean = false): HvSupplementalScripts =
         withContext(Dispatchers.IO) {

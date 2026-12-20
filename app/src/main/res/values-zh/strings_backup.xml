@@ -32,6 +32,7 @@
     <string name="backup_overwrite">上传到 %1$s？将覆盖同名备份。</string>
     <string name="backup_local">本地文件</string>
     <string name="backup_contents">备份内容</string>
+    <string name="backup_merge_programs">合并共享配置，覆盖当前账号在此世界的自动匹配和手动选择</string>
     <string name="backup_merge">合并，跳过重复记录</string>
     <string name="backup_replace">覆盖本地数据</string>
     <string name="backup_restore_selected">恢复所选项（%1$d）</string>

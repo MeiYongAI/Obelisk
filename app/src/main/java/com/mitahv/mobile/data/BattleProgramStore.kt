@@ -1,6 +1,9 @@
 package com.mitahv.mobile.data
 
 import android.content.Context
+import android.content.SharedPreferences
+import java.io.File
+import java.util.UUID
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,7 +15,7 @@ import com.mitahv.mobile.model.BattleEquipment
 import com.mitahv.mobile.model.HvWorld
 
 /** Encodes this BattleProgram's author tags and rules with stable keys. No arguments. Returns a JSONObject.
- * Callers: BattleProgramStore.persist, BattleProgramScreen's state saver and BattleProgramFile.encode.
+ * Callers: BattleProgramLibrary.write, BattleProgramScreen's state saver and BattleProgramFile.encode.
  */
 internal fun BattleProgram.record(): JSONObject = JSONObject().put("id", id).put("name", name)
     .put("worldTags", JSONArray(HvWorld.entries.filter { it in worldTags }.map { it.name }))
@@ -39,7 +42,7 @@ internal fun BattleProgram.record(): JSONObject = JSONObject().put("id", id).put
     })
 
 /** Reads a complete [record] (JSONObject). Returns a BattleProgram with a name and all three tag groups.
- * Callers: BattleProgramStore initialization, BattleProgramFile.decode and catalog replay tests.
+ * Callers: readPrograms, BattleProgramFile.decode and catalog replay tests.
  */
 internal fun readProgram(record: JSONObject): BattleProgram = readProgramDraft(record).also { require(it.canSave) }
 
@@ -117,38 +120,221 @@ private fun JSONObject.tagKeys(key: String): Set<String> {
 
 internal val variableNamePattern = Regex("""[\p{L}_][\p{L}\p{N}_]*""")
 
-/** Local programs for one signed-in [account] in [world], stored in [context]'s private preferences. */
-internal class BattleProgramStore(context: Context, account: String, world: String) {
-    private val preferences = context.getSharedPreferences("battle-blocks-${account}-${world}", Context.MODE_PRIVATE)
-    var programs by mutableStateOf(JSONArray(preferences.getString("programs", "[]")).let { rows ->
-        (0 until rows.length()).mapNotNull { index ->
-            try {
-                readProgram(rows.getJSONObject(index))
-            } catch (error: JSONException) {
-                android.util.Log.w("BattleProgramStore", "Rejected malformed configuration at index $index", error)
-                null
-            } catch (error: IllegalArgumentException) {
-                android.util.Log.w("BattleProgramStore", "Rejected invalid configuration at index $index", error)
-                null
+/** 从独立配置库或待迁移文件读取完整配置。损坏项不参与选择。
+ * @param prefs SharedPreferences 配置来源。@return List<BattleProgram> 可编辑的配置。
+ * Callers: BattleProgramLibrary、migratePrograms。
+ */
+private fun readPrograms(prefs: SharedPreferences): List<BattleProgram> {
+    val rows = JSONArray(prefs.getString("programs", "[]"))
+    return (0 until rows.length()).mapNotNull { index ->
+        try {
+            readProgram(rows.getJSONObject(index))
+        } catch (error: JSONException) {
+            android.util.Log.w("BattleProgramStore", "Rejected malformed configuration at index $index", error)
+            null
+        } catch (error: IllegalArgumentException) {
+            android.util.Log.w("BattleProgramStore", "Rejected invalid configuration at index $index", error)
+            null
+        }
+    }
+}
+
+/** 每个账号在各世界分别保存匹配表和手动选择，不持有配置副本。 */
+internal data class ProgramSelection(val bindings: Map<BindingScope, String> = emptyMap(), val manual: String? = null) {
+    /** 剔除已删除或没有规则的配置引用。
+     * @param usable Set<String> 可应用的编号。@return ProgramSelection 有效选择。Callers: BattleProgramLibrary。
+     */
+    fun retain(usable: Set<String>) = ProgramSelection(bindings.filterValues { it in usable }, manual?.takeIf { it in usable })
+}
+
+/** 同一份文件多次导入会产生不同的本地编号。比较时保留规则顺序、标签和画布布局，名称由合并时单独核对。
+ * @receiver BattleProgram 待比较配置。无参数。@return JsonObject 配置内容。Callers: mergePrograms。
+ */
+private fun BattleProgram.contentKey() = record().let { row ->
+    row.remove("id")
+    row.remove("name")
+    val blocks = row.getJSONArray("blocks")
+    for (index in 0 until blocks.length()) blocks.getJSONObject(index).remove("id")
+    com.google.gson.JsonParser.parseString(row.toString()).asJsonObject
+}
+
+/** 为共享库生成不重名的显示名称。
+ * @receiver Set<String> 已占用的名称。@param base String 原名。@return String 可用名称。
+ * Callers: mergePrograms、BattleProgramStore.availableName。
+ */
+private fun Set<String>.uniqueName(base: String): String {
+    return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base ($it)" }.first { it !in this }
+}
+
+/** 合并来源配置并重映射该来源的全部选择。只在不同来源之间合并相同配置。
+ * @receiver MutableList<BattleProgram> 共享库工作副本。@param source ProgramBackup 一份独立的配置和选择。
+ * @return ProgramSelection 使用共享编号的选择。Callers: migratePrograms、BattleProgramLibrary.restore。
+ */
+private fun MutableList<BattleProgram>.mergePrograms(source: ProgramBackup): ProgramSelection {
+    val byContent = groupBy { it.contentKey() }
+    val names = mapTo(mutableSetOf()) { it.name }
+    val existingIds = mapTo(mutableSetOf()) { it.id }
+    val used = mutableSetOf<String>()
+    val ids = mutableMapOf<String, String>()
+    for (program in source.programs) {
+        val candidates = byContent[program.contentKey()].orEmpty().filterNot { it.id in used }
+        // 仅识别名称冲突时由本库生成的编号，重复恢复不会继续追加副本。
+        val same = candidates.firstOrNull { it.id == program.id && it.name == program.name }
+            ?: candidates.firstOrNull { it.name == program.name }
+            ?: candidates.firstOrNull { candidate ->
+                val suffix = candidate.name.removePrefix("${program.name} (").removeSuffix(")").toIntOrNull()
+                program.name in names && suffix != null && suffix >= 2 && candidate.name == "${program.name} ($suffix)"
+            }
+        val id = if (same != null) same.id else {
+            val fresh = if (program.id in existingIds) UUID.randomUUID().toString() else program.id
+            val name = names.uniqueName(program.name)
+            add(program.copy(id = fresh, name = name))
+            existingIds += fresh
+            names += name
+            fresh
+        }
+        used += id
+        ids[program.id] = id
+    }
+    return ProgramSelection(source.bindings.mapValues { ids.getValue(it.value) }, source.manual?.let(ids::getValue))
+}
+
+/** 人格与套装编号只在所属账号、世界内有意义。 */
+internal data class ProgramScope(val member: String, val world: HvWorld) {
+    init { require(member.isNotBlank()) }
+    val key get() = "selection.${world.name}.$member"
+}
+
+/** 共享规则内容，按账号和世界保存独立选择。 */
+internal class BattleProgramLibrary(private val prefs: SharedPreferences) {
+    var programs by mutableStateOf(readPrograms(prefs))
+        private set
+    private var selections by mutableStateOf(readSelections())
+    private val views = mutableMapOf<ProgramScope, BattleProgramStore>()
+
+    /** 读取所有已保存的选择，以便删除配置时一并清理其他账号的引用。无参数。
+     * @return Map<ProgramScope, ProgramSelection> 有效选择。Callers: 初始化。
+     */
+    private fun readSelections(): Map<ProgramScope, ProgramSelection> {
+        val usable = usableIds(programs)
+        return buildMap {
+            for ((key, value) in prefs.all) {
+                if (!key.startsWith("selection.")) continue
+                val (_, world, member) = key.split('.', limit = 3)
+                val row = JSONObject(value as String)
+                val bindings = row.getJSONArray("bindings").sceneAssignments()
+                val manual = if (row.has("manual")) row.getString("manual") else null
+                put(ProgramScope(member, HvWorld.valueOf(world)), ProgramSelection(bindings, manual).retain(usable))
             }
         }
-    })
-        private set
-    var bindings by mutableStateOf(JSONArray(preferences.getString("sceneBindings", null)
-        ?: preferences.getString("bindings", "[]")).sceneAssignments().filterValues(::canSelect))
-        private set
-    var manualId by mutableStateOf(preferences.getString("manual", null)?.takeIf(::canSelect))
-        private set
+    }
+
+    /** 返回共享库的账号与世界视图。@param member String 账号。@param world HvWorld 目标世界。
+     * @return BattleProgramStore 当前作用域的配置入口。Callers: ObeliskApp、BattleProgramScreenTest、GiftStatisticsTest。
+     */
+    operator fun get(member: String, world: HvWorld): BattleProgramStore {
+        val scope = ProgramScope(member, world)
+        return views.getOrPut(scope) { BattleProgramStore(this, scope) }
+    }
+
+    /** 获取应用状态。@param scope ProgramScope 账号和世界。@return ProgramSelection 选择快照。
+     * Callers: BattleProgramStore、write。
+     */
+    fun selection(scope: ProgramScope) = selections[scope] ?: ProgramSelection()
+
+    /** 收集可应用配置。@param items List<BattleProgram> 配置。@return Set<String> 编号。Callers: readSelections、write、select。 */
+    private fun usableIds(items: List<BattleProgram>) = items.filter { it.canApply }.mapTo(mutableSetOf()) { it.id }
+
+    /** 仅更新指定账号和世界的选择。@param scope ProgramScope 账号和世界。@param value ProgramSelection 已确认的选择。
+     * @return Unit。Callers: BattleProgramStore.saveBindings、BattleProgramStore.applyManually。
+     */
+    fun select(scope: ProgramScope, value: ProgramSelection) {
+        require(value.retain(usableIds(programs)) == value)
+        write(programs, selections + (scope to value))
+    }
+
+    /** 合并备份，仅替换目标账号勾选世界的选择。@param member String 备份所属账号。
+     * @param sources Map<HvWorld, ProgramBackup> 已校验的备份。@return Unit。Callers: BackupStore.restore。
+     */
+    fun restore(member: String, sources: Map<HvWorld, ProgramBackup>) {
+        val next = programs.toMutableList()
+        val restored = sources.mapKeys { ProgramScope(member, it.key) }.mapValues { next.mergePrograms(it.value) }
+        write(next, selections + restored)
+    }
+
+    /** 将规则与所有账号的有效引用作为一次编辑写入。配置集合键同时标识迁移已完成。
+     * @param next List<BattleProgram> 新配置。@param choices Map<ProgramScope, ProgramSelection> 各账号与世界的选择。
+     * @return Unit。Callers: select、restore、migratePrograms、BattleProgramStore.save、BattleProgramStore.remove。
+     */
+    fun write(next: List<BattleProgram>, choices: Map<ProgramScope, ProgramSelection> = selections) {
+        val usable = usableIds(next)
+        val retained = choices.mapValues { it.value.retain(usable) }
+        val edit = prefs.edit()
+        if (next !== programs || !prefs.contains("programs")) edit.putString("programs", JSONArray(next.map { it.record() }).toString())
+        for ((scope, value) in retained) {
+            if (value == selection(scope)) continue
+            if (value.manual == null && value.bindings.isEmpty()) edit.remove(scope.key)
+            else edit.putString(scope.key, JSONObject().put("bindings", value.bindings.bindingRecords())
+                .put("manual", value.manual).toString())
+        }
+        edit.apply()
+        programs = next
+        selections = retained
+    }
+}
+
+/** 发现本应用私有目录中按账号和世界分开的配置文件。只在共享库首次创建时执行。
+ * @param context Context 应用上下文。@param member String 首次升级时的当前账号。
+ * @return BattleProgramLibrary 本机配置库。Callers: ObeliskApp。
+ */
+internal fun openBattlePrograms(context: Context, member: String): BattleProgramLibrary {
+    val prefs = context.getSharedPreferences("battle-program-library", Context.MODE_PRIVATE)
+    val library = BattleProgramLibrary(prefs)
+    if (!prefs.contains("programs")) {
+        val directory = File(context.dataDir, "shared_prefs")
+        val files = if (directory.exists()) checkNotNull(directory.listFiles()) else emptyArray()
+        migratePrograms(context, library, files.toList(), member)
+    }
+    return library
+}
+
+/** 合并配置时优先保留当前账号的配置名称，所有选择均按来源账号与世界重映射。
+ * @param context Context 本机私有存储。@param library BattleProgramLibrary 新建配置库。
+ * @param files List<File> 待识别的偏好文件。@param member String 当前账号。
+ * @return Unit。Callers: openBattlePrograms、BattleProgramScreenTest。
+ */
+internal fun migratePrograms(context: Context, library: BattleProgramLibrary, files: List<File>, member: String) {
+    val pattern = Regex("""battle-blocks-(.+)-(Persistent|Isekai)\.xml(?:\.bak)?""")
+    val sources = files.mapNotNull { file -> pattern.matchEntire(file.name)?.let { file to it.groupValues } }
+        .sortedWith(compareByDescending<Pair<File, List<String>>> { it.second[1] == member }
+            .thenByDescending { it.first.lastModified() }.thenBy { it.first.name })
+        .distinctBy { it.second[1] to it.second[2] }
+    val programs = mutableListOf<BattleProgram>()
+    val selections = mutableMapOf<ProgramScope, ProgramSelection>()
+    for ((_, parts) in sources) {
+        val world = HvWorld.valueOf(parts[2])
+        val prefs = context.getSharedPreferences("battle-blocks-${parts[1]}-${world.name}", Context.MODE_PRIVATE)
+        val items = readPrograms(prefs)
+        val cells = if (prefs.contains("sceneBindings")) "sceneBindings" else "bindings"
+        val state = ProgramSelection(JSONArray(prefs.getString(cells, "[]")).sceneAssignments(), prefs.getString("manual", null))
+            .retain(items.filter { it.canApply }.mapTo(mutableSetOf()) { it.id })
+        val mapped = programs.mergePrograms(ProgramBackup(items, state.bindings, state.manual))
+        selections[ProgramScope(parts[1], world)] = mapped
+    }
+    library.write(programs, selections)
+}
+
+/** 共享配置库在指定账号和世界的操作入口。 */
+internal class BattleProgramStore(val shared: BattleProgramLibrary, val scope: ProgramScope) {
+    val programs: List<BattleProgram> get() = shared.programs
+    private val selection get() = shared.selection(scope)
+    val bindings get() = selection.bindings
+    val manualId get() = selection.manual
     val manualProgram: BattleProgram? get() = programs.find { it.id == manualId }
     val needsEquipmentDetails get() = programs.any { it.readsEquipment && (it.id == manualId || it.id in bindings.values) }
 
-    /** Checks a local program [id] (String). Returns true for a saved program with actions.
-     * Callers: BattleProgramStore initialization, saveBindings and applyManually.
-     */
-    private fun canSelect(id: String): Boolean = programs.any { it.id == id && it.canApply }
-
-    /** Resolves the manual override or the exact [slot] (BattleSlot?) and [scene] (BattleScene?) cell.
-     * Returns a BattleProgram or null for an unknown or unassigned cell. Callers: ObeliskApp.
+    /** 手动优先，否则只匹配当前世界的准确场景。@param slot BattleSlot? 人格与套装。@param scene BattleScene? 场景。
+     * @return BattleProgram? 本次应用的配置。Callers: ObeliskApp、BattleProgramScreenTest。
      */
     fun forBattle(slot: BattleSlot?, scene: BattleScene?): BattleProgram? {
         if (manualId != null) return manualProgram
@@ -157,62 +343,25 @@ internal class BattleProgramStore(context: Context, account: String, world: Stri
         return programs.first { it.id == id }
     }
 
-    /** Saves the complete [assignments] map from scene cells to usable program IDs in one edit.
-     * Returns Unit. Callers: BattleBindingsScreen and OverviewHeader.
+    /** 保存当前账号在此世界的匹配表。@param assignments Map<BindingScope, String> 场景与编号。
+     * @return Unit。Callers: BattleBindingsScreen、OverviewHeader。
      */
-    fun saveBindings(assignments: Map<BindingScope, String>) {
-        require(assignments.values.all(::canSelect))
-        persist(programs, assignments = assignments)
-    }
+    fun saveBindings(assignments: Map<BindingScope, String>) = shared.select(scope, selection.copy(bindings = assignments.toMap()))
 
-    /** Applies a usable program by [id] (String?) or resumes automatic selection with null.
-     * Returns Unit. Callers: BattleProgramScreen.
-     */
-    fun applyManually(id: String?) {
-        require(id == null || canSelect(id))
-        persist(programs, manual = id)
-    }
+    /** 设置当前账号在此世界的手动选择。@param id String? 为空时恢复自动匹配。@return Unit。Callers: BattleProgramScreen。 */
+    fun applyManually(id: String?) = shared.select(scope, selection.copy(manual = id))
 
-    /** Returns the first unused display name derived from [base]. Callers: BattleProgramScreen creation and import. */
-    fun availableName(base: String): String {
-        val names = programs.mapTo(mutableSetOf()) { it.name }
-        return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base ($it)" }.first { it !in names }
-    }
+    /** 获取可用名称。@param base String 请求名称。@return String 本机唯一名称。Callers: BattleProgramScreen。 */
+    fun availableName(base: String) = programs.mapTo(mutableSetOf()) { it.name }.uniqueName(base)
 
-    /** Saves a named and tagged [program] (BattleProgram), clearing its selection if the final rule was removed.
-     * Returns Unit. Callers: BattleProgramScreen.
-     */
+    /** 保存共享配置。@param program BattleProgram 编辑结果。@return Unit。Callers: BattleProgramScreen。 */
     fun save(program: BattleProgram) {
-        require(program.canSave)
+        require(program.canSave && program.id.isNotBlank())
         val next = if (programs.any { it.id == program.id }) programs.map { if (it.id == program.id) program else it }
             else programs + program
-        persist(next)
+        shared.write(next)
     }
 
-    /** Removes [id] and its local selections. Returns Unit. Callers: BattleProgramScreen. */
-    fun remove(id: String) = persist(programs.filterNot { it.id == id })
-
-    /** Saves [next], [assignments], and the [manual] selection together. References to removed
-     * or empty configurations are pruned. Returns Unit. Callers: save, remove, saveBindings, applyManually.
-     */
-    /** Replaces the library and its selections in a single preferences edit.
-     * @param library ProgramBackup checked during preview.
-     * @return Unit. Callers: BackupStore.restore.
-     */
-    fun replace(library: ProgramBackup) = persist(library.programs, library.bindings, library.manual)
-
-    private fun persist(next: List<BattleProgram>, assignments: Map<BindingScope, String> = bindings,
-        manual: String? = manualId) {
-        val usable = next.filter { it.canApply }.mapTo(mutableSetOf()) { it.id }
-        val override = manual?.takeIf(usable::contains)
-        val retained = assignments.filterValues { it in usable }
-        val records = JSONArray()
-        next.forEach { records.put(it.record()) }
-        preferences.edit().putString("programs", records.toString())
-            .putString("sceneBindings", retained.bindingRecords().toString())
-            .putString("manual", override).apply()
-        programs = next
-        bindings = retained
-        manualId = override
-    }
+    /** 删除共享配置及所有账号和世界中的引用。@param id String 配置编号。@return Unit。Callers: BattleProgramScreen。 */
+    fun remove(id: String) = shared.write(programs.filterNot { it.id == id })
 }

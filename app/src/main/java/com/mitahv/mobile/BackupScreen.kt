@@ -202,7 +202,11 @@ internal fun BackupScreen(store: BackupStore, display: DisplayBackup, applyDispl
                                         remember(content) { content.gifts.values.sumOf { it.values.sum() } })
                                 }
                                 AppSettingCard(part.ordinal, BackupPart.entries.size) {
-                                    RestoreRow(label, part == BackupPart.History, item in choices, !busy) {
+                                    RestoreRow(label, when (part) {
+                                        BackupPart.Library -> R.string.backup_merge_programs
+                                        BackupPart.History -> R.string.backup_merge
+                                        BackupPart.Gifts -> R.string.backup_replace
+                                    }, item in choices, !busy) {
                                         choices = if (it) choices + item else choices - item
                                     }
                                 }
@@ -212,7 +216,7 @@ internal fun BackupScreen(store: BackupStore, display: DisplayBackup, applyDispl
                     Column {
                         AppSettingsHeading(stringResource(R.string.backup_shared))
                         AppSettingCard {
-                            RestoreRow(stringResource(R.string.backup_options), false, restoreDisplay, !busy) { restoreDisplay = it }
+                            RestoreRow(stringResource(R.string.backup_options), R.string.backup_replace, restoreDisplay, !busy) { restoreDisplay = it }
                         }
                     }
                     val selectedCount = choices.size + if (restoreDisplay) 1 else 0
@@ -294,19 +298,19 @@ internal fun BackupScreen(store: BackupStore, display: DisplayBackup, applyDispl
 }
 
 /** Shows the effect of selecting one row next to its data count.
- * @param label String category and count. @param merge Boolean true for deduplicated history.
+ * @param label String category and count. @param effect Int string resource describing what this selection changes.
  * @param checked Boolean selection. @param enabled Boolean allowing changes outside transfers.
  * @param select (Boolean) -> Unit updating selection. @return Unit. Callers: BackupScreen.
  */
 @Composable
-private fun RestoreRow(label: String, merge: Boolean, checked: Boolean, enabled: Boolean, select: (Boolean) -> Unit) {
+private fun RestoreRow(label: String, effect: Int, checked: Boolean, enabled: Boolean, select: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).toggleable(checked, enabled = enabled, role = Role.Checkbox,
         onValueChange = select).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(if (merge) R.string.backup_merge else R.string.backup_replace),
+            Text(stringResource(effect),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (checked && !merge) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                color = if (checked && effect != R.string.backup_merge) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Checkbox(checked, null, enabled = enabled)
     }

@@ -14,7 +14,7 @@
     <string name="backup_download">Download</string>
     <string name="backup_preview">Restore backup</string>
     <string name="backup_reports">Merge %1$d battles, skipping duplicates</string>
-    <string name="backup_programs">Replace programs (%1$d) and assignments (%2$d)</string>
+    <string name="backup_programs">Battle setups (%1$d) and assignments (%2$d)</string>
     <string name="backup_gifts">Replace monster gift totals (%1$d)</string>
     <string name="backup_options">Replace appearance and battle display preferences</string>
     <string name="backup_restore">Restore</string>
@@ -32,6 +32,7 @@
     <string name="backup_overwrite">Upload to %1$s? This replaces the backup with the same name.</string>
     <string name="backup_local">Local file</string>
     <string name="backup_contents">Backup contents</string>
+    <string name="backup_merge_programs">Merge shared setups and replace selections for this account in this world</string>
     <string name="backup_merge">Merge and skip duplicates</string>
     <string name="backup_replace">Replace local data</string>
     <string name="backup_restore_selected">Restore selected (%1$d)</string>

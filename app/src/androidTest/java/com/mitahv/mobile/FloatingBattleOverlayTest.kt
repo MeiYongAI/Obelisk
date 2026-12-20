@@ -25,7 +25,8 @@ import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mitahv.mobile.data.AppPreferences
 import com.mitahv.mobile.data.HvAuthCookies
-import com.mitahv.mobile.data.BattleProgramStore
+import com.mitahv.mobile.data.BattleProgramLibrary
+import com.mitahv.mobile.model.HvWorld
 import com.mitahv.mobile.data.PersistentCookieJar
 import com.mitahv.mobile.model.AppThemeMode
 import okhttp3.OkHttpClient
@@ -359,7 +360,7 @@ class FloatingBattleOverlayTest {
         val member = SystemClock.elapsedRealtimeNanos().toString()
         jar.replaceHvSession(requireNotNull(HvAuthCookies.fromHeader("ipb_member_id=$member; ipb_pass_hash=test")), emptyList())
         check(jar.saveDisplayName(member, "Forum Fixture"))
-        BattleProgramStore(context, member, "Persistent").let { library ->
+        BattleProgramLibrary(context.getSharedPreferences(member, 0))[member, HvWorld.Persistent].let { library ->
             val profile = potionAndAttackFixture("Fixture")
             library.save(profile)
             library.applyManually(profile.id)
@@ -375,7 +376,7 @@ class FloatingBattleOverlayTest {
                 prefs.appearance = previousTheme.copy(mode = theme)
                 ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                     scenario.onActivity { activity ->
-                        activity.setContent { ObeliskApp(jar, activity.window, fixture.client) }
+                        activity.setContent { ObeliskApp(jar, activity.window, fixture.client, programs = { _, _ -> library.shared }) }
                     }
                     exercise(scenario, fixture, prefs)
                 }
@@ -389,7 +390,7 @@ class FloatingBattleOverlayTest {
                 prefs.battleNotificationsEnabled = previousNotifications
                 prefs.appearance = previousTheme
                 shell("appops set $packageName $operation $previousMode")
-                library.remove(profile.id)
+                context.deleteSharedPreferences(member)
                 jar.logout()
             }
         }

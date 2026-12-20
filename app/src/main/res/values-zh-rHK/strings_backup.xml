@@ -32,6 +32,7 @@
     <string name="backup_overwrite">上傳到 %1$s？將覆蓋同名備份。</string>
     <string name="backup_local">本機檔案</string>
     <string name="backup_contents">備份內容</string>
+    <string name="backup_merge_programs">合併共用配置，覆蓋目前帳戶在此世界的自動配對和手動選擇</string>
     <string name="backup_merge">合併，略過重複紀錄</string>
     <string name="backup_replace">覆蓋本機資料</string>
     <string name="backup_restore_selected">還原所選項目（%1$d）</string>

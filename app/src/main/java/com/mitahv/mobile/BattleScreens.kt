@@ -128,7 +128,7 @@ import kotlinx.coroutines.delay
  *
  * @param session Provider for the latest battle request and UI state.
  * @param world World identifier used by battle rules.
- * @param program Active native rule program for this account and world.
+ * @param program Active native rule program selected for this world.
  * @param onSettings Opens battle settings.
  * @param onOpenEquipmentLink Opens equipment URL entry from the app menu.
  * @param settingsEnabled Whether battle settings can be opened.

@@ -2,6 +2,20 @@
 
 Starting with `1.0.0`, releases use `major.minor.patch` version numbers. [All releases](https://github.com/MeiYongAI/Obelisk/releases)
 
+## 1.1.1 · Battle setups and pre-battle checks
+
+[Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.1/Obelisk-1.1.1.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.1)
+
+### Features and improvements
+
+- **Battle setups** Import a setup once to use it across all accounts and worlds on this device. Each account keeps separate automatic assignments and manual selections for Persistent and Isekai.
+
+- **Migration and restore** Upgrading merges existing libraries and keeps setups with the same name but different rules. Restoring a backup replaces assignments and manual selections only for the current account in the selected worlds.
+
+- **Pre-battle checks** Equipped items and slots appear first, followed by details such as condition and energy.
+
+- **Setup list** Removed the panel behind the setup actions. The buttons stay at the bottom as you scroll.
+
 ## 1.1.0 · Sign-in, app updates and battle rules
 
 [Download the Android APK](https://github.com/MeiYongAI/Obelisk/releases/download/v1.1.0/Obelisk-1.1.0.apk) · [Release notes and checksum](https://github.com/MeiYongAI/Obelisk/releases/tag/v1.1.0)

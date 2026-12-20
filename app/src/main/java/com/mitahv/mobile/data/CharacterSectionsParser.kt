@@ -43,7 +43,7 @@ internal object CharacterSectionsParser {
 
     /** 读取实际穿戴的装备编号，空槽位没有编号。
      * @param slot Element，装备页槽位。
-     * @return String?，服务器给出的装备编号。Callers: equipment、equippedProfileLink。
+     * @return String?，服务器给出的装备编号。Callers: equipment、equippedProfileLink、battleSlotOverview。
      */
     fun equippedId(slot: Element): String? = slot.children().getOrNull(1)?.attr("data-eid")?.takeIf { it.toLongOrNull() != null }
         ?: slot.select("[onmouseover]").firstNotNullOfOrNull {
